@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@app/tooling": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "expect": "30.5.2",
     "typescript": "^6.0.3"
   }

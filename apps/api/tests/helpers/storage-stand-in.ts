@@ -13,9 +13,7 @@ import type { ObjectStoreConfig } from "../../src/integrations/object-storage";
 
 /** What the next requests meet, in turn; `none` lets one through. */
 export type StorageScript =
-  | { kind: "status"; status: number }
-  | { kind: "hang" }
-  | { kind: "none" };
+  { kind: "status"; status: number } | { kind: "hang" } | { kind: "none" };
 
 export interface StorageStandIn {
   config: ObjectStoreConfig;

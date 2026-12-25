@@ -22,7 +22,7 @@ RUN bun install --frozen-lockfile --ignore-scripts --filter './' \
 # Next builds on Node, as it does in the end-to-end suite. `next` has a
 # node shebang, and `bun run` falls back to Bun itself when no `node` is on
 # PATH: on a Bun image, the build would run on another runtime.
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS builder
+FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS builder
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 COPY --from=pruner /app/out/json/ ./
@@ -69,7 +69,7 @@ RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN cd apps/web &
 
 # ── Run ──────────────────────────────────────────────────────────────────
 # Next.js standalone output runs on Node.js, the runtime it is tested against.
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runner
+FROM node:24.24.0-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

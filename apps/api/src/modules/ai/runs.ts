@@ -65,8 +65,7 @@ import type { TranscriptionTask } from "./tasks";
  */
 
 export type AiRunOutcome<C extends AiLongRunCapability> =
-  | { answered: AiAnswers[C] }
-  | { failed: AiFailure };
+  { answered: AiAnswers[C] } | { failed: AiFailure };
 
 /** Runs in the transaction that settles the run. */
 export type AiRunSettler = (

@@ -342,13 +342,7 @@ export function unscoped(
  * A visitor's or a vendor's lookup is not one: it goes through `tenantFrom()`.
  */
 export type CrossTenantKind =
-  | "retention"
-  | "erasure"
-  | "access"
-  | "deletion"
-  | "platform"
-  | "membership"
-  | "job";
+  "retention" | "erasure" | "access" | "deletion" | "platform" | "membership" | "job";
 
 /**
  * Why a statement may cross every organization, declared in the `queries.ts`

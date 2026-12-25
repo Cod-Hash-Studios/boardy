@@ -25,11 +25,11 @@
   "devDependencies": {
     "@app/testing": "workspace:*",
     "@app/tooling": "workspace:*",
-    "@playwright/test": "1.65.1",
-    "@types/node": "^24.19.2",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.19.5",
     "bun-types": "^1.4.5",
     "electron": "45.8.2",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3"
   }
 }

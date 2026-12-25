@@ -24,7 +24,9 @@ async function shown(answer: Answer, path: string) {
       .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z/g, "<now>")
       .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "<id>")
       // Trace and span ids differ per request, since the build carries a DSN.
-      .replace(/[0-9a-f]{32}(?:-[0-9a-f]{16}(?:-[01])?)?/g, "<trace>");
+      .replace(/[0-9a-f]{32}(?:-[0-9a-f]{16}(?:-[01])?)?/g, "<trace>")
+      // So does the number each trace is sampled by.
+      .replace(/sentry-sample_rand=[\d.e-]+/g, "sentry-sample_rand=<rand>");
   const { date: _date, ...headers } = answer.headers();
   return {
     status: answer.status(),

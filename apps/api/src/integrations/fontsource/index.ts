@@ -75,9 +75,7 @@ export interface FontFamily {
 
 /** `unreached` when the host did not answer: nothing is known, and nothing is to be remembered. */
 export type FontFound =
-  | ({ kind: "family" } & FontFamily)
-  | { kind: "absent" }
-  | { kind: "unreached" };
+  ({ kind: "family" } & FontFamily) | { kind: "absent" } | { kind: "unreached" };
 
 const failed = (got: FontGot) => got.status === 0 || got.status >= 500;
 

@@ -63,14 +63,7 @@ export interface DrawingStyle extends Required<Omit<ObjectStyle, "width" | "alig
 
 /** How the panel lines up what is selected: on an edge or a middle, or spaced evenly. */
 export type Arrangement =
-  | "left"
-  | "center"
-  | "right"
-  | "top"
-  | "middle"
-  | "bottom"
-  | "spread-x"
-  | "spread-y";
+  "left" | "center" | "right" | "top" | "middle" | "bottom" | "spread-x" | "spread-y";
 
 /** Where the objects selected go among the others' layers: in front, behind, or one step. */
 export type Restacking = "front" | "back" | "forward" | "backward";

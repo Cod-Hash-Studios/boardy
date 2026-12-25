@@ -184,7 +184,8 @@ helps the next person find it.
 
 [AGPL-3.0](LICENSE). Use it, change it, host it, sell what you design with it. If
 you run a modified Boardy for others, share your changes the same way. What you
-draw on a board is yours. Need other terms? Write to us from
+draw on a board is yours. The Boardy name and logo are not part of the license: a
+modified version goes by a name of its own. Need other terms? Write to us from
 [codhash.com](https://codhash.com).
 
 <sub>Made by [Cod'Hash](https://codhash.com), a design and development studio that mocks up its own products on it.</sub>

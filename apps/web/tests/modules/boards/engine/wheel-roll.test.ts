@@ -1,9 +1,13 @@
-import { afterEach, describe, expect, it, spyOn } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, type Mock, spyOn } from "bun:test";
 import type { ViewMotion } from "@/modules/boards/engine/view-motion";
 import { WheelRoll } from "@/modules/boards/engine/wheel-roll";
 
-const clock = spyOn(performance, "now");
-afterEach(() => clock.mockReset());
+// Made for each test: once reset, a spy no longer answers what it is given next.
+let clock: Mock<typeof performance.now>;
+beforeEach(() => {
+  clock = spyOn(performance, "now");
+});
+afterEach(() => clock.mockRestore());
 
 /** A wheel begun in a page whose screen left the pointer since, each of its turns so long. */
 function rolled(turns: readonly number[], everyMs = 16) {

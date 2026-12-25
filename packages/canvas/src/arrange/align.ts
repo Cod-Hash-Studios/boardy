@@ -7,14 +7,7 @@ import { movedBy } from "../tools/transform";
 
 /** Lined up on a side or a middle, or spaced evenly. */
 export type Arrangement =
-  | "left"
-  | "center"
-  | "right"
-  | "top"
-  | "middle"
-  | "bottom"
-  | "spread-x"
-  | "spread-y";
+  "left" | "center" | "right" | "top" | "middle" | "bottom" | "spread-x" | "spread-y";
 
 /** What goes as one: an item with all it holds, or a group. */
 interface Unit {

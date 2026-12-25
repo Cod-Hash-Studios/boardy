@@ -45,8 +45,7 @@ export interface IdTokenClients {
 }
 
 export type IdTokenCheck =
-  | { valid: true; identity: IdTokenIdentity }
-  | { valid: false; reason: string };
+  { valid: true; identity: IdTokenIdentity } | { valid: false; reason: string };
 
 /** One per address, so `jose` keeps each one's cache across calls. */
 const keySets = new Map<string, JWTVerifyGetKey>();

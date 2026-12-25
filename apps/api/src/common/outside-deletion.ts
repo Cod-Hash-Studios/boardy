@@ -22,8 +22,7 @@ export interface OutsideDeletion<Copy> {
 }
 
 export type OutsideOutcome =
-  | { status: "deleted" }
-  | { status: "kept" | "given-up"; failure: string };
+  { status: "deleted" } | { status: "kept" | "given-up"; failure: string };
 
 /** One ask. `context` names the copy in the give-up line, never by user input. */
 export async function deleteOutside<Copy>(

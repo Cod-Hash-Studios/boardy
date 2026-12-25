@@ -65,7 +65,7 @@
     "rbush": "4.0.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.1",
     "@types/rbush": "4.0.0",
     "bun-types": "^1.4.5",
     "fast-check": "4.11.0",

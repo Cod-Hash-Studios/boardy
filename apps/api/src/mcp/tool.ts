@@ -6,8 +6,7 @@ import { clipped } from "../common/clipped";
 /** What every tool of the connector is made of; the tools themselves are `./tools.ts`, `./files.ts` and `./drawing.ts`. */
 
 export type Content =
-  | { type: "text"; text: string }
-  | { type: "image"; data: string; mimeType: string };
+  { type: "text"; text: string } | { type: "image"; data: string; mimeType: string };
 
 /** What a route refused beside its sentence: its code, and the fields it names in the body it was sent. */
 interface Refused {

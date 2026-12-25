@@ -46,9 +46,7 @@ export type ResendEvent =
   | { id: string; kind: "unhandled"; sent: string };
 
 export type ResendCallback =
-  | { kind: "unsigned" }
-  | { kind: "malformed" }
-  | { kind: "event"; event: ResendEvent };
+  { kind: "unsigned" } | { kind: "malformed" } | { kind: "event"; event: ResendEvent };
 
 /** How far Resend's clock may stand from ours, either side. */
 export const RESEND_CLOCK_SKEW_SECONDS = 60;
