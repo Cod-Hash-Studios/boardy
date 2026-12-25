@@ -1040,6 +1040,24 @@ describe("the connector's tools", () => {
       place: [{ what: "panier.html", x: 3100, y: 100 }],
     });
     expect(await held()).toBe(/section: ([0-9a-f-]{36})/.exec(both.text)?.[1] ?? "");
+    // By their names, a section of the same call holds another, which holds the screen.
+    const named = await call(client, "arrange", {
+      page: pageId,
+      sections: [
+        { name: "Commande", x: 5000, y: 0, w: 2000, h: 1200 },
+        { name: "Paiement", x: 5100, y: 100, w: 800, h: 900, into: "Commande" },
+      ],
+      place: [{ what: "panier.html", x: 5150, y: 150, into: "Paiement" }],
+    });
+    const [order, payment] = [...named.text.matchAll(/section: ([0-9a-f-]{36})/g)].map(
+      ([, id]) => id,
+    );
+    expect(await held()).toBe(payment ?? "");
+    const kept = await db
+      .select()
+      .from(boardNodes)
+      .where(eq(boardNodes.id, payment ?? ""));
+    expect(kept.map(({ parentId }) => parentId)).toEqual([order ?? ""]);
     // Written again with another place: its content is replaced, its place kept, and that is said.
     const again = await call(client, "write", {
       board: boardId,
@@ -1465,7 +1483,7 @@ describe("the connector's tools", () => {
     };
     // An ordinary board: 40 screens in 5 sections.
     await fillScreens(org.id, boardId, pageId, 40, 0);
-    await call(client, "arrange", {
+    const arranged = await call(client, "arrange", {
       page: pageId,
       sections: [0, 1, 2, 3, 4].map((n) => ({
         name: `Flow ${n}`,
@@ -1481,6 +1499,7 @@ describe("the connector's tools", () => {
         into: `Flow ${Math.floor(n / 8)}`,
       })),
     });
+    expect(arranged.failed).toBe(false);
     const outline = (await call(client, "outline", { board: boardId })).text;
     expect(outline).toContain("filler-40.html");
     weights.outline = outline.length;
@@ -1497,7 +1516,7 @@ describe("the connector's tools", () => {
     const budgets = {
       definitions: 24_900,
       instructions: 1_900,
-      outline: 2_200,
+      outline: 2_500,
       context: 1_000,
       write: 60,
     };

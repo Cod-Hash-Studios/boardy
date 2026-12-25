@@ -5,7 +5,7 @@ import IDENTITY from "@app/types/identity" with { type: "json" };
  * (docs/desktop.md, "The download page"). A system with none is said to come later.
  */
 export const DESKTOP_RELEASE: { mac: string; windows: string | null } = {
-  mac: "0.1.0",
+  mac: "0.1.1",
   windows: null,
 };
 

@@ -569,12 +569,30 @@ test("PRO-19, PRO-20: a screen drawn twice goes from the phone's to the computer
   await put2("boutique-mobile.html", "Boutique mobile", 1400, 390, "fiche.html");
   await put2("fiche.html", "Fiche", 1900, 1280, "boutique.html");
   await put2("fiche-mobile.html", "Fiche mobile", 3300, 390, "boutique.html");
+  const format = page.getByRole("group", { name: t("fr", "boards.play.drawnFor.label") });
+  // Drawn for a computer alone, it is whole in the phone, smaller, and said so.
+  const { id } = await put(seeded.agent, `/api/v1/boards/${seeded.boardId}/screens/large.html`, {
+    html: '<!doctype html><title>Large</title><body style="margin:0"><main style="width:1280px;height:800px">Large</main>',
+    title: "Large",
+    pageId: seeded.pageId,
+    x: 3800,
+    y: 2000,
+    w: 1280,
+    h: 800,
+  });
+  await page.goto(`/fr/tableaux/${seeded.boardId}/jouer?screen=${id}`);
+  await format.getByRole("button", { name: t("fr", "boards.play.drawnFor.phone") }).click();
+  const large = page.frameLocator('iframe[title="Large"]').locator("main");
+  await expect
+    .poll(() => large.evaluate((main) => main.getBoundingClientRect().right <= innerWidth + 1))
+    .toBe(true);
+  await expect(page.getByText(t("fr", "boards.play.drawnFor.only.computer"))).toBeVisible();
+
   await page.goto(`/fr/tableaux/${seeded.boardId}/jouer`);
   const list = page.getByRole("complementary", { name: t("fr", "boards.play.screens.title") });
   await list.getByRole("searchbox").fill("boutique");
   await list.getByRole("button", { name: "Boutique", exact: true }).click();
   await expect(page.locator('iframe[title="Boutique"]')).toBeVisible();
-  const format = page.getByRole("group", { name: t("fr", "boards.play.drawnFor.label") });
   await format.getByRole("button", { name: t("fr", "boards.play.drawnFor.phone") }).click();
   await expect(page.locator('iframe[title="Boutique mobile"]')).toBeVisible();
   // The link names the computer's: the phone's opens, as it is played on one.

@@ -395,7 +395,9 @@ const place = z.object({
   into: nameOrId
     .nullable()
     .optional()
-    .describe("The section that holds it from now on; null for the page itself."),
+    .describe(
+      "The section that holds it from now on, one drawn in this call too, by its name; null for the page itself.",
+    ),
 });
 
 interface Frame {
@@ -451,7 +453,7 @@ const arrange = tool({
     const screens = new Map(page.screens.map((screen) => [screen.path, screen]));
     const nodes = new Map(page.nodes.map((node) => [node.id, node]));
     const asked: Asked[] = [];
-    const drawn: string[] = [];
+    const drawn = (input.sections ?? []).map((one) => ({ ...one, id: crypto.randomUUID() }));
     // The page's zones and sections as this batch leaves them: where a screen placed lands.
     const frames = new Map<string, Frame>(
       page.nodes.filter((node) => node.kind !== "object").map((node) => [node.id, node]),
@@ -459,18 +461,19 @@ const arrange = tool({
     const places = (input.place ?? []).map((one, index) => ({
       ...one,
       what: screens.has(one.what) ? one.what : sectionOn(page, one.what, `place.${index}.what`),
-      into: one.into ? sectionOn(page, one.into, `place.${index}.into`) : one.into,
+      into: one.into ? sectionOn(page, one.into, `place.${index}.into`, drawn) : one.into,
     }));
     for (const one of places) {
       const node = nodes.get(one.what);
       if (node && node.kind !== "object")
         frames.set(node.id, { x: one.x, y: one.y, w: one.w ?? node.w, h: one.h ?? node.h });
     }
-    for (const [index, section] of (input.sections ?? []).entries()) {
-      const id = crypto.randomUUID();
-      const { into: holder, ...shape } = section;
+    for (const [index, { id, into: holder, ...shape }] of drawn.entries()) {
+      // One drawn in the same call holds only what comes after it.
       const into =
-        holder === undefined ? undefined : sectionOn(page, holder, `sections.${index}.into`);
+        holder === undefined
+          ? undefined
+          : sectionOn(page, holder, `sections.${index}.into`, drawn.slice(0, index));
       frames.set(id, shape);
       // On the page itself a section is the page's own kind (`docs/features/boards/board.md`).
       asked.push({
@@ -483,7 +486,6 @@ const arrange = tool({
           ...shape,
         },
       });
-      drawn.push(`  "${oneLine(section.name)}" (section: ${id})`);
     }
     for (const [index, { what, x, y, w, h, into }] of places.entries()) {
       const from = `place.${index}`;
@@ -533,7 +535,9 @@ const arrange = tool({
       text(
         [
           `Applied ${applied} of ${asked.length}.`,
-          drawn.length ? `Drawn:\n${drawn.join("\n")}` : "",
+          drawn.length
+            ? `Drawn:\n${drawn.map(({ name, id }) => `  "${oneLine(name)}" (section: ${id})`).join("\n")}`
+            : "",
           notes,
         ]
           .filter(Boolean)

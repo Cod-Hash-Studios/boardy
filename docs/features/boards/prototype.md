@@ -134,9 +134,10 @@ anyone who holds its address (BRD-71).
   share before. The browser's way back leads to the screen before.
 - **PRO-19** Given "Mobile" or "Ordinateur", then the screen shows in that
   device; when the page holds the same screen drawn for it, by its file's name
-  (`orders.html`, `orders-mobile.html`), then that one takes its place, and a
-  link leads to the one drawn for what it is played on. One drawn for the other
-  alone says so under it.
+  (`orders.html`, `orders-mobile.html`, `orders-390.html`), then that one takes
+  its place, and a link leads to the one drawn for what it is played on. One
+  drawn for the other alone says so under it, and a computer's shows whole in
+  the phone, smaller, as in a phone's browser.
 - **PRO-20** Given the list of screens, open beside the one shown, then each is a
   press away, with its picture, by journey (PRO-22), or found by its name, accents
   or not. In full screen and on a phone it comes over the page. It is left as the
@@ -253,7 +254,7 @@ the window, at the very end of a page longer than it. The screens kept and loade
 ahead (PRO-18) are frames of `play-window.tsx`, chosen by `play-trail.ts`; each
 is told when its turn comes (`enter`). A screen drawn twice (PRO-19) is found by
 `twinOf()` (`play-journeys.ts`), by its file's name less a word of format
-(`-mobile`, `-desktop`), and by its width.
+(`-mobile`, `-desktop`, `-390`), and by its width.
 
 The states (PRO-23) stay in the screen's one file: what an element says
 (`data-cb-when`) is kept with what the file loads, so the list reads no file, and

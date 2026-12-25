@@ -42,9 +42,17 @@ function oneNamed<T extends Named>(
 
 export const sectionsOf = (page: PageDTO) => page.nodes.filter((node) => node.kind !== "object");
 
-/** A section of a page read already, by its name or its id. */
-export const sectionOn = (page: PageDTO, value: string, from: string): string =>
-  isUuid(value) ? value : oneNamed("section", value, sectionsOf(page), from).id;
+/** A section of a page read already, by its name or its id; one the call itself draws comes first. */
+export function sectionOn(
+  page: PageDTO,
+  value: string,
+  from: string,
+  drawn: readonly Named[] = [],
+): string {
+  if (isUuid(value)) return value;
+  const own = drawn.filter(({ name }) => name === value);
+  return oneNamed("section", value, own.length ? own : sectionsOf(page), from).id;
+}
 
 /** A board's pages and sections, each read once however many a call names. */
 export class Names {

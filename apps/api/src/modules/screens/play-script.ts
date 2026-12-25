@@ -9,6 +9,8 @@ export function playScript(): void {
   const PHONE = 500,
     /** And no wider, a tablet's: past it, no bar of tabs stands at the foot. */
     HAND = 1000,
+    /** A page that asks for so many times a phone's window was never laid for one. */
+    WIDE = 1.5,
     /** How far from the page's end a bar laid at its foot may stand. */
     FOOT = 64,
     /** A bar is no taller, against the window; what fades the page under it, no more than half. */
@@ -20,12 +22,27 @@ export function playScript(): void {
     ANSWER_MS = 120,
     LINKS = 'a[href$=".html"],a[href*=".html#"],[data-cb-close]';
 
-  // Bars.
-
-  const pinned = new WeakSet<Element>();
   function page(): Element {
     return document.scrollingElement ?? document.documentElement;
   }
+
+  /**
+   * A computer's page in a phone's window is shown whole, drawn smaller, as a phone's browser does.
+   * One a little too wide is left as it is: that is a fault to see.
+   */
+  function fit() {
+    const { style } = document.documentElement;
+    style.zoom = "";
+    if (innerWidth > PHONE) return;
+    const { scrollWidth } = page();
+    if (scrollWidth > innerWidth * WIDE) style.zoom = String(innerWidth / scrollWidth);
+  }
+  fit();
+  for (const type of ["DOMContentLoaded", "load", "resize"]) addEventListener(type, fit);
+
+  // Bars.
+
+  const pinned = new WeakSet<Element>();
   /** How far an element's foot is from the page's end. */
   function toEnd(el: Element): number {
     return page().scrollHeight - page().scrollTop - el.getBoundingClientRect().bottom;

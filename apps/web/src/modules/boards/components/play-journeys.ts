@@ -41,9 +41,9 @@ export function journeysOf(
   return [loose, ...named.filter((one) => one !== own)].filter((one) => one.screens.length > 0);
 }
 
-/** The words of a file's name that say what it is drawn for, and nothing of what it shows. */
+/** The words of a file's name that say what it is drawn for, a usual width among them, not what it shows. */
 const KIND_WORDS =
-  /(?:^|[-_.])(?:mobile|phone|iphone|tablet|tablette|ipad|desktop|computer|ordinateur|ordi)(?=[-_.]|$)/g;
+  /(?:^|[-_.])(?:mobile|phone|iphone|tel|telephone|tablet|tablette|ipad|desktop|computer|ordinateur|ordi|360|375|390|393|402|412|430|768|820|1024|1280|1440|1920)(?=[-_.]|$)/g;
 const subjectOf = (path: string) =>
   path
     .replace(/\.html$/, "")

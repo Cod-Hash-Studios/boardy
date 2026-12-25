@@ -47,11 +47,18 @@ it("PRO-19: a screen's twin has its name and the other kind's width", () => {
     screen("t", "mobile-menu.html"),
     screen("o", "desktop-menu.html", 1280),
     screen("x", "alone.html"),
+    screen("h", "home-390.html"),
+    screen("w", "home.html", 1440),
+    screen("lost", "error-404.html", 1440),
+    screen("broken", "error-500.html"),
   ];
   const of = (id: string) => all.find((one) => one.id === id) as PlayScreenDTO;
   expect(twinOf(all, of("m"), "computer")?.id).toBe("d");
   expect(twinOf(all, of("d"), "phone")?.id).toBe("m");
   expect(twinOf(all, of("t"), "computer")?.id).toBe("o");
+  expect(twinOf(all, of("w"), "phone")?.id).toBe("h");
+  // A number that is no width says what it shows.
+  expect(twinOf(all, of("lost"), "phone")).toBeNull();
   expect(twinOf(all, of("x"), "computer")).toBeNull();
   expect(twinOf(all, of("x"), "phone")?.id).toBe("x");
   expect([393, 500, 820].map(kindOf)).toEqual(["phone", "phone", "computer"]);
