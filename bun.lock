@@ -69,7 +69,7 @@
     },
     "apps/desktop": {
       "name": "@app/desktop",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@app/types": "workspace:*",
         "@app/utils": "workspace:*",

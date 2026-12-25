@@ -33,5 +33,7 @@ jobs:
       # A secret of this run's own: the example leaves it empty, and the API refuses an empty one.
       - run: sed "s|^BETTER_AUTH_SECRET=\"\"|BETTER_AUTH_SECRET=\"$(openssl rand -hex 48)\"|" .env.example > .env
       - run: bunx playwright install --with-deps chromium-headless-shell
+      # The pictures are drawn with Chromium's sandbox on, which this system refuses to a program it does not know.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: bun run check
       - run: bun scripts/test-e2e.ts --build-only
