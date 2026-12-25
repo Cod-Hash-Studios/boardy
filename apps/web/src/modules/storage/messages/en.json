@@ -1,0 +1,5 @@
+{
+  "errors": {
+    "UPLOAD_NOT_FOUND": "This upload does not exist or has expired. Send the image again."
+  }
+}

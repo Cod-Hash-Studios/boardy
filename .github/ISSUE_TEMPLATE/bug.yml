@@ -1,0 +1,21 @@
+name: Something is broken
+description: What you did, what you saw, what you expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The steps, then what you saw and what you expected. A picture or a film helps a lot.
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [board.codhash.com, The Mac app, My own server, A local copy]
+    validations: { required: true }
+  - type: input
+    id: with
+    attributes:
+      label: Browser, system, and the agent if one was at work
+      placeholder: Chrome 146, macOS 27, Claude Code

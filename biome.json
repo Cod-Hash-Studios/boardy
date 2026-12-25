@@ -1,0 +1,169 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "maxSize": 2097152,
+    "includes": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.json",
+      "!**/node_modules",
+      "!**/.next",
+      "!**/.turbo",
+      "!**/dist",
+      "!**/coverage",
+      "!**/drizzle",
+      "!apps/web/.next",
+      "!**/*.tsbuildinfo"
+    ]
+  },
+  "plugins": [
+    {
+      "path": "./biome/plugins/calendar-door.grit",
+      "includes": ["apps/*/src/**", "packages/*/src/**", "!packages/utils/src/calendar.ts"]
+    },
+    {
+      "path": "./biome/plugins/s3-door.grit",
+      "includes": ["apps/api/src/**"]
+    }
+  ],
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error"
+      },
+      "style": {
+        "useImportType": "error",
+        "useNodejsImportProtocol": "off",
+        "noNamespace": "error"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noImportCycles": "error"
+      },
+      "complexity": {
+        "noBannedTypes": "error"
+      },
+      "a11y": {
+        "useKeyWithClickEvents": "off"
+      },
+      "nursery": {
+        "noFloatingPromises": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/messages/**", "apps/web/src/modules/*/messages/**"],
+      "json": {
+        "formatter": {
+          "expand": "always"
+        }
+      },
+      "assist": {
+        "actions": {
+          "source": {
+            "useSortedKeys": "on"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUndeclaredEnvVars": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/api/src/**", "!apps/api/src/db/client.ts"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noNamespaceImport": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/*/src/**", "packages/*/src/**", "!packages/utils/src/outbound.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "A request is sent by fetchWithin() of @app/utils/outbound, which aborts it at its deadline: a peer that never answers holds a bare fetch for minutes. In the API it leaves through its vendor's folder under integrations/."
+                }
+              }
+            }
+          },
+          "suspicious": {
+            "noConsole": { "level": "error", "options": { "allow": [] } }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/src/**", "!apps/web/src/components/time-zone-sync.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "A request is sent by fetchWithin() of @app/utils/outbound, which aborts it at its deadline: a peer that never answers holds a bare fetch for minutes. In the API it leaves through its vendor's folder under integrations/.",
+                  "Intl": "A date or a number is written by appFormatter(), through useFormatter() of @/hooks/use-formatter: the language's formatting locale, the request's time zone and clock. A bare Intl formatter writes the device's, which the server's render does not share."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/api/src/common/logger.ts",
+        "apps/api/src/config/env.ts",
+        "apps/web/src/lib/observability.ts",
+        "apps/mobile/src/lib/observability.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    }
+  ]
+}

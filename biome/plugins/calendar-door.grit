@@ -1,0 +1,20 @@
+// A Date's own fields read the device's zone or UTC, not the person's calendar zone.
+// Writing a wall time back can land in a clock change unseen, so `@app/utils/calendar` computes days in a named zone.
+language js
+
+or {
+  `$_.$method($_)` where {
+    $method <: r"^(?:get|set)(?:UTC)?(?:FullYear|Month|Date|Day|Hours|Minutes)$"
+  },
+  `$_.toISOString().$cut($_)` as $method where {
+    $cut <: r"^(?:slice|substring|split)$"
+  },
+  `$_.getTimezoneOffset()`,
+  `new Date($year, $month, $...)`
+} as $call where {
+  register_diagnostic(
+    span=$call,
+    message="A day or a wall time is computed in a named zone by @app/utils/calendar (dayIn, wallTimeIn, instantIn, dayStartIn, addDays, daysInMonth), never from a Date's own fields.",
+    severity="error"
+  )
+}

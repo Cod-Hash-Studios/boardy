@@ -1,0 +1,171 @@
+{
+  "audit": {
+    "action": {
+      "agent_link": {
+        "changed": "changed the agent link {name}",
+        "created": "linked the agent {name}",
+        "revoked": "withdrew the agent link {name}"
+      }
+    }
+  },
+  "capabilities": {
+    "arrange": {
+      "label": "Move and arrange",
+      "note": "Sections, pages, the order of screens."
+    },
+    "comment": {
+      "label": "Answer comments",
+      "note": "It reads the remarks you hand to it and answers them."
+    },
+    "delete": {
+      "label": "Delete",
+      "note": "Nothing goes for good: everything goes to the archives for 30 days."
+    },
+    "invite": {
+      "label": "Invite and change access",
+      "note": "It shares a folder or a board with someone, never more than your own access. Off to begin with."
+    },
+    "manage": {
+      "label": "Manage folders and boards",
+      "note": "Create, rename, change a folder's logo."
+    },
+    "write_screens": {
+      "label": "Create and change screens",
+      "note": "It writes the board's screens and parts, the folder's variables and images."
+    }
+  },
+  "connect": {
+    "address": "Boardy's address",
+    "clients": "Your agent",
+    "how": {
+      "chatgpt": "In ChatGPT: Settings, Connectors, create a connector, paste the address, then sign in.",
+      "claude": "In Claude: Settings, Connectors, add a custom connector, paste the address, then sign in.",
+      "claudeCode": "In Claude Code: run claude mcp add --transport http boardy followed by the address, then /mcp to sign in.",
+      "codex": "In Codex: add an MCP server over HTTP with this address, then sign in.",
+      "cursor": "In Cursor: Settings, MCP, add a server over HTTP, paste the address, then sign in."
+    },
+    "names": {
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "claudeCode": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor"
+    },
+    "note": "Paste this address into your AI and sign in. That is all.",
+    "recommended": "Recommended",
+    "title": "Link your AI to your account"
+  },
+  "consent": {
+    "back": "Once you agree, you will be sent back to {host}.",
+    "defaultName": "{client} · connector",
+    "description": "“{client}” will be able to work on your boards. You can withdraw it at any time in Settings, Agents and MCP.",
+    "invalid": {
+      "description": "This sign-in request is incomplete or no longer valid. Start the connection again from your agent.",
+      "title": "Cannot connect"
+    },
+    "loadError": "The connection request could not be checked.",
+    "pageTitle": "Link an agent",
+    "refuse": "Refuse",
+    "submit": "Authorize",
+    "summary": "Access to all your folders: it creates and arranges your screens, answers comments. It invites no one.",
+    "title": "Connect {client} to Boardy",
+    "tune": "Customize the access",
+    "used": "This agreement was already given. If your agent is not linked, start the connection again from it."
+  },
+  "copied": "Copied.",
+  "copy": "Copy",
+  "copyFailed": "Copying didn't work: select the text and copy it.",
+  "copyWhat": "Copy {what}",
+  "create": {
+    "capabilitiesLabel": "What it may do",
+    "connectorTitle": "Link a connector",
+    "nameDescription": "To recognise it in the list: the agent and the machine.",
+    "nameLabel": "Agent's name",
+    "namePlaceholder": "Claude Code · MacBook",
+    "reach": {
+      "pick": "Folders and boards",
+      "some": "Some folders",
+      "whole": "My whole account",
+      "wholeNote": "All your folders, the ones you make later included."
+    },
+    "scopeDescription": "Among your folders and boards. It reaches nothing else.",
+    "scopeLabel": "What it may open",
+    "submit": "Link the agent",
+    "title": "Link a folder"
+  },
+  "description": "Your AI draws your screens and arranges your boards.",
+  "errors": {
+    "AGENT_CAPABILITY_MISSING": "This agent may not do that: turn the capability on in its link.",
+    "AGENT_LINK_LIMIT_REACHED": "You already have 20 linked agents here. Withdraw one to link another.",
+    "AGENT_LINK_NOT_FOUND": "This agent link is gone, or you no longer have access to it.",
+    "AGENT_LINK_REVOKED": "This agent link was withdrawn. Link the agent again to give it access.",
+    "CONNECTOR_CLIENT_INVALID": "This sign-in request is no longer valid. Start it again from your agent."
+  },
+  "linked": {
+    "active": "active {when}",
+    "canEdit": "Can edit",
+    "canView": "Can view",
+    "kind": "{kind, select, folder {Linked folder} other {MCP connector}}",
+    "never": "not used yet",
+    "of": "of {name}",
+    "title": "Linked agents"
+  },
+  "loadError": "The linked agents couldn't load.",
+  "remove": {
+    "action": "Remove",
+    "description": "Its next call will be refused. To link it again, it will need a new link.",
+    "done": "{name} is removed.",
+    "title": "Remove {name}?"
+  },
+  "rights": {
+    "change": "Change",
+    "hint": "Each linked agent has its own rights: choose it in the list above.",
+    "notOwn": "Its rights are changed only by {name}, who linked it.",
+    "saved": "{name}'s rights are changed.",
+    "scope": "Open on <places></places>.",
+    "title": "What {name} may do"
+  },
+  "scope": {
+    "boardsOf": "Boards of {name}",
+    "boardsOnly": "Opened on boards alone, this agent won't be able to send images or the variables sheet: they belong to the whole folder.",
+    "change": {
+      "saved": "{name} now opens only what you ticked.",
+      "submit": "Save",
+      "title": "What {name} may open"
+    },
+    "everything": "Your whole account, folders to come included.",
+    "loadError": "Your folders couldn't load.",
+    "noProjects": "You have no folder or board to open to it yet.",
+    "nothing": "a board you no longer see",
+    "required": "Tick at least one folder or board.",
+    "showBoards": "Choose among the boards of {name}",
+    "wholeProject": "{name}, the whole folder"
+  },
+  "secret": {
+    "address": "The connector's address",
+    "board": "Board",
+    "boardsError": "{name}'s boards could not be loaded.",
+    "claudeCode": "In Claude Code, from a terminal",
+    "command": "In a terminal, from the Boardy repository",
+    "connectorHow": "The command reads the secret from the BOARDY_LIEN variable: set it first. Any other agent links with the address and the header Authorization: Bearer, followed by the secret.",
+    "done": "I've copied the secret",
+    "how": "The command doesn't hold the secret: it asks you for it, paste it. Without a terminal, pass it through the BOARDY_LIEN variable.",
+    "label": "Link secret",
+    "once": "Copy its secret now: it will never be shown again.",
+    "replayed": "Its secret was already shown once. If you didn't copy it, remove this link and make a new one.",
+    "title": "{name} is linked"
+  },
+  "ways": {
+    "connector": {
+      "action": "Link a connector",
+      "note": "For an agent that does not sign in by itself, or limited to some folders.",
+      "title": "An access key"
+    },
+    "folder": {
+      "action": "Link a folder",
+      "note": "The screens become files your agent changes.",
+      "title": "A folder on your machine"
+    },
+    "title": "Other ways to link"
+  }
+}

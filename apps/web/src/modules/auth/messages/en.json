@@ -1,0 +1,116 @@
+{
+  "aside": {
+    "agent": "Claude",
+    "statement": "Your screens are real HTML pages, written by your agent and laid out on a board.",
+    "zone": "Mock-ups"
+  },
+  "changeEmail": "Change email",
+  "codeHint": "We sent a {digits}-digit code to {email}. It works for {minutes, plural, one {# minute} other {# minutes}}, and you are in as soon as it is complete.",
+  "codeLabel": "Sign-in code",
+  "codeSent": "Code sent to {email}",
+  "codeTitle": "Check your email",
+  "desktop": {
+    "description": "The desktop app will open with the account <account>{email}</account>. Continue only if you just asked for it from the app.",
+    "invalid": {
+      "description": "Start signing in again from the desktop app.",
+      "title": "This sign-in request is not valid"
+    },
+    "pageTitle": "Desktop app sign-in",
+    "sent": {
+      "again": "Send it to the app again",
+      "description": "You can close this page. If the app does not open, send it the sign-in again.",
+      "title": "Carry on in the app"
+    },
+    "submit": "Open the app",
+    "title": "Sign in to the desktop app?"
+  },
+  "devLogin": {
+    "link": "Development sign-in",
+    "otherAddress": "Sign in with another address",
+    "roles": {
+      "admin": "Admin",
+      "member": "Member",
+      "owner": "Owner",
+      "platformAdmin": "Platform admin"
+    },
+    "signIn": "Sign in",
+    "signInAs": "Sign in as {name}",
+    "subtitle": "The demo world's people, in one click: the test code {code} is entered for you. This page exists on a local install alone.",
+    "title": "Development sign-in"
+  },
+  "emailLabel": "Your email",
+  "emailPlaceholder": "name@studio.com",
+  "errors": {
+    "ACCOUNT_EXISTS": "An account already uses this sign-in: sign in to it instead.",
+    "ADMIN_BY_CONFIGURATION": "This account is an administrator through the server's configuration, which must change first.",
+    "adminByConfiguration": "This account is an admin through the server configuration (ADMIN_EMAILS). Remove its address there first, or suspend it.",
+    "alreadyMember": "This person is already a member",
+    "confirmAddress": "Confirm your current address first: sign out, then sign in with the code sent to it.",
+    "EMAIL_NOT_VERIFIED": "Confirm your current address first: sign out, then sign in with the code sent to it.",
+    "emailTaken": "This email is already in use",
+    "generic": "Something went wrong",
+    "invalidInput": "Invalid value",
+    "invalidOtp": "Invalid code",
+    "invitationInvalid": "Invalid or expired invitation",
+    "notAllowed": "You are not allowed to do this",
+    "oauth": "Sign-in failed, please try again",
+    "onlyOwner": "You are the only owner. Make someone else an owner before you leave.",
+    "organizationNotFound": "Organization not found",
+    "organizationSlugTaken": "This organization name is already taken",
+    "otpExpired": "Code expired, request a new one",
+    "rateLimited": "Too many requests, try again in a few minutes",
+    "SOLE_OWNER_MUST_TRANSFER": "You are the only owner of an organization others are in: hand it over first.",
+    "sessionExpired": "Sign in again to perform this action",
+    "soleOwner": "You are the only owner of an organization that has other members. Make someone else an owner before you delete your account.",
+    "tooManyAttempts": "Too many attempts, request a new code",
+    "unavailable": "The service is temporarily unavailable. Please try again in a moment.",
+    "userBanned": "This account is suspended",
+    "userNotFound": "No account for this email",
+    "verifyEmail": "Confirm your address first: sign in with the code sent by email, then open the invitation again."
+  },
+  "nothingOpen": {
+    "description": "What was shared with you was withdrawn. You can make your own organization, or ask for it to be shared again.",
+    "signOut": "Sign out",
+    "title": "Nothing is open to you any more"
+  },
+  "onboarding": {
+    "invitation": {
+      "submit": "See the invitation",
+      "subtitle": "Tell us your name: the others will see it beside what you do.",
+      "title": "{by} invites you into {organization}"
+    },
+    "loadError": "The page could not load.",
+    "maker": {
+      "organization": "Your organization",
+      "organizationHint": "Your folders and boards live there. You can make others later.",
+      "organizationPlaceholder": "Your studio, your agency, your team",
+      "submit": "Continue",
+      "subtitle": "Two things before your first boards.",
+      "title": "Welcome to Boardy"
+    },
+    "name": "Your name",
+    "nameLength": "Between 2 and 100 characters.",
+    "namePlaceholder": "First Last",
+    "notYou": "Not you?",
+    "share": {
+      "access": "{access, select, view {You can view it.} comment {You can view and comment on it.} other {You can view, comment on and edit it.}} Tell us your name: the others will see it beside what you do.",
+      "submit": "Open {name}",
+      "title": "{by} shared the {kind, select, folder {project} other {board}} {name} with you"
+    },
+    "signedInAs": "Signed in as {email}"
+  },
+  "or": "or",
+  "resend": "Resend code",
+  "resendIn": "Resend in {seconds}s",
+  "sendCode": "Get the code",
+  "sending": "Sending…",
+  "starting": "Opening the app…",
+  "subtitle": "We email you a code. No password to remember.",
+  "terms": "By continuing, you create your account if you have none yet.",
+  "title": "Get into your boards",
+  "verifyCode": "Enter",
+  "verifying": "Verifying…",
+  "withApple": "Continue with Apple",
+  "withGitHub": "Continue with GitHub",
+  "withGoogle": "Continue with Google"
+}

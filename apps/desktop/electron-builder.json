@@ -1,0 +1,85 @@
+{
+  "appId": "com.codhash.boardy",
+  "productName": "Boardy",
+  "extraMetadata": {
+    "name": "boardy",
+    "productName": "Boardy",
+    "description": "The board where your agents put their screens.",
+    "author": "CodHash Agency Ltd"
+  },
+  "directories": {
+    "output": "packaging/dist",
+    "buildResources": "resources"
+  },
+  "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+  "files": ["dist/**", "package.json", "!node_modules"],
+  "asar": true,
+  "npmRebuild": false,
+  "electronLanguages": ["en", "en-US", "fr"],
+  "protocols": [
+    {
+      "name": "Boardy",
+      "schemes": ["com.codhash.boardy"],
+      "role": "Viewer"
+    }
+  ],
+  "electronFuses": {
+    "runAsNode": false,
+    "enableCookieEncryption": true,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true,
+    "loadBrowserProcessSpecificV8Snapshot": false,
+    "grantFileProtocolExtraPrivileges": false
+  },
+  "mac": {
+    "category": "public.app-category.graphics-design",
+    "icon": "packaging/dist/icon-mac.png",
+    "target": [
+      {
+        "target": "dmg",
+        "arch": ["arm64", "x64"]
+      },
+      {
+        "target": "zip",
+        "arch": ["arm64", "x64"]
+      }
+    ],
+    "hardenedRuntime": true,
+    "gatekeeperAssess": false,
+    "entitlements": "resources/entitlements.mac.plist",
+    "entitlementsInherit": "resources/entitlements.mac.plist",
+    "notarize": true,
+    "extendInfo": {
+      "ElectronSquirrelPreventDowngrades": true
+    }
+  },
+  "win": {
+    "icon": "packaging/dist/icon-win.png",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64", "arm64"]
+      }
+    ],
+    "azureSignOptions": {
+      "endpoint": "https://weu.codesigning.azure.net",
+      "codeSigningAccountName": "boardy",
+      "certificateProfileName": "boardy",
+      "publisherName": ""
+    }
+  },
+  "nsis": {
+    "oneClick": true,
+    "perMachine": false,
+    "packElevateHelper": false,
+    "buildUniversalInstaller": false,
+    "deleteAppDataOnUninstall": true
+  },
+  "forceCodeSigning": true,
+  "publish": {
+    "provider": "generic",
+    "url": "https://board.codhash.com/desktop-app"
+  }
+}

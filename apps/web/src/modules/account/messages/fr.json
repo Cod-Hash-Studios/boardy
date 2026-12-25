@@ -1,0 +1,48 @@
+{
+  "changeEmail": "Changer d'adresse",
+  "dangerZone": "Suppression du compte",
+  "deleteAccount": "Supprimer mon compte",
+  "deleteConfirm": "Envoyer l'e-mail de confirmation",
+  "deleteDescription": "Supprime définitivement ton compte, les organisations dont tu es le seul membre et toutes tes données.",
+  "deleteEmailSent": "E-mail de confirmation envoyé. Ouvre le lien pour supprimer ton compte.",
+  "deleteTitle": "Supprimer ton compte ?",
+  "deleteWarning": "Nous t'enverrons un e-mail de confirmation. La suppression est irréversible une fois le lien ouvert.",
+  "email": "E-mail",
+  "emailChangeRequested": "Confirme le changement depuis l'e-mail envoyé à {email}",
+  "emailHint": "Un lien de confirmation est envoyé à l'adresse actuelle, puis un lien de vérification à la nouvelle.",
+  "identity": "Identité",
+  "loadError": "Impossible de charger ton compte.",
+  "memberSince": "Membre depuis le {date}",
+  "name": "Nom",
+  "nameHelp": "Le nom que voient les autres membres.",
+  "preferences": {
+    "appearance": "Apparence",
+    "description": "Comment l'application s'affiche pour toi, sur cet appareil.",
+    "desktopApp": "App de bureau",
+    "desktopLinks": "Ouvrir les liens dans l'app",
+    "desktopLinksHelp": "Un tableau ou un projet ouvert dans ce navigateur s'ouvre dans l'app {app}.",
+    "language": "Langue",
+    "languageHelp": "La langue de l'interface et des e-mails que tu reçois.",
+    "preset": "Thème",
+    "presetHelp": "Les couleurs, les formes et la densité de l'interface.",
+    "replayWelcome": "Rejouer la présentation",
+    "scheme": "Mode",
+    "schemeHelp": "Clair, sombre, ou comme ton système.",
+    "title": "Préférences"
+  },
+  "profile": "Profil",
+  "profileDescription": "Qui tu es pour tes organisations, et comment tu te connectes.",
+  "save": "Enregistrer",
+  "saved": "Profil mis à jour",
+  "theme": {
+    "label": "Thème de l'interface",
+    "presets": {
+      "boardy": "Boardy",
+      "contrast": "Contrasté",
+      "glass": "Verre",
+      "graphite": "Graphite",
+      "soft": "Doux",
+      "warm": "Chaud"
+    }
+  }
+}

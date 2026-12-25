@@ -1,0 +1,280 @@
+{
+  "ai": {
+    "disclosure": {
+      "acknowledge": "J'ai compris, continuer",
+      "description": "Ce qu'elle lit est envoyé à un service d'IA que ton organisation autorise. Ses réponses sont produites par une machine et peuvent être fausses : chacune est signalée, et rien de ce qu'elle propose n'est appliqué avant que tu l'aies relu.",
+      "title": "Cette fonction utilise l'IA"
+    },
+    "label": "Généré par IA",
+    "review": {
+      "accept": "Appliquer la proposition",
+      "accepted": "Proposition appliquée.",
+      "askAgain": "Redemander",
+      "confirm": "Appliquer tel que proposé : {field}",
+      "confirmDescription": "Une valeur sensible n'est appliquée que si tu la coches.",
+      "edit": "Modifier : {field}",
+      "lines": "Une ligne chacune.",
+      "reject": "Rejeter la proposition",
+      "rejected": "Proposition rejetée.",
+      "sensitive": "Sensible",
+      "stale": {
+        "description": "Cette proposition porte sur une version antérieure. Demandes-en une sur la version actuelle.",
+        "title": "Modifié depuis la lecture de l'IA"
+      },
+      "title": "Ce que propose l'IA"
+    },
+    "source": {
+      "audio": "{material}, de {start} à {end}",
+      "none": "Aucun passage du contenu ne porte cette valeur : vérifie-la avant de l'appliquer.",
+      "page": "{material}, page {page}, en {x}, {y}",
+      "text": "Source : {material}"
+    }
+  },
+  "backToBoard": "Revenir au tableau",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "closedLink": {
+    "account": "Ton compte ici est {email}. S'il t'a été partagé à une autre adresse, reconnecte-toi avec elle.",
+    "board": "Ce tableau n'existe pas, ou tu n'y as pas accès",
+    "boards": "Voir mes tableaux",
+    "project": "Ce dossier n'existe pas, ou tu n'y as pas accès"
+  },
+  "color": {
+    "amber": "Ambre",
+    "black": "Noir",
+    "blue": "Bleu",
+    "brown": "Brun",
+    "grass": "Vert prairie",
+    "green": "Vert",
+    "grey": "Gris {step}",
+    "indigo": "Indigo",
+    "ink": "Encre",
+    "lime": "Citron vert",
+    "orange": "Orange",
+    "other": "Autre couleur",
+    "own": "Ta couleur",
+    "pick": "Choisir une couleur",
+    "pink": "Rose",
+    "plum": "Prune",
+    "project": "Couleurs du projet",
+    "red": "Rouge",
+    "sky": "Ciel",
+    "slate": "Ardoise",
+    "teal": "Turquoise",
+    "tones": {
+      "deep": "{color} foncé",
+      "light": "{color} clair",
+      "pale": "{color} pâle",
+      "palest": "{color} très pâle"
+    },
+    "violet": "Violet",
+    "white": "Blanc"
+  },
+  "conflict": {
+    "description": "Enregistrer maintenant remplacerait une modification que tu n'as pas vue. Charge la dernière version, en perdant ce que tu as saisi, ou garde tes modifications pour les enregistrer à sa place.",
+    "keepMine": "Garder mes modifications",
+    "takeLatest": "Charger la dernière version",
+    "title": "Modifié ailleurs depuis que tu l'as ouvert"
+  },
+  "consent": {
+    "accept": "Accepter",
+    "description": "Avec ton accord, nous mesurons comment le produit est utilisé, page par page et fonction par fonction, pour l'améliorer. Rien n'est mesuré avant que tu acceptes, et tu peux changer d'avis à tout moment depuis le bas de la page.",
+    "refuse": "Refuser",
+    "settings": "Préférences de cookies",
+    "title": "Pouvons-nous mesurer ton utilisation du produit ?"
+  },
+  "date": {
+    "change": "Changer la date, {date}",
+    "day": "{date}{today, select, yes {, aujourd'hui} other {}}{selected, select, yes {, sélectionné} other {}}",
+    "format": "jj/mm/aaaa",
+    "formatHint": "Au format {format}, ou ses huit chiffres",
+    "nextMonth": "Mois suivant",
+    "previousMonth": "Mois précédent"
+  },
+  "desktopApp": {
+    "never": "Toujours ouvrir dans le navigateur",
+    "opened": "Ouvert dans l'app {app}",
+    "stay": "Continuer ici"
+  },
+  "element": {
+    "block": "Bloc",
+    "button": "Bouton",
+    "field": "Champ",
+    "footer": "Pied de page",
+    "form": "Formulaire",
+    "header": "En-tête",
+    "image": "Image",
+    "item": "Élément de liste",
+    "link": "Lien",
+    "list": "Liste",
+    "navigation": "Navigation",
+    "part": "Composant",
+    "section": "Section",
+    "table": "Tableau",
+    "text": "Texte",
+    "title": "Titre",
+    "video": "Vidéo"
+  },
+  "error": "Une erreur est survenue",
+  "errorDescription": "Réessaie dans un instant.",
+  "errorReference": "Référence : {digest}",
+  "errors": {
+    "ACCOUNT_BANNED": "Ce compte est suspendu.",
+    "CLIENT_TOO_OLD": "Cette version de l'application est trop ancienne : mets-la à jour depuis le store.",
+    "CONFLICT": "Cela existe déjà.",
+    "FORBIDDEN": "Tu n'es pas autorisé à faire cela.",
+    "generic": "Une erreur est survenue. Réessaie.",
+    "IDEMPOTENCY_KEY_IN_FLIGHT": "L'enregistrement est encore en cours. Patiente un instant, puis vérifie avant de réessayer.",
+    "IDEMPOTENCY_KEY_REUSED": "Non enregistré : ceci a déjà été envoyé avec d'autres valeurs. Envoie-le à nouveau.",
+    "INVALID_CURSOR": "Cette liste a changé depuis son chargement. Recharge-la depuis le début.",
+    "METHOD_NOT_ALLOWED": "Cette action n'est pas disponible ici.",
+    "NO_ACTIVE_ORGANIZATION": "Tu n'as plus accès à cette organisation.",
+    "NOT_FOUND": "Cette page, ou ce qu'elle montrait, n'existe pas ou plus.",
+    "PAYLOAD_TOO_LARGE": "C'est trop volumineux pour être envoyé.",
+    "RATE_LIMITED": "Trop de tentatives. Patiente un instant, puis réessaie.",
+    "REVISION_CHANGED": "Non enregistré : ceci a été modifié ailleurs depuis que tu l'as ouvert. Consulte la dernière version, puis refais ta modification.",
+    "REVISION_REQUIRED": "Non enregistré : recharge la page, puis refais ta modification.",
+    "UNAUTHORIZED": "Ta session a expiré. Reconnecte-toi.",
+    "UNSUPPORTED_MEDIA_TYPE": "Le serveur n'a pas pu lire ce qui a été envoyé. Recharge la page et réessaie.",
+    "unavailable": "Le service est injoignable. Vérifie ta connexion, puis réessaie.",
+    "VALIDATION_ERROR": "Non enregistré : le serveur n'a pas accepté ces valeurs."
+  },
+  "flash": {
+    "accountDeleted": "Ton compte a été supprimé.",
+    "emailChangeConfirmed": "Changement confirmé. Ouvre le lien envoyé à ta nouvelle adresse pour le terminer.",
+    "emailChanged": "Ton adresse e-mail a été mise à jour.",
+    "emailChangeFailed": "Ton adresse n'a pas changé : ce lien est invalide ou a expiré. Demande à nouveau le changement.",
+    "emailChangeSignIn": "Ton adresse n'a pas changé : rouvre le lien dans un navigateur connecté à ce compte."
+  },
+  "footer": {
+    "cookies": "Cookies",
+    "deleteAccount": "Supprimer son compte",
+    "label": "Informations légales",
+    "legal": "Mentions légales",
+    "privacy": "Confidentialité",
+    "terms": "Conditions d'utilisation"
+  },
+  "form": {
+    "summary": "{count, plural, one {# champ à corriger} other {# champs à corriger}}",
+    "unchanged": "Aucune modification à enregistrer."
+  },
+  "goHome": "Retour à l'accueil",
+  "loading": "Chargement…",
+  "locale": {
+    "en": "English",
+    "fr": "Français",
+    "label": "Langue"
+  },
+  "lostLinkDescription": "Il a expiré, ou il a été retiré. La personne qui l'a envoyé peut en créer un nouveau.",
+  "lostLinkTitle": "Ce lien n'est plus valable",
+  "nav": {
+    "account": "Mon compte",
+    "admin": "Administration",
+    "adminHint": "Comptes et chiffres",
+    "backToApp": "Retour à l'application",
+    "dashboard": "Accueil",
+    "groups": {
+      "admin": "Administration"
+    },
+    "label": "Navigation principale",
+    "recents": "Récents",
+    "settings": "Paramètres"
+  },
+  "notFoundDescription": "Elle a été supprimée, son adresse a changé, ou tu n'y as pas accès.",
+  "notFoundSignedIn": "Elle a été supprimée, son adresse a changé, ou {email} n'y a pas accès.",
+  "notFoundTitle": "Page introuvable",
+  "retry": "Réessayer",
+  "settings": {
+    "close": "Fermer les paramètres",
+    "groups": {
+      "account": "Compte",
+      "organization": "Organisation"
+    },
+    "label": "Sections des paramètres",
+    "notAllowed": {
+      "description": "Un propriétaire ou un administrateur de l'organisation peut l'ouvrir.",
+      "title": "Cette section est réservée"
+    },
+    "sections": {
+      "activity": "Activité",
+      "agents": "Agents et MCP",
+      "archives": "Archives",
+      "members": "Membres",
+      "notifications": "Notifications",
+      "organization": "Général",
+      "preferences": "Préférences",
+      "profile": "Profil"
+    },
+    "title": "Paramètres"
+  },
+  "signOut": "Se déconnecter",
+  "skipToContent": "Aller au contenu",
+  "table": {
+    "actions": "Actions",
+    "actionsFor": "Actions pour {name}",
+    "anyValue": "Tous",
+    "chip": "{name} : {value}",
+    "clearFilters": "Effacer les filtres",
+    "clearSelection": "Tout désélectionner",
+    "columnOptions": "Options de la colonne {name}",
+    "columns": "Colonnes",
+    "comfortable": "Confortable",
+    "compact": "Compacte",
+    "density": "Densité",
+    "hide": "Masquer",
+    "pinEnd": "Épingler à droite",
+    "pinStart": "Épingler à gauche",
+    "removeFilter": "Retirer le filtre {name} : {value}",
+    "select": "Sélectionner {name}",
+    "selectAll": "Tout sélectionner",
+    "selected": "{count, plural, one {# ligne sélectionnée} other {# lignes sélectionnées}}",
+    "sortAscending": "Trier par ordre croissant",
+    "sortBy": "Trier",
+    "sortDescending": "Trier par ordre décroissant",
+    "sortedAscending": "trié par ordre croissant",
+    "sortedDescending": "trié par ordre décroissant",
+    "unpin": "Désépingler",
+    "view": "Affichage"
+  },
+  "theme": {
+    "dark": "Sombre",
+    "label": "Thème",
+    "light": "Clair",
+    "system": "Système"
+  },
+  "ui": {
+    "breadcrumb": "Fil d'Ariane",
+    "dismiss": "Fermer",
+    "more": "Plus",
+    "next": "Suivant",
+    "notifications": "Notifications",
+    "pickDate": "Choisir une date",
+    "previous": "Précédent",
+    "showMore": "Afficher plus",
+    "toggleSidebar": "Afficher ou masquer la navigation"
+  },
+  "unsaved": {
+    "description": "Ce que tu as modifié ici n'est pas encore enregistré.",
+    "discard": "Abandonner",
+    "keep": "Continuer la saisie",
+    "title": "Abandonner tes modifications ?"
+  },
+  "validation": {
+    "code": "Le code comporte {digits} chiffres.",
+    "email": "Adresse e-mail invalide.",
+    "invalid": "Cette valeur n'est pas acceptée.",
+    "required": "Ce champ est requis.",
+    "tooLong": "Au plus {max} caractères.",
+    "tooShort": "Au moins {min} caractères."
+  },
+  "video": {
+    "exitFullscreen": "Quitter le plein écran",
+    "fullscreen": "Plein écran",
+    "mute": "Couper le son",
+    "pause": "Pause",
+    "play": "Lire",
+    "seek": "Avancer dans le film",
+    "soon": "Le film arrive.",
+    "unmute": "Remettre le son"
+  }
+}

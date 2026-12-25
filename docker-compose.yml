@@ -1,0 +1,51 @@
+# Named after the root package.json, so every worktree shares one set of services.
+name: boardy
+
+services:
+  postgres:
+    # Pinned by digest, so a rebuilt tag arrives as a Dependabot pull request.
+    image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    ports:
+      # Bound to the loopback, since the credentials below are trivial.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    volumes:
+      # postgres:18 refuses to start when anything is mounted at the legacy `/var/lib/postgresql/data`.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # The development object store, speaking S3. Chainguard publishes MinIO under `latest` alone,
+  # so the digest is the pin.
+  storage:
+    image: chainguard/minio@sha256:869ca3178831d9f521ea02258a0f0d4fbc1e9f84302e707514e1f861b860865d
+    command: ["server", "/home/nonroot/data"]
+    ports:
+      # Bound to the loopback, as Postgres: the credentials below are trivial.
+      - "127.0.0.1:${STORAGE_HOST_PORT:-9000}:9000"
+    environment:
+      MINIO_ROOT_USER: storage
+      MINIO_ROOT_PASSWORD: storage-dev-password
+    volumes:
+      # The image runs unprivileged: a volume at its home is writable, one at a new path is root's.
+      - objects:/home/nonroot
+
+  # Makes the bucket once, by hand: `docker compose run --rm storage-bucket`.
+  # It has its own profile because `docker compose up --wait` fails on a service that has ended.
+  storage-bucket:
+    profiles: [setup]
+    image: chainguard/minio-client@sha256:7e80e77f8c949810d0eaead1120e28c63f913ff96ae7f78a8e4cd3c1e2f0623f
+    depends_on: [storage]
+    environment:
+      MC_HOST_local: http://storage:storage-dev-password@storage:9000
+    command: ["mb", "--ignore-existing", "local/${STORAGE_BUCKET:-app}"]
+
+volumes:
+  pgdata:
+  objects:

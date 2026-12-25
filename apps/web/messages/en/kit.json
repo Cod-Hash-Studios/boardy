@@ -1,0 +1,105 @@
+{
+  "button": {
+    "destructive": "Delete",
+    "disabled": "Unavailable",
+    "ghost": "Later",
+    "icon": "Add",
+    "link": "View details",
+    "pending": "Sending",
+    "primary": "Save",
+    "secondary": "Cancel"
+  },
+  "choice": {
+    "all": "Select all",
+    "compact": "Compact",
+    "enterprise": "Enterprise",
+    "free": "Free",
+    "grid": "Grid",
+    "list": "List",
+    "notify": "Email me",
+    "plan": "Plan",
+    "team": "Team",
+    "view": "View",
+    "weekly": "Weekly digest"
+  },
+  "feedback": {
+    "alertDescription": "The last change was not sent.",
+    "alertTitle": "Sync interrupted",
+    "badge": "New",
+    "emptyAction": "Create a report",
+    "emptyDescription": "The reports you create show here.",
+    "emptyTitle": "No reports",
+    "loading": "Loading the list",
+    "toast": "Show a confirmation",
+    "toastText": "Changes saved"
+  },
+  "field": {
+    "code": "Sign-in code",
+    "date": "Due date",
+    "email": "Email address",
+    "emailError": "Enter a valid email address.",
+    "name": "Name",
+    "nameHint": "As members will see it.",
+    "namePlaceholder": "Ada Lovelace",
+    "notes": "Notes",
+    "readOnly": "Identifier"
+  },
+  "menu": {
+    "actions": "Actions",
+    "archive": "Archive",
+    "delete": "Delete",
+    "duplicate": "Duplicate",
+    "move": "Move to",
+    "popover": "Filter",
+    "rename": "Rename",
+    "status": "Status",
+    "statusArchived": "Archived",
+    "statusDraft": "Draft",
+    "statusPublished": "Published",
+    "tooltip": "Export as CSV"
+  },
+  "overlay": {
+    "actionSheet": "Open the actions",
+    "actionSheetTitle": "Report actions",
+    "alert": "Delete the report",
+    "alertDescription": "It goes for every member.",
+    "alertTitle": "Delete this report?",
+    "dialog": "Open the dialog",
+    "dialogDescription": "The new name shows everywhere.",
+    "dialogTitle": "Rename the report",
+    "sheet": "Open the panel",
+    "sheetTitle": "Details"
+  },
+  "sections": {
+    "buttons": "Buttons",
+    "choices": "Choices",
+    "feedback": "Feedback",
+    "fields": "Fields",
+    "menus": "Menus and lists",
+    "overlays": "Overlays",
+    "table": "Data table"
+  },
+  "subtitle": "Every component in each of its states.",
+  "table": {
+    "amount": "Amount",
+    "archive": "Archive",
+    "label": "Reports",
+    "owner": "Owner",
+    "reference": "Reference",
+    "region": "Region",
+    "rename": "Rename",
+    "status": "Status",
+    "team": "Team",
+    "title": "Title"
+  },
+  "tabs": {
+    "billing": "Billing",
+    "billingPanel": "The plan and the invoices.",
+    "general": "General",
+    "generalPanel": "The organization's name and language.",
+    "label": "Settings",
+    "members": "Members",
+    "membersPanel": "Who has access, and with which role."
+  },
+  "title": "Kit"
+}

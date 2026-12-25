@@ -1,0 +1,29 @@
+# Worktrees share `.git/hooks`, and each `lefthook install` writes its own binary's path into them.
+# The hooks try this command first, so `bunx` resolves lefthook from the worktree that commits.
+lefthook: bunx lefthook
+
+pre-commit:
+  parallel: true
+  commands:
+    # The type-aware noFloatingPromises needs the whole module graph, so `bun run check` runs it.
+    biome:
+      glob: "*.{ts,tsx,js,jsx,json}"
+      run: bunx biome check --write --skip=nursery/noFloatingPromises --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+    # Only the packages the change reaches and their dependents, so a commit stays fast.
+    # A commit with no TypeScript waits for Biome alone.
+    typecheck:
+      glob:
+        - "*.{ts,tsx}"
+        - "tsconfig*.json"
+      run: bunx turbo run typecheck --filter=...[HEAD]
+
+# No suite runs on push: the pull request's checks run them.
+# The secret scan reads the pushed refs from stdin, which lefthook passes only with use_stdin.
+pre-push:
+  commands:
+    secrets:
+      run: bun scripts/check-secrets.ts --hook
+      use_stdin: true
+    audit:
+      run: bun scripts/audit.ts

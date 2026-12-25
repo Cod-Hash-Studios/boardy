@@ -1,0 +1,36 @@
+{
+  "download": {
+    "account": "Tu te connectes depuis ton navigateur, avec le compte que tu as déjà.",
+    "browser": "Ouvrir dans le navigateur",
+    "description": "Tes tableaux en onglets, dans une fenêtre à eux. Tu les retrouves là où tu les as laissés.",
+    "mac": {
+      "arm64": "Télécharger pour puce Apple",
+      "install": "Ouvre le fichier, puis glisse {app} dans Applications.",
+      "needs": "macOS 13 ou plus récent",
+      "title": "Mac",
+      "which": "Tu hésites ? Menu Pomme, puis « À propos de ce Mac ».",
+      "x64": "Télécharger pour Intel"
+    },
+    "meta": {
+      "description": "{app} sur ton Mac : tes tableaux en onglets, dans une fenêtre à eux.",
+      "title": "Télécharger {app} pour Mac"
+    },
+    "onPhone": "L'app est faite pour un ordinateur : ouvre cette page sur le tien.",
+    "title": "{app} sur ton ordinateur",
+    "updates": "L'app se met à jour toute seule. Version {version}.",
+    "windows": {
+      "arm64": "Télécharger pour PC ARM",
+      "install": "Ouvre le fichier : {app} s'installe, puis s'ouvre.",
+      "later": "L'app Windows arrive plus tard",
+      "meanwhile": "D'ici là, {app} s'ouvre dans ton navigateur, avec les mêmes tableaux.",
+      "needs": "Windows 10 ou plus récent",
+      "title": "Windows",
+      "which": "Tu hésites ? C'est sans doute le premier.",
+      "x64": "Télécharger pour la plupart des PC"
+    }
+  },
+  "meta": {
+    "description": "{app} est un tableau où chaque écran est une vraie page web : tes agents écrivent les apps, les sites et les idées, ton équipe les range à la main.",
+    "title": "{app} : tes apps, tes sites, tes idées sur un tableau"
+  }
+}

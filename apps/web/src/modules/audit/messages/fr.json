@@ -1,0 +1,21 @@
+{
+  "actor": {
+    "agent": "L'agent {name},",
+    "deleted": "Compte supprimé",
+    "impersonated": "Un opérateur de la plateforme, en tant que {name},",
+    "job": {
+      "cleanup": "Le nettoyage quotidien"
+    },
+    "nobody": "Quelqu'un sans compte",
+    "operator": "{name}, opérateur de la plateforme,"
+  },
+  "description": "Ce qui s'est passé dans cette organisation. Visible par les propriétaires et les administrateurs.",
+  "empty": {
+    "description": "Membres, invitations, paramètres : ce qui change dans l'organisation apparaîtra ici, avec qui l'a fait.",
+    "title": "Aucune activité pour le moment"
+  },
+  "loadError": "Impossible de charger le journal.",
+  "more": "Voir plus",
+  "shown": "{count, plural, one {# entrée affichée} other {# entrées affichées}}",
+  "title": "Derniers événements"
+}

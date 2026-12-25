@@ -1,0 +1,1 @@
+ALTER TABLE "screen" ADD COLUMN "drawn_faults" jsonb DEFAULT '[]'::jsonb NOT NULL;

@@ -1,0 +1,156 @@
+{
+  "audit": {
+    "action": {
+      "member": {
+        "invitation_cancelled": "cancelled the invitation for {email}",
+        "invitation_expired": "marked the invitation for {email} expired",
+        "invitation_resent": "sent the invitation for {email} again",
+        "invited": "invited {email} as {role, select, owner {owner} admin {admin} editor {editor} commenter {commenter} viewer {viewer} guest {guest} other {{role}}}",
+        "joined": "joined as {role, select, owner {owner} admin {admin} editor {editor} commenter {commenter} viewer {viewer} guest {guest} other {{role}}}",
+        "removed": "removed a member ({role, select, owner {owner} admin {admin} editor {editor} commenter {commenter} viewer {viewer} guest {guest} other {{role}}})",
+        "role_changed": "changed a role from {from, select, owner {owner} admin {admin} editor {editor} commenter {commenter} viewer {viewer} guest {guest} other {{from}}} to {to, select, owner {owner} admin {admin} editor {editor} commenter {commenter} viewer {viewer} guest {guest} other {{to}}}"
+      },
+      "organization": {
+        "created": "created the organization {name}",
+        "updated": "changed {fields} of the organization"
+      }
+    },
+    "field": {
+      "organization": {
+        "logo": "the logo",
+        "name": "the name"
+      }
+    }
+  },
+  "choice": {
+    "description": "Nothing of your other organizations is opened.",
+    "label": "Organization"
+  },
+  "create": {
+    "created": "{name} created",
+    "help": "One more organization, which you will own.",
+    "name": "Name",
+    "open": "New organization",
+    "submit": "Create",
+    "title": "Create an organization"
+  },
+  "delete": {
+    "cardDescription": "For good, for everyone in it.",
+    "cardTitle": "Delete the organization",
+    "confirmLabel": "Type {name} to confirm",
+    "deleted": "{name} deleted",
+    "mismatch": "Type the name exactly as written",
+    "open": "Delete organization",
+    "submit": "Delete organization",
+    "title": "Delete {name}?",
+    "warning": "Its members, invitations and data go for everyone, for good."
+  },
+  "general": {
+    "description": "The organization's name and what applies to all its members.",
+    "identity": "Identity",
+    "title": "General"
+  },
+  "invitationPage": {
+    "accept": "Accept",
+    "accepted": "You joined {organization}",
+    "backToDashboard": "Back to dashboard",
+    "decline": "Decline",
+    "description": "{inviter} invited you as {role}.",
+    "expiredDescription": "Your invitation to join {organization} expired on {date}. Ask the person who invited you to send it again: you will find it in your email and on your dashboard.",
+    "expiredTitle": "Invitation expired",
+    "hint": "This invitation is for {email}.",
+    "invalidDescription": "This link has expired, was canceled, or is not meant for you.",
+    "invalidTitle": "Invalid invitation",
+    "pageTitle": "Invitation",
+    "title": "Join {organization}"
+  },
+  "invitations": {
+    "cancel": "Cancel",
+    "cancelled": "Invitation cancelled",
+    "columns": {
+      "email": "Email",
+      "expires": "Expires",
+      "role": "Role"
+    },
+    "lapsed": "Expired on {date}",
+    "resend": "Send again",
+    "resent": "Invitation sent again to {email}",
+    "title": "Invitations"
+  },
+  "invite": {
+    "emailLabel": "Email",
+    "emailPlaceholder": "colleague@example.com",
+    "roleLabel": "Role",
+    "sent": "Invitation sent to {email}",
+    "submit": "Invite",
+    "title": "Invite a member"
+  },
+  "loadError": "The organization could not be loaded.",
+  "logo": {
+    "choose": "Choose an image",
+    "hint": "PNG, JPEG or WebP. It is reduced to 256 pixels a side.",
+    "label": "Logo",
+    "remove": "Remove",
+    "removed": "Logo removed",
+    "replace": "Change",
+    "saved": "Logo saved",
+    "unreadable": "This image could not be read. Try a PNG, a JPEG or a WebP."
+  },
+  "members": {
+    "changeRole": "Change role",
+    "columns": {
+      "member": "Member",
+      "role": "Role"
+    },
+    "description": "Owners and admins can invite and manage members.",
+    "leave": "Leave",
+    "leaveConfirm": "Leave this organization?",
+    "leaveDescription": "You will lose access to its data. An owner will have to invite you again.",
+    "remove": "Remove",
+    "removeConfirm": "Remove this member?",
+    "removeDescription": "{name} loses access to the organization immediately.",
+    "roleChanged": "Role changed",
+    "roleUnmanaged": "{role}, not managed here",
+    "save": "Save",
+    "title": "Members",
+    "you": "you"
+  },
+  "nav": "Organization",
+  "received": {
+    "accept": "Accept",
+    "acceptLabel": "Accept the invitation to {organization}",
+    "as": "As {role}",
+    "decline": "Decline",
+    "declined": "Invitation to {organization} declined",
+    "declineLabel": "Decline the invitation to {organization}",
+    "joined": "You joined {organization}",
+    "title": "{count, plural, one {Invitation} other {Invitations}}"
+  },
+  "resume": {
+    "error": "Your organization could not be opened.",
+    "loading": "Opening your organization"
+  },
+  "roles": {
+    "admin": "Runs the organization",
+    "commenter": "Can comment",
+    "editor": "Can edit",
+    "guest": "Guest",
+    "owner": "Owner",
+    "viewer": "Can view"
+  },
+  "settings": {
+    "description": "Identifier: {slug}",
+    "name": "Name",
+    "save": "Save",
+    "saved": "Organization updated",
+    "title": "Settings"
+  },
+  "switcher": {
+    "create": "Create an organization",
+    "heading": "Organizations",
+    "label": "Active organization",
+    "loadError": "Your organizations could not be loaded.",
+    "none": "No organization"
+  },
+  "title": "Organization"
+}

@@ -1,0 +1,18 @@
+// Bun's S3 client takes no deadline and skips the tenant's key prefix the storage door adds.
+// It is a global, so no import allowlist sees it.
+language js
+
+or {
+  `Bun.S3Client` as $hit,
+  `Bun.s3` as $hit,
+  `Bun.S3File` as $hit,
+  `Bun[$name]` as $hit where { $name <: r"[\"'`](?:S3Client|s3|S3File)[\"'`]" },
+  `const { $names } = Bun` as $hit where { $names <: contains or { `S3Client`, `s3`, `S3File` } },
+  `let { $names } = Bun` as $hit where { $names <: contains or { `S3Client`, `s3`, `S3File` } }
+} where {
+  register_diagnostic(
+    span=$hit,
+    message="An object is stored through the storage door (modules/storage), which prefixes its key with the tenant's and bounds every transfer; Bun's S3 client is used nowhere.",
+    severity="error"
+  )
+}

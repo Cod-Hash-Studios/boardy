@@ -1,0 +1,62 @@
+{
+  "audit": {
+    "action": {
+      "share": {
+        "changed": "changed a share ({access, select, view {can view} comment {can comment} other {can edit}})",
+        "created": "shared {access, select, view {to view} comment {to comment} other {to edit}}",
+        "withdrawn": "withdrew a share"
+      }
+    }
+  },
+  "errors": {
+    "LINK_NOT_FOUND": "This link no longer holds: ask for a new invitation.",
+    "ONBOARDING_DONE": "Your account is ready already.",
+    "ORGANIZATION_NAME_REQUIRED": "Name your organization.",
+    "SHARE_NOT_FOUND": "This share no longer exists.",
+    "SHARE_WIDER_THAN_YOURS": "You cannot give more than you have.",
+    "TARGET_NOT_FOUND": "This folder or board no longer exists, or is not open to you."
+  },
+  "share": {
+    "access": {
+      "comment": "Can comment",
+      "edit": "Can edit",
+      "view": "Can view"
+    },
+    "accessLabel": "Access",
+    "addsNothing": "{name} is already a member: their role gives as much or more.",
+    "byRole": "By role",
+    "change": "Change {name}'s access",
+    "copied": "Link copied.",
+    "copyLink": "Copy the link",
+    "copyRefused": "The link could not be copied: copy the page's address.",
+    "emailLabel": "Invite someone",
+    "emailPlaceholder": "their email",
+    "guestHint": "A guest needs nothing but their email. They see only what you share here.",
+    "guestNote": "Guest",
+    "invite": "Invite",
+    "invited": "{email} is invited.",
+    "leave": "Leave this folder",
+    "leaveDescription": "The folder leaves your home. Coming back takes a new invitation.",
+    "leaveTitle": "Leave {name}?",
+    "left": "You left {name}.",
+    "link": {
+      "board": "Board link",
+      "project": "Folder link"
+    },
+    "linkCopied": "Link copied",
+    "linkHint": "Only the people invited can open it.",
+    "loadError": "The access list could not load.",
+    "members": "The members of {organization}",
+    "membersNote": "{count, plural, one {# person} other {# people}}, each by their role",
+    "pending": "Invitation sent",
+    "scope": {
+      "board": "One board",
+      "label": "What you share",
+      "project": "The whole folder"
+    },
+    "title": "Share {name}",
+    "who": "Who has access",
+    "withdraw": "Remove access",
+    "withdrawn": "{name} no longer has access."
+  }
+}

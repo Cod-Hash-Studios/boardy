@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A security flaw
+    url: https://github.com/Cod-Hash-Studios/boardy/security/advisories/new
+    about: Tell us in private, never in a public issue.

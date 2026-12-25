@@ -1,0 +1,86 @@
+{
+  // Each exception below says why it is not dead code.
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // An export its own file reads is no dead code, only a wide door.
+  "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    // shadcn's kit, copied whole: a fork composes what the template does not.
+    "apps/web/src/components/ui/**": ["exports", "types"]
+  },
+  "workspaces": {
+    ".": {
+      "entry": [],
+      "project": [],
+      // The screens' font catalogue, copied by `scripts/vendor-fonts.ts` from their folders by path.
+      "ignoreDependencies": ["@fontsource-variable/.+", "@fontsource/.+"]
+    },
+    "apps/api": {
+      "entry": [
+        // With each AI task's eval cases, which `runEvals()` loads by its path: one pattern, so a
+        // product with no AI task yet leaves no empty entry.
+        "src/{index,start,modules/*/*.evals}.ts",
+        "src/jobs/{cleanup,review-account,export-person,start,supervise,worker}.ts",
+        "scripts/*.ts",
+        "tests/**/*.test.{ts,tsx}",
+        // A module's shares of the shared suites, found by their suffix.
+        "tests/**/*.{isolation,concurrency,cleanup}.ts",
+        // Started in a process of their own: the migration and the recorded document.
+        "tests/helpers/{setup,migrate-database,document}.ts",
+        "drizzle.config.ts"
+      ],
+      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "tests/**/*.{ts,tsx}"],
+      // Its configuration needs DATABASE_URL: the entries above name it.
+      "drizzle": false,
+      // Its command, run by its path (`scripts/jobs-dashboard.ts`).
+      "ignoreDependencies": ["@pg-boss/dashboard"]
+    },
+    "apps/web": {
+      "entry": [
+        "e2e/**/*.ts",
+        "scripts/*.ts",
+        "tests/**/*.test.{ts,tsx}",
+        // Asked of Next.js in a process of its own (`tests/app-links.test.ts`).
+        "tests/helpers/proxy-matcher.ts",
+        // The kit an AI proposal is shown through, kept for the product's first AI task.
+        "src/components/ai/{ai-disclosure,proposal-review}.tsx"
+      ],
+      "project": ["src/**/*.{ts,tsx,css}", "tests/**/*.{ts,tsx}", "e2e/**/*.ts", "scripts/*.ts"],
+      // Its configuration needs the suite's ports: `e2e/**` is named above.
+      "playwright": { "config": [], "entry": ["e2e/**/*.spec.ts"] },
+      // The certificate a journey's local server answers with (`e2e/screen-network.spec.ts`).
+      "ignoreBinaries": ["openssl"]
+    },
+    "apps/desktop": {
+      // Bundled by `build.ts`, which names it by its path.
+      "entry": [
+        "src/main.ts",
+        "src/shell/{preload,shell}.ts",
+        "tests/**/*.test.ts",
+        "e2e/*.spec.ts"
+      ],
+      "project": ["**/*.ts"],
+      // The package's configuration, read by a tool of the release's alone.
+      "electron-builder": false
+    },
+    "packages/canvas": {
+      // The trial's page and its worker are bundled by their path (`bench/serve.ts`).
+      "entry": ["tests/**/*.test.ts", "bench/{page,run,tile.worker}.ts"],
+      "project": ["**/*.ts"],
+      "includeEntryExports": true
+    },
+    "packages/*": {
+      "entry": ["tests/**/*.test.{ts,tsx}"],
+      "project": ["**/*.{ts,tsx}"],
+      // A package's exports map makes every file an entry, which would shield an export no one
+      // reads; a package has no framework entry whose default export a tool calls.
+      "includeEntryExports": true
+    },
+    "scripts": {
+      // With the demo rows `seed.ts` loads by a glob: one pattern, so no seed yet leaves no empty entry.
+      "entry": ["{*,seeds/*}.ts"],
+      "project": ["**/*.ts"],
+      // Imported by a path, declared so turbo's hash of the typecheck holds it.
+      "ignoreDependencies": ["@app/web"]
+    }
+  }
+}

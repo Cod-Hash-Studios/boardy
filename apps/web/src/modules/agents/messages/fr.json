@@ -1,0 +1,171 @@
+{
+  "audit": {
+    "action": {
+      "agent_link": {
+        "changed": "a modifié le lien d'agent {name}",
+        "created": "a relié l'agent {name}",
+        "revoked": "a retiré le lien d'agent {name}"
+      }
+    }
+  },
+  "capabilities": {
+    "arrange": {
+      "label": "Déplacer et ranger",
+      "note": "Sections, pages, ordre des écrans."
+    },
+    "comment": {
+      "label": "Répondre aux commentaires",
+      "note": "Il lit les remarques que tu lui confies et y répond."
+    },
+    "delete": {
+      "label": "Supprimer",
+      "note": "Rien ne part pour de bon : tout va aux archives, 30 jours."
+    },
+    "invite": {
+      "label": "Inviter et changer les droits",
+      "note": "Il partage un dossier ou un tableau avec quelqu'un, jamais plus que tes propres droits. Désactivé au départ."
+    },
+    "manage": {
+      "label": "Gérer dossiers et tableaux",
+      "note": "Créer, renommer, changer le logo d'un dossier."
+    },
+    "write_screens": {
+      "label": "Créer et modifier des écrans",
+      "note": "Il écrit les écrans et les parties du tableau, les variables et les images du dossier."
+    }
+  },
+  "connect": {
+    "address": "Adresse de Boardy",
+    "clients": "Ton agent",
+    "how": {
+      "chatgpt": "Dans ChatGPT : Réglages, Connecteurs, crée un connecteur, colle l'adresse, puis connecte-toi.",
+      "claude": "Dans Claude : Réglages, Connecteurs, ajoute un connecteur personnalisé, colle l'adresse, puis connecte-toi.",
+      "claudeCode": "Dans Claude Code : lance claude mcp add --transport http boardy suivi de l'adresse, puis /mcp pour te connecter.",
+      "codex": "Dans Codex : ajoute un serveur MCP en HTTP avec cette adresse, puis connecte-toi.",
+      "cursor": "Dans Cursor : Settings, MCP, ajoute un serveur en HTTP, colle l'adresse, puis connecte-toi."
+    },
+    "names": {
+      "chatgpt": "ChatGPT",
+      "claude": "Claude",
+      "claudeCode": "Claude Code",
+      "codex": "Codex",
+      "cursor": "Cursor"
+    },
+    "note": "Colle cette adresse dans ton IA et connecte-toi. C'est tout.",
+    "recommended": "Recommandé",
+    "title": "Relie ton IA à ton compte"
+  },
+  "consent": {
+    "back": "Après ton accord, tu seras renvoyé vers {host}.",
+    "defaultName": "{client} · connecteur",
+    "description": "« {client} » pourra travailler sur tes tableaux. Tu peux le retirer à tout moment dans Paramètres, Agents et MCP.",
+    "invalid": {
+      "description": "Cette demande de connexion est incomplète ou n'est plus valable. Relance la connexion depuis ton agent.",
+      "title": "Connexion impossible"
+    },
+    "loadError": "La demande de connexion n'a pas pu être vérifiée.",
+    "pageTitle": "Relier un agent",
+    "refuse": "Refuser",
+    "submit": "Autoriser",
+    "summary": "Accès à tous tes dossiers : il crée et range tes écrans, répond aux commentaires. Il n'invite personne.",
+    "title": "Connecter {client} à Boardy",
+    "tune": "Personnaliser l'accès",
+    "used": "Cet accord a déjà été donné. Si ton agent n'est pas relié, relance la connexion depuis lui."
+  },
+  "copied": "Copié.",
+  "copy": "Copier",
+  "copyFailed": "La copie n'a pas marché : sélectionne le texte et copie-le.",
+  "copyWhat": "Copier {what}",
+  "create": {
+    "capabilitiesLabel": "Ce qu'il peut faire",
+    "connectorTitle": "Relier un connecteur",
+    "nameDescription": "Pour le reconnaître dans la liste : l'agent et la machine.",
+    "nameLabel": "Nom de l'agent",
+    "namePlaceholder": "Claude Code · MacBook",
+    "reach": {
+      "pick": "Dossiers et tableaux",
+      "some": "Certains dossiers",
+      "whole": "Tout mon compte",
+      "wholeNote": "Tous tes dossiers, ceux que tu créeras plus tard compris."
+    },
+    "scopeDescription": "Parmi tes dossiers et tableaux. Il n'atteint rien d'autre.",
+    "scopeLabel": "Ce qu'il peut ouvrir",
+    "submit": "Relier l'agent",
+    "title": "Relier un dossier"
+  },
+  "description": "Ton IA dessine tes écrans et range tes tableaux.",
+  "errors": {
+    "AGENT_CAPABILITY_MISSING": "Cet agent ne peut pas faire ça : active ce droit dans son lien.",
+    "AGENT_LINK_LIMIT_REACHED": "Tu as déjà 20 agents reliés ici. Retires-en un pour en relier un autre.",
+    "AGENT_LINK_NOT_FOUND": "Ce lien d'agent n'existe plus, ou tu n'y as plus accès.",
+    "AGENT_LINK_REVOKED": "Ce lien d'agent a été retiré. Relie l'agent de nouveau pour lui ouvrir l'accès.",
+    "CONNECTOR_CLIENT_INVALID": "Cette demande de connexion n'est plus valable. Relance-la depuis ton agent."
+  },
+  "linked": {
+    "active": "actif {when}",
+    "canEdit": "Peut modifier",
+    "canView": "Peut regarder",
+    "kind": "{kind, select, folder {Dossier relié} other {Connecteur MCP}}",
+    "never": "pas encore utilisé",
+    "of": "de {name}",
+    "title": "Agents reliés"
+  },
+  "loadError": "Les agents reliés n'ont pas pu se charger.",
+  "remove": {
+    "action": "Retirer",
+    "description": "Son prochain appel sera refusé. Pour le relier de nouveau, il faudra un nouveau lien.",
+    "done": "{name} est retiré.",
+    "title": "Retirer {name} ?"
+  },
+  "rights": {
+    "change": "Changer",
+    "hint": "Chaque agent relié a ses propres droits : choisis-le dans la liste au-dessus.",
+    "notOwn": "Ses droits ne se changent que par {name}, qui l'a relié.",
+    "saved": "Les droits de {name} sont changés.",
+    "scope": "Ouvert sur <places></places>.",
+    "title": "Ce que {name} a le droit de faire"
+  },
+  "scope": {
+    "boardsOf": "Tableaux de {name}",
+    "boardsOnly": "Ouvert sur des tableaux seuls, cet agent ne pourra envoyer ni images ni feuille de variables : elles appartiennent au dossier entier.",
+    "change": {
+      "saved": "{name} n'ouvre plus que ce que tu as coché.",
+      "submit": "Enregistrer",
+      "title": "Ce que {name} peut ouvrir"
+    },
+    "everything": "Tout ton compte, dossiers à venir compris.",
+    "loadError": "Tes dossiers n'ont pas pu se charger.",
+    "noProjects": "Tu n'as encore aucun dossier ni tableau à lui ouvrir.",
+    "nothing": "un tableau que tu ne vois plus",
+    "required": "Coche au moins un dossier ou un tableau.",
+    "showBoards": "Choisir parmi les tableaux de {name}",
+    "wholeProject": "{name}, tout le dossier"
+  },
+  "secret": {
+    "address": "Adresse du connecteur",
+    "board": "Tableau",
+    "boardsError": "Les tableaux de {name} n'ont pas pu se charger.",
+    "claudeCode": "Dans Claude Code, depuis un terminal",
+    "command": "Dans un terminal, depuis le dépôt Boardy",
+    "connectorHow": "La commande lit le secret dans la variable BOARDY_LIEN : pose-la d'abord. Tout autre agent s'y relie avec l'adresse et l'en-tête Authorization : Bearer, suivi du secret.",
+    "done": "J'ai copié le secret",
+    "how": "La commande ne contient pas le secret : elle te le demande, colle-le. Sans terminal, passe-le par la variable BOARDY_LIEN.",
+    "label": "Secret du lien",
+    "once": "Copie son secret maintenant : il ne sera plus jamais affiché.",
+    "replayed": "Son secret a déjà été affiché une fois. Si tu ne l'as pas copié, retire ce lien et relies-en un nouveau.",
+    "title": "{name} est relié"
+  },
+  "ways": {
+    "connector": {
+      "action": "Relier un connecteur",
+      "note": "Pour un agent qui ne se connecte pas tout seul, ou limité à certains dossiers.",
+      "title": "Une clé d'accès"
+    },
+    "folder": {
+      "action": "Relier un dossier",
+      "note": "Les écrans deviennent des fichiers que ton agent modifie.",
+      "title": "Un dossier sur ta machine"
+    },
+    "title": "Autres façons de relier"
+  }
+}

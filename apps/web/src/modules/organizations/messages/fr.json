@@ -1,0 +1,156 @@
+{
+  "audit": {
+    "action": {
+      "member": {
+        "invitation_cancelled": "a annulé l'invitation de {email}",
+        "invitation_expired": "a marqué expirée l'invitation de {email}",
+        "invitation_resent": "a renvoyé l'invitation de {email}",
+        "invited": "a invité {email} comme {role, select, owner {propriétaire} admin {administrateur} editor {éditeur} commenter {commentateur} viewer {lecteur} guest {invité} other {{role}}}",
+        "joined": "a rejoint comme {role, select, owner {propriétaire} admin {administrateur} editor {éditeur} commenter {commentateur} viewer {lecteur} guest {invité} other {{role}}}",
+        "removed": "a retiré un membre ({role, select, owner {propriétaire} admin {administrateur} editor {éditeur} commenter {commentateur} viewer {lecteur} guest {invité} other {{role}}})",
+        "role_changed": "a changé un rôle ({from, select, owner {propriétaire} admin {administrateur} editor {éditeur} commenter {commentateur} viewer {lecteur} guest {invité} other {{from}}} → {to, select, owner {propriétaire} admin {administrateur} editor {éditeur} commenter {commentateur} viewer {lecteur} guest {invité} other {{to}}})"
+      },
+      "organization": {
+        "created": "a créé l'organisation {name}",
+        "updated": "a modifié {fields} de l'organisation"
+      }
+    },
+    "field": {
+      "organization": {
+        "logo": "le logo",
+        "name": "le nom"
+      }
+    }
+  },
+  "choice": {
+    "description": "Rien de tes autres organisations n'est ouvert.",
+    "label": "Organisation"
+  },
+  "create": {
+    "created": "{name} créée",
+    "help": "Une organisation de plus, dont tu seras propriétaire.",
+    "name": "Nom",
+    "open": "Nouvelle organisation",
+    "submit": "Créer",
+    "title": "Créer une organisation"
+  },
+  "delete": {
+    "cardDescription": "Définitivement, pour tous ses membres.",
+    "cardTitle": "Supprimer l'organisation",
+    "confirmLabel": "Saisis {name} pour confirmer",
+    "deleted": "{name} supprimée",
+    "mismatch": "Saisis le nom exactement comme il est écrit",
+    "open": "Supprimer l'organisation",
+    "submit": "Supprimer l'organisation",
+    "title": "Supprimer {name} ?",
+    "warning": "Ses membres, ses invitations et ses données disparaissent pour tous, définitivement."
+  },
+  "general": {
+    "description": "Le nom de l'organisation et ce qui s'applique à tous ses membres.",
+    "identity": "Identité",
+    "title": "Général"
+  },
+  "invitationPage": {
+    "accept": "Accepter",
+    "accepted": "Tu as rejoint {organization}",
+    "backToDashboard": "Retour au tableau de bord",
+    "decline": "Refuser",
+    "description": "{inviter} t'invite en tant que {role}.",
+    "expiredDescription": "Ton invitation à rejoindre {organization} a expiré le {date}. Demande à la personne qui t'a invité de te la renvoyer : tu la retrouveras par e-mail et sur ton tableau de bord.",
+    "expiredTitle": "Invitation expirée",
+    "hint": "Cette invitation est destinée à {email}.",
+    "invalidDescription": "Ce lien a expiré, a été annulé, ou ne t'est pas destiné.",
+    "invalidTitle": "Invitation invalide",
+    "pageTitle": "Invitation",
+    "title": "Rejoindre {organization}"
+  },
+  "invitations": {
+    "cancel": "Annuler",
+    "cancelled": "Invitation annulée",
+    "columns": {
+      "email": "E-mail",
+      "expires": "Expire",
+      "role": "Rôle"
+    },
+    "lapsed": "Expirée le {date}",
+    "resend": "Renvoyer",
+    "resent": "Invitation renvoyée à {email}",
+    "title": "Invitations"
+  },
+  "invite": {
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "collegue@exemple.com",
+    "roleLabel": "Rôle",
+    "sent": "Invitation envoyée à {email}",
+    "submit": "Inviter",
+    "title": "Inviter un membre"
+  },
+  "loadError": "Impossible de charger l'organisation.",
+  "logo": {
+    "choose": "Choisir une image",
+    "hint": "PNG, JPEG ou WebP, réduit à 256 pixels de côté.",
+    "label": "Logo",
+    "remove": "Retirer",
+    "removed": "Logo retiré",
+    "replace": "Changer",
+    "saved": "Logo enregistré",
+    "unreadable": "Cette image n'a pas pu être lue. Essaie un PNG, un JPEG ou un WebP."
+  },
+  "members": {
+    "changeRole": "Changer le rôle",
+    "columns": {
+      "member": "Membre",
+      "role": "Rôle"
+    },
+    "description": "Les propriétaires et administrateurs peuvent inviter et gérer les membres.",
+    "leave": "Quitter",
+    "leaveConfirm": "Quitter cette organisation ?",
+    "leaveDescription": "Tu perdras l'accès à ses données. Un propriétaire devra te réinviter.",
+    "remove": "Retirer",
+    "removeConfirm": "Retirer ce membre ?",
+    "removeDescription": "{name} perdra immédiatement l'accès à l'organisation.",
+    "roleChanged": "Rôle modifié",
+    "roleUnmanaged": "{role}, non géré ici",
+    "save": "Enregistrer",
+    "title": "Membres",
+    "you": "toi"
+  },
+  "nav": "Organisation",
+  "received": {
+    "accept": "Accepter",
+    "acceptLabel": "Accepter l'invitation à {organization}",
+    "as": "En tant que {role}",
+    "decline": "Refuser",
+    "declined": "Invitation à {organization} refusée",
+    "declineLabel": "Refuser l'invitation à {organization}",
+    "joined": "Tu as rejoint {organization}",
+    "title": "{count, plural, one {Invitation} other {Invitations}}"
+  },
+  "resume": {
+    "error": "Ton organisation n'a pas pu s'ouvrir.",
+    "loading": "Ouverture de ton organisation"
+  },
+  "roles": {
+    "admin": "Administre l'organisation",
+    "commenter": "Peut commenter",
+    "editor": "Peut modifier",
+    "guest": "Invité",
+    "owner": "Propriétaire",
+    "viewer": "Peut regarder"
+  },
+  "settings": {
+    "description": "Identifiant : {slug}",
+    "name": "Nom",
+    "save": "Enregistrer",
+    "saved": "Organisation mise à jour",
+    "title": "Paramètres"
+  },
+  "switcher": {
+    "create": "Créer une organisation",
+    "heading": "Organisations",
+    "label": "Organisation active",
+    "loadError": "Tes organisations n'ont pas pu être chargées.",
+    "none": "Aucune organisation"
+  },
+  "title": "Organisation"
+}

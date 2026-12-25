@@ -1,0 +1,32 @@
+{
+  "context": "{organization} · {members, plural, one {# member} other {# members}}",
+  "contextError": "The organization could not be loaded.",
+  "empty": {
+    "description": "A folder holds the boards of one client or one product.",
+    "invite": "Invite a member",
+    "title": "No folder yet"
+  },
+  "title": "Home",
+  "welcome": {
+    "back": "Back",
+    "connect": {
+      "description": "Give this address to the agent you already use. It signs in by itself and asks what it may open: no key to keep.",
+      "title": "Link your agent"
+    },
+    "continue": "Continue",
+    "done": "Welcome!",
+    "later": {
+      "action": "Later",
+      "confirm": "Skip the welcome? You can play it again from Settings, Preferences.",
+      "leave": "Skip",
+      "stay": "Stay"
+    },
+    "start": "Start",
+    "step": "Step {step} of {count}",
+    "watch": {
+      "description": "One minute to see how an agent draws your screens and how you arrange them.",
+      "title": "Welcome to Boardy",
+      "video": "Boardy in one minute"
+    }
+  }
+}

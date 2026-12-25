@@ -1,0 +1,45 @@
+{
+  "name": "@app/utils",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "clean": "bun -e \"for (const p of ['dist','.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\"",
+    "test": "NODE_ENV=test bun test tests --randomize --timeout=15000 --reporter=junit --reporter-outfile=.test-report.xml",
+    "test:coverage": "bun run test --coverage --coverage-reporter=text --coverage-reporter=lcov"
+  },
+  "exports": {
+    "./app-version": "./src/app-version.ts",
+    "./access-log": "./src/access-log.ts",
+    "./calendar": "./src/calendar.ts",
+    "./consent": "./src/consent.ts",
+    "./describe-error": "./src/describe-error.ts",
+    "./env-group": "./src/env-group.ts",
+    "./error-tally": "./src/error-tally.ts",
+    "./folded": "./src/folded.ts",
+    "./log-messages": "./src/log-messages.ts",
+    "./log-record": "./src/log-record.ts",
+    "./mail-domains": "./src/mail-domains.ts",
+    "./metrics": "./src/metrics.ts",
+    "./minute-window": "./src/minute-window.ts",
+    "./outbound": "./src/outbound.ts",
+    "./permissions": "./src/permissions.ts",
+    "./redact": "./src/redact.ts",
+    "./request-id": "./src/request-id.ts",
+    "./request-tally": "./src/request-tally.ts",
+    "./roles": "./src/roles.ts",
+    "./secrets": "./src/secrets.ts",
+    "./slug": "./src/slug.ts",
+    "./time": "./src/time.ts"
+  },
+  "dependencies": {
+    "@app/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@app/testing": "workspace:*",
+    "bun-types": "^1.4.5",
+    "fast-check": "4.11.0",
+    "typescript": "^6.0.3"
+  }
+}

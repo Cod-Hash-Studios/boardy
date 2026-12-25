@@ -1,0 +1,1 @@
+ALTER TABLE "proposal" ADD COLUMN "mixed_from" jsonb;

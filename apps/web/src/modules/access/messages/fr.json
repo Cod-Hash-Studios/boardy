@@ -1,0 +1,62 @@
+{
+  "audit": {
+    "action": {
+      "share": {
+        "changed": "a changé un partage ({access, select, view {peut regarder} comment {peut commenter} other {peut modifier}})",
+        "created": "a partagé {access, select, view {en lecture} comment {avec les commentaires} other {en modification}}",
+        "withdrawn": "a retiré un partage"
+      }
+    }
+  },
+  "errors": {
+    "LINK_NOT_FOUND": "Ce lien ne vaut plus : demande une nouvelle invitation.",
+    "ONBOARDING_DONE": "Ton compte est déjà prêt.",
+    "ORGANIZATION_NAME_REQUIRED": "Donne un nom à ton organisation.",
+    "SHARE_NOT_FOUND": "Ce partage n'existe plus.",
+    "SHARE_WIDER_THAN_YOURS": "Tu ne peux pas donner plus que ce que tu as.",
+    "TARGET_NOT_FOUND": "Ce dossier ou ce tableau n'existe plus, ou ne t'est pas ouvert."
+  },
+  "share": {
+    "access": {
+      "comment": "Peut commenter",
+      "edit": "Peut modifier",
+      "view": "Peut regarder"
+    },
+    "accessLabel": "Droits",
+    "addsNothing": "{name} est déjà membre : son rôle lui donne autant ou plus.",
+    "byRole": "Selon le rôle",
+    "change": "Changer l'accès de {name}",
+    "copied": "Lien copié.",
+    "copyLink": "Copier le lien",
+    "copyRefused": "Le lien n'a pas pu être copié : copie l'adresse de la page.",
+    "emailLabel": "Inviter quelqu'un",
+    "emailPlaceholder": "e-mail de la personne",
+    "guestHint": "Un invité n'a besoin que de son e-mail. Il ne voit que ce que tu partages ici.",
+    "guestNote": "Invité",
+    "invite": "Inviter",
+    "invited": "{email} est invité.",
+    "leave": "Quitter ce dossier",
+    "leaveDescription": "Le dossier quitte ton accueil. Pour y revenir, il faudra une nouvelle invitation.",
+    "leaveTitle": "Quitter {name} ?",
+    "left": "Tu as quitté {name}.",
+    "link": {
+      "board": "Lien du tableau",
+      "project": "Lien du dossier"
+    },
+    "linkCopied": "Lien copié",
+    "linkHint": "Seules les personnes invitées peuvent l'ouvrir.",
+    "loadError": "La liste des accès n'a pas pu se charger.",
+    "members": "Les membres de {organization}",
+    "membersNote": "{count, plural, one {# personne} other {# personnes}}, chacune selon son rôle",
+    "pending": "Invitation envoyée",
+    "scope": {
+      "board": "Un seul tableau",
+      "label": "Ce que tu partages",
+      "project": "Tout le dossier"
+    },
+    "title": "Partager {name}",
+    "who": "Qui a accès",
+    "withdraw": "Retirer l'accès",
+    "withdrawn": "{name} n'a plus accès."
+  }
+}

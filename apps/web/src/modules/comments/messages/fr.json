@@ -1,0 +1,69 @@
+{
+  "audit": {
+    "action": {
+      "thread": {
+        "created": "a commenté l'écran {screen}",
+        "handed": "a confié à l'agent {agent} un commentaire sur {screen}",
+        "handled": "a traité un commentaire sur {screen}",
+        "reopened": "a rouvert un commentaire sur {screen}",
+        "replied": "a répondu à un commentaire sur {screen}",
+        "resolved": "a résolu un commentaire sur {screen}",
+        "taken_back": "a repris à l'agent un commentaire sur {screen}"
+      }
+    }
+  },
+  "board": {
+    "adding": "Clique sur un écran pour y épingler un commentaire.",
+    "agent": {
+      "done": "L'agent a traité ce fil. À toi de vérifier, puis de résoudre.",
+      "hand": "Confier à mon agent",
+      "handed": "Confié à {agent}",
+      "link": "Relier un agent",
+      "none": "Tu n'as pas encore d'agent relié sur ce tableau.",
+      "pick": "Choisir l'agent",
+      "takeBack": "Reprendre",
+      "via": "via {agent}"
+    },
+    "close": "Fermer",
+    "empty": {
+      "open": {
+        "description": "Choisis « Commenter », puis clique sur un écran pour y épingler une remarque.",
+        "title": "Aucun commentaire ouvert"
+      },
+      "resolved": {
+        "description": "Les fils résolus restent lisibles ici.",
+        "title": "Aucun commentaire résolu"
+      }
+    },
+    "field": "Ton commentaire",
+    "gone": "Compte supprimé",
+    "list": "Commentaires",
+    "loadError": "Les commentaires n'ont pas pu être chargés.",
+    "newOn": "Nouveau commentaire sur {screen}",
+    "pin": "Commentaire de {author} sur {screen}",
+    "placeholder": "Écris une remarque…",
+    "reopen": "Rouvrir",
+    "replies": "{count, plural, =0 {Pas de réponse} one {# réponse} other {# réponses}}",
+    "reply": "Répondre",
+    "replyField": "Ta réponse",
+    "replyPlaceholder": "Répondre…",
+    "resolve": "Résoudre",
+    "resolved": "Résolu",
+    "send": "Commenter",
+    "tabs": {
+      "label": "Fils ouverts ou résolus",
+      "open": "Ouverts",
+      "resolved": "Résolus"
+    },
+    "threadOn": "Fil de commentaires sur {screen}"
+  },
+  "element": {
+    "lost": "{name} : cet élément n'est plus dans l'écran.",
+    "named": "{kind} · {words}"
+  },
+  "errors": {
+    "AGENT_LINK_NOT_YOURS": "Un fil se confie à l'un de tes propres agents.",
+    "THREAD_NOT_FOUND": "Ce fil n'existe plus, ou tu n'y as plus accès.",
+    "THREAD_NOT_HANDED_TO_YOU": "Seul l'agent à qui le fil est confié peut le dire traité."
+  }
+}

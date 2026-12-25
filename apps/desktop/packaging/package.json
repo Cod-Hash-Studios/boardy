@@ -1,0 +1,15 @@
+{
+  "name": "@app/desktop-packaging",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "audit": "bun audit --audit-level=high"
+  },
+  "devDependencies": {
+    "electron-builder": "26.18.1"
+  },
+  "overrides": {
+    "plist": "^5.0.1",
+    "tar": "^8.1.12"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "actives": {
+    "daily": "Active on the last day",
+    "lapsed": "Active the period before, not this one",
+    "monthly": "Active in the last {days} days",
+    "weekly": "Active in the last {days} days"
+  },
+  "channels": {
+    "none": "Direct or unknown"
+  },
+  "chart": {
+    "current": "This period",
+    "previous": "Previous period",
+    "title": "People's journey"
+  },
+  "cohorts": {
+    "cohort": "Signed up from {day}",
+    "label": "Cohort",
+    "size": "Signed up",
+    "week": "Week {week}"
+  },
+  "columns": {
+    "channel": "Channel",
+    "current": "This period",
+    "entry": "Landing page",
+    "figure": "Figure",
+    "mobile": "Mobile",
+    "platformUnknown": "Platform unknown",
+    "previous": "Previous period",
+    "signUpPage": "Sign-in page",
+    "signUpStarted": "Sign-up started",
+    "source": "Source",
+    "visitors": "Visitors",
+    "web": "Web"
+  },
+  "empty": {
+    "description": "Visits, sign-ups and organizations of this period will appear here as people come. Try a longer period.",
+    "title": "Nothing counted in this period"
+  },
+  "fewerThanFive": "fewer than 5",
+  "kpi": {
+    "organizations": "Organizations created",
+    "previous": "<value></value> the period before"
+  },
+  "loadError": "Could not load the statistics. Try again.",
+  "nav": "Statistics",
+  "noRows": "Nothing counted in this period.",
+  "notes": {
+    "estimate": "Visitors are estimates: each day's distinct visitors added up, a few at most per address a day, counted only with the consent the audience asks for.",
+    "platformUnknown": "Platform unknown: a person whose days of use are past the months kept.",
+    "signUpStarted": "Sign-up started counts the first code asked or Google button pressed on the sign-in page, people signing in again included.",
+    "unknown": "Unknown: the period starts before the {months} months the counts are kept."
+  },
+  "organizations": {
+    "activated": "Activated",
+    "active": "Active",
+    "created": "Created"
+  },
+  "periods": {
+    "days": "Last {count} days",
+    "label": "Period"
+  },
+  "persons": {
+    "activated": "Activated",
+    "onboarded": "Onboarded",
+    "paying": "Paying",
+    "signedUp": "Signed up",
+    "trial": "Trial started"
+  },
+  "platforms": {
+    "mobile": "Mobile",
+    "web": "Web"
+  },
+  "revenue": {
+    "monthlyRevenue": "Monthly revenue",
+    "paying": "Paying",
+    "trialsStarted": "Trials started"
+  },
+  "sections": {
+    "actives": "Active people",
+    "channels": "Channels",
+    "cohorts": "Weekly retention",
+    "entries": "Landing pages",
+    "organizations": "Organizations",
+    "persons": "People",
+    "platforms": "Visitors by platform",
+    "revenue": "Revenue",
+    "visitors": "Visitors"
+  },
+  "tabs": {
+    "acquisition": "Acquisition",
+    "activity": "Activity",
+    "label": "Statistics views",
+    "persons": "People",
+    "revenue": "Revenue"
+  },
+  "title": "Statistics",
+  "tooLong": "This period is too long or ends after today. Choose a shorter one, ending today at the latest.",
+  "unknown": "unknown",
+  "visitors": {
+    "signUpPage": "Saw the sign-in page",
+    "signUpStarted": "Started signing up",
+    "visitors": "Visits"
+  },
+  "window": "{from} to {to}, compared with {previousFrom} to {previousTo}. Days of the {zone} time zone."
+}

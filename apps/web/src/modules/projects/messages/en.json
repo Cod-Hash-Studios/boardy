@@ -1,0 +1,63 @@
+{
+  "audit": {
+    "action": {
+      "project": {
+        "archived": "deleted the folder {name}",
+        "created": "created the folder {name}",
+        "logo_changed": "changed a folder's logo",
+        "renamed": "renamed the folder {from} to {to}",
+        "rules_written": "wrote the design rules of the folder {name}"
+      }
+    }
+  },
+  "changeLogo": "Change {name}'s logo",
+  "colorLabel": "Colour",
+  "create": "Create the folder",
+  "created": "{name} is created.",
+  "delete": "Delete the folder",
+  "deleteDescription": "It goes to the archives with its boards and stays there 30 days. You can bring it back.",
+  "deleted": "{name} is in the archives.",
+  "deleteTitle": "Delete {name}?",
+  "editTitle": "The folder",
+  "empty": {
+    "action": "Create a folder",
+    "title": "No folder yet"
+  },
+  "errors": {
+    "LOGO_IMAGE_REFUSED": "This image cannot be a logo.",
+    "PROJECT_LIMIT_REACHED": "The organization holds as many folders as it may: delete one to create another.",
+    "PROJECT_NOT_FOUND": "This folder is gone, or you no longer have access to it.",
+    "SITE_ICON_NOT_FOUND": "No logo found on this site. Check its address, or import an image."
+  },
+  "figures": "{boards, plural, =0 {No board} one {# board} other {# boards}}, {people, plural, one {# person} other {# people}}, {agents, plural, =0 {no agent linked} one {# agent linked} other {# agents linked}}.",
+  "first": {
+    "create": "Create",
+    "nameLabel": "Folder name",
+    "title": "Create your first folder",
+    "waiting": "When a member creates one, it shows here."
+  },
+  "list": "Folders",
+  "loadError": "The folders could not load.",
+  "logo": {
+    "help": "With no image, the logo is the folder's initial.",
+    "import": "Import an image",
+    "label": "Logo",
+    "refused": "This image cannot be a logo: choose a PNG, a JPG, a WebP or an SVG.",
+    "remove": "Remove the image",
+    "site": "Or a site's logo",
+    "sitePlaceholder": "pomelo.app"
+  },
+  "menu": "Folder actions",
+  "nameLabel": "Folder name",
+  "namePlaceholder": "Mobile app, website, redesign",
+  "newProject": "New folder",
+  "notFound": {
+    "description": "It was deleted, or you no longer have access to it.",
+    "title": "This folder is not here any more"
+  },
+  "rename": "Rename the folder",
+  "save": "Save",
+  "saved": "The folder is up to date.",
+  "settings": "Folder settings",
+  "share": "Share"
+}

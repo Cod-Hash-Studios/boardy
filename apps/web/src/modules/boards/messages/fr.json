@@ -1,0 +1,860 @@
+{
+  "audit": {
+    "action": {
+      "board": {
+        "archived": "a supprimé le tableau {name}",
+        "background_changed": "a changé le fond du tableau {name}",
+        "copied": "a créé le tableau {name}, copie de {from} ({screens, plural, =0 {aucun écran} one {# écran} other {# écrans}})",
+        "copied_out": "a copié le tableau {name} vers une autre organisation",
+        "created": "a créé le tableau {name}",
+        "made_private": "a rendu privé le tableau {name}",
+        "made_public": "a rendu public le tableau {name}",
+        "prototype_changed": "a modifié la maquette publiée {prototype} du tableau {name}",
+        "prototype_cut": "a coupé le lien de la maquette {prototype} du tableau {name}",
+        "prototype_published": "a publié la maquette {prototype} du tableau {name}",
+        "renamed": "a renommé le tableau {from} en {to}"
+      },
+      "node": {
+        "archived": "a supprimé {kind, select, zone {la section} section {la section} other {l'objet}} {name}"
+      },
+      "page": {
+        "archived": "a supprimé la page {name}",
+        "changed": "a modifié une page ({applied, plural, one {# changement} other {# changements}})",
+        "created": "a créé la page {name}",
+        "moved": "a déplacé une page",
+        "renamed": "a renommé la page {from} en {to}"
+      }
+    }
+  },
+  "board": {
+    "agentMark": "écrit par l'agent",
+    "arrived": {
+      "show": "Voir les nouveaux écrans",
+      "text": "{count, plural, one {Un nouvel écran est arrivé hors de la vue.} other {# nouveaux écrans sont arrivés hors de la vue.}}"
+    },
+    "canvasLabel": "Page {name} du tableau",
+    "code": "Voir le code",
+    "comments": {
+      "add": "Commenter",
+      "count": "{count, plural, =0 {Commentaires} one {Commentaires, # ouvert} other {Commentaires, # ouverts}}",
+      "list": "Commentaires",
+      "stop": "Arrêter de commenter"
+    },
+    "drawnWarning": {
+      "fix": "Demande à l'agent de corriger.",
+      "past_height": "Cet écran est coupé : la page dépasse {max} px. Demande à l'agent de la partager en plusieurs écrans.",
+      "scrolls_inside": "Cet écran est coupé : un bloc défile à l'intérieur de la page. Demande à l'agent de laisser la page défiler.",
+      "small_target": "Des boutons sont trop petits pour le doigt, et collés l'un à l'autre.",
+      "text_unfit": "Un texte est coupé, ou sort de son bloc.",
+      "texts_overlap": "Des textes se chevauchent.",
+      "too_wide": "Cet écran est plus large que son cadre.",
+      "viewport_bound": "Un élément fixe est dessiné sur le premier écran : un bloc a la hauteur de l'écran (vh). Demande à l'agent de lui donner la hauteur de son contenu."
+    },
+    "element": {
+      "add": {
+        "after": "Ajouter après",
+        "inside": "Ajouter dans ce bloc",
+        "what": {
+          "block": "Bloc",
+          "button": "Bouton",
+          "image": "Image",
+          "part": "Composant",
+          "text": "Texte",
+          "title": "Titre"
+        },
+        "words": {
+          "button": "Nouveau bouton",
+          "text": "Nouveau texte",
+          "title": "Nouveau titre"
+        }
+      },
+      "aligns": {
+        "center": "Au centre",
+        "end": "À la fin",
+        "start": "Au début"
+      },
+      "changedSince": "{what, select, component {Le composant a changé} tokens {Les jetons ont changé} other {L'écran a changé}} depuis : rien n'a été annulé.",
+      "close": "Fermer les réglages",
+      "describe": "Décrire l'image",
+      "describeShort": "Décrire",
+      "describeWhy": "Pour les lecteurs d'écran et le référencement.",
+      "duplicate": "Dupliquer",
+      "editToken": "Modifier {name} partout",
+      "fits": {
+        "contain": "Entière",
+        "cover": "Remplir"
+      },
+      "gone": {
+        "description": "L'écran a changé depuis. Choisis un élément dans les calques.",
+        "title": "Élément introuvable"
+      },
+      "groups": {
+        "look": "Aspect",
+        "size": "Disposition"
+      },
+      "layout": "Contenu",
+      "layouts": {
+        "column": "En colonne",
+        "grid": "Grille",
+        "row": "En ligne"
+      },
+      "loadError": "Les réglages n'ont pas pu se charger.",
+      "locked": "Verrouillé. Libère-le dans les calques pour le modifier.",
+      "loose": "Hors du système",
+      "mixed": "Mixte",
+      "mixedWords": "Ce texte a plusieurs mises en forme : modifie-le directement sur l'écran.",
+      "noColour": "Écris une couleur comme #1a2b3c, ou le nom d'un jeton.",
+      "noDescription": "Description manquante.",
+      "noImage": "Image introuvable",
+      "noValue": "Écris un nombre, un calcul comme 16*2, ou le nom d'un jeton.",
+      "padding": "Marges intérieures",
+      "panel": "Réglages de l'élément",
+      "part": "Ce composant se modifie une fois pour tous les écrans qui l'utilisent. Demande-le à ton agent.",
+      "place": "Position",
+      "point": "{y}, {x}",
+      "points": {
+        "x": {
+          "center": "au milieu",
+          "end": "à droite",
+          "start": "à gauche"
+        },
+        "y": {
+          "center": "Au centre",
+          "end": "En bas",
+          "start": "En haut"
+        }
+      },
+      "properties": {
+        "background-color": "Fond",
+        "border-radius": "Arrondi",
+        "color": "Couleur",
+        "flex-wrap": "Passer à la ligne",
+        "font-family": "Police",
+        "font-size": "Taille",
+        "font-weight": "Graisse",
+        "gap": "Écart",
+        "height": "Hauteur",
+        "letter-spacing": "Lettres",
+        "line-height": "Interligne",
+        "object-fit": "Cadrage",
+        "object-position": "Centrage",
+        "padding-bottom": "Marge bas",
+        "padding-left": "Marge gauche",
+        "padding-right": "Marge droite",
+        "padding-top": "Marge haut",
+        "text-align": "Alignement",
+        "width": "Largeur"
+      },
+      "remove": "Supprimer",
+      "replace": "Remplacer l'image",
+      "said": {
+        "added": "Élément ajouté",
+        "duplicated": "Élément dupliqué",
+        "removed": "{count, plural, one {Élément supprimé} other {# éléments supprimés}}"
+      },
+      "several": "{count, plural, one {# élément} other {# éléments}}",
+      "tokens": "Choisir un jeton pour : {name}",
+      "unset": "Auto",
+      "useToken": "Mettre {name}",
+      "weights": {
+        "400": "Normal",
+        "500": "Moyen",
+        "600": "Demi-gras",
+        "700": "Gras"
+      },
+      "words": "Texte de l'élément"
+    },
+    "emptyPage": {
+      "description": "Ici, chaque écran est une vraie page HTML que ton agent écrit (Claude Code, Cursor, Codex). Relie-le pour qu'il les dessine, ou commence par une section avec l'outil Section.",
+      "link": "Relier un agent",
+      "title": "Cette page est vide"
+    },
+    "filesRefused": "{count, plural, one {Un fichier n'est pas parti.} other {# fichiers ne sont pas partis.}} {reason}",
+    "follow": {
+      "end": "Arrêter",
+      "following": "Tu suis {name}",
+      "led": "{name} te suit : c'est toi qui mènes.",
+      "left": "{name} a quitté le tableau.",
+      "start": "Suivre {name}",
+      "stop": "Ne plus suivre {name}"
+    },
+    "gone": {
+      "boards": "Voir mes tableaux",
+      "description": "Il a été archivé, ou tu n'y as plus accès. Quelqu'un du dossier peut le remettre depuis les archives.",
+      "title": "Ce tableau n'est plus là"
+    },
+    "imageGone": "Cette image peut ne plus revenir.",
+    "imageSending": "{count, plural, one {Envoi de l'image…} other {Envoi des images… {done} sur {count}}}",
+    "imagesRemoved": "{count, plural, one {Image supprimée} other {# images supprimées}}",
+    "layers": {
+      "backToPage": "Revenir aux calques de la page {name}",
+      "close": "Fermer les calques",
+      "components": "Composants",
+      "empty": {
+        "description": "Sa page est vide, ou son contenu est dessiné par un script.",
+        "title": "Rien dans cet écran"
+      },
+      "fold": "Replier",
+      "hide": "Masquer",
+      "isLocked": "Cet élément est verrouillé : déverrouille-le, puis recommence.",
+      "kinds": {
+        "arrow": "Flèche",
+        "diamond": "Losange",
+        "drawing": "Dessin",
+        "ellipse": "Ellipse",
+        "image": "Image",
+        "line": "Ligne",
+        "rectangle": "Rectangle",
+        "screen": "Écran",
+        "section": "Section",
+        "text": "Texte",
+        "video": "Vidéo"
+      },
+      "line": "{kind} · {name}",
+      "loadError": "Les calques n'ont pas pu se charger.",
+      "lock": "Verrouiller",
+      "matches": "{count, plural, one {# résultat} other {# résultats}}",
+      "name": "Nom du calque",
+      "noMatch": {
+        "description": "Essaie un mot de l'écran, ou « titre », « image », « lien ».",
+        "onPage": "Essaie un mot écrit sur le tableau, ou « écran », « section », « flèche ».",
+        "title": "Aucun résultat"
+      },
+      "nothing": {
+        "description": "Les écrans que pose ton agent, tes sections et tes dessins seront listés ici.",
+        "title": "Rien sur cette page"
+      },
+      "open": "Calques",
+      "panel": "Contenu du tableau",
+      "said": {
+        "hidden": "« {name} » est masqué",
+        "locked": "« {name} » est verrouillé",
+        "moved": "« {name} » est déplacé",
+        "named": "Calque renommé « {name} »",
+        "shown": "« {name} » est affiché",
+        "unlocked": "« {name} » est déverrouillé",
+        "unnamed": "Calque renommé d'après son contenu"
+      },
+      "search": "Chercher sur l'écran",
+      "searchPage": "Chercher sur la page",
+      "show": "Afficher",
+      "title": "Calques",
+      "tokens": {
+        "title": "Jetons"
+      },
+      "tree": "Calques de l'écran",
+      "treePage": "Calques de la page",
+      "undo": "Annuler",
+      "unfold": "Déplier",
+      "unlock": "Déverrouiller"
+    },
+    "leave": {
+      "confirm": "Quitter sans enregistrer",
+      "description": "Ta dernière modification n'est pas enregistrée : en quittant la page, elle est perdue.",
+      "title": "Quitter sans enregistrer ?"
+    },
+    "loadError": "Le tableau n'a pas pu se charger.",
+    "menu": "Menu du tableau",
+    "newPage": "Nouvelle page",
+    "newPageName": "Page {count}",
+    "newSection": "Nouvelle section",
+    "newZone": "Nouvelle section",
+    "noGpu": {
+      "description": "Il dessine sans la carte graphique. Quitte-le et rouvre-le, ou active l'accélération matérielle dans ses réglages.",
+      "title": "Les tableaux seront lents dans ce navigateur"
+    },
+    "objectMenu": {
+      "back": "Mettre à l'arrière-plan",
+      "backward": "Reculer",
+      "copySvg": "Copier en SVG",
+      "copySvgDone": "SVG copié",
+      "copySvgRefused": "La copie en SVG n'a pas abouti. Réessaie, le tableau au premier plan.",
+      "forward": "Avancer",
+      "front": "Mettre au premier plan",
+      "group": "Grouper",
+      "lock": "Verrouiller",
+      "remove": "Supprimer",
+      "ungroup": "Dégrouper",
+      "unlockAll": "Tout déverrouiller"
+    },
+    "pages": "Pages du tableau",
+    "pageTab": {
+      "archive": "Supprimer la page",
+      "archiveDescription": "Elle part dans les archives avec ce qu'elle contient, pendant 30 jours.",
+      "archiveTitle": "Supprimer la page « {name} » ?",
+      "menu": "Options de la page {name}",
+      "name": "Nom de la page",
+      "rename": "Renommer"
+    },
+    "phone": {
+      "emptyPage": "Les écrans posés sur cette page apparaîtront ici.",
+      "emptySection": "Pas encore d'écran ici.",
+      "where": "{project} · {page}"
+    },
+    "play": "Lancer la maquette",
+    "presence": {
+      "label": "Sur le tableau",
+      "more": "+{count}",
+      "visitorName": "Visiteur",
+      "visitors": "{count, plural, one {# visiteur par le lien public} other {# visiteurs par le lien public}}"
+    },
+    "proposals": {
+      "count": "{count, plural, =0 {Propositions} one {Propositions, # ouverte} other {Propositions, # ouvertes}}"
+    },
+    "publicLink": {
+      "announced": "Lien public copié.",
+      "copied": "Lien copié",
+      "copy": "Copier le lien public",
+      "off": "Toute personne ayant le lien pourra voir ce tableau, sans compte et sans rien modifier.",
+      "on": "Toute personne ayant ce lien voit ce tableau, en lecture seule.",
+      "refused": "Le lien n'a pas pu être copié.",
+      "switch": "Rendre ce tableau public",
+      "title": "Lien public"
+    },
+    "readOnly": "Lecture seule",
+    "redo": "Rétablir",
+    "refusal": {
+      "PARENT_CYCLE": "Une section ne peut pas aller dans ce qu'elle contient.",
+      "SECTION_TOO_DEEP": "Une section descend sur quatre niveaux au plus."
+    },
+    "renameScreen": {
+      "name": "Nom de l'écran",
+      "submit": "Renommer",
+      "title": "Renommer l'écran"
+    },
+    "retry": "Réessayer",
+    "save": {
+      "failed": "Pas enregistré, ta modification reste à l'écran",
+      "offline": "Hors ligne",
+      "refused": "Modification refusée : la page est relue",
+      "saved": "Enregistré à {time}",
+      "saving": "Enregistrement…",
+      "upToDate": "Tout est enregistré"
+    },
+    "screenActions": {
+      "comment": "Commenter",
+      "fit": "Voir en entier",
+      "label": "Actions de l'écran",
+      "play": "Lancer",
+      "rename": "Renommer"
+    },
+    "setAside": {
+      "one": "{count, plural, one {Ta modification {subject} est mise de côté} other {Tes # modifications {subject} sont mises de côté}} : quelqu'un d'autre y a touché entre-temps.",
+      "removed": "Ta suppression {subject} est mise de côté : {kind, select, zone {la section} other {la section}} a changé depuis ta dernière lecture. Supprime-la de nouveau si tu le veux.",
+      "several": "{count, plural, one {# modification mise de côté} other {# modifications mises de côté}} sur {things} : quelqu'un d'autre y a touché entre-temps.",
+      "show": "Voir",
+      "subject": {
+        "arrow": "de la flèche",
+        "image": "de l'image",
+        "named": "de « {name} »",
+        "note": "de la note",
+        "screen": "de l'écran",
+        "section": "de la section",
+        "shape": "de la forme",
+        "zone": "de la section"
+      },
+      "things": {
+        "arrow": "{count, plural, one {# flèche} other {# flèches}}",
+        "image": "{count, plural, one {# image} other {# images}}",
+        "mixed": "{count, plural, one {# élément} other {# éléments}}",
+        "note": "{count, plural, one {# note} other {# notes}}",
+        "screen": "{count, plural, one {# écran} other {# écrans}}",
+        "section": "{count, plural, one {# section} other {# sections}}",
+        "shape": "{count, plural, one {# forme} other {# formes}}",
+        "zone": "{count, plural, one {# section} other {# sections}}"
+      }
+    },
+    "share": "Partager",
+    "style": {
+      "align": "Alignement",
+      "aligns": {
+        "center": "Au centre",
+        "end": "À droite",
+        "start": "À gauche"
+      },
+      "arrange": {
+        "bottom": "Aligner en bas",
+        "center": "Centrer horizontalement",
+        "label": "Aligner",
+        "left": "Aligner à gauche",
+        "middle": "Centrer verticalement",
+        "right": "Aligner à droite",
+        "spread-x": "Répartir horizontalement",
+        "spread-y": "Répartir verticalement",
+        "top": "Aligner en haut"
+      },
+      "box": {
+        "h": "H",
+        "height": "Hauteur",
+        "label": "Taille",
+        "mixed": "Mixte",
+        "w": "L",
+        "width": "Largeur"
+      },
+      "colour": "Couleur",
+      "cornerKinds": {
+        "round": "Arrondis",
+        "sharp": "Droits"
+      },
+      "corners": "Angles",
+      "dash": "Tracé",
+      "dashes": {
+        "dashed": "Tirets",
+        "dotted": "Pointillés",
+        "solid": "Plein"
+      },
+      "defaultColour": "Couleur par défaut",
+      "fill": "Remplissage",
+      "font": "Police",
+      "fonts": {
+        "code": "Code",
+        "hand": "Manuscrite",
+        "plain": "Normale"
+      },
+      "head": "Pointes",
+      "heads": {
+        "arrow": "Une",
+        "both": "Deux",
+        "none": "Aucune"
+      },
+      "label": "Style",
+      "noFill": "Aucun remplissage",
+      "route": "Forme",
+      "routes": {
+        "curve": "Courbe",
+        "elbow": "Coudée",
+        "straight": "Droite"
+      },
+      "size": "Taille",
+      "sizes": {
+        "16": "S",
+        "20": "M",
+        "28": "L",
+        "36": "XL"
+      },
+      "width": "Trait",
+      "widths": {
+        "1": "Fin",
+        "2": "Épais",
+        "4": "Très épais",
+        "auto": "Auto"
+      }
+    },
+    "title": "{board} · {project}",
+    "tools": {
+      "arrow": "Flèche",
+      "diamond": "Losange",
+      "ellipse": "Ellipse",
+      "eraser": "Gomme",
+      "hand": "Main",
+      "image": "Placer une image ou une vidéo",
+      "label": "Outils",
+      "lasso": "Lasso",
+      "line": "Ligne",
+      "pencil": "Crayon",
+      "rectangle": "Rectangle",
+      "section": "Section",
+      "select": "Déplacer",
+      "sticky": "Post-it",
+      "tag": "Étiquette",
+      "text": "Texte",
+      "zone": "Section"
+    },
+    "undo": "Annuler",
+    "undoRemoval": "Annuler",
+    "undoSkipped": {
+      "changed": "Annulation ignorée : {subject} a changé depuis ton geste.",
+      "gone": "Annulation ignorée : {subject} a été {gender, select, feminine {supprimée} other {supprimé}} depuis.",
+      "many": "{count, plural, one {# annulation ignorée} other {# annulations ignorées}} : ces éléments ont changé depuis ton geste."
+    },
+    "undoSubject": {
+      "arrow": "une flèche",
+      "image": "une image",
+      "named": "« {name} »",
+      "note": "une note",
+      "screen": "un écran",
+      "section": "une section",
+      "shape": "une forme",
+      "zone": "une section"
+    },
+    "useScreen": {
+      "back": "Revenir au tableau",
+      "escape": "Échap",
+      "stop": "Arrêter d'utiliser cet écran"
+    },
+    "versions": {
+      "back": "Revenir à aujourd'hui",
+      "by": "par {name}",
+      "canvas": "{name}, version « {version} », en lecture seule",
+      "changed": "{count, plural, =0 {aucun écran changé} one {# écran changé} other {# écrans changés}}",
+      "close": "Fermer",
+      "days": {
+        "today": "Aujourd'hui",
+        "yesterday": "Hier"
+      },
+      "empty": {
+        "description": "Une version est gardée après chaque passe d'agent, après une demi-heure sans modification à la main, et quand tu en nommes une.",
+        "title": "Aucune version pour l'instant"
+      },
+      "kinds": {
+        "delivered": "Tableau livré",
+        "deliveredOf": "Livraison de {name}",
+        "pass": "Passe de {agent}",
+        "pause": "Modifications à la main",
+        "restore": "État avant une restauration"
+      },
+      "loadError": "L'historique n'a pas pu être chargé.",
+      "name": "Nommer la version actuelle",
+      "nameLabel": "Nom de la version actuelle",
+      "namePlaceholder": "Avant la refonte",
+      "open": "Historique",
+      "pages": "Pages de la version",
+      "restore": "Restaurer cette version",
+      "restored": "Version restaurée. L'état d'avant est gardé dans l'historique.",
+      "screen": {
+        "changed": "modifié depuis",
+        "gone": "supprimé depuis"
+      },
+      "title": "Historique",
+      "underWay": {
+        "note": "Elle deviendra une version dès qu'elle s'arrête, ou dès que tu modifies le tableau.",
+        "title": "Passe de {agent} en cours"
+      },
+      "viewing": "Version : {version}"
+    },
+    "video": {
+      "failed": "L'envoi de la vidéo n'a pas abouti. Place-la de nouveau.",
+      "fullscreen": "Plein écran",
+      "pause": "Mettre la vidéo en pause",
+      "play": "Lire la vidéo",
+      "seek": "Position dans la vidéo",
+      "sending": "Envoi de la vidéo… {percent} %",
+      "soundOff": "Couper le son",
+      "soundOn": "Activer le son",
+      "tooLarge": "Cette vidéo dépasse 200 Mo. Raccourcis-la ou compresse-la, puis place-la de nouveau.",
+      "unreadable": "Ce navigateur ne lit pas cette vidéo. Exporte-la en MP4 (H.264), puis place-la de nouveau.",
+      "volume": "Volume"
+    },
+    "words": {
+      "address": "Adresse du lien",
+      "addressRefused": "Cette adresse ne marche pas. Écris-la en entier, par exemple example.com.",
+      "bar": "Mise en forme du texte",
+      "bold": "Gras",
+      "code": "Code",
+      "italic": "Italique",
+      "label": "Texte sur le tableau",
+      "link": "Lien",
+      "nameSection": "Nom de la section",
+      "nameZone": "Nom de la zone",
+      "openLink": "Ouvrir le lien",
+      "setApart": "Quelqu'un a modifié cet objet pendant que tu écrivais. Tes mots sont gardés dans un texte à part.",
+      "strike": "Barré"
+    },
+    "zoom": "Zoom {value}",
+    "zoomFit": "Tout voir"
+  },
+  "errors": {
+    "BOARD_LIMIT_REACHED": "Le dossier a atteint le nombre de tableaux qu'il peut tenir : supprimes-en un pour en créer un autre.",
+    "BOARD_NOT_FOUND": "Ce tableau n'existe plus, ou tu n'y as plus accès.",
+    "NODE_NOT_ARCHIVED": "Un objet se supprime directement, il ne passe pas par les archives.",
+    "NODE_NOT_FOUND": "Cet élément n'existe plus.",
+    "NODE_PARENT_INVALID": "Cet élément ne peut pas aller là.",
+    "NODE_PARENT_ON_OTHER_PAGE": "Cet élément est sur une autre page.",
+    "PAGE_IS_LAST": "Un tableau garde au moins une page.",
+    "PAGE_LIMIT_REACHED": "Le tableau a atteint le nombre de pages qu'il peut tenir : supprimes-en une pour en créer une autre.",
+    "PAGE_NOT_FOUND": "Cette page n'existe plus.",
+    "PUBLICATION_LIMIT_REACHED": "Le tableau a atteint le nombre de maquettes qu'il peut publier : coupe un lien pour en publier une autre.",
+    "PUBLICATION_NOT_FOUND": "Cette maquette n'est plus publiée.",
+    "SECTION_TOO_DEEP": "Une section descend sur quatre niveaux au plus."
+  },
+  "exports": {
+    "archive": "Exporter le tableau en archive",
+    "dismiss": "Fermer",
+    "download": "Télécharger",
+    "failed": "L'export n'a pas pu être préparé. Relance-le depuis le menu.",
+    "label": "Exporter",
+    "page": "Exporter la page en PDF",
+    "png": "{count, plural, =0 {Exporter les écrans choisis en PNG} one {Exporter l'écran choisi en PNG} other {Exporter les # écrans choisis en PNG}}",
+    "preparing": "{kind, select, archive {L'archive se prépare…} pdf {Le PDF se prépare…} other {Le PNG se prépare…}}",
+    "ready": "{kind, select, archive {L'archive est prête.} pdf {Le PDF est prêt.} other {Le PNG est prêt.}}",
+    "section": "Exporter la section en PDF",
+    "tooLarge": "Trop lourd pour un seul export. Choisis moins d'écrans, ou exporte section par section."
+  },
+  "grid": {
+    "actions": "Actions de {name}",
+    "copy": {
+      "defaultName": "{name} (copie)",
+      "destination": "Dossier",
+      "done": "{name} est copié dans {project}.",
+      "loadError": "Les dossiers n'ont pas pu être chargés.",
+      "name": "Nom de la copie",
+      "nowhere": "Tu ne peux créer de tableau dans aucun dossier pour l'instant.",
+      "open": "Ouvrir",
+      "submit": "Dupliquer",
+      "title": "Dupliquer {name}"
+    },
+    "create": "Créer le tableau",
+    "created": "Le tableau {name} est créé.",
+    "duplicate": "Dupliquer…",
+    "emptyDescription": "Un tableau rassemble les écrans d'un parcours, rangés en sections.",
+    "emptyTitle": "Pas encore de tableau",
+    "emptyWaiting": "Les tableaux du dossier s'afficheront ici.",
+    "label": "Tableaux du dossier",
+    "lastChange": "modifié {when}",
+    "loadError": "Les tableaux n'ont pas pu se charger.",
+    "nameLabel": "Nom du tableau",
+    "namePlaceholder": "Maquettes app",
+    "newBoard": "Nouveau tableau",
+    "noneFound": "Aucun tableau ne contient « {q} ».",
+    "noneFoundTitle": "Aucun tableau trouvé",
+    "noPreviewYet": "Pas encore d'aperçu",
+    "nothingYet": "Rien dessus pour l'instant",
+    "pages": "{count} pages",
+    "people": "{count, plural, one {# personne} other {# personnes}}",
+    "preview": "Aperçu de {name}",
+    "previewEmpty": "{name} est encore vide",
+    "screens": "{count, plural, one {# écran} other {# écrans}}",
+    "search": "Chercher un tableau"
+  },
+  "menu": {
+    "actions": "Actions du tableau",
+    "appearance": "Apparence",
+    "back": "Retour à {project}",
+    "background": {
+      "default": "Revenir au fond du thème",
+      "label": "Couleur de fond",
+      "names": {
+        "blue": "Bleu pâle",
+        "cream": "Crème",
+        "green": "Vert pâle",
+        "grey": "Gris clair",
+        "night": "Nuit",
+        "pink": "Rose pâle",
+        "slate": "Ardoise",
+        "white": "Blanc"
+      }
+    },
+    "boards": "Tableaux",
+    "boardsOf": "Tableaux · {organization}",
+    "cursors": "Curseurs des autres",
+    "ground": {
+      "dots": "Points",
+      "grid": "Grille",
+      "label": "Trame",
+      "plain": "Uni"
+    },
+    "home": "Retour à l'accueil",
+    "loadError": "Les tableaux n'ont pas pu se charger.",
+    "loops": "Boucles des écrans animés",
+    "noBoard": "Aucun tableau",
+    "none": "Aucun dossier ne correspond.",
+    "noneFound": "Aucun tableau ne correspond.",
+    "noneFoundIn": "Aucun tableau ne correspond dans {organization}.",
+    "open": "Menu du tableau",
+    "search": "Chercher un tableau",
+    "searchError": "La recherche n'a pas abouti.",
+    "settings": "Réglages du tableau",
+    "shortcuts": "Raccourcis",
+    "signOut": "Se déconnecter",
+    "theme": "Thème"
+  },
+  "minimap": {
+    "empty": "Rien sur cette page pour l'instant.",
+    "inView": "{count, plural, =0 {Aucun écran en vue} one {Un écran en vue} other {# écrans en vue}}",
+    "label": "La page entière. Les flèches déplacent la vue.",
+    "title": "Mini-carte"
+  },
+  "palette": {
+    "boardsError": "Les autres tableaux n'ont pas pu être cherchés.",
+    "elsewhereError": "Les écrans des autres pages n'ont pas pu se charger.",
+    "field": "Aller à un écran, une page, un tableau, ou lancer une action",
+    "found": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+    "groups": {
+      "acts": "Actions",
+      "boards": "Tableaux",
+      "drawings": "Dessins",
+      "elsewhere": "Écrans des autres pages",
+      "pages": "Pages",
+      "screens": "Écrans",
+      "sections": "Sections",
+      "selection": "Sélection"
+    },
+    "none": "Rien ne correspond à « {words} ».",
+    "title": "Palette de commandes"
+  },
+  "play": {
+    "asDrawn": "Taille d'origine",
+    "back": "Quitter",
+    "closeOver": "Fermer {title}",
+    "comment": "Commenter",
+    "compare": "Côte à côte",
+    "controls": "Commandes de la maquette",
+    "devices": {
+      "computer": "Ordinateur",
+      "galaxy-s24": "Galaxy S24",
+      "ipad-air": "iPad Air",
+      "iphone-16": "iPhone 16",
+      "iphone-se": "iPhone SE"
+    },
+    "drawnFor": {
+      "computer": "Ordinateur",
+      "label": "Format",
+      "only": {
+        "computer": "dessiné pour ordinateur",
+        "phone": "dessiné pour mobile"
+      },
+      "phone": "Mobile"
+    },
+    "emptyDescription": "Quand un agent aura posé des écrans sur ce tableau, la maquette les jouera dans leur ordre.",
+    "emptyTitle": "Pas encore d'écran à jouer",
+    "fold": "Replier les commandes",
+    "link": {
+      "announced": {
+        "anyone": "Lien copié. Toute personne qui l'a peut l'ouvrir.",
+        "people": "Lien copié. Il s'ouvre pour les personnes qui ont accès au tableau."
+      },
+      "copied": "Lien copié",
+      "copy": "Copier le lien",
+      "refused": "Le lien n'a pas pu être copié."
+    },
+    "loadError": "Les écrans de la maquette n'ont pas pu se charger.",
+    "map": {
+      "alone": "Sans lien",
+      "broken": "{count, plural, one {Un lien ne mène nulle part} other {# liens ne mènent nulle part}} : {paths}. Demande à l'agent d'écrire l'écran, ou de changer le lien.",
+      "close": "Revenir à la maquette",
+      "none": "Aucun écran n'en ouvre un autre pour l'instant. Un lien vers le fichier d'un écran trace sa flèche ici.",
+      "page": "Toute la page",
+      "play": "Ouvrir {title}",
+      "playOpening": "Ouvrir {title}, qui mène à {opened}",
+      "start": "Départ",
+      "startAt": "Commencer la maquette à {title}",
+      "started": "Départ choisi",
+      "startHere": "Commencer ici",
+      "startsAt": "La maquette commence à {title}.",
+      "title": "Carte des liens"
+    },
+    "more": "Plus",
+    "next": "Écran suivant",
+    "previous": "Écran précédent",
+    "run": "Plein écran",
+    "screens": {
+      "base": "Normal",
+      "hide": "Masquer les écrans",
+      "journeys": "Parcours",
+      "loose": "Hors section",
+      "more": "{count, plural, one {Encore un autre} other {Encore # autres}}. Précise le nom pour les voir.",
+      "none": "Aucun écran ne porte ce nom.",
+      "search": "Chercher un écran",
+      "show": "Afficher les écrans",
+      "states": "États de {title}",
+      "title": "Écrans"
+    },
+    "shownIn": "Affiché dans : {device}",
+    "stopRun": "Quitter le plein écran",
+    "title": "Maquette · {board}",
+    "turned": "À l'horizontale",
+    "unfold": "Afficher les commandes",
+    "where": "{title} · {index} sur {count}",
+    "whereIn": "{journey} · {title} · {index} sur {count}"
+  },
+  "publications": {
+    "announced": "Lien de la maquette copié.",
+    "closed": "Fermée : ce qu'elle montre est dans les archives.",
+    "copied": "Lien copié",
+    "copy": "Copier le lien de {name}",
+    "cut": {
+      "action": "Couper le lien",
+      "confirm": "Couper le lien",
+      "description": "Le lien ne s'ouvrira plus pour personne, et il ne pourra pas être rétabli.",
+      "done": "Le lien de {name} est coupé.",
+      "title": "Couper le lien de {name} ?"
+    },
+    "device": {
+      "auto": "Automatique",
+      "desktop": "Ordinateur",
+      "phone": "Téléphone"
+    },
+    "edit": "Modifier",
+    "empty": "Publie une page ou une section pour la faire essayer. Tout le monde avec ce lien peut l'essayer, sans compte et sans voir le tableau.",
+    "form": {
+      "device": "Format",
+      "deviceHint": "Automatique s'adapte à l'appareil de la personne.",
+      "name": "Nom",
+      "nameHint": "Les personnes qui ouvrent le lien le verront.",
+      "namePlaceholder": "Parcours d'achat",
+      "published": "La maquette est publiée.",
+      "save": "Enregistrer",
+      "saved": "La maquette est à jour.",
+      "start": "Premier écran",
+      "submit": "Publier",
+      "unnamed": "Section sans nom",
+      "usualStart": "Le début habituel",
+      "what": "Ce que tu publies",
+      "wholePage": "{name} en entier"
+    },
+    "loadError": "Les maquettes publiées n'ont pas pu être lues.",
+    "open": "Ouvrir {name}",
+    "publish": "Publier une maquette",
+    "refused": "Le lien n'a pas pu être copié.",
+    "shows": {
+      "page": "{name} en entier",
+      "section": "Section {name}"
+    },
+    "title": "Maquettes publiées"
+  },
+  "recents": {
+    "description": "Les tableaux modifiés en dernier, tous dossiers confondus.",
+    "empty": "Les tableaux de tes dossiers apparaîtront ici, le dernier modifié en premier.",
+    "emptyTitle": "Aucun tableau pour l’instant",
+    "groups": {
+      "month": "Ce mois-ci",
+      "older": "Plus ancien",
+      "today": "Aujourd’hui",
+      "week": "Cette semaine",
+      "yesterday": "Hier"
+    },
+    "loadError": "Les tableaux récents n’ont pas pu être chargés.",
+    "title": "Récents"
+  },
+  "settings": {
+    "delete": "Supprimer le tableau",
+    "deleteDescription": "Il part dans les archives avec ses pages et y reste 30 jours. Tu peux l'en ressortir.",
+    "deleted": "{name} est dans les archives.",
+    "deleteTitle": "Supprimer {name} ?",
+    "name": "Nom du tableau",
+    "save": "Enregistrer",
+    "saved": "Le tableau est à jour.",
+    "title": "Le tableau"
+  },
+  "shared": {
+    "askAlready": "Ta demande est déjà partie : l’équipe du tableau va te répondre.",
+    "askSent": "Demande envoyée : l’équipe du tableau va te répondre par e-mail.",
+    "askToEdit": "Demander à modifier",
+    "canvas": "Tableau {name}, en lecture seule",
+    "description": "Un tableau Boardy partagé en lecture seule.",
+    "invitedAccept": "Accepter l’invitation de {organization}",
+    "invitedDescription": "Une invitation attend ton adresse. Accepte-la pour ouvrir ce tableau.",
+    "invitedTitle": "Tu as déjà une invitation",
+    "loops": {
+      "play": "Relancer les boucles",
+      "stop": "Arrêter les boucles"
+    },
+    "made": "Fait avec {app}",
+    "pages": "Pages",
+    "play": "Lancer",
+    "readOnly": "Lecture seule",
+    "signInTitle": "Connecte-toi pour demander l’accès",
+    "title": "{board} · tableau partagé"
+  },
+  "shortcuts": {
+    "click": "clic",
+    "fit": "Tout voir",
+    "palette": "Palette de commandes",
+    "redo": "Rétablir",
+    "remove": "Supprimer la sélection",
+    "title": "Raccourcis",
+    "undo": "Annuler",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer"
+  }
+}

@@ -1,0 +1,54 @@
+# Each image's pruner stage runs `COPY . .` before `turbo prune`.
+# Anything not listed here reaches the build and breaks its cache on every edit.
+# Never list apps/api/drizzle: the migrations run at container boot.
+
+# ── Dependencies and build output ────────────────────────────────────────
+node_modules
+**/node_modules
+.next
+**/.next
+.turbo
+**/.turbo
+dist
+**/dist
+*.tsbuildinfo
+
+# ── Secrets and local config ─────────────────────────────────────────────
+.env
+.env.*
+**/.env
+**/.env.*
+
+# ── Version control ──────────────────────────────────────────────────────
+.git
+.gitignore
+.github
+.dockerignore
+Dockerfile
+**/Dockerfile
+docker-compose.yml
+lefthook.yml
+biome.json
+
+# ── Documentation and process tooling ────────────────────────────────────
+# The largest source of spurious cache misses: none of it reaches an image.
+*.md
+**/*.md
+docs
+scripts
+.claude
+.vscode
+.idea
+
+# ── Tests ────────────────────────────────────────────────────────────────
+tests
+**/tests
+**/e2e
+**/playwright.config.ts
+**/tsconfig.e2e.json
+playwright-report
+**/playwright-report
+test-results
+**/test-results
+coverage
+**/coverage

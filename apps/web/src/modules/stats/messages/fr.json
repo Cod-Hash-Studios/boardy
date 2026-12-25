@@ -1,0 +1,106 @@
+{
+  "actives": {
+    "daily": "Actifs le dernier jour",
+    "lapsed": "Actifs la période d'avant, pas celle-ci",
+    "monthly": "Actifs sur les {days} derniers jours",
+    "weekly": "Actifs sur les {days} derniers jours"
+  },
+  "channels": {
+    "none": "Direct ou inconnu"
+  },
+  "chart": {
+    "current": "Cette période",
+    "previous": "Période précédente",
+    "title": "Parcours des personnes"
+  },
+  "cohorts": {
+    "cohort": "Inscrits à partir du {day}",
+    "label": "Cohorte",
+    "size": "Inscrits",
+    "week": "Semaine {week}"
+  },
+  "columns": {
+    "channel": "Canal",
+    "current": "Cette période",
+    "entry": "Page d'arrivée",
+    "figure": "Chiffre",
+    "mobile": "Mobile",
+    "platformUnknown": "Plateforme inconnue",
+    "previous": "Période précédente",
+    "signUpPage": "Page de connexion",
+    "signUpStarted": "Inscription commencée",
+    "source": "Source",
+    "visitors": "Visiteurs",
+    "web": "Web"
+  },
+  "empty": {
+    "description": "Les visites, inscriptions et organisations de cette période s'afficheront ici à mesure que les gens viennent. Essaie une période plus longue.",
+    "title": "Rien de compté sur cette période"
+  },
+  "fewerThanFive": "moins de 5",
+  "kpi": {
+    "organizations": "Organisations créées",
+    "previous": "<value></value> la période d'avant"
+  },
+  "loadError": "Impossible de charger les statistiques. Réessaie.",
+  "nav": "Statistiques",
+  "noRows": "Rien de compté sur cette période.",
+  "notes": {
+    "estimate": "Les visiteurs sont des estimations : les visiteurs distincts de chaque jour additionnés, quelques-uns au plus par adresse et par jour, comptés seulement avec le consentement que l'audience demande.",
+    "platformUnknown": "Plateforme inconnue : une personne dont les jours d'usage dépassent les mois conservés.",
+    "signUpStarted": "« Inscription commencée » compte le premier code demandé ou le bouton Google pressé sur la page de connexion, reconnexions comprises.",
+    "unknown": "Inconnu : la période commence avant les {months} mois pendant lesquels les comptes sont conservés."
+  },
+  "organizations": {
+    "activated": "Activées",
+    "active": "Actives",
+    "created": "Créées"
+  },
+  "periods": {
+    "days": "{count} derniers jours",
+    "label": "Période"
+  },
+  "persons": {
+    "activated": "Activés",
+    "onboarded": "Accueil terminé",
+    "paying": "Payants",
+    "signedUp": "Inscrits",
+    "trial": "Essai commencé"
+  },
+  "platforms": {
+    "mobile": "Mobile",
+    "web": "Web"
+  },
+  "revenue": {
+    "monthlyRevenue": "Revenu mensuel",
+    "paying": "Payants",
+    "trialsStarted": "Essais commencés"
+  },
+  "sections": {
+    "actives": "Personnes actives",
+    "channels": "Canaux",
+    "cohorts": "Rétention par semaine",
+    "entries": "Pages d'arrivée",
+    "organizations": "Organisations",
+    "persons": "Personnes",
+    "platforms": "Visiteurs par plateforme",
+    "revenue": "Revenus",
+    "visitors": "Visiteurs"
+  },
+  "tabs": {
+    "acquisition": "Acquisition",
+    "activity": "Activité",
+    "label": "Vues des statistiques",
+    "persons": "Personnes",
+    "revenue": "Revenus"
+  },
+  "title": "Statistiques",
+  "tooLong": "Cette période est trop longue ou finit après aujourd'hui. Choisis-en une plus courte, qui finit aujourd'hui au plus tard.",
+  "unknown": "inconnu",
+  "visitors": {
+    "signUpPage": "Ont vu la page de connexion",
+    "signUpStarted": "Ont commencé l'inscription",
+    "visitors": "Visites"
+  },
+  "window": "Du {from} au {to}, comparé à la période du {previousFrom} au {previousTo}. Jours du fuseau {zone}."
+}

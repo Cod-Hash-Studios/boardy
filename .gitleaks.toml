@@ -1,0 +1,31 @@
+# gitleaks's default rules, run on the commits a push sends.
+[extend]
+useDefault = true
+
+# Each made-up value is anchored, so a real key that begins with one is still refused.
+# No path: gitleaks's tree scan skips a listed path whole, whatever the condition.
+
+# The open-in-app page's made-up deletion token, in its web test.
+[[allowlists]]
+description = "the open-in-app page's made-up deletion token, in its web test"
+regexTarget = "secret"
+regexes = [
+  '''^noxfkp2qpg8mieiglmolgrjjlhzor7kt$''',
+]
+
+# Resend's made-up webhook secret, in the API's test environment.
+[[allowlists]]
+description = "Resend's made-up webhook secret, in the API's test environment"
+regexTarget = "secret"
+regexes = [
+  '''^whsec_dGhlLXJlc2VuZC1pc3N1ZWQtdGhpcy10ZXN0LWtleQ==$''',
+]
+
+# The desktop app's menu names its shortcuts by `key` (`apps/desktop/src/menu.ts`).
+[[allowlists]]
+description = "the desktop app's keyboard shortcuts, in its menu"
+regexTarget = "secret"
+regexes = [
+  '''^CmdOrCtrl\+Shift\+[TW]$''',
+  '''^Ctrl\+Shift\+Tab$''',
+]

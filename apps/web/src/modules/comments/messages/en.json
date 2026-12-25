@@ -1,0 +1,69 @@
+{
+  "audit": {
+    "action": {
+      "thread": {
+        "created": "commented on the screen {screen}",
+        "handed": "handed a comment on {screen} to the agent {agent}",
+        "handled": "handled a comment on {screen}",
+        "reopened": "reopened a comment on {screen}",
+        "replied": "replied to a comment on {screen}",
+        "resolved": "resolved a comment on {screen}",
+        "taken_back": "took a comment on {screen} back from the agent"
+      }
+    }
+  },
+  "board": {
+    "adding": "Click a screen to pin a comment on it.",
+    "agent": {
+      "done": "The agent handled this thread. Check it, then resolve it.",
+      "hand": "Hand to my agent",
+      "handed": "Handed to {agent}",
+      "link": "Link an agent",
+      "none": "You have no agent linked on this board yet.",
+      "pick": "Choose the agent",
+      "takeBack": "Take back",
+      "via": "via {agent}"
+    },
+    "close": "Close",
+    "empty": {
+      "open": {
+        "description": "Choose “Comment”, then click a screen to pin a remark on it.",
+        "title": "No open comment"
+      },
+      "resolved": {
+        "description": "Resolved threads stay readable here.",
+        "title": "No resolved comment"
+      }
+    },
+    "field": "Your comment",
+    "gone": "Deleted account",
+    "list": "Comments",
+    "loadError": "The comments could not be loaded.",
+    "newOn": "New comment on {screen}",
+    "pin": "Comment by {author} on {screen}",
+    "placeholder": "Write a remark…",
+    "reopen": "Reopen",
+    "replies": "{count, plural, =0 {No reply} one {# reply} other {# replies}}",
+    "reply": "Reply",
+    "replyField": "Your reply",
+    "replyPlaceholder": "Reply…",
+    "resolve": "Resolve",
+    "resolved": "Resolved",
+    "send": "Comment",
+    "tabs": {
+      "label": "Open or resolved threads",
+      "open": "Open",
+      "resolved": "Resolved"
+    },
+    "threadOn": "Comment thread on {screen}"
+  },
+  "element": {
+    "lost": "{name}: this element is no longer in the screen.",
+    "named": "{kind} · {words}"
+  },
+  "errors": {
+    "AGENT_LINK_NOT_YOURS": "A thread is handed to one of your own agents.",
+    "THREAD_NOT_FOUND": "This thread no longer exists, or you no longer have access to it.",
+    "THREAD_NOT_HANDED_TO_YOU": "Only the agent the thread is handed to can say it handled."
+  }
+}

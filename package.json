@@ -1,0 +1,107 @@
+{
+  "name": "boardy",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "repository": "github:Cod-Hash-Studios/boardy",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "scripts"
+  ],
+  "scripts": {
+    "dev": "turbo dev dev:worker --ui=tui",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck ${CI:+--concurrency=1}",
+    "test": "turbo run test && bun run check:migrations",
+    "test:api": "turbo run test --filter=@app/api",
+    "clean": "turbo clean && bun -e \"for (const p of ['.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\"",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
+    "knip": "knip --no-progress",
+    "copies": "jscpd --fail-on-empty",
+    "format": "biome format --write",
+    "check": "biome check && bun scripts/check-links.ts && bun run knip && bun run copies && bun run typecheck && bun run test",
+    "db:generate": "bun scripts/db-generate.ts",
+    "db:migrate": "bun run --filter @app/api db:migrate",
+    "db:studio": "bun run --filter @app/api db:studio",
+    "jobs:dashboard": "bun run --filter @app/api jobs:dashboard",
+    "prepare": "lefthook install || echo 'WARN   the git hooks are NOT installed: no check runs on a commit or a push. Run bunx lefthook install.' >&2; bun packages/tooling/pinned-release.ts --install || echo 'WARN   oasdiff, gitleaks and lychee are NOT installed: the check of what breaks a deployed client, the secret scan and the link check fail. Run bun packages/tooling/pinned-release.ts --install.' >&2",
+    "test:e2e": "bun scripts/test-e2e.ts",
+    "db:check": "bun run --filter @app/api db:check",
+    "db:cleanup": "bun run --filter @app/api db:cleanup",
+    "db:clean-suites": "bun scripts/clean-suite-databases.ts",
+    "check:migrations": "bun scripts/check-migrations.ts",
+    "stats:patterns": "bun scripts/generate-stats-patterns.ts",
+    "log:contract": "bun scripts/log-contract.ts",
+    "check:secrets": "bun scripts/check-secrets.ts",
+    "preview": "bun scripts/preview.ts",
+    "cli:pack": "bun scripts/pack-cli.ts",
+    "verify": "bun scripts/check-secrets.ts && bun run check && bun scripts/test-e2e.ts --build-only",
+    "audit": "bun scripts/audit.ts",
+    "test:e2e:changed": "bun scripts/test-e2e.ts --only-changed=main",
+    "test:coverage": "turbo run test:coverage --concurrency=1"
+  },
+  "packageManager": "bun@1.4.5",
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.0"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.1"
+    },
+    "@grpc/grpc-js": "^1.13.6",
+    "@jest/reporters": {
+      "glob": "^14.0.6"
+    },
+    "@modelcontextprotocol/sdk": "^1.31.0",
+    "@ts-morph/common": {
+      "minimatch": "^11.0.1"
+    },
+    "body-parser": "^2.4.0",
+    "domutils": "^4.1.2",
+    "electron-updater": {
+      "semver": "^7.8.6"
+    },
+    "jest-config": {
+      "glob": "^14.0.6"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.6"
+    },
+    "postcss": "^8.5.28",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "seroval": "^1.6.11",
+    "sharp": "^0.35.5",
+    "socket.io-adapter": {
+      "ws": "^8.23.0"
+    },
+    "source-map-js": "^1.2.2",
+    "systeminformation": "^5.33.16",
+    "undici": "^7.30.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/ibm-plex-sans": "5.3.1",
+    "@fontsource-variable/inter": "5.3.1",
+    "@fontsource-variable/montserrat": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource-variable/open-sans": "5.3.1",
+    "@fontsource-variable/roboto": "5.3.1",
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "@fontsource/lato": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
+    "jscpd": "5.4.4",
+    "knip": "6.48.0",
+    "lefthook": "^2.2.2",
+    "turbo": "^2.11.13",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=24.22 <25",
+    "bun": ">=1.4.5"
+  }
+}

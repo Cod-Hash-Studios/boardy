@@ -1,0 +1,41 @@
+{
+  "name": "@app/data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "clean": "bun -e \"for (const p of ['dist','.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\"",
+    "test": "NODE_ENV=test bun test tests --randomize --timeout=15000 --reporter=junit --reporter-outfile=.test-report.xml",
+    "test:coverage": "bun run test --coverage --coverage-reporter=text --coverage-reporter=lcov"
+  },
+  "exports": {
+    "./api-client": "./src/api-client.ts",
+    "./cache": "./src/cache.ts",
+    "./query-client": "./src/query-client.ts",
+    "./idempotency": "./src/idempotency.ts",
+    "./transport": "./src/transport.ts",
+    "./session": "./src/session.ts",
+    "./params": "./src/params.ts",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./modules/*": "./src/modules/*.ts"
+  },
+  "dependencies": {
+    "@app/types": "workspace:*",
+    "@app/utils": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.100.6",
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@app/testing": "workspace:*",
+    "@tanstack/react-query": "^5.108.2",
+    "@types/react": "^19.3.0",
+    "bun-types": "^1.4.5",
+    "fast-check": "4.11.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^6.0.3"
+  }
+}

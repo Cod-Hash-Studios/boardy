@@ -1,0 +1,105 @@
+{
+  "button": {
+    "destructive": "Supprimer",
+    "disabled": "Indisponible",
+    "ghost": "Plus tard",
+    "icon": "Ajouter",
+    "link": "Voir le détail",
+    "pending": "Envoi",
+    "primary": "Enregistrer",
+    "secondary": "Annuler"
+  },
+  "choice": {
+    "all": "Tout sélectionner",
+    "compact": "Compact",
+    "enterprise": "Entreprise",
+    "free": "Gratuite",
+    "grid": "Grille",
+    "list": "Liste",
+    "notify": "Me prévenir par e-mail",
+    "plan": "Formule",
+    "team": "Équipe",
+    "view": "Affichage",
+    "weekly": "Résumé hebdomadaire"
+  },
+  "feedback": {
+    "alertDescription": "La dernière modification n’a pas été envoyée.",
+    "alertTitle": "Synchronisation interrompue",
+    "badge": "Nouveau",
+    "emptyAction": "Créer un rapport",
+    "emptyDescription": "Les rapports que tu crées apparaissent ici.",
+    "emptyTitle": "Aucun rapport",
+    "loading": "Chargement de la liste",
+    "toast": "Afficher une confirmation",
+    "toastText": "Modifications enregistrées"
+  },
+  "field": {
+    "code": "Code de connexion",
+    "date": "Échéance",
+    "email": "Adresse e-mail",
+    "emailError": "Saisis une adresse e-mail valide.",
+    "name": "Nom",
+    "nameHint": "Tel qu’il apparaîtra aux membres.",
+    "namePlaceholder": "Ada Lovelace",
+    "notes": "Notes",
+    "readOnly": "Identifiant"
+  },
+  "menu": {
+    "actions": "Actions",
+    "archive": "Archiver",
+    "delete": "Supprimer",
+    "duplicate": "Dupliquer",
+    "move": "Déplacer vers",
+    "popover": "Filtrer",
+    "rename": "Renommer",
+    "status": "Statut",
+    "statusArchived": "Archivé",
+    "statusDraft": "Brouillon",
+    "statusPublished": "Publié",
+    "tooltip": "Exporter en CSV"
+  },
+  "overlay": {
+    "actionSheet": "Ouvrir les actions",
+    "actionSheetTitle": "Actions du rapport",
+    "alert": "Supprimer le rapport",
+    "alertDescription": "Il disparaît pour tous les membres.",
+    "alertTitle": "Supprimer ce rapport ?",
+    "dialog": "Ouvrir la fenêtre",
+    "dialogDescription": "Le nouveau nom s’affiche partout.",
+    "dialogTitle": "Renommer le rapport",
+    "sheet": "Ouvrir le panneau",
+    "sheetTitle": "Détails"
+  },
+  "sections": {
+    "buttons": "Boutons",
+    "choices": "Choix",
+    "feedback": "Retours",
+    "fields": "Champs",
+    "menus": "Menus et listes",
+    "overlays": "Fenêtres",
+    "table": "Tableau de données"
+  },
+  "subtitle": "Chaque composant dans chacun de ses états.",
+  "table": {
+    "amount": "Montant",
+    "archive": "Archiver",
+    "label": "Rapports",
+    "owner": "Responsable",
+    "reference": "Référence",
+    "region": "Région",
+    "rename": "Renommer",
+    "status": "Statut",
+    "team": "Équipe",
+    "title": "Titre"
+  },
+  "tabs": {
+    "billing": "Facturation",
+    "billingPanel": "La formule et les factures.",
+    "general": "Général",
+    "generalPanel": "Le nom et la langue de l’organisation.",
+    "label": "Réglages",
+    "members": "Membres",
+    "membersPanel": "Qui a accès, et avec quel rôle."
+  },
+  "title": "Kit"
+}

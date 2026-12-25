@@ -1,0 +1,84 @@
+"use client";
+
+import { useProjects } from "@app/data/modules/projects/hooks";
+import { Plus } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { Link } from "@/i18n/navigation";
+import { ProjectLogo } from "./project-logo";
+
+/** Loaded as it first opens: the sidebar is on every page, the dialog's form on none of them. */
+const ProjectDialog = dynamic(() => import("./project-dialog").then((m) => m.ProjectDialog), {
+  ssr: false,
+});
+
+/** The sidebar's projects, each with its boards' count, and "Nouveau dossier" for who may make one. */
+export function ProjectsNav({ canCreate }: { canCreate: boolean }) {
+  const t = useTranslations("projects");
+  const projects = useProjects();
+  // `usePathname()` answers the route's template under localized pathnames: the parameter names it.
+  const projectId = useParams<{ projectId?: string }>()?.projectId;
+  const { state, isMobile } = useSidebar();
+  const narrow = state === "collapsed" && !isMobile;
+  const shown = projects.data ?? [];
+  const [creating, setCreating] = useState(false);
+  // Kept once opened, so it closes with its own motion.
+  const [opened, setOpened] = useState(false);
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>{t("list")}</SidebarGroupLabel>
+      <SidebarMenu>
+        {shown.map((project) => {
+          const current = projectId === project.id ? "page" : undefined;
+          return (
+            <SidebarMenuItem key={project.id}>
+              <SidebarMenuButton
+                asChild
+                isActive={current !== undefined}
+                tooltip={narrow ? project.name : undefined}
+              >
+                <Link
+                  href={{ pathname: "/projects/[projectId]", params: { projectId: project.id } }}
+                  aria-current={current}
+                >
+                  <ProjectLogo logo={project.logo} name={project.name} className="size-5" />
+                  <span className="flex-1 truncate">{project.name}</span>
+                  {project.figures.boards > 0 ? (
+                    <span className="text-muted-foreground tabular-nums group-data-active/menu-button:text-sidebar-primary-foreground">
+                      {project.figures.boards}
+                    </span>
+                  ) : null}
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          );
+        })}
+        {canCreate ? (
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={() => {
+                setOpened(true);
+                setCreating(true);
+              }}
+              tooltip={narrow ? t("newProject") : undefined}
+            >
+              <Plus />
+              <span>{t("newProject")}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ) : null}
+      </SidebarMenu>
+      {opened ? <ProjectDialog open={creating} onOpenChange={setCreating} /> : null}
+    </SidebarGroup>
+  );
+}

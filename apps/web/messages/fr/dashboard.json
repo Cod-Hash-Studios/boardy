@@ -1,0 +1,32 @@
+{
+  "context": "{organization} · {members, plural, one {# membre} other {# membres}}",
+  "contextError": "Impossible de charger l'organisation.",
+  "empty": {
+    "description": "Un dossier range les tableaux d'un client ou d'un produit.",
+    "invite": "Inviter un membre",
+    "title": "Pas encore de dossier"
+  },
+  "title": "Accueil",
+  "welcome": {
+    "back": "Retour",
+    "connect": {
+      "description": "Donne cette adresse à l'agent que tu utilises déjà. Il se connecte tout seul et te demande ce qu'il peut ouvrir : aucune clé à garder.",
+      "title": "Branche ton agent"
+    },
+    "continue": "Continuer",
+    "done": "Bienvenue !",
+    "later": {
+      "action": "Plus tard",
+      "confirm": "Passer la présentation ? Tu peux la rejouer depuis Paramètres, Préférences.",
+      "leave": "Passer",
+      "stay": "Rester"
+    },
+    "start": "Commencer !",
+    "step": "Étape {step} sur {count}",
+    "watch": {
+      "description": "Une minute pour voir comment un agent dessine tes écrans et comment tu les ranges.",
+      "title": "Bienvenue sur Boardy",
+      "video": "Boardy en une minute"
+    }
+  }
+}

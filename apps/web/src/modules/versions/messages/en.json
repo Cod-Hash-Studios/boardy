@@ -1,0 +1,14 @@
+{
+  "audit": {
+    "action": {
+      "version": {
+        "delivered": "marked {board} as delivered ({screens, plural, one {# screen} other {# screens}})",
+        "named": "named a version of {board}: {name}",
+        "restored": "restored a version of {board}"
+      }
+    }
+  },
+  "errors": {
+    "VERSION_NOT_FOUND": "This version no longer exists, or you no longer have access to it."
+  }
+}

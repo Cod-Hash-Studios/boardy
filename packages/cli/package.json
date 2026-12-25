@@ -1,0 +1,30 @@
+{
+  "name": "boardy",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Relie un dossier à un board Boardy : un agent y écrit ses écrans.",
+  "type": "module",
+  "bin": {
+    "boardy": "./src/main.ts"
+  },
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "clean": "bun -e \"for (const p of ['dist','.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\"",
+    "test": "NODE_ENV=test node --import ./tests/helpers/resolve.ts --test --test-timeout=15000 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=.test-report.xml tests/*.test.ts",
+    "test:coverage": "NODE_ENV=test node --import ./tests/helpers/resolve.ts --test --experimental-test-coverage tests/*.test.ts",
+    "test:stack": "node --import ./tests/helpers/resolve.ts --test --test-timeout=120000 tests/stack/*.test.ts"
+  },
+  "dependencies": {
+    "@app/types": "workspace:*",
+    "@app/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@app/tooling": "workspace:*",
+    "@types/node": "^24.19.2",
+    "expect": "30.5.2",
+    "typescript": "^6.0.3"
+  }
+}

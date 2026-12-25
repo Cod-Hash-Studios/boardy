@@ -1,0 +1,409 @@
+{
+  "component": {
+    "changed": {
+      "everywhere": "C'est changé{count, plural, =0 {.} one { sur # écran.} other { sur # écrans.}}",
+      "here": "C'est changé ici, et nulle part ailleurs."
+    },
+    "close": "Fermer la fiche",
+    "code": "Voir le code",
+    "faults": {
+      "intro": "À corriger dans {file}",
+      "text": "{fault, select, missing {{component} n''est pas sur ce tableau.} unreadable {Ses réglages ne se lisent pas.} root {Il lui faut un seul élément, qui porte ses réglages.} unknown_setting {{component} n''a pas de réglage {name}.} unknown_value {{component} n''a pas la valeur {value} pour {name}.} unknown_state {{component} n''a pas d''état {value}.} unknown_slot {{component} n''a pas d''emplacement {name}.} no_slot {{component} n''affiche pas ce qu''on lui donne.} unclosed {{component} n''est pas refermé.} inside_itself {{component} se contient lui-même.} too_deep {{component} est imbriqué trop profond.} repeated {Un écran ne montre {component} en {value} qu''une seule fois.} other {{component} est à revoir.}}"
+    },
+    "follows": "{value}, comme l'original",
+    "gallery": "{name}, avec chaque valeur et chaque état",
+    "keeps": "{count, plural, one {# endroit garde son propre réglage.} other {# endroits gardent leur propre réglage.}}",
+    "loadError": "Ce composant n'a pas pu se charger.",
+    "noSetting": "Ce composant n'a pas de réglage. Modifie l'original pour changer tous les écrans.",
+    "nothingToSet": "Rien à régler ici. Modifie l'original pour changer tous les écrans.",
+    "open": "Voir la fiche",
+    "original": {
+      "cancel": "Annuler",
+      "edit": "Modifier l'original",
+      "save": "{count, plural, =0 {Enregistrer} one {Enregistrer sur # écran} other {Enregistrer sur # écrans}}",
+      "since": "Quelqu'un a modifié ce composant pendant que tu écrivais. Rien n'a été enregistré. Copie ton texte, ferme, puis rouvre l'original."
+    },
+    "page": "Ouvrir sa page",
+    "place": {
+      "label": "Endroit",
+      "nth": "{place}, n° {nth}",
+      "words": "{place}, « {words} »"
+    },
+    "places": "{count, plural, =0 {Sur aucun écran pour l''instant} one {# écran} other {# écrans}}",
+    "repository": {
+      "file": "Fichier",
+      "from": "Import",
+      "loadError": "Ce composant n'a pas pu se charger.",
+      "name": "Export",
+      "none": "Personne n'a encore dit où il se trouve.",
+      "note": "Le code des écrans l'importera de là. Laisse « Import » vide pour suivre le fichier.",
+      "refused": "Le fichier finit par .tsx, .jsx, .ts ou .js, et l'export commence par une majuscule.",
+      "removed": "L'emplacement est retiré.",
+      "save": "Enregistrer",
+      "saved": "C'est noté.",
+      "title": "Dans le dépôt",
+      "undo": "Annuler"
+    },
+    "rest": "Repos",
+    "settings": "Réglages",
+    "sheet": "Fiche du composant {name}",
+    "state": "État",
+    "undo": "Annuler",
+    "untouched": "Aucun",
+    "unused": "Aucun écran ne l'utilise encore par son nom.",
+    "useGone": "Cet élément a changé de place. Sélectionne-le à nouveau.",
+    "where": {
+      "everywhere": "Partout, {count}",
+      "here": "Ici",
+      "label": "Où changer",
+      "try": "Essayer"
+    },
+    "words": "Texte",
+    "write": "Pour l'écrire"
+  },
+  "components": {
+    "empty": {
+      "description": "Un bouton ou une barre que plusieurs écrans partagent. Demande à ton agent d'en faire un composant : il apparaîtra ici.",
+      "title": "Pas encore de composant"
+    },
+    "gone": "Ce composant n'est plus sur le tableau. Choisis-en un autre.",
+    "list": "Composants du tableau",
+    "loadError": "Les composants n'ont pas pu se charger.",
+    "none": {
+      "description": "Aucun composant ne porte ce nom. Essaie un mot plus court.",
+      "title": "Aucun résultat"
+    },
+    "search": "Chercher un composant",
+    "shown": "{name}, {count, plural, one {# écran} other {# écrans}}",
+    "survey": "Relevé",
+    "title": "Composants",
+    "titleOf": "Composants · {board}"
+  },
+  "copy": {
+    "copied": "Le code est copié.",
+    "copy": "Copier",
+    "copyFailed": "Le navigateur a refusé la copie. Sélectionne le code et copie-le."
+  },
+  "dev": {
+    "code": "Code à reprendre",
+    "components": "Composants utilisés",
+    "css": "Ces styles ne tiennent pas dans des classes. Mets-les dans ta feuille de styles.",
+    "cssLabel": "Styles à côté",
+    "delivery": {
+      "after": "Maintenant",
+      "before": "Avant",
+      "board": "Tout le tableau",
+      "causes": {
+        "file": "Écran modifié",
+        "new": "Jamais livré",
+        "parts": "{count, plural, one {# composant modifié} other {# composants modifiés}}",
+        "tokens": "{count, plural, one {# jeton modifié} other {# jetons modifiés}}"
+      },
+      "changesError": "Les changements n'ont pas pu se charger.",
+      "component": {
+        "changed": "Modifié",
+        "new": "Nouveau",
+        "removed": "Retiré"
+      },
+      "components": "Composants",
+      "errors": {
+        "REVISION_CHANGED": "Un écran vient de changer : rien n'a été marqué. Regarde ce qui a bougé, puis recommence.",
+        "SCREEN_NOT_FOUND": "Cet écran n'est plus sur le tableau.",
+        "SECTION_NOT_FOUND": "Cette section est vide ou n'est plus sur le tableau."
+      },
+      "inTheme": "{name}, thème {theme}",
+      "last": "Le {date}",
+      "lastBy": "Le {date}, par {by}",
+      "line": "Ligne {line}",
+      "loadError": "La dernière livraison n'a pas pu se charger.",
+      "mark": "Marquer livré",
+      "marked": "C'est livré. Les prochains changements s'afficheront ici.",
+      "moreComponents": "{count, plural, one {Et un autre composant.} other {Et # autres composants.}}",
+      "moreTokens": "{count, plural, one {Et un autre jeton.} other {Et # autres jetons.}}",
+      "never": "Rien n'a encore été livré. Marque ce que tu as repris : tu ne verras ensuite que ce qui change.",
+      "nothing": "Rien n'a changé.",
+      "removed": "{count, plural, one {Retiré du tableau : {names}} other {Retirés du tableau : {names}}}",
+      "rest": "{count, plural, one {Un autre écran est identique.} other {# autres écrans sont identiques.}}",
+      "sameCode": {
+        "description": "Un composant de cet écran a bougé, pas la façon dont l'écran l'utilise.",
+        "title": "Même code"
+      },
+      "screen": "Cet écran : {name}",
+      "screens": "Écrans modifiés",
+      "section": "Section : {name}",
+      "seenIn": "{count, plural, =0 {aucun écran} one {# écran} other {# écrans}}",
+      "title": "Depuis la dernière livraison",
+      "tokenGone": "supprimé",
+      "tokens": "Jetons",
+      "tooLarge": "Tableau trop grand pour dire où"
+    },
+    "download": "Télécharger",
+    "element": "Un élément de {screen}",
+    "empty": {
+      "description": "Dès qu'un écran est sur le tableau, son code se lit ici.",
+      "title": "Pas encore d'écran"
+    },
+    "gone": "Cet écran n'est plus sur cette page. Choisis-en un autre.",
+    "loadError": "Ce code n'a pas pu se charger.",
+    "noScreen": "Aucun écran sur cette page.",
+    "noTokens": {
+      "description": "Les couleurs et les tailles que tes écrans partagent apparaîtront ici.",
+      "title": "Pas encore de jeton"
+    },
+    "notDrawn": {
+      "description": "L'aperçu de cet écran arrive dans un instant. Son code est déjà là.",
+      "title": "Image en cours"
+    },
+    "notInRepository": "Pas encore dans le dépôt",
+    "page": "Page",
+    "screens": "Écrans de la page",
+    "screensError": "Les écrans n'ont pas pu se charger.",
+    "shown": {
+      "changes": "Changements",
+      "html": "HTML",
+      "label": "Format du code",
+      "react": "React",
+      "tokens": "Jetons"
+    },
+    "title": "Code",
+    "titleOf": "Code · {board}",
+    "tokenFile": "Fichier de jetons",
+    "tokens": {
+      "css": "CSS",
+      "json": "JSON",
+      "tailwind": "Tailwind"
+    },
+    "tokensError": "Les jetons n'ont pas pu se charger.",
+    "whole": "Tout l'écran"
+  },
+  "errors": {
+    "CONFLICT": "Un de ces noms sert déjà, ou change selon le thème. Donne-lui un autre nom.",
+    "REVISION_CHANGED": "Un fichier vient de changer : rien n'a été appliqué. Tout est à jour, recommence."
+  },
+  "kits": {
+    "about": {
+      "bright": "Vert et citron, formes rondes. Pour une marque qui se remarque.",
+      "paper": "Fond crème, titres à empattements. Pour raconter, vendre un savoir-faire.",
+      "plain": "Blanc et bleu, contours nets. Pour un outil de tous les jours."
+    },
+    "description": "Des jetons clairs et sombres, six composants, et trois écrans qui les montrent sur cette page.",
+    "descriptionBeside": "Six composants, et trois écrans qui les montrent sur cette page. Les jetons du projet restent tels quels : seuls ceux qui manquent s'ajoutent.",
+    "done": "{components, plural, =0 {} one {# composant ajouté. } other {# composants ajoutés. }}{screens, plural, =0 {} one {# écran posé sur la page. } other {# écrans posés sur la page. }}{kept, plural, =0 {} one {# fichier du tableau est resté tel quel.} other {# fichiers du tableau sont restés tels quels.}}",
+    "errors": {
+      "CONFLICT": "Rien n'a été posé : le fichier des jetons est abîmé. Demande à ton agent de le réécrire.",
+      "REVISION_CHANGED": "Le tableau vient de changer : rien n'a été posé. Recommence."
+    },
+    "names": {
+      "bright": "Vif",
+      "paper": "Papier",
+      "plain": "Sobre"
+    },
+    "open": "Partir d'un kit",
+    "start": "Poser ce kit",
+    "title": "Partir d'un kit"
+  },
+  "library": {
+    "all": "Tout choisir",
+    "board": "Tableau",
+    "changes": {
+      "description": "Quelqu'un a modifié l'original depuis que tu l'as pris. Coche ceux à remettre au niveau, tu pourras annuler.",
+      "done": "{count, plural, one {# composant est à jour.} other {# composants sont à jour.}}",
+      "edited": "Modifié ici aussi : ta version sera remplacée.",
+      "from": "Pris de {board}",
+      "here": "Ici",
+      "open": "Les voir",
+      "there": "L'original",
+      "title": "Originaux modifiés",
+      "told": "{count, plural, one {# original modifié} other {# originaux modifiés}}",
+      "undo": "Annuler",
+      "update": "{count, plural, =0 {Mettre à jour} one {Mettre à jour # composant} other {Mettre à jour # composants}}"
+    },
+    "count": "{count, plural, one {# composant} other {# composants}}",
+    "description": "Chaque composant est copié avec ce qu'il utilise. Les jetons et les images de ce projet restent tels quels : seuls ceux qui manquent s'ajoutent.",
+    "errors": {
+      "CONFLICT": "Rien n'a été pris : le fichier des jetons d'un des deux projets est abîmé. Demande à ton agent de le réécrire.",
+      "FILE_TOO_LARGE": "C'est trop en une fois. Prends moins de composants.",
+      "FORBIDDEN": "Ces composants ajoutent des jetons ou des images au projet, que tu ne peux pas modifier. Rien n'a été pris.",
+      "PART_NOT_FOUND": "Un de ces composants n'est plus sur l'autre tableau. Rien n'a été pris.",
+      "PROJECT_NOT_FOUND": "Ces composants ajoutent des jetons ou des images au projet, que tu ne peux pas modifier. Rien n'a été pris.",
+      "REVISION_CHANGED": "Un composant vient de changer : rien n'a été remplacé. Regarde-le, puis recommence."
+    },
+    "held": "Déjà ici",
+    "list": "Composants à prendre",
+    "loadError": "Les composants de ce tableau n'ont pas pu se charger.",
+    "none": "Ne rien choisir",
+    "nothing": "Rien à ajouter : tout est déjà sur ce tableau.",
+    "open": "Prendre d'un autre tableau",
+    "take": "{count, plural, =0 {Prendre} one {Prendre # composant} other {Prendre # composants}}",
+    "taken": "{components, plural, =0 {} one {# composant ajouté. } other {# composants ajoutés. }}{tokens, plural, =0 {} one {# jeton ajouté. } other {# jetons ajoutés. }}{images, plural, =0 {} one {# image ajoutée. } other {# images ajoutées. }}{kept, plural, =0 {} one {# élément d''ici porte le même nom et reste tel quel.} other {# éléments d''ici portent le même nom et restent tels quels.}}",
+    "title": "Prendre d'un autre tableau"
+  },
+  "preview": {
+    "loadError": "L'aperçu n'a pas pu se charger.",
+    "noSheet": "Cet écran ne se sert pas des jetons : ces valeurs n'y changent rien.",
+    "title": "Aperçu de {file}"
+  },
+  "survey": {
+    "all": "Tout le tableau",
+    "applied": "{count, plural, one {# fichier suit} other {# fichiers suivent}} tes jetons.",
+    "apply": "{count, plural, =0 {Appliquer} one {Appliquer # jeton} other {Appliquer # jetons}}",
+    "badName": "Commence par une lettre, puis lettres, chiffres et tirets.",
+    "blocks": {
+      "ask": {
+        "announced": "La demande est copiée.",
+        "copied": "Demande copiée",
+        "copy": "Copier la demande pour « {name} »",
+        "known": "Dans Boardy, sur le tableau « {board} », remplace le bloc « {name} » par le composant {path} partout où il est redessiné : {files}. Rien ne doit changer à l'écran.",
+        "new": "Dans Boardy, sur le tableau « {board} », fais du bloc « {name} » le composant {path}, puis utilise-le partout où il est dessiné : {files}. Rien ne doit changer à l'écran.",
+        "refused": "Le navigateur a refusé la copie."
+      },
+      "known": "Existe déjà : {name}",
+      "note": "Demande à ton agent d'en faire des composants : un changement, et tous les endroits suivent.",
+      "title": "Blocs répétés",
+      "uses": "{uses} fois",
+      "ways": "Écrit de {count} façons"
+    },
+    "color": {
+      "note": "Les nuances que l'œil confond sont réunies. Le reste ne bouge pas.",
+      "noteNamed": "Les nuances que l'œil confond sont réunies. Clique sur un nom pour le changer.",
+      "title": "{count, plural, one {# couleur} other {# couleurs}}, {kept} à garder"
+    },
+    "effect": {
+      "after": "Après",
+      "before": "Avant",
+      "open": "Voir l'effet",
+      "screen": "Écran montré",
+      "side": "Avant ou après",
+      "title": "L'effet du relevé"
+    },
+    "empty": {
+      "description": "Les couleurs, les tailles et les arrondis de ces écrans sont déjà des jetons, ou ne servent qu'une fois.",
+      "title": "Rien à ranger"
+    },
+    "last": {
+      "text": "{count, plural, one {# fichier modifié} other {# fichiers modifiés}}, {ago}",
+      "title": "Dernier passage",
+      "undo": "Annuler"
+    },
+    "length": "{value}, à la place de {values}",
+    "loadError": "Le relevé n'a pas pu se faire.",
+    "more": "+{count}",
+    "name": "Nom de {value}",
+    "nothing": "Rien n'a changé : aucun fichier n'a pu prendre ces jetons.",
+    "pill": "Pastille",
+    "places": "{uses, plural, one {# usage} other {# usages}}, {files, plural, one {# fichier} other {# fichiers}}",
+    "radius": {
+      "title": "{count, plural, one {# arrondi} other {# arrondis}}, {kept} à garder"
+    },
+    "sameName": "Ce nom sert déjà à une autre ligne.",
+    "scope": "Écrans lus",
+    "size": {
+      "title": "{count, plural, one {# taille de texte} other {# tailles de texte}}, {kept} à garder"
+    },
+    "skipped": {
+      "title": "{count, plural, one {# fichier laissé tel quel} other {# fichiers laissés tels quels}}",
+      "why": {
+        "no_head": "n'a pas d'en-tête où charger les jetons",
+        "own_name": "donne déjà sa propre valeur à l'un de ces noms",
+        "sheet_rules": "ne se sert pas des jetons, dont le fichier contient aussi des styles",
+        "shown_elsewhere": "s'affiche aussi sur des écrans que ce relevé ne change pas"
+      }
+    },
+    "take": "Garder {token}, {value}",
+    "title": "Relevé",
+    "titleOf": "Relevé · {board}",
+    "tooLarge": "Ce tableau est trop grand pour être lu d'un coup. Choisis une page."
+  },
+  "tokens": {
+    "add": {
+      "bad": "Commence par une lettre, puis lettres, chiffres et tirets.",
+      "cancel": "Annuler",
+      "done": "Le thème est ajouté.",
+      "example": "nuit",
+      "from": "À partir de",
+      "name": "Nom du thème",
+      "note": "Un écran le porte avec data-theme=\"{name}\".",
+      "open": "Ajouter un thème",
+      "submit": "Ajouter",
+      "taken": "Ce thème existe déjà."
+    },
+    "alone": "Un seul thème",
+    "base": "Base",
+    "cell": "{name}, {value}{changed, select, true {, modifié} other {}}",
+    "drop": "Abandonner",
+    "effect": "Effet avant d'enregistrer",
+    "empty": {
+      "description": "Les couleurs, les textes et les espacements que tes écrans partagent apparaîtront ici.",
+      "title": "Aucun jeton"
+    },
+    "errors": {
+      "CONFLICT": "Rien n'a été enregistré : le fichier des jetons est abîmé. Demande à ton agent de le réécrire.",
+      "REVISION_CHANGED": "Les jetons viennent de changer : rien n'a été enregistré. Tes valeurs sont gardées, vérifie-les puis recommence."
+    },
+    "import": {
+      "added": "{count, plural, one {# jeton ajouté} other {# jetons ajoutés}}",
+      "back": "Retour",
+      "changed": "{count, plural, one {# valeur changée} other {# valeurs changées}}",
+      "choose": "Choisir un fichier",
+      "description": "D'un thème Tailwind, d'une feuille CSS ou des variables de Figma. Tu vois ce qui change avant d'importer.",
+      "done": "{added, plural, =0 {} one {# jeton ajouté. } other {# jetons ajoutés. }}{changed, plural, =0 {} one {# valeur changée.} other {# valeurs changées.}}",
+      "errors": {
+        "CONFLICT": "Rien n'a été importé : le fichier des jetons du projet est abîmé. Demande à ton agent de le réécrire.",
+        "FILE_TOO_LARGE": "C'est trop pour un import. Donne un fichier plus petit, ou importe un thème à la fois.",
+        "REVISION_CHANGED": "Les jetons viennent de changer : rien n'a été importé. Voici ce que ton fichier y ferait maintenant.",
+        "VALIDATION_ERROR": "Ce texte n'a pas pu être lu. Donne un fichier CSS ou JSON entier, de 4 000 valeurs et 20 thèmes au plus."
+      },
+      "example": "@theme '{'\n  --color-encre: #10241b;\n'}'",
+      "help": "CSS ou JSON, 1 Mo au plus. Tu peux aussi le déposer ici.",
+      "ignored": "{count, plural, one {# valeur laissée de côté} other {# valeurs laissées de côté}}",
+      "inTheme": "{name}, thème {theme}",
+      "more": "{count, plural, one {Et # autre} other {Et # autres}}",
+      "newTheme": "{theme}, à créer",
+      "nothing": "Aucun jeton dans ce texte. Il faut des variables CSS, comme --encre, ou un JSON de jetons.",
+      "open": "Importer des jetons",
+      "paste": "Colle tes jetons",
+      "plan": "Ce que l'import change",
+      "same": "{count, plural, one {# valeur est déjà la même.} other {# valeurs sont déjà les mêmes.}}",
+      "see": "Voir ce qui change",
+      "submit": "Importer",
+      "theme": "Thème des valeurs qui n'en précisent pas",
+      "title": "Importer des jetons",
+      "under": "thème {theme}",
+      "undo": "Annuler",
+      "why": {
+        "base": "Donné pour un thème seulement, sans valeur de base",
+        "name": "Nom impossible en CSS, ou déjà pris dans ce fichier",
+        "own": "Réglé autrement dans la feuille du projet",
+        "place": "Ne vaut que pour une largeur ou un endroit de la page",
+        "reference": "Reprend un jeton introuvable, ou se reprend lui-même",
+        "type": "Pas une valeur simple : typographie complète, dégradé, oui ou non",
+        "value": "Valeur refusée : adresse, expression ou valeur trop longue"
+      }
+    },
+    "kinds": {
+      "color": "Couleurs",
+      "font": "Polices",
+      "other": "Autres",
+      "radius": "Arrondis",
+      "shadow": "Ombres",
+      "size": "Textes",
+      "spacing": "Espacements"
+    },
+    "loadError": "Les jetons n'ont pas pu se charger.",
+    "outside": "{count, plural, =0 {Aucune valeur hors système} one {# valeur hors système} other {# valeurs hors système}}",
+    "pick": "Choisir la couleur de {name}",
+    "save": "{count, plural, one {Enregistrer # valeur} other {Enregistrer # valeurs}}",
+    "saved": "Les écrans suivent les nouvelles valeurs.",
+    "see": "Les voir",
+    "survey": "Relever ce qui se répète",
+    "theme": "Thème",
+    "themeChanged": "{theme}, modifié",
+    "undo": "Annuler",
+    "value": "Valeur de {name}",
+    "worth": "Valeur"
+  },
+  "undo": {
+    "already": "Ce changement est déjà annulé.",
+    "done": "{count, plural, =0 {Aucun fichier remis} one {# fichier remis comme avant} other {# fichiers remis comme avant}}.{kept, plural, =0 {} one { # a été modifié depuis et reste tel quel.} other { # ont été modifiés depuis et restent tels quels.}}"
+  }
+}

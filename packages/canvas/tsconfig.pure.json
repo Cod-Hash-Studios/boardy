@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": [
+    "src/arrange",
+    "src/arrows",
+    "src/frames",
+    "src/freehand",
+    "src/geometry",
+    "src/model",
+    "src/shapes",
+    "src/snap",
+    "src/tools",
+    "src/board-editor.ts"
+  ]
+}

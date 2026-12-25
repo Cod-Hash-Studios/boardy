@@ -1,0 +1,116 @@
+{
+  "aside": {
+    "agent": "Claude",
+    "statement": "Tes écrans sont de vraies pages HTML, écrites par ton agent et rangées sur un tableau.",
+    "zone": "Maquettes"
+  },
+  "changeEmail": "Changer d'e-mail",
+  "codeHint": "On a envoyé un code à {digits} chiffres à {email}. Il marche {minutes, plural, one {# minute} other {# minutes}}, et la connexion se fait dès qu'il est complet.",
+  "codeLabel": "Code de connexion",
+  "codeSent": "Code envoyé à {email}",
+  "codeTitle": "Regarde tes e-mails",
+  "desktop": {
+    "description": "L'app de bureau s'ouvrira avec le compte <account>{email}</account>. Continue seulement si tu viens de le demander depuis l'app.",
+    "invalid": {
+      "description": "Relance la connexion depuis l'app de bureau.",
+      "title": "Cette demande de connexion n'est pas valable"
+    },
+    "pageTitle": "Connexion de l'app de bureau",
+    "sent": {
+      "again": "Renvoyer vers l'app",
+      "description": "Tu peux fermer cette page. Si l'app ne s'ouvre pas, renvoie-lui la connexion.",
+      "title": "La suite se passe dans l'app"
+    },
+    "submit": "Ouvrir l'app",
+    "title": "Te connecter dans l'app de bureau ?"
+  },
+  "devLogin": {
+    "link": "Connexion de développement",
+    "otherAddress": "Se connecter avec une autre adresse",
+    "roles": {
+      "admin": "Admin",
+      "member": "Membre",
+      "owner": "Propriétaire",
+      "platformAdmin": "Admin de la plateforme"
+    },
+    "signIn": "Se connecter",
+    "signInAs": "Se connecter en tant que {name}",
+    "subtitle": "Les personnes du monde de démo, en un clic : le code de test {code} est saisi pour toi. Cette page n'existe que sur une installation locale.",
+    "title": "Connexion de développement"
+  },
+  "emailLabel": "Ton e-mail",
+  "emailPlaceholder": "prenom@studio.fr",
+  "errors": {
+    "ACCOUNT_EXISTS": "Un compte utilise déjà cette connexion : connecte-toi plutôt à ce compte.",
+    "ADMIN_BY_CONFIGURATION": "Ce compte est administrateur par la configuration du serveur, qui doit d'abord changer.",
+    "adminByConfiguration": "Ce compte est administrateur par la configuration du serveur (ADMIN_EMAILS). Retire d'abord son adresse de cette liste, ou suspends-le.",
+    "alreadyMember": "Cette personne est déjà membre",
+    "confirmAddress": "Confirme d'abord ton adresse actuelle : déconnecte-toi, puis reconnecte-toi avec le code qui lui est envoyé.",
+    "EMAIL_NOT_VERIFIED": "Confirme d'abord ton adresse actuelle : déconnecte-toi, puis reconnecte-toi avec le code qui lui est envoyé.",
+    "emailTaken": "Cette adresse est déjà utilisée",
+    "generic": "Une erreur est survenue",
+    "invalidInput": "Valeur invalide",
+    "invalidOtp": "Code invalide",
+    "invitationInvalid": "Invitation invalide ou expirée",
+    "notAllowed": "Tu n'as pas les droits pour cette action",
+    "oauth": "La connexion a échoué, réessaie",
+    "onlyOwner": "Tu es le seul propriétaire. Nomme un autre propriétaire avant de quitter l'organisation.",
+    "organizationNotFound": "Organisation introuvable",
+    "organizationSlugTaken": "Ce nom d'organisation est déjà pris",
+    "otpExpired": "Code expiré, demandes-en un nouveau",
+    "rateLimited": "Trop de demandes, réessaie dans quelques minutes",
+    "SOLE_OWNER_MUST_TRANSFER": "Tu es le seul propriétaire d'une organisation qui compte d'autres membres : transfère-la d'abord.",
+    "sessionExpired": "Reconnecte-toi pour effectuer cette action",
+    "soleOwner": "Tu es le seul propriétaire d'une organisation qui a d'autres membres. Nomme un autre propriétaire avant de supprimer ton compte.",
+    "tooManyAttempts": "Trop de tentatives, demande un nouveau code",
+    "unavailable": "Le service est momentanément indisponible. Réessaie dans quelques instants.",
+    "userBanned": "Ce compte est suspendu",
+    "userNotFound": "Aucun compte pour cette adresse",
+    "verifyEmail": "Confirme d'abord ton adresse : connecte-toi avec le code reçu par e-mail, puis rouvre l'invitation."
+  },
+  "nothingOpen": {
+    "description": "Ce qu'on t'avait partagé a été retiré. Tu peux créer ta propre organisation, ou demander qu'on te le partage à nouveau.",
+    "signOut": "Se déconnecter",
+    "title": "Plus rien n'est ouvert pour toi"
+  },
+  "onboarding": {
+    "invitation": {
+      "submit": "Voir l'invitation",
+      "subtitle": "Dis-nous ton nom : les autres le verront à côté de ce que tu fais.",
+      "title": "{by} t'invite dans {organization}"
+    },
+    "loadError": "La page n'a pas pu se charger.",
+    "maker": {
+      "organization": "Ton organisation",
+      "organizationHint": "Tes dossiers et tes tableaux y vivent. Tu pourras en créer d'autres.",
+      "organizationPlaceholder": "Ton studio, ton agence, ton équipe",
+      "submit": "Continuer",
+      "subtitle": "Deux choses avant tes premiers tableaux.",
+      "title": "Bienvenue sur Boardy"
+    },
+    "name": "Ton nom",
+    "nameLength": "Entre 2 et 100 caractères.",
+    "namePlaceholder": "Prénom Nom",
+    "notYou": "Ce n'est pas toi ?",
+    "share": {
+      "access": "{access, select, view {Tu peux le regarder.} comment {Tu peux le regarder et le commenter.} other {Tu peux le regarder, le commenter et le modifier.}} Dis-nous ton nom : les autres le verront à côté de ce que tu fais.",
+      "submit": "Ouvrir {name}",
+      "title": "{by} t'a partagé {kind, select, project {le dossier} other {le tableau}} {name}"
+    },
+    "signedInAs": "Connecté avec {email}"
+  },
+  "or": "ou",
+  "resend": "Renvoyer le code",
+  "resendIn": "Renvoyer dans {seconds} s",
+  "sendCode": "Recevoir le code",
+  "sending": "Envoi…",
+  "starting": "Ouverture de l'application…",
+  "subtitle": "On t'envoie un code par e-mail. Pas de mot de passe à retenir.",
+  "terms": "En continuant, tu crées ton compte si tu n'en as pas encore.",
+  "title": "Entre dans tes tableaux",
+  "verifyCode": "Entrer",
+  "verifying": "Vérification…",
+  "withApple": "Continuer avec Apple",
+  "withGitHub": "Continuer avec GitHub",
+  "withGoogle": "Continuer avec Google"
+}

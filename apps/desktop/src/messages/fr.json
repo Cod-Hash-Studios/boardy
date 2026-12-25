@@ -1,0 +1,82 @@
+{
+  "menu": {
+    "about": "À propos de Boardy",
+    "back": "Page précédente",
+    "close-tab": "Fermer l'onglet",
+    "close-window": "Fermer la fenêtre",
+    "copy": "Copier",
+    "cut": "Couper",
+    "developer": "Outils de développement",
+    "edit": "Édition",
+    "file": "Fichier",
+    "forward": "Page suivante",
+    "front": "Tout ramener au premier plan",
+    "full-screen": "Plein écran",
+    "go-to": "Aller à…",
+    "hide": "Masquer Boardy",
+    "hide-others": "Masquer les autres",
+    "minimize": "Réduire",
+    "new-tab": "Nouvel onglet",
+    "new-window": "Nouvelle fenêtre",
+    "next-tab": "Onglet suivant",
+    "open-in-browser": "Ouvrir dans le navigateur",
+    "paste": "Coller",
+    "paste-plain": "Coller sans la mise en forme",
+    "previous-tab": "Onglet précédent",
+    "quit": "Quitter Boardy",
+    "redo": "Rétablir",
+    "reload": "Recharger la page",
+    "reopen-tab": "Rouvrir l'onglet fermé",
+    "restart": "Redémarrer pour mettre à jour",
+    "select-all": "Tout sélectionner",
+    "show-all": "Tout afficher",
+    "undo": "Annuler",
+    "unsigned": "Version non signée, sans mise à jour",
+    "view": "Présentation",
+    "window": "Fenêtre",
+    "zoom": "Réduire/agrandir"
+  },
+  "leave": {
+    "leave": "Quitter la page",
+    "message": "Quitter cette page ?",
+    "detail": "Ce que tu n'as pas enregistré sera perdu.",
+    "stay": "Rester"
+  },
+  "shell": {
+    "close": "Fermer {title}",
+    "nothing-found": "Aucun résultat",
+    "palette": "Aller à",
+    "search": "Un onglet, une action…",
+    "tabs": "Onglets",
+    "groups": {
+      "actions": "Actions",
+      "closed": "Fermés récemment",
+      "tabs": "Onglets"
+    },
+    "sign-in": {
+      "action": "Se connecter dans le navigateur",
+      "description": "La connexion se fait dans ton navigateur, puis l'app s'ouvre avec ton compte.",
+      "title": "Connecte-toi à Boardy"
+    },
+    "waiting": {
+      "action": "Rouvrir le navigateur",
+      "description": "Termine la connexion dans ton navigateur : l'app prend la suite toute seule.",
+      "title": "On t'attend dans le navigateur"
+    },
+    "refused": {
+      "action": "Recommencer",
+      "description": "Le code a expiré ou la connexion a coupé. Recommence : ça ne prend qu'un instant.",
+      "title": "La connexion n'a pas abouti"
+    },
+    "unreachable": {
+      "action": "Réessayer",
+      "description": "Vérifie ta connexion à internet, puis réessaie.",
+      "title": "Boardy ne répond pas"
+    }
+  },
+  "untitled": "Boardy",
+  "update": {
+    "body": "Elle s'installe quand tu quittes Boardy. Clique pour redémarrer maintenant.",
+    "title": "Une mise à jour est prête"
+  }
+}

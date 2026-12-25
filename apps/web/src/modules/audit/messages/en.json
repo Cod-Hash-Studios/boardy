@@ -1,0 +1,21 @@
+{
+  "actor": {
+    "agent": "The agent {name},",
+    "deleted": "Deleted account",
+    "impersonated": "A platform operator, as {name},",
+    "job": {
+      "cleanup": "The daily cleanup"
+    },
+    "nobody": "Someone without an account",
+    "operator": "{name}, platform operator,"
+  },
+  "description": "What happened in this organization. Visible to owners and admins.",
+  "empty": {
+    "description": "Members, invitations, settings: what changes in the organization will show here, with who made it.",
+    "title": "No activity yet"
+  },
+  "loadError": "The log could not be loaded.",
+  "more": "Show more",
+  "shown": "{count, plural, one {# entry shown} other {# entries shown}}",
+  "title": "Latest events"
+}

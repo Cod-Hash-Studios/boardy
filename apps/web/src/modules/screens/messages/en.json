@@ -1,0 +1,44 @@
+{
+  "audit": {
+    "action": {
+      "asset": {
+        "written": "wrote the folder's image or font {path}"
+      },
+      "export": {
+        "requested": "asked for an export {kind, select, png {as PNG} pdf {as PDF} other {as an archive}}"
+      },
+      "file": {
+        "added": "placed an image on a board"
+      },
+      "part": {
+        "written": "wrote the part {path} ({usedBy, plural, =0 {no screen} one {# screen} other {# screens}})"
+      },
+      "preview": {
+        "captured": "updated a board's preview"
+      },
+      "screen": {
+        "archived": "deleted the screen {title}",
+        "renamed": "renamed the screen {from} to {to}",
+        "start_chosen": "{starts, select, true {made the prototype start at the screen {path}} other {no longer starts the prototype at the screen {path}}}",
+        "written": "{created, select, true {created} other {changed}} the screen {path}"
+      },
+      "variables": {
+        "written": "wrote the folder's variables sheet"
+      }
+    }
+  },
+  "errors": {
+    "EXPORT_LIMIT_REACHED": "Three exports are already being prepared. Wait until one is ready, then start this one again.",
+    "EXPORT_NOT_FOUND": "This export no longer exists: an export is kept 24 hours. Start it again from the board's menu.",
+    "EXPORT_TOO_LARGE": "A PDF holds 200 screens at most. Export a section, or a selection of screens as PNG.",
+    "FILE_TOO_LARGE": "This image is over 10 MB. Make it smaller, then place it again.",
+    "FILE_TYPE_REFUSED": "This file is neither a PNG, JPEG, WebP, GIF or SVG image nor an MP4, WebM or MOV video. Choose a file of one of these types.",
+    "ORGANIZATION_BOUNDS_REACHED": "The organization reached the beta's bounds: 5,000 screens and 5 GB of files. What is deleted still counts while it waits in the archives: delete it for good from the archives to make room.",
+    "PART_NOT_FOUND": "This part no longer exists.",
+    "PREVIEW_NOT_FOUND": "This board's preview is not drawn yet.",
+    "SCREEN_NOT_FOUND": "This screen no longer exists, or you no longer have access to it.",
+    "SCREEN_PARENT_INVALID": "This screen cannot go there: the section is no longer on the page.",
+    "SCREEN_PATH_TAKEN": "Another screen took this file name since: rename it, then restore this one again.",
+    "SECTION_NOT_FOUND": "This section no longer exists."
+  }
+}

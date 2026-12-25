@@ -1,0 +1,171 @@
+{
+  "cookies": {
+    "intro": "Le service garde ces éléments dans votre navigateur. Ceux de la mesure d'audience ne sont écrits que si vous l'acceptez.",
+    "kind": "Où",
+    "kinds": {
+      "cookie": "Cookie",
+      "indexedDB": "IndexedDB",
+      "localStorage": "Stockage local",
+      "sessionStorage": "Stockage de session"
+    },
+    "meta": {
+      "description": "Ce que {app} garde dans votre navigateur, et pourquoi.",
+      "title": "Cookies et stockage · {app}"
+    },
+    "name": "Nom",
+    "purpose": "Pourquoi",
+    "purposes": {
+      "analytics": "Mesure l'utilisation du produit, seulement si vous l'acceptez.",
+      "consent": "Retient votre choix sur la mesure d'audience, six mois au plus.",
+      "impersonation": "Garde la session d'un administrateur de la plateforme pendant qu'il agit à la place d'une personne.",
+      "locale": "Retient la langue choisie.",
+      "pictures": "Garde les images des écrans que vous avez ouverts, pour qu'un tableau s'affiche aussitôt à votre prochaine visite.",
+      "preferences": "Retient vos réglages d'affichage.",
+      "push": "Permet à ce navigateur de recevoir les notifications push, une fois que vous les activez.",
+      "session": "Vous garde connecté, de façon sécurisée.",
+      "theme": "Retient le thème et son mode clair ou sombre.",
+      "timeZone": "Affiche les dates dans votre fuseau horaire."
+    },
+    "title": "Cookies et stockage"
+  },
+  "countries": {
+    "AT": "Autriche",
+    "BE": "Belgique",
+    "CA": "Canada",
+    "CH": "Suisse",
+    "DE": "Allemagne",
+    "DK": "Danemark",
+    "ES": "Espagne",
+    "FI": "Finlande",
+    "FR": "France",
+    "GB": "Royaume-Uni",
+    "IE": "Irlande",
+    "IT": "Italie",
+    "LU": "Luxembourg",
+    "NL": "Pays-Bas",
+    "NO": "Norvège",
+    "PL": "Pologne",
+    "PT": "Portugal",
+    "SE": "Suède",
+    "US": "États-Unis"
+  },
+  "deleteAccount": {
+    "contact": {
+      "body": "Écrivez-nous à {email} depuis l'adresse de votre compte : nous le supprimons pour vous.",
+      "title": "Sans accès à votre compte"
+    },
+    "how": {
+      "openAccount": "Ouvrir mon compte",
+      "soleOwner": "Si vous êtes le seul propriétaire d'une organisation qui compte d'autres membres, transmettez-la d'abord à l'un d'eux.",
+      "steps": "Connectez-vous, ouvrez votre compte, puis choisissez « Supprimer mon compte ». Nous vous envoyons un lien par email, valable {hours, plural, one {# heure} other {# heures}}. Votre compte est supprimé quand vous l'ouvrez.",
+      "title": "Comment faire"
+    },
+    "meta": {
+      "description": "Comment supprimer votre compte {app} et ce qui en reste.",
+      "title": "Supprimer votre compte · {app}"
+    },
+    "title": "Supprimer votre compte",
+    "what": {
+      "erased": "Votre compte, vos sessions, et les organisations dont vous étiez le seul membre, avec tout leur contenu. Votre nom et votre adresse sont retirés de l'historique des autres organisations et des invitations qu'on vous a envoyées, et vos données de mesure d'audience sont supprimées chez notre prestataire.",
+      "kept": "Ce que vous avez enregistré dans une organisation qui compte d'autres membres reste à elle.",
+      "title": "Ce qui est supprimé"
+    }
+  },
+  "notice": {
+    "fields": {
+      "address": "Adresse",
+      "country": "Pays",
+      "director": "Directeur de la publication",
+      "email": "Contact",
+      "legalForm": "Forme juridique",
+      "name": "Nom",
+      "registration": "Immatriculation",
+      "vat": "Numéro de TVA"
+    },
+    "host": "Hébergeur",
+    "meta": {
+      "description": "Qui édite et qui héberge {app}.",
+      "title": "Mentions légales · {app}"
+    },
+    "publisher": "Éditeur",
+    "software": {
+      "body": "Ce site et son application sont construits avec des logiciels et des polices faits par d’autres. <notices>Leurs licences</notices> disent qui a fait chacun.",
+      "title": "Logiciels libres"
+    },
+    "title": "Mentions légales"
+  },
+  "openInApp": {
+    "address": "Si l'app ne s'est pas ouverte, ouvrez cette adresse sur le téléphone où vous êtes connecté :",
+    "body": "La suppression se termine dans l'app, sur ce téléphone : elle s'ouvre maintenant.",
+    "button": "Ouvrir l'app",
+    "noApp": "L'app n'est pas configurée sur ce site : demandez plutôt la suppression depuis le web.",
+    "noToken": "Ce lien ne contient aucune demande de suppression : demandez-en un nouveau depuis l'onglet Compte de l'app.",
+    "onThePhone": "Sur un ordinateur ? Ouvrez cet e-mail sur le téléphone où vous êtes connecté à l'app.",
+    "title": "Retour à l'app"
+  },
+  "privacy": {
+    "controller": {
+      "body": "{name} est responsable des données traitées par le service. Pour toute question sur vos données, écrivez à {email}.",
+      "title": "Responsable du traitement"
+    },
+    "data": {
+      "account": "Votre compte, pour vous connecter et travailler dans vos organisations : votre adresse email, votre nom, votre langue. Base : l'exécution du service que vous avez demandé.",
+      "activity": "Les jours où vous utilisez le service, une ligne par jour, pour savoir combien de personnes l'utilisent et reviennent. Aucune page, aucune action, aucune heure. Base : notre intérêt à savoir si le service est utilisé. Vous pouvez vous y opposer en écrivant à {email}.",
+      "analytics": "Les pages et les fonctions que vous utilisez, seulement si vous l'acceptez, pour améliorer le produit. Base : votre consentement, que vous retirez à tout moment depuis le bas de chaque page.",
+      "audience": "Les pages visitées et la provenance des visiteurs, seulement si vous l'acceptez : le nom de la page (jamais son adresse avec vos identifiants), les étapes de l'inscription et de l'accueil que vous atteignez (par leur nom), le site ou la campagne qui vous envoie, votre plateforme. Les statistiques d'audience ne stockent rien sur votre appareil. Un visiteur n'est que deux codes calculés à partir de votre adresse, l'un avec votre navigateur, qui changent chaque jour et sont supprimés à la fin de la journée : il ne reste que des totaux. Base : votre consentement, que vous retirez à tout moment depuis le bas de chaque page.",
+      "content": "Ce que vous et vos organisations enregistrez dans le service : vos écrans et leurs fichiers, vos commentaires, les liens de vos agents, l'historique des modifications de chaque organisation, et ce qu'un client dit par le lien fait pour lui, sous le nom qu'une équipe lui a donné. Base : l'exécution du service.",
+      "errors": "Le détail technique d'une erreur, sans votre nom ni votre adresse, pour la corriger. Base : notre intérêt à un service qui fonctionne.",
+      "push": "Si vous activez les notifications push, le texte de chacune parvient à votre appareil par Google (Firebase Cloud Messaging) et le service push de votre appareil (Apple, ou l'éditeur de votre navigateur), sauf pour une notification marquée privée, dont seule une ligne générique passe. Google connaît votre appareil par un identifiant d'installation, créé seulement quand vous activez les notifications push, et supprimé avec l'appareil quand vous vous déconnectez. Base : l'exécution du service que vous avez demandé.",
+      "signIn": "Si vous vous connectez avec Google ou GitHub, l'adresse email et le nom que le fournisseur nous transmet avec votre accord. Base : l'exécution du service que vous avez demandé.",
+      "title": "Les données traitées"
+    },
+    "meta": {
+      "description": "Les données que {app} traite, pourquoi, où et combien de temps.",
+      "title": "Politique de confidentialité · {app}"
+    },
+    "recipients": {
+      "admins": "Nos administrateurs de plateforme lisent les statistiques d'audience, en totaux agrégés. Les remises d'une annonce (remise, ouverte) sont lues par les administrateurs de plateforme du produit, ce qui revient à lire celles d'une personne quand elle en atteint peu : une personne, une organisation d'un membre, un petit segment ou des filtres étroits.",
+      "intro": "Ces prestataires traitent des données pour notre compte, chacun pour sa seule mission.",
+      "kept": "Gardé {period}",
+      "title": "Nos sous-traitants et les pays de vos données"
+    },
+    "retention": {
+      "account": "Votre compte est gardé tant que vous ne le supprimez pas.",
+      "activity": "Les jours où vous utilisez le service sont gardés {months} mois, ou jusqu'à la suppression de votre compte si elle vient avant.",
+      "ai": "Les suggestions d'une fonction d'intelligence artificielle sont supprimées {days, plural, one {# jour} other {# jours}} après avoir été faites.",
+      "audience": "Les deux codes qui représentent les visiteurs sont supprimés à la fin de leur journée, normalement dans l'heure environ. Les totaux qui restent, qui n'identifient personne, sont gardés {months} mois.",
+      "audit": "L'historique des modifications d'une organisation est gardé une durée fixe choisie par l'éditeur, puis supprimé. À la suppression de votre compte, votre nom et votre adresse en sont retirés.",
+      "backups": "Les sauvegardes de la base de données, qui contiennent encore un compte supprimé, sont gardées {period}, puis écrasées.",
+      "days": "{count, plural, one {# jour} other {# jours}}",
+      "invitation": "L'adresse d'une invitation est supprimée {days, plural, one {# jour} other {# jours}} après son expiration.",
+      "logs": "Les journaux techniques du service, qui nomment votre compte, sont gardés {period}.",
+      "notifications": "Une notification et la trace de son envoi sont supprimées {days, plural, one {# jour} other {# jours}} après son envoi.",
+      "title": "Combien de temps"
+    },
+    "rights": {
+      "body": "Vous pouvez accéder à vos données, les corriger, les supprimer, les recevoir dans un format lisible et vous opposer à leur traitement, en écrivant à {email}. Vous pouvez aussi saisir l'autorité de protection des données de votre pays : la CNIL en France, le PFPDT en Suisse.",
+      "title": "Vos droits"
+    },
+    "title": "Politique de confidentialité"
+  },
+  "purposes": {
+    "ai": "Fonctions d'intelligence artificielle",
+    "analytics": "Mesure d'audience, avec votre accord",
+    "email": "Envoi des emails du service",
+    "errors": "Signalement des erreurs techniques",
+    "hosting": "Hébergement du service et de ses données",
+    "push": "Envoi des notifications push sur vos appareils",
+    "sign-in": "Connexion avec Google ou Apple",
+    "storage": "Stockage des fichiers"
+  },
+  "terms": {
+    "meta": {
+      "description": "Les conditions d'utilisation de {app}.",
+      "title": "Conditions d'utilisation · {app}"
+    },
+    "title": "Conditions d'utilisation"
+  },
+  "toc": {
+    "label": "Sur cette page"
+  }
+}

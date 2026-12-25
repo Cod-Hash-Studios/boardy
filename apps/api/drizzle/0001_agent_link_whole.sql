@@ -1,0 +1,1 @@
+ALTER TABLE "agent_link" ADD COLUMN "whole" boolean DEFAULT false NOT NULL;

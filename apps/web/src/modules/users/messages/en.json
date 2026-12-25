@@ -1,0 +1,46 @@
+{
+  "actions": {
+    "ban": "Suspend",
+    "banSelected": "Suspend the selection",
+    "demote": "Demote",
+    "promote": "Promote",
+    "unban": "Reactivate",
+    "unbanSelected": "Reactivate the selection"
+  },
+  "banConfirm": "Ban this account?",
+  "banDescription": "{name} will not be able to sign in. You can lift the ban afterwards.",
+  "banManyConfirm": "{count, plural, one {Suspend # account?} other {Suspend # accounts?}}",
+  "banManyDescription": "These people will no longer be able to sign in. You can reactivate them later.",
+  "columns": {
+    "createdAt": "Joined",
+    "role": "Role",
+    "status": "Status",
+    "user": "User"
+  },
+  "empty": {
+    "description": "No account matches this search. Try another name or address.",
+    "title": "No user found"
+  },
+  "errors": {
+    "USER_NOT_FOUND": "This account does not exist any more."
+  },
+  "loadError": "Could not load users",
+  "nav": "Users",
+  "next": "Next",
+  "pageOf": "page {page} of {count}",
+  "previous": "Previous",
+  "promoteConfirm": "Grant platform administration?",
+  "promoteDescription": "{name} will be able to manage every account on the platform.",
+  "roles": {
+    "admin": "Admin",
+    "user": "User"
+  },
+  "searchLabel": "Search users",
+  "searchPlaceholder": "Search by email",
+  "status": {
+    "active": "Active",
+    "banned": "Suspended"
+  },
+  "title": "Users",
+  "total": "{count, plural, one {# user} other {# users}}"
+}

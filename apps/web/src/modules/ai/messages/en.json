@@ -1,0 +1,35 @@
+{
+  "acceptance": {
+    "accepted": "Accepted",
+    "description": "For each task and prompt version, over the last {days, plural, one {# day} other {# days}}: the proposals still open, accepted as proposed, edited, rejected, and the share accepted of those decided.",
+    "edited": "Edited",
+    "empty": {
+      "description": "Once members ask the AI for proposals, how they fare will appear here.",
+      "title": "No AI proposal yet"
+    },
+    "loadError": "How AI proposals fare could not be loaded.",
+    "noDecision": "No decision yet",
+    "open": "Open",
+    "rate": "Accepted as proposed",
+    "rejected": "Rejected",
+    "rowName": "{task}, version {version}",
+    "task": "Task",
+    "title": "How AI proposals fare",
+    "version": "Prompt version"
+  },
+  "audit": {
+    "action": {
+      "ai_proposal": {
+        "accepted": "accepted the AI's proposal ({task})",
+        "edited": "applied the AI's proposal, edited ({task})",
+        "rejected": "rejected the AI's proposal ({task})",
+        "requested": "asked the AI for a proposal ({task})"
+      }
+    }
+  },
+  "errors": {
+    "AI_PROPOSAL_CLOSED": "This proposal was decided already, or holds nothing to apply.",
+    "AI_PROPOSAL_NOT_FOUND": "This proposal does not exist any more.",
+    "AI_PROPOSAL_STALE": "This proposal was made before the latest change. Ask for a new one."
+  }
+}

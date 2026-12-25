@@ -1,0 +1,5 @@
+{
+  "errors": {
+    "UPLOAD_NOT_FOUND": "Cet envoi n'existe pas ou a expiré. Envoie l'image à nouveau."
+  }
+}

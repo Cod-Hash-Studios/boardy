@@ -1,0 +1,1 @@
+ALTER TABLE "screen" ADD COLUMN "image_webp_at" timestamp with time zone;

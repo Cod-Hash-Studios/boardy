@@ -1,0 +1,82 @@
+{
+  "menu": {
+    "about": "About Boardy",
+    "back": "Back",
+    "close-tab": "Close Tab",
+    "close-window": "Close Window",
+    "copy": "Copy",
+    "cut": "Cut",
+    "developer": "Developer Tools",
+    "edit": "Edit",
+    "file": "File",
+    "forward": "Forward",
+    "front": "Bring All to Front",
+    "full-screen": "Full Screen",
+    "go-to": "Go to…",
+    "hide": "Hide Boardy",
+    "hide-others": "Hide Others",
+    "minimize": "Minimize",
+    "new-tab": "New Tab",
+    "new-window": "New Window",
+    "next-tab": "Next Tab",
+    "open-in-browser": "Open in Browser",
+    "paste": "Paste",
+    "paste-plain": "Paste Without Formatting",
+    "previous-tab": "Previous Tab",
+    "quit": "Quit Boardy",
+    "redo": "Redo",
+    "reload": "Reload Page",
+    "reopen-tab": "Reopen Closed Tab",
+    "restart": "Restart to Update",
+    "select-all": "Select All",
+    "show-all": "Show All",
+    "undo": "Undo",
+    "unsigned": "Unsigned Version, Without Updates",
+    "view": "View",
+    "window": "Window",
+    "zoom": "Zoom"
+  },
+  "leave": {
+    "leave": "Leave Page",
+    "message": "Leave this page?",
+    "detail": "What you have not saved will be lost.",
+    "stay": "Stay"
+  },
+  "shell": {
+    "close": "Close {title}",
+    "nothing-found": "No results",
+    "palette": "Go to",
+    "search": "A tab, an action…",
+    "tabs": "Tabs",
+    "groups": {
+      "actions": "Actions",
+      "closed": "Recently closed",
+      "tabs": "Tabs"
+    },
+    "sign-in": {
+      "action": "Sign in with the browser",
+      "description": "You sign in with your browser, then the app opens with your account.",
+      "title": "Sign in to Boardy"
+    },
+    "waiting": {
+      "action": "Open the browser again",
+      "description": "Finish signing in with your browser: the app carries on by itself.",
+      "title": "Waiting for your browser"
+    },
+    "refused": {
+      "action": "Start again",
+      "description": "The code expired or the connection dropped. Start again: it only takes a moment.",
+      "title": "You are not signed in yet"
+    },
+    "unreachable": {
+      "action": "Try again",
+      "description": "Check your internet connection, then try again.",
+      "title": "Boardy is not answering"
+    }
+  },
+  "untitled": "Boardy",
+  "update": {
+    "body": "It is put in place when you quit Boardy. Click to restart now.",
+    "title": "An update is ready"
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The board's engine, tried</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      #board {
+        position: fixed;
+        inset: 0;
+      }
+      #board canvas {
+        position: absolute;
+        inset: 0;
+      }
+      #figures {
+        position: fixed;
+        right: 12px;
+        bottom: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fff;
+        color: #333;
+        font: 12px/1.5 ui-monospace, monospace;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="board"></div>
+    <div id="figures"></div>
+    <script type="module" src="/page.js"></script>
+  </body>
+</html>

@@ -1,0 +1,2499 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+/* The variants and utilities the shadcn primitives use: `data-open:`, `scroll-fade`… */
+@import "shadcn/tailwind.css";
+@import "@app/tooling/cursors.css";
+
+@custom-variant dark (&:is(.dark *));
+/* What the glass preset alone draws (`data-preset="glass"`, `lib/theme-preset.ts`). */
+@custom-variant glass (&:is([data-preset="glass"] *));
+
+/*
+ * A control drawn smaller than it must be hit by — an `icon-xs` button, a
+ * badge's cross — keeps its drawing and is hit through an invisible `::after`
+ * centred on it: 24px at least (WCAG 2.5.8), a touch target's 44px wherever
+ * the pointer is not a mouse's, the question `--size-input` asks too. Who
+ * uses it positions the control (`relative`); the `Button` primitive's small
+ * sizes take both.
+ */
+/* Every pointer a class names draws the product's own: the arrow, and one for each situation. */
+@utility cursor-default {
+  cursor: var(--cursor-arrow);
+}
+@utility cursor-pointer {
+  cursor: var(--cursor-pointer);
+}
+@utility cursor-text {
+  cursor: var(--cursor-text);
+}
+@utility cursor-crosshair {
+  cursor: var(--cursor-crosshair);
+}
+@utility cursor-not-allowed {
+  cursor: var(--cursor-not-allowed);
+}
+@utility cursor-progress {
+  cursor: var(--cursor-progress);
+}
+@utility cursor-wait {
+  cursor: var(--cursor-wait);
+}
+@utility cursor-help {
+  cursor: var(--cursor-help);
+}
+@utility cursor-copy {
+  cursor: var(--cursor-copy);
+}
+@utility cursor-move {
+  cursor: var(--cursor-move);
+}
+@utility cursor-grab {
+  cursor: var(--cursor-grab);
+}
+@utility cursor-grabbing {
+  cursor: var(--cursor-grabbing);
+}
+@utility cursor-zoom-in {
+  cursor: var(--cursor-zoom-in);
+}
+@utility cursor-zoom-out {
+  cursor: var(--cursor-zoom-out);
+}
+@utility cursor-ew-resize {
+  cursor: var(--cursor-ew-resize);
+}
+@utility cursor-ns-resize {
+  cursor: var(--cursor-ns-resize);
+}
+@utility cursor-nwse-resize {
+  cursor: var(--cursor-nwse-resize);
+}
+@utility cursor-nesw-resize {
+  cursor: var(--cursor-nesw-resize);
+}
+@utility cursor-col-resize {
+  cursor: var(--cursor-ew-resize);
+}
+@utility cursor-e-resize {
+  cursor: var(--cursor-ew-resize);
+}
+@utility cursor-w-resize {
+  cursor: var(--cursor-ew-resize);
+}
+@utility cursor-row-resize {
+  cursor: var(--cursor-ns-resize);
+}
+@utility cursor-n-resize {
+  cursor: var(--cursor-ns-resize);
+}
+@utility cursor-s-resize {
+  cursor: var(--cursor-ns-resize);
+}
+@utility cursor-ne-resize {
+  cursor: var(--cursor-nesw-resize);
+}
+@utility cursor-sw-resize {
+  cursor: var(--cursor-nesw-resize);
+}
+@utility cursor-nw-resize {
+  cursor: var(--cursor-nwse-resize);
+}
+@utility cursor-se-resize {
+  cursor: var(--cursor-nwse-resize);
+}
+@utility cursor-all-scroll {
+  cursor: var(--cursor-move);
+}
+@utility cursor-no-drop {
+  cursor: var(--cursor-not-allowed);
+}
+@utility touch-target {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, --theme(--size-target-min));
+    height: max(100%, --theme(--size-target-min));
+    translate: -50% -50%;
+  }
+  @media not all and (pointer: fine) {
+    &::after {
+      width: max(100%, --theme(--size-target));
+      height: max(100%, --theme(--size-target));
+    }
+  }
+}
+
+/*
+ * A checkbox checked or mixed — a "select all" over a part of the rows —
+ * filled alike, its mark the only difference (`ui/checkbox.tsx`).
+ */
+@custom-variant data-filled {
+  &:where([data-checked], [data-indeterminate]) {
+    @slot;
+  }
+}
+
+/*
+ * The width of every focus ring, and of the ring a control in error shows
+ * beside it, in one place (`focus-visible:focus-ring focus-visible:ring-ring`):
+ * 3px, which WCAG 2.4.13 reads as a 2px perimeter at least. No class writes
+ * a ring's width under a focus or an error variant.
+ */
+@utility focus-ring {
+  @apply ring-3;
+}
+
+/*
+ * The lines the interface keeps, each named for what it says. Nothing else draws a line:
+ * spacing, weight, size and a fill step separate.
+ */
+/* A text field's outline, which identifies it (`ui/field-surface.ts`): its
+   colour says it is focused or refused. */
+@utility field-indicator {
+  border-style: solid;
+  border-width: 1px;
+}
+/* The fields of a panel over a board, dozens in a column a hand wide: their fill alone says where
+   each is, as in the mockups the owner approved (2026-12-23), and their outline comes back under the
+   pointer, focused or refused, and for who asked the system for more contrast. */
+@utility quiet-fields {
+  @media not (prefers-contrast: more) {
+    --field-edge: transparent;
+  }
+}
+/* A panel at the side of a page opened from a board (`components/board-page.tsx`): held under the
+   page's bars as it scrolls, as tall as the window leaves it. */
+@utility board-side {
+  position: sticky;
+  top: 4.25rem;
+  flex-shrink: 0;
+  align-self: flex-start;
+  max-height: calc(100dvh - 5rem);
+  &[data-tall] {
+    height: calc(100dvh - 5rem);
+  }
+}
+/* A control whose edge is its only boundary (WCAG 1.4.11) — a checkbox, a
+   radio, a switch — or a choice card checked or focused; its colour is the
+   class beside it (`border-input`, `border-primary-edge`). */
+@utility control-edge {
+  border-style: solid;
+  border-width: 1px;
+}
+/* The focused option of a menu, a select's list or a combobox's, at
+   full strength (`outline-ring`), inside the option's tint. */
+@utility focus-outline {
+  outline-style: solid;
+  outline-width: 2px;
+}
+/* A dense table's row: the rows of a table read across, which spacing alone
+   does not hold at a table's density. */
+@utility table-rule {
+  border-bottom-style: solid;
+  border-bottom-width: 1px;
+  border-bottom-color: var(--table-rule);
+}
+/* The chosen tab's mark, under it (`ui/tabs.tsx`): a bar the length of the
+   list, clipped to the chosen tab, so a move animates its clip and never its
+   width, which would lay the row out on every frame. */
+@utility tab-indicator {
+  height: 2px;
+  min-width: calc(var(--active-tab-left) + var(--active-tab-width));
+  clip-path: inset(
+    0 calc(100% - var(--active-tab-left) - var(--active-tab-width)) 0 var(--active-tab-left) round
+      9999px
+  );
+}
+/* The sidebar's rail, shown under the pointer: the handle that folds it. */
+@utility rail-line {
+  width: 2px;
+}
+/* A button drawn by its outline alone, where the owner asked for one: the settings at the
+   sidebar's foot. Its colour is the class beside it (`border-sidebar-border`). */
+@utility button-outline {
+  border-style: solid;
+  border-width: 1px;
+}
+/* A colour shown as it is (`ui/color-picker.tsx`, `components/swatch.tsx`), or a board's picture
+   (`project-boards.tsx`): its edge, in the ink of the theme, without which a white one is lost on
+   a light surface and a black one on a dark. */
+@utility swatch-edge {
+  box-shadow: inset 0 0 0 1px oklch(from var(--foreground) l c h / 0.16);
+}
+/* The chosen colour's ring (`ui/color-picker.tsx`): its own colour, a step off its edge, where a
+   check alone would be lost on a pale swatch. */
+@utility swatch-ring {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+/* The proposal a client prefers (PRP-20, `modules/proposals/components/client-proposals.tsx`): its
+   pages ringed whole, since their colours are the client's and no fill of ours shows on them. */
+@utility choice-ring {
+  outline-style: solid;
+  outline-width: 3px;
+  outline-offset: 4px;
+}
+/* Following someone (BRD-44, `modules/boards/components/board-follow.tsx`): the board edged all
+   around in that person's colour, `--followed`, and lit from its edge by a glow that breathes. */
+@utility follow-halo {
+  outline-style: solid;
+  outline-width: 3px;
+  outline-offset: -3px;
+  outline-color: var(--followed);
+}
+@utility follow-glow {
+  box-shadow: inset 0 0 40px 4px var(--followed);
+}
+/* The avatar of who is followed (`board-presence.tsx`), ringed in their colour, a step off its edge. */
+@utility follow-ring {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: 2px;
+  outline-color: var(--followed);
+}
+/* An element of a screen's page (BRD-50, `modules/boards/engine/element-outlines.ts`): the one under
+   the pointer, those selected and what holds them, which nothing else on the board tells apart. */
+@utility element-outline {
+  outline: 1px solid var(--info);
+}
+/* The part of the page in view, on the minimap (BRD-64, `modules/boards/components/minimap-popover.tsx`):
+   its edge is all that says where it is, in the ink that reads on the board's ground. */
+@utility view-outline {
+  outline: 2px solid currentColor;
+  outline-offset: -1px;
+}
+/* The swatch that stands for any other colour (`ui/color-picker.tsx`): the whole wheel, at the
+   swatches' own strength. */
+@utility swatch-any {
+  background: conic-gradient(in oklch longer hue, oklch(0.72 0.17 30), oklch(0.72 0.17 30));
+}
+/*
+ * The board's tools under the pointer, as a dock's icons are: the one pointed
+ * at grows from its middle, its two neighbours half as much, stepping aside by
+ * a hair. All of it holds in the bar's own padding, so nothing leaves the bar
+ * nor touches its edge, and its first and last tools stay in its corners. Moved
+ * by transform alone: nothing is laid out again. The tool pointed at reaches
+ * over the gaps beside it, or the swell would drop every time the pointer
+ * crossed one. Pressed, it gives as any button does, from the size it has.
+ * Under a mouse alone, and for nobody who asked for less motion.
+ */
+@utility dock-bar {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    --dock-gain: 0.18;
+    --dock-room: 0.09375rem;
+    & > button {
+      --dock: 0;
+      --dock-side: 0;
+      scale: calc(1 + var(--dock) * var(--dock-gain));
+      translate: calc(var(--dock-side) * var(--dock-room)) 0;
+      transition:
+        scale var(--duration-base) var(--ease-out),
+        translate var(--duration-base) var(--ease-out),
+        color var(--duration-fast) var(--ease-out),
+        background-color var(--duration-fast) var(--ease-out);
+    }
+    & > button:has(+ button:hover) {
+      --dock: 0.4;
+      --dock-side: -1;
+    }
+    & > button:hover + button {
+      --dock: 0.4;
+      --dock-side: 1;
+    }
+    & > button:hover {
+      --dock: 1;
+      z-index: 1;
+    }
+    & > button:hover::before {
+      content: "";
+      position: absolute;
+      inset: 0 -0.125rem;
+    }
+    & > button:hover:active:not([aria-haspopup]):not([aria-disabled]) {
+      scale: calc((1 + var(--dock-gain)) * var(--scale-press));
+    }
+  }
+}
+
+/*
+ * The type ramp: each role a screen sets
+ * text in, a size, a line height, a weight and a tracking, named as the Figma
+ * text styles are. Product sizes on a ratio of about 1.15 from a 14px body;
+ * the sizes Tailwind's scale lacks (13, 15) are written here, in CSS, so no
+ * class writes one. A screen writes the role, never a size;
+ * colour stays with the element (`type-caption text-muted-foreground`):
+ * secondary text is quiet by its colour, not by more words.
+ */
+/* Boardy's display: light and large, a page's one greeting (design system: Display 300, 28–32). */
+@utility type-display {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  @apply font-light tracking-tight;
+}
+@utility type-title {
+  @apply text-lg font-semibold tracking-tight;
+}
+@utility type-heading {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  @apply font-semibold;
+}
+/* Boardy's body, 15px (design system: Body 400 · 15). */
+@utility type-body {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+@utility type-body-strong {
+  @apply text-sm font-medium;
+}
+/* Single line, beside a control or an icon: a field's, a menu's label. */
+@utility type-label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  @apply font-medium;
+}
+@utility type-caption {
+  @apply text-xs;
+}
+/* A count, an amount, a statistic: figures of one width, a column aligned. */
+@utility type-numeric {
+  @apply text-sm font-medium tabular-nums;
+}
+@utility type-code {
+  @apply font-mono text-xs;
+}
+
+/*
+ * The surfaces of what floats over the page, each defined once, so a menu
+ * and a select, or a dialog and a sheet, never draw their edge two ways: a menu, a popover or a select's list on
+ * `--popover`, a dialog, an alert dialog or a sheet on `--surface-modal`,
+ * each with its level's shadow and a 1px edge, `--overlay-edge`, the text
+ * colour at a tenth, which a shadow alone does not draw on a dark page. The
+ * edge is one of the lines the interface keeps: no fill step can carry the
+ * layering.
+ * A tooltip, its
+ * colours inverted, is the one overlay without it. Under them, the scrim:
+ * the page dimmed, and blurred unless the person asks for less
+ * transparency. No class writes the edge, `shadow-overlay` or
+ * `shadow-modal` of its own.
+ */
+@utility overlay-surface {
+  @apply bg-popover text-popover-foreground shadow-overlay ring-1 ring-overlay-edge;
+  @variant glass {
+    --glass-shadow: var(--shadow-overlay);
+    --glass-fill: var(--glass-fill-deep);
+    @apply glass-material;
+  }
+}
+@utility modal-surface {
+  @apply bg-surface-modal text-foreground shadow-modal ring-1 ring-overlay-edge;
+  @variant glass {
+    --glass-shadow: var(--shadow-modal);
+    --glass-fill: var(--glass-fill-deep);
+    @apply glass-material;
+  }
+}
+/* What stands over a board, its bars, its tools and its panels: a card, one step lighter on a dark
+   page, where a shadow barely shows. */
+@utility board-surface {
+  @apply bg-card shadow-raised dark:bg-popover;
+  @variant glass {
+    --glass-shadow: var(--shadow-raised);
+    @apply glass-material;
+  }
+}
+/* A panel over a board, a deeper glass than its bars: more is read in it. */
+@utility panel-surface {
+  @apply board-surface;
+  @variant glass {
+    --glass-fill: var(--glass-fill-deep);
+  }
+}
+/*
+ * The glass preset's one material (`data-preset="glass"`), for what floats: what is behind shows
+ * through its blur, as colour and light, never as shapes that would cross the words, and its rim
+ * takes the light from above. The fill is what keeps it readable: `contrast.test.ts` measures the
+ * texts on it over a black page and over a white one. Whoever asked for less transparency or more
+ * contrast gets the solid surface of any other preset, asked by the preference itself: a browser
+ * that does not know it, Safari or Firefox, would match neither side of it.
+ */
+@utility glass-material {
+  background-color: var(--glass-fill);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-light), inset 0 0 0 1px var(--glass-rim);
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background-color: var(--popover);
+    backdrop-filter: none;
+  }
+}
+/*
+ * A bottom sheet's motion (`ui/bottom-sheet.tsx`): it rises from below its
+ * own height on the drawer's curve; while a finger drags it, it follows by
+ * Base UI's `--drawer-swipe-movement-y` with no transition, and released it
+ * leaves from where it is, faster the harder the flick
+ * (`--drawer-swipe-strength`), on the exit curve. Its scrim fades with the
+ * drag's progress. Reduced motion cuts both to an instant (below).
+ */
+@utility sheet-motion {
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition: transform var(--duration-base) var(--ease-drawer);
+  will-change: transform;
+  &[data-swiping] {
+    transition-duration: 0ms;
+    user-select: none;
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(calc(100% + 2px));
+  }
+  &[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--duration-base));
+    transition-timing-function: var(--ease-in);
+  }
+}
+@utility sheet-scrim-motion {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--duration-base) var(--ease-out);
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+/*
+ * The grids a primitive's slots draw, named so no class writes
+ * `grid-cols-[…]`: an icon beside its text (an alert), a title beside its
+ * action and its title over its description (a card's header).
+ */
+@utility grid-cols-icon {
+  grid-template-columns: auto 1fr;
+}
+@utility grid-cols-action {
+  grid-template-columns: 1fr auto;
+}
+/* A setting's row (`components/setting-row.tsx`): its label and help over
+   two thirds, its control in the last. */
+@utility grid-cols-setting {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+}
+@utility grid-rows-pair {
+  grid-template-rows: auto auto;
+}
+/*
+ * A screen of the app (`components/page.tsx`): its header the bar across the
+ * top, flush with the panel's edges, and below it the
+ * content in the page's gutter, by the room the context needs: a list or a
+ * table fills the width (`wide`), a form or a record reads at a measure,
+ * centred (`reading`). The header's bar stands 16px above the content, the
+ * sections a section's gap apart.
+ */
+@utility page-flow {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 2rem;
+  & > :not([data-slot="page-header"]) {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--spacing-page);
+    @media (width >= 48rem) {
+      padding-inline: var(--spacing-page-wide);
+    }
+  }
+  &[data-width="reading"] > :not([data-slot="page-header"]) {
+    max-width: calc(var(--container-reading) + 2 * var(--spacing-page-wide));
+  }
+  & > * + * {
+    margin-top: var(--spacing-section);
+  }
+  & > [data-slot="page-header"] + * {
+    margin-top: var(--spacing-form);
+  }
+  /* In the settings' surface the section's own padding is the gutter, and
+     its rows use the width. */
+  [data-slot="settings-surface"] &[data-width] > * {
+    width: 100%;
+    max-width: var(--container-reading);
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+  [data-slot="settings-surface"] & > [data-slot="page-header"] + * {
+    margin-top: var(--spacing-section);
+  }
+  /* The settings' close button stands in the section's top corner: while the section is no wider
+     than its measure, a header's actions keep clear of it. */
+  @media (width >= 48rem) {
+    @container (width < 56rem) {
+      [data-slot="settings-surface"] & > [data-slot="page-header"] {
+        padding-inline-end: 3rem;
+      }
+    }
+  }
+}
+/*
+ * In the settings' surface a section's header is its title over its
+ * description, at the top of the section:
+ * no bar, no fill (`components/page-header.tsx`).
+ */
+[data-slot="settings-surface"] [data-slot="page-header"] {
+  position: static;
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  background-color: transparent;
+  animation: none;
+}
+[data-slot="settings-surface"] [data-slot="page-header"] > div > div {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+[data-slot="settings-surface"] [data-slot="page-header"] h1 {
+  height: auto;
+  padding: 0;
+  background-color: transparent;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+[data-slot="settings-surface"] [data-slot="page-header"] h1 + div {
+  white-space: normal;
+}
+/*
+ * An empty state on a screen stands in the optical centre of what the page
+ * leaves below its header, a little above the middle (`ui/empty.tsx`); in a
+ * card, a dialog, the settings or a board's panel it keeps its own height.
+ */
+main [data-slot="empty"] {
+  min-height: calc(100dvh - 14rem);
+}
+:is(
+    [data-slot="card"],
+    [role="dialog"],
+    [data-slot="settings-surface"],
+    [data-slot="board-panel"]
+  )
+  [data-slot="empty"] {
+  min-height: 0;
+}
+/* A card's padding and gap: the card step, a dense card's four steps of the grid. */
+@utility card-spacing {
+  --card-spacing: var(--spacing-card);
+  &[data-size="sm"] {
+    --card-spacing: --spacing(4);
+  }
+}
+/*
+ * The calendar's cells (`ui/calendar.tsx`): the control radius, and a day as
+ * large as a dense control, never wider than a seventh of the screen less a
+ * popover's padding, so a week fits a 320px phone.
+ */
+@utility calendar-cells {
+  --cell-radius: var(--radius-control);
+  --cell-size: min(var(--size-input-sm), calc((100vw - 2rem) / 7));
+}
+/*
+ * A data table's pinned column (`components/data-table/`): held on its side
+ * as the rest scrolls under it, on the fill of its surface and of its row's
+ * state, since a row's hover and selection are drawn on the row, which a
+ * sticky cell covers.
+ */
+@utility pinned-cell {
+  position: sticky;
+  z-index: 1;
+  background-color: var(--color-background);
+  [data-slot="card"] &,
+  [data-surface="card"] & {
+    background-color: var(--color-card);
+  }
+  tbody tr:hover > &,
+  tbody tr:has([aria-expanded="true"]) > & {
+    background-image: linear-gradient(var(--color-muted-tint), var(--color-muted-tint));
+  }
+  tr[data-state="selected"] > & {
+    background-image: linear-gradient(var(--color-selected), var(--color-selected));
+  }
+}
+/* The pinned edge's shadow, cast on its inner side while columns pass under it. */
+@utility pinned-edge-start {
+  box-shadow: 6px 0 8px -6px oklch(from var(--shadow-color) l c h / 0.18);
+  &:dir(rtl) {
+    box-shadow: -6px 0 8px -6px oklch(from var(--shadow-color) l c h / 0.18);
+  }
+}
+@utility pinned-edge-end {
+  box-shadow: -6px 0 8px -6px oklch(from var(--shadow-color) l c h / 0.18);
+  &:dir(rtl) {
+    box-shadow: 6px 0 8px -6px oklch(from var(--shadow-color) l c h / 0.18);
+  }
+}
+/* The veil under a dialog, a sheet and the settings: the page dimmed by
+   `--overlay` and blurred by `--overlay-blur`, both the preset's. Only its
+   opacity moves as it comes and goes; less transparency asked keeps the
+   veil and drops the blur. */
+@utility modal-scrim {
+  @apply bg-overlay;
+  @supports (backdrop-filter: blur(1px)) {
+    backdrop-filter: blur(var(--overlay-blur));
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    backdrop-filter: none;
+  }
+}
+
+/*
+ * The theme: Boardy, the default preset (design/design-system.dc.html, approved
+ * 2026-12-06): a white Surface for panels, cards and dialogs, a warm Block (#f3f2f0) for
+ * fields and secondary buttons, a Frame (#e9e8e4) behind the app's panels, Ink (#000)
+ * for text and the primary action, two warm greys for help and metadata, and one
+ * violet, #5b3df5, for the selection, the focus and the agent's work, nothing else.
+ * Danger #b42318 marks what cannot be undone. Geist for the interface. A product
+ * rebrands here: the steps' values, the presets, the radius, the fonts.
+ *
+ * Each colour names, in a comment, the step of the 12-step scale it is
+ * (`gray 6`), and a translucent one its alpha too (`red 9 at 10%`): a colour
+ * at an opacity is a token of its own, `--<base>-<role>`, never a class's
+ * opacity modifier: a colour's opacity has one home, so a theme's change
+ * reaches every use. The scales, their steps' roles and the mapping are in
+ *
+ *
+ * Buttons: flat (no decorative gradient borders / inset shadows / translateY).
+ * Font: Geist (every preset's) and Geist Mono via
+ * next/font/local in app/[locale]/layout.tsx (CSS variables).
+ *
+ * `apps/web/tests/contrast.test.ts` reads the colour tokens from this file and
+ * checks their WCAG contrast ratios.
+ */
+
+@theme inline {
+  /* One family for the interface, the preset's (`--font-face`: Geist in
+     every preset), and Geist Mono for code: loaded by the root layout. */
+  --font-sans: var(--font-face);
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* The spacing's named steps, each on the 4px grid of `--spacing`: a
+     screen spaces with these or a whole step of the scale, never a half
+     step. */
+  --spacing-page: 1rem;        /* 16px — the page's gutter on a phone, and the native app's */
+  --spacing-page-wide: 1.5rem; /* 24px — the app shell's gutter, from md: a list uses the width */
+  --spacing-card: 1.5rem;      /* 24px — card internal padding */
+  --spacing-section: 2rem;     /* 32px — gap between page sections */
+  --spacing-field: 0.5rem;     /* 8px  — gap between controls in a row: a toolbar, a bulk bar, a card list */
+  --spacing-form: 1rem;        /* 16px — gap between form fields */
+  --spacing-stack: 0.75rem;    /* 12px — default vertical stack gap */
+
+  /* The page's one column (`max-w-column`), and the narrower measure a form or
+     a record reads at inside it (`max-w-reading`): every screen's header
+     starts at the same place (`components/page.tsx`). */
+  --container-column: 64rem;   /* 1024px */
+  --container-reading: 42rem;  /* 672px */
+  --container-settings: 58.75rem; /* 940px — the settings' window, centred (SET · Main) */
+
+  /* Sizing tokens */
+  --size-icon-sm: 1rem;        /* 16px */
+  --size-target: 2.75rem;      /* 44px — a touch target, without a mouse */
+  --size-target-min: 1.5rem;   /* 24px — the smallest target WCAG 2.5.8 lets a pointer aim at */
+  --size-otp: 3rem;            /* 48px — OTP slot */
+  --size-header: 3.5rem;       /* 56px — the app shell's bar: a page's header, a phone's app header */
+  --size-table-header: 2.5rem; /* 40px — a DataTable's header, sticky under it */
+  /* What floats is bound by the dynamic viewport, which a phone's toolbars
+     move: a dialog's height, a bottom sheet's, the room under a phone's
+     home indicator. */
+  --size-modal-max: 90dvh;
+  --size-sheet-max: 95dvh;
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Where what sticks under the app's header starts: below the header and the
+     page's banner, whose height `PageBanner` measures (0 without one). */
+  --sticky-under-header: calc(var(--size-header) + var(--page-banner-height, 0px));
+  /* A data table wider than its frame scrolls in it, both ways: the frame
+     holds at most the viewport under the app's header, less the page's
+     gutter, so its own header, sticking at its top, stays in view. */
+  --size-table-frame: calc(100dvh - var(--sticky-under-header) - var(--spacing-page));
+}
+
+/*
+ * The light scheme, the document's own, and `.light` for a part that keeps it whatever theme the
+ * document is read in: a board's canvas, whose colours are the board's, never the reader's theme
+ * (BRD-42). A part that keeps the dark one takes `.dark`, below.
+ */
+.light,
+:root {
+  /* Avatar fallback palette. `hashColor()` in `lib/format.ts` builds
+     `var(--color-avatar-N)` at runtime, so Tailwind's usage detection never
+     sees these names. They live here rather than in `@theme`, which only emits
+     what it can see used. */
+  --color-avatar-1: oklch(0.72 0.14 230);
+  --color-avatar-2: oklch(0.72 0.15 160);
+  --color-avatar-3: oklch(0.78 0.15 80);
+  --color-avatar-4: oklch(0.65 0.2 25);
+  --color-avatar-5: oklch(0.62 0.2 290);
+  --color-avatar-6: oklch(0.68 0.2 350);
+  --color-avatar-7: oklch(0.72 0.12 190);
+  --color-avatar-8: oklch(0.72 0.17 50);
+  /* Initials on an avatar, in both themes. Fixed rather than inherited from
+     the surrounding text: the backgrounds above are the same mid-lightness in
+     both themes, and near-white dark-theme text fails 4.5:1 on them. */
+  --color-avatar-foreground: oklch(0.16 0 0);
+  /* The Design system's categorical strip, its mark white on each in both themes: an agent
+     link's tile, a zone's tint. A project's logo holds its own colour (`ui/color-picker.tsx`). */
+  --color-project-orange: oklch(0.727 0.176 41.2);
+  --color-project-green: oklch(0.564 0.111 168.7);
+  --color-project-violet: oklch(0.522 0.255 280.3);
+  --color-project-blue: oklch(0.543 0.149 251.7);
+  --color-project-mark: oklch(1 0 0);
+
+  /* The preset's face, and the app shell's panel: the default draws the
+     page flush beside the sidebar, no margin, corner or shadow, the
+     sidebar a fill step apart; the other presets inset it (`ui/sidebar.tsx`). */
+  --font-face: var(--font-geist), var(--font-geist-ext), system-ui, sans-serif;
+  --size-panel-margin: 0.75rem;
+  --shadow-panel: var(--shadow-raised);
+  /* A dense table's row line: none by default, where the rows keep their
+     rhythm by their height and the fill of the row under the pointer;
+     the other presets draw it in `--border`. */
+  --table-rule: transparent;
+
+  --background: oklch(1.0 0 0); /* gray 1 */
+  --foreground: oklch(0.0 0 0); /* gray 12 */
+  /* A card is its fill, a step off the page, with no edge: spacing sets it
+     apart. */
+  --card: oklch(0.985 0.004 91.4); /* gray 2 */
+  --card-foreground: oklch(0.0 0 0); /* gray 12 */
+  --popover: oklch(1.0 0 0); /* gray 1 */
+  --popover-foreground: oklch(0.0 0 0); /* gray 12 */
+  /* A dialog's, an alert dialog's and a sheet's surface, the top level. */
+  --surface-modal: oklch(1.0 0 0); /* gray 1 */
+  --primary: oklch(0.0 0 0); /* accent 9 */
+  /* A solid surface under the pointer, Radix's step 10: the primary button's hover. */
+  --primary-hover: oklch(0.281 0.006 91.6); /* accent 10 */
+  --primary-foreground: oklch(1.0 0 0); /* gray 1 */
+  --secondary: oklch(0.931 0.005 95.1); /* gray 4 */
+  /* A component background under the pointer, a step above its rest: the
+     secondary button's hover. */
+  --secondary-hover: oklch(0.922 0.005 95.1); /* gray 5 */
+  /* A secondary badge: its own fill, two steps off a card, and its hover the step above (`ui/badge.tsx`). */
+  --badge: oklch(0.931 0.005 95.1); /* gray 4 */
+  --badge-hover: oklch(0.836 0.009 91.5); /* gray 7 */
+  --secondary-foreground: oklch(0.149 0.002 106.7); /* accent 12 */
+  --muted: oklch(0.961 0.003 84.6); /* gray 3 */
+  /* A surface that is no control, deepened over whatever it sits on: a
+     table's footer, a row or a choice card under the pointer. */
+  --muted-tint: oklch(0.961 0.003 84.6 / 0.5); /* gray 3 at 50% */
+  /* What is selected — a table's row, a phone's card, the bar acting on the
+     selection — a step apart from the component backgrounds it holds, so a
+     secondary badge or button on it stays drawn: Radix's step 4 of the
+     accent, the one colour that marks state. */
+  --selected: oklch(0.917 0.044 292.7); /* blue 4 */
+  /* Darker than shadcn's 0.556: muted text is also painted on `--accent`
+     under the pointer, where 0.556 measures 4.3:1. */
+  --muted-foreground: oklch(0.475 0 0); /* gray 11 */
+  --accent: oklch(0.961 0.003 84.6); /* gray 3 */
+  --accent-foreground: oklch(0.149 0.002 106.7); /* accent 12 */
+  --destructive: oklch(0.5 0.182 29.5); /* red 9 */
+  /* Destructive text, a token apart from the destructive surface: darker here
+     so it reads on the destructive button's tint (`--destructive-tint`,
+     `--destructive-tint-hover` on hover), lighter in the dark theme.
+     tests/contrast.test.ts measures both. */
+  --destructive-text: oklch(0.449 0.159 29.8); /* red 11 */
+  --destructive-foreground: oklch(1.0 0 0); /* gray 1 */
+  /* The status roles, built as `--destructive` is: a solid surface, the text
+     on it, and the role's text on a neutral surface; a tint is the surface at
+     an opacity, a token of its own (`--success-tint`), stronger on the dark
+     theme. A toast's icon reads its role's text (`ui/toast.tsx`). */
+  --destructive-tint: oklch(0.5 0.182 29.5 / 0.1); /* red 9 at 10% */
+  --destructive-tint-hover: oklch(0.5 0.182 29.5 / 0.2); /* red 9 at 20% */
+  /* The ring beside a control's border in error, and the destructive
+     button's focused border. */
+  --destructive-ring: oklch(0.5 0.182 29.5 / 0.2); /* red 9 at 20% */
+  --destructive-edge: oklch(0.5 0.182 29.5 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.52 0.13 150); /* green 9 */
+  --success-foreground: oklch(1.0 0 0); /* gray 1 */
+  --success-text: oklch(0.45 0.12 150); /* green 11 */
+  --success-tint: oklch(0.52 0.13 150 / 0.1); /* green 9 at 10% */
+  /* Amber is light: its surface takes dark text, in both themes. */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.205 0 0); /* amber 12 */
+  --warning-text: oklch(0.47 0.12 60); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.1); /* amber 9 at 10% */
+  /* A passage marked in a quoted source (`components/ai/source-span.tsx`). */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.522 0.255 280.3); /* blue 9 */
+  --info-foreground: oklch(1.0 0 0); /* gray 1 */
+  --info-text: oklch(0.446 0.219 279.3); /* blue 11 */
+  --info-tint: oklch(0.522 0.255 280.3 / 0.1); /* blue 9 at 10% */
+  --border: oklch(0.889 0.007 88.6); /* gray 6 */
+  /* `--input` is the only boundary of every field, select and outline button,
+     and `--ring` is the focus indicator, so WCAG 2.2 SC 1.4.11 requires 3:1
+     for both. Darker than shadcn's defaults, which fail it. `--border` draws
+     only separators and card edges, which that criterion does not cover. */
+  --input: oklch(0.576 0.006 95.2); /* gray 9 */
+  /* A field's fill, opaque and the same in every state: a pale component
+     background, a presence rather than the identifier: its bottom line
+     (`--input`, `field-indicator`) marks it as a field at 3:1 on the fill
+     and on every surface (WCAG 1.4.11). */
+  --input-fill: oklch(0.961 0.003 84.6); /* gray 3 */
+  --ring: oklch(0.522 0.255 280.3); /* blue 9 */
+  /* A choice card checked: the primary at a tint, and its edge. */
+  --primary-tint: oklch(0.0 0 0 / 0.05); /* accent 9 at 5% */
+  --primary-edge: oklch(0.0 0 0 / 0.3); /* accent 9 at 30% */
+  --radius: 0.75rem;
+  /* The app shell's frame (`--frame`), which surrounds the sidebar and the
+     page's panel alike, and its sidebar (shadcn's `Sidebar`): a dark panel floating over
+     the frame, the darkest of the neutral and the accent; a link under the
+     pointer on `--sidebar-accent`, the current one on
+     `--sidebar-primary`. */
+  --frame: oklch(0.931 0.005 95.1); /* gray 4 */
+  --sidebar: oklch(1.0 0 0); /* gray 1 */
+  --sidebar-foreground: oklch(0.475 0 0); /* gray 11 */
+  --sidebar-primary: oklch(0.961 0.003 84.6); /* gray 3 */
+  --sidebar-primary-foreground: oklch(0.0 0 0); /* gray 12 */
+  --sidebar-accent: oklch(0.961 0.003 84.6); /* gray 3 */
+  --sidebar-accent-foreground: oklch(0.0 0 0); /* gray 12 */
+  --sidebar-border: oklch(0.889 0.007 88.6); /* gray 6 */
+  --sidebar-ring: oklch(0.522 0.255 280.3); /* blue 9 */
+  /* The scrim under a dialog, an alert dialog or a sheet (`bg-overlay`):
+     the darkest neutral at a tenth over a white page. Each theme derives its
+     own, since a page's text colour is light on a dark page and a scrim of it
+     would lighten it; `contrast.test.ts` holds each to a fifth of the
+     luminance of the page and of a card taken away. */
+  --overlay: oklch(0 0 0 / 0.4); /* black at 40% */
+  /* How much the page under the veil is blurred, the preset's, in either scheme. */
+  --overlay-blur: 0px;
+  /* The 1px edge of what floats (`overlay-surface`, `modal-surface`): the
+     text colour at a tenth, which a shadow alone does not draw on a dark page. */
+  --overlay-edge: oklch(0.149 0.002 106.7 / 0.1); /* accent 12 at 10% */
+  /* What a shadow is cast in (`--shadow-*`, below): the darkest neutral, so a
+     rebrand that tints the neutral tints its shadows. */
+  --shadow-color: oklch(0 0 0); /* black */
+
+  /* The height of every button, field and select trigger (`h-(--size-input)`),
+     by the pointer rather than the screen's width: a finger's 44px (WCAG
+     2.5.5) on touch, 36px under a mouse (below), where the dense desktop
+     references draw 32–40px and 44px costs a quarter of every list's rows.
+     Here, not in `@theme`, since its value changes in a media query. */
+  --size-input: 2.75rem;
+  /* The same under a mouse, which each preset sets (its density), read by
+     the `pointer: fine` query below, with a table's row. */
+  --size-input-fine: 2.25rem;
+  --size-input-sm-fine: 2rem;
+  --size-row-fine: 3rem;
+  /* A dense control — a small select, the command palette's field, a
+     calendar's day — 32px under a mouse and a finger's 44px otherwise, on
+     the same question. */
+  --size-input-sm: 2.75rem;
+  /* A table's row (`DataTable`): 48px under a mouse in the default, room for
+     a finger's checkbox and its padding otherwise; a compact row hugs a
+     control. */
+  --size-row: 3.5rem;
+  --size-row-compact: calc(var(--size-input) + 0.5rem);
+
+  /* How long a change takes: a press, a hover or a toggle, a menu, a dialog
+     or a sheet opening, a screen pushed. Here, not in `@theme`, which has no
+     namespace for a duration; a class reads one as `duration-(--duration-base)`.
+     The native app reads the same values (`apps/mobile/src/theme/tokens.ts`). */
+  --duration-press: 120ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-nav: 320ms;
+  /* The window a spring's `linear()` curve is drawn over (`--ease-spring`):
+     long enough for it to settle within half a percent. */
+  --duration-spring: 500ms;
+  /* One lap of a wait with no measure, the loading track's segment crossing it. */
+  --duration-loop: 1200ms;
+  /* The springs a finger hands its velocity to, as Apple names them: a damping
+     ratio and a response in seconds. `default` settles without overshoot, for
+     a view, a card, a zoom; `flick` overshoots a little, after a flick alone. */
+  --spring-damping: 1;
+  --spring-response: 0.4;
+  --spring-flick-damping: 0.85;
+  --spring-flick-response: 0.35;
+  /* A view dragged away leaves once released past this share of its width,
+     or thrown faster than this many px/s toward its edge. */
+  --dismiss-distance: 0.35;
+  --dismiss-velocity: 500;
+  --backdrop: oklch(0.961 0.003 84.6); /* gray 3 */
+  --backdrop-foreground: oklch(0.0 0 0); /* gray 12 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(1.0 0 0); /* gray 1 */
+  --board-level-2: oklch(0.985 0.004 91.4); /* gray 2 */
+  --board-level-3: oklch(0.961 0.003 84.6); /* gray 3 */
+  --board-level-4: oklch(0.931 0.005 95.1); /* gray 4 */
+}
+
+@media (pointer: fine) {
+  .light,
+  :root {
+    --size-input: var(--size-input-fine);
+    --size-input-sm: var(--size-input-sm-fine);
+    --size-row: var(--size-row-fine);
+  }
+}
+
+.dark {
+  --background: oklch(0.235 0 0); /* gray 2 */
+  --foreground: oklch(0.946 0.004 91.4); /* gray 12 */
+  /* Elevation on a dark page is a lighter surface, a step of the neutral
+     per level: the shell's frame (`--sidebar`, gray 1), the page's panel
+     raised above it (gray 2), a card, an overlay and a modal (gray 4,
+     shared: a modal goes no lighter, or a field's border in `--input` falls
+     under 3:1 on it); the component backgrounds, a hover or a selection, sit
+     above them all, at gray 5. */
+  --card: oklch(0.257 0.004 286.1); /* gray 3 */
+  --card-foreground: oklch(0.946 0.004 91.4); /* gray 12 */
+  --popover: oklch(0.29 0.005 286.1); /* gray 4 */
+  --popover-foreground: oklch(0.946 0.004 91.4); /* gray 12 */
+  --surface-modal: oklch(0.29 0.005 286.1); /* gray 4 */
+  --primary: oklch(0.946 0.004 91.4); /* accent 9 */
+  --primary-hover: oklch(1.0 0 0); /* accent 10 */
+  --primary-foreground: oklch(0.235 0 0); /* gray 2 */
+  --secondary: oklch(0.323 0.007 286); /* gray 5 */
+  /* The dark theme spends gray 2–4 on elevation, so a component's rest is
+     gray 5, and its hover gray 7: gray 6 is the separators' edge. */
+  --secondary-hover: oklch(0.403 0.008 286); /* gray 7 */
+  --badge: oklch(0.323 0.007 286); /* gray 5 */
+  --badge-hover: oklch(0.403 0.008 286); /* gray 7 */
+  --secondary-foreground: oklch(0.97 0.004 91.4); /* accent 12 */
+  --muted: oklch(0.323 0.007 286); /* gray 5 */
+  --muted-tint: oklch(0.323 0.007 286 / 0.5); /* gray 5 at 50% */
+  /* Gray 5 is the dark components' rest: a selection steps down to the
+     accent's step 4, below them and apart from the borders (gray 6). */
+  --selected: oklch(0.246 0.075 286.2); /* blue 3 */
+  --muted-foreground: oklch(0.798 0.009 91.5); /* gray 11 */
+  --accent: oklch(0.323 0.007 286); /* gray 5 */
+  --accent-foreground: oklch(0.97 0.004 91.4); /* accent 12 */
+  --destructive: oklch(0.538 0.189 26.4); /* red 9 */
+  --destructive-foreground: oklch(0.946 0.004 91.4); /* gray 12 */
+  /* `--destructive` is a button surface paired with `--destructive-foreground`,
+     and as text on a card it fails the 4.5:1 of WCAG 1.4.3. Lightening it
+     would break that pairing, so validation messages and other destructive
+     text use this token instead. */
+  --destructive-text: oklch(0.78 0.128 22.1); /* red 11 */
+  /* A dark page takes a stronger tint to show one. */
+  --destructive-tint: oklch(0.538 0.189 26.4 / 0.2); /* red 9 at 20% */
+  --destructive-tint-hover: oklch(0.538 0.189 26.4 / 0.3); /* red 9 at 30% */
+  --destructive-ring: oklch(0.538 0.189 26.4 / 0.4); /* red 9 at 40% */
+  --destructive-edge: oklch(0.538 0.189 26.4 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.45 0.11 150); /* green 9 */
+  --success-foreground: oklch(0.946 0.004 91.4); /* gray 12 */
+  --success-text: oklch(0.75 0.15 150); /* green 11 */
+  --success-tint: oklch(0.45 0.11 150 / 0.2); /* green 9 at 20% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.235 0 0); /* gray 2 */
+  --warning-text: oklch(0.8 0.15 75); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.522 0.255 280.3); /* blue 9 */
+  --info-foreground: oklch(0.946 0.004 91.4); /* gray 12 */
+  --info-text: oklch(0.785 0.117 290.1); /* blue 11 */
+  --info-tint: oklch(0.522 0.255 280.3 / 0.2); /* blue 9 at 20% */
+  --border: oklch(0.354 0.009 286); /* gray 6 */
+  /* Same 3:1 criterion, measured on every surface and on the component
+     backgrounds (gray 5), where a checkbox sits on a selected row; no
+     lighter, or a field's text falls under 4.5:1 on its fill, `--input-fill`. */
+  --input: oklch(0.798 0.009 91.5); /* gray 11 */
+  --input-fill: oklch(0.323 0.007 286); /* gray 5 */
+  /* Lighter than a field's edge, so a focused field's border changes too. */
+  --ring: oklch(0.785 0.117 290.1); /* blue 11 */
+  --primary-tint: oklch(0.946 0.004 91.4 / 0.1); /* accent 9 at 10% */
+  --primary-edge: oklch(0.946 0.004 91.4 / 0.2); /* accent 9 at 20% */
+  --frame: oklch(0.29 0.005 286.1); /* gray 4 */
+  --sidebar: oklch(0.257 0.004 286.1); /* gray 3 */
+  --sidebar-foreground: oklch(0.798 0.009 91.5); /* gray 11 */
+  --sidebar-primary: oklch(0.323 0.007 286); /* gray 5 */
+  --sidebar-primary-foreground: oklch(0.97 0.004 91.4); /* accent 12 */
+  --sidebar-accent: oklch(0.323 0.007 286); /* gray 5 */
+  --sidebar-accent-foreground: oklch(0.97 0.004 91.4); /* accent 12 */
+  --sidebar-border: oklch(0.354 0.009 286); /* gray 6 */
+  --sidebar-ring: oklch(0.785 0.117 290.1); /* blue 11 */
+  /* Black, not the neutral: the darkest gray is the page itself, and a
+     scrim of it dims nothing. Darker than light's, since a dark page has
+     less to take away. */
+  --overlay: oklch(0 0 0 / 0.5); /* black at 50% */
+  --overlay-edge: oklch(0.946 0.004 91.4 / 0.1); /* gray 12 at 10% */
+  /* Black, as the research's layered shadows cast on a dark page
+     (recommendation A5). */
+  --shadow-color: oklch(0 0 0); /* black */
+  /* The board's ground, #1e1e1e. */
+  --backdrop: oklch(0.235 0 0); /* gray 2 */
+  --backdrop-foreground: oklch(0.946 0.004 91.4); /* gray 12 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(0.257 0.004 286.1); /* gray 3 */
+  --board-level-2: oklch(0.29 0.005 286.1); /* gray 4 */
+  --board-level-3: oklch(0.323 0.007 286); /* gray 5 */
+  --board-level-4: oklch(0.354 0.009 286); /* gray 6 */
+}
+
+/*
+ * The other presets: each a full set of
+ * the colour tokens in both schemes, its radius, its density under a mouse
+ * and its shadows, selected by `data-preset` on <html>, which the root layout
+ * writes from the `theme-preset` cookie (`lib/theme-preset.ts`). `azure`,
+ * the default, is `:root` and `.dark` above. Their selectors' specificity
+ * wins over `.dark` whatever their order. `contrast.test.ts` measures each.
+ */
+/* presets:start */
+:root[data-preset="graphite"] {
+  --radius: 0.5rem;
+  --size-input-fine: 2.25rem;
+  --size-input-sm-fine: 2rem;
+  --size-row-fine: 3rem;
+  --overlay-blur: 4px;
+  --font-face: var(--font-geist), var(--font-geist-ext), system-ui, sans-serif;
+  --size-panel-margin: 0.75rem;
+  --shadow-panel: var(--shadow-raised);
+  --table-rule: var(--border);
+  --shadow-raised: 0 1px 1px oklch(from var(--shadow-color) l c h / 0.06), 0 2px 4px oklch(from var(--shadow-color) l c h / 0.06);
+  --shadow-overlay: 0 2px 4px oklch(from var(--shadow-color) l c h / 0.06), 0 8px 16px oklch(from var(--shadow-color) l c h / 0.08);
+  --shadow-modal: 0 4px 8px oklch(from var(--shadow-color) l c h / 0.08), 0 16px 32px oklch(from var(--shadow-color) l c h / 0.12);
+  --background: oklch(0.995 0.003 262); /* gray 1 */
+  --foreground: oklch(0.2 0.01 262); /* gray 12 */
+  --card: oklch(0.982 0.006 262); /* gray 2 */
+  --card-foreground: oklch(0.2 0.01 262); /* gray 12 */
+  --popover: oklch(0.995 0.003 262); /* gray 1 */
+  --popover-foreground: oklch(0.2 0.01 262); /* gray 12 */
+  --surface-modal: oklch(0.995 0.003 262); /* gray 1 */
+  --primary: oklch(0.52 0.2 264); /* accent 9 */
+  --primary-hover: oklch(0.47 0.19 264); /* accent 10 */
+  --primary-foreground: oklch(0.982 0.006 262); /* gray 2 */
+  --secondary: oklch(0.967 0.006 262); /* gray 3 */
+  --secondary-hover: oklch(0.952 0.006 262); /* gray 4 */
+  --badge: oklch(0.952 0.006 262); /* gray 4 */
+  --badge-hover: oklch(0.87 0.006 262); /* gray 7 */
+  --secondary-foreground: oklch(0.27 0.07 264); /* accent 12 */
+  --muted: oklch(0.967 0.006 262); /* gray 3 */
+  --muted-tint: oklch(0.967 0.006 262 / 0.5); /* gray 3 at 50% */
+  --selected: oklch(0.932 0.04 264); /* accent 4 */
+  --muted-foreground: oklch(0.52 0.006 262); /* gray 11 */
+  --accent: oklch(0.967 0.006 262); /* gray 3 */
+  --accent-foreground: oklch(0.27 0.07 264); /* accent 12 */
+  --destructive: oklch(0.577 0.245 27.325); /* red 9 */
+  --destructive-text: oklch(0.48 0.19 27.325); /* red 11 */
+  --destructive-foreground: oklch(0.982 0.006 262); /* gray 2 */
+  --destructive-tint: oklch(0.577 0.245 27.325 / 0.1); /* red 9 at 10% */
+  --destructive-tint-hover: oklch(0.577 0.245 27.325 / 0.2); /* red 9 at 20% */
+  --destructive-ring: oklch(0.577 0.245 27.325 / 0.2); /* red 9 at 20% */
+  --destructive-edge: oklch(0.577 0.245 27.325 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.52 0.13 150); /* green 9 */
+  --success-foreground: oklch(0.982 0.006 262); /* gray 2 */
+  --success-text: oklch(0.45 0.12 150); /* green 11 */
+  --success-tint: oklch(0.52 0.13 150 / 0.1); /* green 9 at 10% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.205 0 0); /* amber 12 */
+  --warning-text: oklch(0.47 0.12 60); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.1); /* amber 9 at 10% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.52 0.18 255); /* blue 9 */
+  --info-foreground: oklch(0.982 0.006 262); /* gray 2 */
+  --info-text: oklch(0.47 0.17 255); /* blue 11 */
+  --info-tint: oklch(0.52 0.18 255 / 0.1); /* blue 9 at 10% */
+  --border: oklch(0.915 0.006 262); /* gray 6 */
+  --input: oklch(0.6 0.006 262); /* gray 8 */
+  --input-fill: oklch(0.952 0.006 262); /* gray 4 */
+  --ring: oklch(0.57 0.16 264); /* accent 8 */
+  --primary-tint: oklch(0.52 0.2 264 / 0.05); /* accent 9 at 5% */
+  --primary-edge: oklch(0.52 0.2 264 / 0.3); /* accent 9 at 30% */
+  --frame: oklch(0.967 0.006 262); /* gray 3 */
+  --sidebar: oklch(0.2 0.01 262); /* gray 12 */
+  --sidebar-foreground: oklch(0.915 0.006 262); /* gray 6 */
+  --sidebar-primary: oklch(0.995 0.003 262); /* gray 1 */
+  --sidebar-primary-foreground: oklch(0.2 0.01 262); /* gray 12 */
+  --sidebar-accent: oklch(0.27 0.07 264); /* accent 12 */
+  --sidebar-accent-foreground: oklch(0.995 0.003 262); /* gray 1 */
+  --sidebar-border: oklch(0.915 0.006 262); /* gray 6 */
+  --sidebar-ring: oklch(0.915 0.006 262); /* gray 6 */
+  --overlay: oklch(0.2 0.01 262 / 0.12); /* gray 12 at 12% */
+  --overlay-edge: oklch(0.2 0.01 262 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0.2 0.01 262); /* gray 12 */
+  --backdrop: oklch(0.27 0.07 264); /* accent 12 */
+  --backdrop-foreground: oklch(0.995 0.003 262); /* gray 1 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(0.995 0.003 262); /* gray 1 */
+  --board-level-2: oklch(0.982 0.006 262); /* gray 2 */
+  --board-level-3: oklch(0.967 0.006 262); /* gray 3 */
+  --board-level-4: oklch(0.952 0.006 262); /* gray 4 */
+}
+:root[data-preset="graphite"].dark {
+  --background: oklch(0.185 0.006 262); /* gray 2 */
+  --foreground: oklch(0.965 0.01 262); /* gray 12 */
+  --card: oklch(0.212 0.006 262); /* gray 3 */
+  --card-foreground: oklch(0.965 0.01 262); /* gray 12 */
+  --popover: oklch(0.24 0.006 262); /* gray 4 */
+  --popover-foreground: oklch(0.965 0.01 262); /* gray 12 */
+  --surface-modal: oklch(0.24 0.006 262); /* gray 4 */
+  --primary: oklch(0.7 0.15 264); /* accent 9 */
+  --primary-hover: oklch(0.76 0.14 264); /* accent 10 */
+  --primary-foreground: oklch(0.185 0.006 262); /* gray 2 */
+  --secondary: oklch(0.275 0.006 262); /* gray 5 */
+  --secondary-hover: oklch(0.36 0.006 262); /* gray 7 */
+  --badge: oklch(0.275 0.006 262); /* gray 5 */
+  --badge-hover: oklch(0.36 0.006 262); /* gray 7 */
+  --secondary-foreground: oklch(0.94 0.03 264); /* accent 12 */
+  --muted: oklch(0.275 0.006 262); /* gray 5 */
+  --muted-tint: oklch(0.275 0.006 262 / 0.5); /* gray 5 at 50% */
+  --selected: oklch(0.228 0.06 264); /* accent 4 */
+  --muted-foreground: oklch(0.7 0.006 262); /* gray 11 */
+  --accent: oklch(0.275 0.006 262); /* gray 5 */
+  --accent-foreground: oklch(0.94 0.03 264); /* accent 12 */
+  --destructive: oklch(0.396 0.141 25.723); /* red 9 */
+  --destructive-foreground: oklch(0.965 0.01 262); /* gray 12 */
+  --destructive-text: oklch(0.75 0.15 22); /* red 11 */
+  --destructive-tint: oklch(0.396 0.141 25.723 / 0.2); /* red 9 at 20% */
+  --destructive-tint-hover: oklch(0.396 0.141 25.723 / 0.3); /* red 9 at 30% */
+  --destructive-ring: oklch(0.396 0.141 25.723 / 0.4); /* red 9 at 40% */
+  --destructive-edge: oklch(0.396 0.141 25.723 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.45 0.11 150); /* green 9 */
+  --success-foreground: oklch(0.965 0.01 262); /* gray 12 */
+  --success-text: oklch(0.75 0.15 150); /* green 11 */
+  --success-tint: oklch(0.45 0.11 150 / 0.2); /* green 9 at 20% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.185 0.006 262); /* gray 2 */
+  --warning-text: oklch(0.8 0.15 75); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.45 0.17 255); /* blue 9 */
+  --info-foreground: oklch(0.965 0.01 262); /* gray 12 */
+  --info-text: oklch(0.72 0.14 250); /* blue 11 */
+  --info-tint: oklch(0.45 0.17 255 / 0.2); /* blue 9 at 20% */
+  --border: oklch(0.305 0.006 262); /* gray 6 */
+  --input: oklch(0.6 0.006 262); /* gray 8 */
+  --input-fill: oklch(0.275 0.006 262); /* gray 5 */
+  --ring: oklch(0.66 0.14 264); /* accent 8 */
+  --primary-tint: oklch(0.7 0.15 264 / 0.1); /* accent 9 at 10% */
+  --primary-edge: oklch(0.7 0.15 264 / 0.2); /* accent 9 at 20% */
+  --frame: oklch(0.15 0.003 262); /* gray 1 */
+  --sidebar: oklch(0.212 0.006 262); /* gray 3 */
+  --sidebar-foreground: oklch(0.965 0.01 262); /* gray 12 */
+  --sidebar-primary: oklch(0.965 0.01 262); /* gray 12 */
+  --sidebar-primary-foreground: oklch(0.185 0.006 262); /* gray 2 */
+  --sidebar-accent: oklch(0.275 0.006 262); /* gray 5 */
+  --sidebar-accent-foreground: oklch(0.94 0.03 264); /* accent 12 */
+  --sidebar-border: oklch(0.305 0.006 262); /* gray 6 */
+  --sidebar-ring: oklch(0.66 0.14 264); /* accent 8 */
+  --overlay: oklch(0 0 0 / 0.5); /* black at 50% */
+  --overlay-edge: oklch(0.965 0.01 262 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0 0 0); /* black */
+  --backdrop: oklch(0.15 0.003 262); /* gray 1 */
+  --backdrop-foreground: oklch(0.965 0.01 262); /* gray 12 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(0.212 0.006 262); /* gray 3 */
+  --board-level-2: oklch(0.24 0.006 262); /* gray 4 */
+  --board-level-3: oklch(0.275 0.006 262); /* gray 5 */
+  --board-level-4: oklch(0.305 0.006 262); /* gray 6 */
+}
+:root[data-preset="warm"] {
+  --font-face: var(--font-geist), var(--font-geist-ext), system-ui, sans-serif;
+  --size-panel-margin: 0.75rem;
+  --shadow-panel: var(--shadow-raised);
+  --table-rule: var(--border);
+  --shadow-raised: 0 1px 1px oklch(from var(--shadow-color) l c h / 0.06), 0 2px 4px oklch(from var(--shadow-color) l c h / 0.06);
+  --shadow-overlay: 0 2px 4px oklch(from var(--shadow-color) l c h / 0.06), 0 8px 16px oklch(from var(--shadow-color) l c h / 0.08);
+  --shadow-modal: 0 4px 8px oklch(from var(--shadow-color) l c h / 0.08), 0 16px 32px oklch(from var(--shadow-color) l c h / 0.12);
+  --radius: 0.5rem;
+  --size-input-fine: 2.25rem;
+  --size-input-sm-fine: 2rem;
+  --size-row-fine: 3.25rem;
+  --overlay-blur: 4px;
+  --background: oklch(0.995 0.003 70); /* gray 1 */
+  --foreground: oklch(0.2 0.008 70); /* gray 12 */
+  --card: oklch(0.982 0.005 70); /* gray 2 */
+  --card-foreground: oklch(0.2 0.008 70); /* gray 12 */
+  --popover: oklch(0.995 0.003 70); /* gray 1 */
+  --popover-foreground: oklch(0.2 0.008 70); /* gray 12 */
+  --surface-modal: oklch(0.995 0.003 70); /* gray 1 */
+  --primary: oklch(0.5 0.16 350); /* accent 9 */
+  --primary-hover: oklch(0.45 0.152 350); /* accent 10 */
+  --primary-foreground: oklch(0.982 0.005 70); /* gray 2 */
+  --secondary: oklch(0.967 0.005 70); /* gray 3 */
+  --secondary-hover: oklch(0.952 0.005 70); /* gray 4 */
+  --badge: oklch(0.952 0.005 70); /* gray 4 */
+  --badge-hover: oklch(0.87 0.005 70); /* gray 7 */
+  --secondary-foreground: oklch(0.27 0.056 350); /* accent 12 */
+  --muted: oklch(0.967 0.005 70); /* gray 3 */
+  --muted-tint: oklch(0.967 0.005 70 / 0.5); /* gray 3 at 50% */
+  --selected: oklch(0.932 0.032 350); /* accent 4 */
+  --muted-foreground: oklch(0.52 0.005 70); /* gray 11 */
+  --accent: oklch(0.967 0.005 70); /* gray 3 */
+  --accent-foreground: oklch(0.27 0.056 350); /* accent 12 */
+  --destructive: oklch(0.577 0.245 27.325); /* red 9 */
+  --destructive-text: oklch(0.48 0.19 27.325); /* red 11 */
+  --destructive-foreground: oklch(0.982 0.005 70); /* gray 2 */
+  --destructive-tint: oklch(0.577 0.245 27.325 / 0.1); /* red 9 at 10% */
+  --destructive-tint-hover: oklch(0.577 0.245 27.325 / 0.2); /* red 9 at 20% */
+  --destructive-ring: oklch(0.577 0.245 27.325 / 0.2); /* red 9 at 20% */
+  --destructive-edge: oklch(0.577 0.245 27.325 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.52 0.13 150); /* green 9 */
+  --success-foreground: oklch(0.982 0.005 70); /* gray 2 */
+  --success-text: oklch(0.45 0.12 150); /* green 11 */
+  --success-tint: oklch(0.52 0.13 150 / 0.1); /* green 9 at 10% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.205 0 0); /* amber 12 */
+  --warning-text: oklch(0.47 0.12 60); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.1); /* amber 9 at 10% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.52 0.18 255); /* blue 9 */
+  --info-foreground: oklch(0.982 0.005 70); /* gray 2 */
+  --info-text: oklch(0.47 0.17 255); /* blue 11 */
+  --info-tint: oklch(0.52 0.18 255 / 0.1); /* blue 9 at 10% */
+  --border: oklch(0.915 0.005 70); /* gray 6 */
+  --input: oklch(0.6 0.005 70); /* gray 8 */
+  --input-fill: oklch(0.952 0.005 70); /* gray 4 */
+  --ring: oklch(0.57 0.128 350); /* accent 8 */
+  --primary-tint: oklch(0.5 0.16 350 / 0.05); /* accent 9 at 5% */
+  --primary-edge: oklch(0.5 0.16 350 / 0.3); /* accent 9 at 30% */
+  --frame: oklch(0.967 0.005 70); /* gray 3 */
+  --sidebar: oklch(0.2 0.008 70); /* gray 12 */
+  --sidebar-foreground: oklch(0.915 0.005 70); /* gray 6 */
+  --sidebar-primary: oklch(0.995 0.003 70); /* gray 1 */
+  --sidebar-primary-foreground: oklch(0.2 0.008 70); /* gray 12 */
+  --sidebar-accent: oklch(0.27 0.056 350); /* accent 12 */
+  --sidebar-accent-foreground: oklch(0.995 0.003 70); /* gray 1 */
+  --sidebar-border: oklch(0.915 0.005 70); /* gray 6 */
+  --sidebar-ring: oklch(0.915 0.005 70); /* gray 6 */
+  --overlay: oklch(0.2 0.008 70 / 0.12); /* gray 12 at 12% */
+  --overlay-edge: oklch(0.2 0.008 70 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0.2 0.008 70); /* gray 12 */
+  --backdrop: oklch(0.27 0.056 350); /* accent 12 */
+  --backdrop-foreground: oklch(0.995 0.003 70); /* gray 1 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(0.995 0.003 70); /* gray 1 */
+  --board-level-2: oklch(0.982 0.005 70); /* gray 2 */
+  --board-level-3: oklch(0.967 0.005 70); /* gray 3 */
+  --board-level-4: oklch(0.952 0.005 70); /* gray 4 */
+}
+:root[data-preset="warm"].dark {
+  --background: oklch(0.185 0.005 70); /* gray 2 */
+  --foreground: oklch(0.965 0.008 70); /* gray 12 */
+  --card: oklch(0.212 0.005 70); /* gray 3 */
+  --card-foreground: oklch(0.965 0.008 70); /* gray 12 */
+  --popover: oklch(0.24 0.005 70); /* gray 4 */
+  --popover-foreground: oklch(0.965 0.008 70); /* gray 12 */
+  --surface-modal: oklch(0.24 0.005 70); /* gray 4 */
+  --primary: oklch(0.7 0.12 350); /* accent 9 */
+  --primary-hover: oklch(0.76 0.112 350); /* accent 10 */
+  --primary-foreground: oklch(0.185 0.005 70); /* gray 2 */
+  --secondary: oklch(0.275 0.005 70); /* gray 5 */
+  --secondary-hover: oklch(0.36 0.005 70); /* gray 7 */
+  --badge: oklch(0.275 0.005 70); /* gray 5 */
+  --badge-hover: oklch(0.36 0.005 70); /* gray 7 */
+  --secondary-foreground: oklch(0.94 0.024 350); /* accent 12 */
+  --muted: oklch(0.275 0.005 70); /* gray 5 */
+  --muted-tint: oklch(0.275 0.005 70 / 0.5); /* gray 5 at 50% */
+  --selected: oklch(0.228 0.048 350); /* accent 4 */
+  --muted-foreground: oklch(0.7 0.005 70); /* gray 11 */
+  --accent: oklch(0.275 0.005 70); /* gray 5 */
+  --accent-foreground: oklch(0.94 0.024 350); /* accent 12 */
+  --destructive: oklch(0.396 0.141 25.723); /* red 9 */
+  --destructive-foreground: oklch(0.965 0.008 70); /* gray 12 */
+  --destructive-text: oklch(0.75 0.15 22); /* red 11 */
+  --destructive-tint: oklch(0.396 0.141 25.723 / 0.2); /* red 9 at 20% */
+  --destructive-tint-hover: oklch(0.396 0.141 25.723 / 0.3); /* red 9 at 30% */
+  --destructive-ring: oklch(0.396 0.141 25.723 / 0.4); /* red 9 at 40% */
+  --destructive-edge: oklch(0.396 0.141 25.723 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.45 0.11 150); /* green 9 */
+  --success-foreground: oklch(0.965 0.008 70); /* gray 12 */
+  --success-text: oklch(0.75 0.15 150); /* green 11 */
+  --success-tint: oklch(0.45 0.11 150 / 0.2); /* green 9 at 20% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.185 0.005 70); /* gray 2 */
+  --warning-text: oklch(0.8 0.15 75); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.45 0.17 255); /* blue 9 */
+  --info-foreground: oklch(0.965 0.008 70); /* gray 12 */
+  --info-text: oklch(0.72 0.14 250); /* blue 11 */
+  --info-tint: oklch(0.45 0.17 255 / 0.2); /* blue 9 at 20% */
+  --border: oklch(0.305 0.005 70); /* gray 6 */
+  --input: oklch(0.6 0.005 70); /* gray 8 */
+  --input-fill: oklch(0.275 0.005 70); /* gray 5 */
+  --ring: oklch(0.66 0.112 350); /* accent 8 */
+  --primary-tint: oklch(0.7 0.12 350 / 0.1); /* accent 9 at 10% */
+  --primary-edge: oklch(0.7 0.12 350 / 0.2); /* accent 9 at 20% */
+  --frame: oklch(0.15 0.003 70); /* gray 1 */
+  --sidebar: oklch(0.212 0.005 70); /* gray 3 */
+  --sidebar-foreground: oklch(0.965 0.008 70); /* gray 12 */
+  --sidebar-primary: oklch(0.965 0.008 70); /* gray 12 */
+  --sidebar-primary-foreground: oklch(0.185 0.005 70); /* gray 2 */
+  --sidebar-accent: oklch(0.275 0.005 70); /* gray 5 */
+  --sidebar-accent-foreground: oklch(0.94 0.024 350); /* accent 12 */
+  --sidebar-border: oklch(0.305 0.005 70); /* gray 6 */
+  --sidebar-ring: oklch(0.66 0.112 350); /* accent 8 */
+  --overlay: oklch(0 0 0 / 0.5); /* black at 50% */
+  --overlay-edge: oklch(0.965 0.008 70 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0 0 0); /* black */
+  --backdrop: oklch(0.15 0.003 70); /* gray 1 */
+  --backdrop-foreground: oklch(0.965 0.008 70); /* gray 12 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(0.212 0.005 70); /* gray 3 */
+  --board-level-2: oklch(0.24 0.005 70); /* gray 4 */
+  --board-level-3: oklch(0.275 0.005 70); /* gray 5 */
+  --board-level-4: oklch(0.305 0.005 70); /* gray 6 */
+}
+:root[data-preset="contrast"] {
+  --font-face: var(--font-geist), var(--font-geist-ext), system-ui, sans-serif;
+  --size-panel-margin: 0.75rem;
+  --shadow-panel: var(--shadow-raised);
+  --table-rule: var(--border);
+  --shadow-raised: 0 1px 1px oklch(from var(--shadow-color) l c h / 0.06), 0 2px 4px oklch(from var(--shadow-color) l c h / 0.06);
+  --shadow-overlay: 0 2px 4px oklch(from var(--shadow-color) l c h / 0.06), 0 8px 16px oklch(from var(--shadow-color) l c h / 0.08);
+  --shadow-modal: 0 4px 8px oklch(from var(--shadow-color) l c h / 0.08), 0 16px 32px oklch(from var(--shadow-color) l c h / 0.12);
+  --radius: 0.25rem;
+  --size-input-fine: 2.25rem;
+  --size-input-sm-fine: 2rem;
+  --size-row-fine: 2.75rem;
+  --overlay-blur: 0px;
+  --shadow-raised: 0 1px 2px oklch(from var(--shadow-color) l c h / 0.1), 0 2px 6px oklch(from var(--shadow-color) l c h / 0.1);
+  --shadow-overlay: 0 2px 4px oklch(from var(--shadow-color) l c h / 0.1), 0 8px 20px oklch(from var(--shadow-color) l c h / 0.14);
+  --shadow-modal: 0 4px 8px oklch(from var(--shadow-color) l c h / 0.12), 0 16px 40px oklch(from var(--shadow-color) l c h / 0.2);
+  --background: oklch(1 0 0); /* gray 1 */
+  --foreground: oklch(0.12 0 0); /* gray 12 */
+  --card: oklch(0.985 0 0); /* gray 2 */
+  --card-foreground: oklch(0.12 0 0); /* gray 12 */
+  --popover: oklch(1 0 0); /* gray 1 */
+  --popover-foreground: oklch(0.12 0 0); /* gray 12 */
+  --surface-modal: oklch(1 0 0); /* gray 1 */
+  --primary: oklch(0.2 0 0); /* accent 9 */
+  --primary-hover: oklch(0.32 0 0); /* accent 10 */
+  --primary-foreground: oklch(0.985 0 0); /* gray 2 */
+  --secondary: oklch(0.965 0 0); /* gray 3 */
+  --secondary-hover: oklch(0.945 0 0); /* gray 4 */
+  --badge: oklch(0.945 0 0); /* gray 4 */
+  --badge-hover: oklch(0.85 0 0); /* gray 7 */
+  --secondary-foreground: oklch(0.14 0 0); /* accent 12 */
+  --muted: oklch(0.965 0 0); /* gray 3 */
+  --muted-tint: oklch(0.965 0 0 / 0.5); /* gray 3 at 50% */
+  --selected: oklch(0.925 0 0); /* accent 4 */
+  --muted-foreground: oklch(0.43 0 0); /* gray 11 */
+  --accent: oklch(0.965 0 0); /* gray 3 */
+  --accent-foreground: oklch(0.14 0 0); /* accent 12 */
+  --destructive: oklch(0.577 0.245 27.325); /* red 9 */
+  --destructive-text: oklch(0.48 0.19 27.325); /* red 11 */
+  --destructive-foreground: oklch(0.985 0 0); /* gray 2 */
+  --destructive-tint: oklch(0.577 0.245 27.325 / 0.1); /* red 9 at 10% */
+  --destructive-tint-hover: oklch(0.577 0.245 27.325 / 0.2); /* red 9 at 20% */
+  --destructive-ring: oklch(0.577 0.245 27.325 / 0.2); /* red 9 at 20% */
+  --destructive-edge: oklch(0.577 0.245 27.325 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.52 0.13 150); /* green 9 */
+  --success-foreground: oklch(0.985 0 0); /* gray 2 */
+  --success-text: oklch(0.45 0.12 150); /* green 11 */
+  --success-tint: oklch(0.52 0.13 150 / 0.1); /* green 9 at 10% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.205 0 0); /* amber 12 */
+  --warning-text: oklch(0.47 0.12 60); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.1); /* amber 9 at 10% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.52 0.18 255); /* blue 9 */
+  --info-foreground: oklch(0.985 0 0); /* gray 2 */
+  --info-text: oklch(0.47 0.17 255); /* blue 11 */
+  --info-tint: oklch(0.52 0.18 255 / 0.1); /* blue 9 at 10% */
+  --border: oklch(0.9 0 0); /* gray 6 */
+  --input: oklch(0.5 0 0); /* gray 8 */
+  --input-fill: oklch(0.945 0 0); /* gray 4 */
+  --ring: oklch(0.45 0 0); /* accent 8 */
+  --primary-tint: oklch(0.2 0 0 / 0.05); /* accent 9 at 5% */
+  --primary-edge: oklch(0.2 0 0 / 0.3); /* accent 9 at 30% */
+  --frame: oklch(0.965 0 0); /* gray 3 */
+  --sidebar: oklch(0.12 0 0); /* gray 12 */
+  --sidebar-foreground: oklch(0.9 0 0); /* gray 6 */
+  --sidebar-primary: oklch(1 0 0); /* gray 1 */
+  --sidebar-primary-foreground: oklch(0.12 0 0); /* gray 12 */
+  --sidebar-accent: oklch(0.43 0 0); /* gray 11 */
+  --sidebar-accent-foreground: oklch(1 0 0); /* gray 1 */
+  --sidebar-border: oklch(0.9 0 0); /* gray 6 */
+  --sidebar-ring: oklch(0.9 0 0); /* gray 6 */
+  --overlay: oklch(0.12 0 0 / 0.12); /* gray 12 at 12% */
+  --overlay-edge: oklch(0.12 0 0 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0.12 0 0); /* gray 12 */
+  --backdrop: oklch(0.14 0 0); /* accent 12 */
+  --backdrop-foreground: oklch(1 0 0); /* gray 1 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(1 0 0); /* gray 1 */
+  --board-level-2: oklch(0.985 0 0); /* gray 2 */
+  --board-level-3: oklch(0.965 0 0); /* gray 3 */
+  --board-level-4: oklch(0.945 0 0); /* gray 4 */
+}
+:root[data-preset="contrast"].dark {
+  --background: oklch(0.16 0 0); /* gray 2 */
+  --foreground: oklch(0.99 0 0); /* gray 12 */
+  --card: oklch(0.195 0 0); /* gray 3 */
+  --card-foreground: oklch(0.99 0 0); /* gray 12 */
+  --popover: oklch(0.225 0 0); /* gray 4 */
+  --popover-foreground: oklch(0.99 0 0); /* gray 12 */
+  --surface-modal: oklch(0.225 0 0); /* gray 4 */
+  --primary: oklch(0.97 0 0); /* accent 9 */
+  --primary-hover: oklch(0.86 0 0); /* accent 10 */
+  --primary-foreground: oklch(0.16 0 0); /* gray 2 */
+  --secondary: oklch(0.27 0 0); /* gray 5 */
+  --secondary-hover: oklch(0.37 0 0); /* gray 7 */
+  --badge: oklch(0.27 0 0); /* gray 5 */
+  --badge-hover: oklch(0.37 0 0); /* gray 7 */
+  --secondary-foreground: oklch(0.985 0 0); /* accent 12 */
+  --muted: oklch(0.27 0 0); /* gray 5 */
+  --muted-tint: oklch(0.27 0 0 / 0.5); /* gray 5 at 50% */
+  --selected: oklch(0.212 0 0); /* accent 4 */
+  --muted-foreground: oklch(0.82 0 0); /* gray 11 */
+  --accent: oklch(0.27 0 0); /* gray 5 */
+  --accent-foreground: oklch(0.985 0 0); /* accent 12 */
+  --destructive: oklch(0.396 0.141 25.723); /* red 9 */
+  --destructive-foreground: oklch(0.99 0 0); /* gray 12 */
+  --destructive-text: oklch(0.75 0.15 22); /* red 11 */
+  --destructive-tint: oklch(0.396 0.141 25.723 / 0.2); /* red 9 at 20% */
+  --destructive-tint-hover: oklch(0.396 0.141 25.723 / 0.3); /* red 9 at 30% */
+  --destructive-ring: oklch(0.396 0.141 25.723 / 0.4); /* red 9 at 40% */
+  --destructive-edge: oklch(0.396 0.141 25.723 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.45 0.11 150); /* green 9 */
+  --success-foreground: oklch(0.99 0 0); /* gray 12 */
+  --success-text: oklch(0.75 0.15 150); /* green 11 */
+  --success-tint: oklch(0.45 0.11 150 / 0.2); /* green 9 at 20% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.16 0 0); /* gray 2 */
+  --warning-text: oklch(0.8 0.15 75); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.45 0.17 255); /* blue 9 */
+  --info-foreground: oklch(0.99 0 0); /* gray 12 */
+  --info-text: oklch(0.72 0.14 250); /* blue 11 */
+  --info-tint: oklch(0.45 0.17 255 / 0.2); /* blue 9 at 20% */
+  --border: oklch(0.31 0 0); /* gray 6 */
+  --input: oklch(0.68 0 0); /* gray 8 */
+  --input-fill: oklch(0.27 0 0); /* gray 5 */
+  --ring: oklch(0.72 0 0); /* accent 8 */
+  --primary-tint: oklch(0.97 0 0 / 0.1); /* accent 9 at 10% */
+  --primary-edge: oklch(0.97 0 0 / 0.2); /* accent 9 at 20% */
+  --frame: oklch(0.12 0 0); /* gray 1 */
+  --sidebar: oklch(0.195 0 0); /* gray 3 */
+  --sidebar-foreground: oklch(0.99 0 0); /* gray 12 */
+  --sidebar-primary: oklch(0.99 0 0); /* gray 12 */
+  --sidebar-primary-foreground: oklch(0.16 0 0); /* gray 2 */
+  --sidebar-accent: oklch(0.27 0 0); /* gray 5 */
+  --sidebar-accent-foreground: oklch(0.985 0 0); /* accent 12 */
+  --sidebar-border: oklch(0.31 0 0); /* gray 6 */
+  --sidebar-ring: oklch(0.72 0 0); /* accent 8 */
+  --overlay: oklch(0 0 0 / 0.5); /* black at 50% */
+  --overlay-edge: oklch(0.99 0 0 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0 0 0); /* black */
+  --backdrop: oklch(0.12 0 0); /* gray 1 */
+  --backdrop-foreground: oklch(0.99 0 0); /* gray 12 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(0.195 0 0); /* gray 3 */
+  --board-level-2: oklch(0.225 0 0); /* gray 4 */
+  --board-level-3: oklch(0.27 0 0); /* gray 5 */
+  --board-level-4: oklch(0.31 0 0); /* gray 6 */
+}
+:root[data-preset="soft"] {
+  --font-face: var(--font-geist), var(--font-geist-ext), system-ui, sans-serif;
+  --size-panel-margin: 0.75rem;
+  --shadow-panel: var(--shadow-raised);
+  --table-rule: var(--border);
+  --radius: 0.875rem;
+  --size-input-fine: 2.5rem;
+  --size-input-sm-fine: 2.25rem;
+  --size-row-fine: 3.5rem;
+  --overlay-blur: 12px;
+  --shadow-raised: 0 1px 2px oklch(from var(--shadow-color) l c h / 0.04), 0 4px 12px oklch(from var(--shadow-color) l c h / 0.05);
+  --shadow-overlay: 0 4px 8px oklch(from var(--shadow-color) l c h / 0.05), 0 12px 32px oklch(from var(--shadow-color) l c h / 0.08);
+  --shadow-modal: 0 8px 16px oklch(from var(--shadow-color) l c h / 0.06), 0 24px 56px oklch(from var(--shadow-color) l c h / 0.12);
+  --background: oklch(0.995 0.004 200); /* gray 1 */
+  --foreground: oklch(0.2 0.013 200); /* gray 12 */
+  --card: oklch(0.982 0.008 200); /* gray 2 */
+  --card-foreground: oklch(0.2 0.013 200); /* gray 12 */
+  --popover: oklch(0.995 0.004 200); /* gray 1 */
+  --popover-foreground: oklch(0.2 0.013 200); /* gray 12 */
+  --surface-modal: oklch(0.995 0.004 200); /* gray 1 */
+  --primary: oklch(0.5 0.1 195); /* accent 9 */
+  --primary-hover: oklch(0.45 0.095 195); /* accent 10 */
+  --primary-foreground: oklch(0.982 0.008 200); /* gray 2 */
+  --secondary: oklch(0.967 0.008 200); /* gray 3 */
+  --secondary-hover: oklch(0.952 0.008 200); /* gray 4 */
+  --badge: oklch(0.952 0.008 200); /* gray 4 */
+  --badge-hover: oklch(0.87 0.008 200); /* gray 7 */
+  --secondary-foreground: oklch(0.27 0.035 195); /* accent 12 */
+  --muted: oklch(0.967 0.008 200); /* gray 3 */
+  --muted-tint: oklch(0.967 0.008 200 / 0.5); /* gray 3 at 50% */
+  --selected: oklch(0.932 0.02 195); /* accent 4 */
+  --muted-foreground: oklch(0.52 0.008 200); /* gray 11 */
+  --accent: oklch(0.967 0.008 200); /* gray 3 */
+  --accent-foreground: oklch(0.27 0.035 195); /* accent 12 */
+  --destructive: oklch(0.577 0.245 27.325); /* red 9 */
+  --destructive-text: oklch(0.48 0.19 27.325); /* red 11 */
+  --destructive-foreground: oklch(0.982 0.008 200); /* gray 2 */
+  --destructive-tint: oklch(0.577 0.245 27.325 / 0.1); /* red 9 at 10% */
+  --destructive-tint-hover: oklch(0.577 0.245 27.325 / 0.2); /* red 9 at 20% */
+  --destructive-ring: oklch(0.577 0.245 27.325 / 0.2); /* red 9 at 20% */
+  --destructive-edge: oklch(0.577 0.245 27.325 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.52 0.13 150); /* green 9 */
+  --success-foreground: oklch(0.982 0.008 200); /* gray 2 */
+  --success-text: oklch(0.45 0.12 150); /* green 11 */
+  --success-tint: oklch(0.52 0.13 150 / 0.1); /* green 9 at 10% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.205 0 0); /* amber 12 */
+  --warning-text: oklch(0.47 0.12 60); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.1); /* amber 9 at 10% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.52 0.18 255); /* blue 9 */
+  --info-foreground: oklch(0.982 0.008 200); /* gray 2 */
+  --info-text: oklch(0.47 0.17 255); /* blue 11 */
+  --info-tint: oklch(0.52 0.18 255 / 0.1); /* blue 9 at 10% */
+  --border: oklch(0.915 0.008 200); /* gray 6 */
+  --input: oklch(0.6 0.008 200); /* gray 8 */
+  --input-fill: oklch(0.952 0.008 200); /* gray 4 */
+  --ring: oklch(0.57 0.08 195); /* accent 8 */
+  --primary-tint: oklch(0.5 0.1 195 / 0.05); /* accent 9 at 5% */
+  --primary-edge: oklch(0.5 0.1 195 / 0.3); /* accent 9 at 30% */
+  --frame: oklch(0.967 0.008 200); /* gray 3 */
+  --sidebar: oklch(0.2 0.013 200); /* gray 12 */
+  --sidebar-foreground: oklch(0.915 0.008 200); /* gray 6 */
+  --sidebar-primary: oklch(0.995 0.004 200); /* gray 1 */
+  --sidebar-primary-foreground: oklch(0.2 0.013 200); /* gray 12 */
+  --sidebar-accent: oklch(0.27 0.035 195); /* accent 12 */
+  --sidebar-accent-foreground: oklch(0.995 0.004 200); /* gray 1 */
+  --sidebar-border: oklch(0.915 0.008 200); /* gray 6 */
+  --sidebar-ring: oklch(0.915 0.008 200); /* gray 6 */
+  --overlay: oklch(0.2 0.013 200 / 0.12); /* gray 12 at 12% */
+  --overlay-edge: oklch(0.2 0.013 200 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0.2 0.013 200); /* gray 12 */
+  --backdrop: oklch(0.27 0.035 195); /* accent 12 */
+  --backdrop-foreground: oklch(0.995 0.004 200); /* gray 1 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(0.995 0.004 200); /* gray 1 */
+  --board-level-2: oklch(0.982 0.008 200); /* gray 2 */
+  --board-level-3: oklch(0.967 0.008 200); /* gray 3 */
+  --board-level-4: oklch(0.952 0.008 200); /* gray 4 */
+}
+:root[data-preset="soft"].dark {
+  --background: oklch(0.185 0.008 200); /* gray 2 */
+  --foreground: oklch(0.965 0.013 200); /* gray 12 */
+  --card: oklch(0.212 0.008 200); /* gray 3 */
+  --card-foreground: oklch(0.965 0.013 200); /* gray 12 */
+  --popover: oklch(0.24 0.008 200); /* gray 4 */
+  --popover-foreground: oklch(0.965 0.013 200); /* gray 12 */
+  --surface-modal: oklch(0.24 0.008 200); /* gray 4 */
+  --primary: oklch(0.7 0.075 195); /* accent 9 */
+  --primary-hover: oklch(0.76 0.07 195); /* accent 10 */
+  --primary-foreground: oklch(0.185 0.008 200); /* gray 2 */
+  --secondary: oklch(0.275 0.008 200); /* gray 5 */
+  --secondary-hover: oklch(0.36 0.008 200); /* gray 7 */
+  --badge: oklch(0.275 0.008 200); /* gray 5 */
+  --badge-hover: oklch(0.36 0.008 200); /* gray 7 */
+  --secondary-foreground: oklch(0.94 0.015 195); /* accent 12 */
+  --muted: oklch(0.275 0.008 200); /* gray 5 */
+  --muted-tint: oklch(0.275 0.008 200 / 0.5); /* gray 5 at 50% */
+  --selected: oklch(0.228 0.03 195); /* accent 4 */
+  --muted-foreground: oklch(0.7 0.008 200); /* gray 11 */
+  --accent: oklch(0.275 0.008 200); /* gray 5 */
+  --accent-foreground: oklch(0.94 0.015 195); /* accent 12 */
+  --destructive: oklch(0.396 0.141 25.723); /* red 9 */
+  --destructive-foreground: oklch(0.965 0.013 200); /* gray 12 */
+  --destructive-text: oklch(0.75 0.15 22); /* red 11 */
+  --destructive-tint: oklch(0.396 0.141 25.723 / 0.2); /* red 9 at 20% */
+  --destructive-tint-hover: oklch(0.396 0.141 25.723 / 0.3); /* red 9 at 30% */
+  --destructive-ring: oklch(0.396 0.141 25.723 / 0.4); /* red 9 at 40% */
+  --destructive-edge: oklch(0.396 0.141 25.723 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.45 0.11 150); /* green 9 */
+  --success-foreground: oklch(0.965 0.013 200); /* gray 12 */
+  --success-text: oklch(0.75 0.15 150); /* green 11 */
+  --success-tint: oklch(0.45 0.11 150 / 0.2); /* green 9 at 20% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.185 0.008 200); /* gray 2 */
+  --warning-text: oklch(0.8 0.15 75); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.45 0.17 255); /* blue 9 */
+  --info-foreground: oklch(0.965 0.013 200); /* gray 12 */
+  --info-text: oklch(0.72 0.14 250); /* blue 11 */
+  --info-tint: oklch(0.45 0.17 255 / 0.2); /* blue 9 at 20% */
+  --border: oklch(0.305 0.008 200); /* gray 6 */
+  --input: oklch(0.6 0.008 200); /* gray 8 */
+  --input-fill: oklch(0.275 0.008 200); /* gray 5 */
+  --ring: oklch(0.66 0.07 195); /* accent 8 */
+  --primary-tint: oklch(0.7 0.075 195 / 0.1); /* accent 9 at 10% */
+  --primary-edge: oklch(0.7 0.075 195 / 0.2); /* accent 9 at 20% */
+  --frame: oklch(0.15 0.004 200); /* gray 1 */
+  --sidebar: oklch(0.212 0.008 200); /* gray 3 */
+  --sidebar-foreground: oklch(0.965 0.013 200); /* gray 12 */
+  --sidebar-primary: oklch(0.965 0.013 200); /* gray 12 */
+  --sidebar-primary-foreground: oklch(0.185 0.008 200); /* gray 2 */
+  --sidebar-accent: oklch(0.275 0.008 200); /* gray 5 */
+  --sidebar-accent-foreground: oklch(0.94 0.015 195); /* accent 12 */
+  --sidebar-border: oklch(0.305 0.008 200); /* gray 6 */
+  --sidebar-ring: oklch(0.66 0.07 195); /* accent 8 */
+  --overlay: oklch(0 0 0 / 0.5); /* black at 50% */
+  --overlay-edge: oklch(0.965 0.013 200 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0 0 0); /* black */
+  --backdrop: oklch(0.15 0.004 200); /* gray 1 */
+  --backdrop-foreground: oklch(0.965 0.013 200); /* gray 12 */
+  /* A board's sections without a colour of their own, by depth: each one a step further from the ground. */
+  --board-level-1: oklch(0.212 0.008 200); /* gray 3 */
+  --board-level-2: oklch(0.24 0.008 200); /* gray 4 */
+  --board-level-3: oklch(0.275 0.008 200); /* gray 5 */
+  --board-level-4: oklch(0.305 0.008 200); /* gray 6 */
+}
+:root[data-preset="glass"] {
+  --font-face: var(--font-geist), var(--font-geist-ext), system-ui, sans-serif;
+  --size-panel-margin: 0.75rem;
+  --shadow-panel: var(--shadow-raised);
+  --table-rule: transparent;
+  /* Round enough that a bar is a capsule and each corner nests in the next: a tool in its bar, a
+     field in its panel. */
+  --radius: 1.125rem;
+  --size-input-fine: 2.25rem;
+  --size-input-sm-fine: 2rem;
+  --size-row-fine: 3rem;
+  --overlay-blur: 6px;
+  --shadow-raised: 0 1px 2px oklch(from var(--shadow-color) l c h / 0.05), 0 8px 24px oklch(from var(--shadow-color) l c h / 0.1);
+  --shadow-overlay: 0 2px 4px oklch(from var(--shadow-color) l c h / 0.05), 0 12px 32px oklch(from var(--shadow-color) l c h / 0.14);
+  --shadow-modal: 0 4px 8px oklch(from var(--shadow-color) l c h / 0.06), 0 24px 56px oklch(from var(--shadow-color) l c h / 0.18);
+  /* The material (`glass-material`): how much it hides, how soft what is behind gets, and the light on its rim. */
+  --glass-fill: oklch(1.0 0 0 / 0.8); /* gray 1 at 80% */
+  --glass-fill-deep: oklch(1.0 0 0 / 0.9); /* gray 1 at 90% */
+  --glass-blur: 24px;
+  --glass-saturate: 1.7;
+  --glass-brightness: 1.05;
+  --glass-light: oklch(1.0 0 0 / 0.9); /* gray 1 at 90% */
+  --glass-rim: oklch(1.0 0 0 / 0.4); /* gray 1 at 40% */
+  --background: oklch(1.0 0 0); /* gray 1 */
+  --foreground: oklch(0.0 0 0); /* gray 12 */
+  --card: oklch(0.985 0.002 262); /* gray 2 */
+  --card-foreground: oklch(0.0 0 0); /* gray 12 */
+  --popover: oklch(1.0 0 0); /* gray 1 */
+  --popover-foreground: oklch(0.0 0 0); /* gray 12 */
+  --surface-modal: oklch(1.0 0 0); /* gray 1 */
+  --primary: oklch(0.0 0 0); /* accent 9 */
+  --primary-hover: oklch(0.281 0.006 91.6); /* accent 10 */
+  --primary-foreground: oklch(1.0 0 0); /* gray 1 */
+  --secondary: oklch(0.942 0.004 262); /* gray 4 */
+  --secondary-hover: oklch(0.92 0.005 262); /* gray 5 */
+  --badge: oklch(0.942 0.004 262); /* gray 4 */
+  --badge-hover: oklch(0.83 0.008 262); /* gray 7 */
+  --secondary-foreground: oklch(0.149 0.002 106.7); /* accent 12 */
+  --muted: oklch(0.962 0.003 262); /* gray 3 */
+  --muted-tint: oklch(0.962 0.003 262 / 0.5); /* gray 3 at 50% */
+  --selected: oklch(0.917 0.044 292.7); /* blue 4 */
+  --muted-foreground: oklch(0.4 0.008 262); /* gray 11 */
+  --accent: oklch(0.962 0.003 262); /* gray 3 */
+  --accent-foreground: oklch(0.149 0.002 106.7); /* accent 12 */
+  --destructive: oklch(0.5 0.182 29.5); /* red 9 */
+  --destructive-text: oklch(0.449 0.159 29.8); /* red 11 */
+  --destructive-foreground: oklch(1.0 0 0); /* gray 1 */
+  --destructive-tint: oklch(0.5 0.182 29.5 / 0.1); /* red 9 at 10% */
+  --destructive-tint-hover: oklch(0.5 0.182 29.5 / 0.2); /* red 9 at 20% */
+  --destructive-ring: oklch(0.5 0.182 29.5 / 0.2); /* red 9 at 20% */
+  --destructive-edge: oklch(0.5 0.182 29.5 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.52 0.13 150); /* green 9 */
+  --success-foreground: oklch(1.0 0 0); /* gray 1 */
+  --success-text: oklch(0.45 0.12 150); /* green 11 */
+  --success-tint: oklch(0.52 0.13 150 / 0.1); /* green 9 at 10% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.205 0 0); /* amber 12 */
+  --warning-text: oklch(0.47 0.12 60); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.1); /* amber 9 at 10% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.522 0.255 280.3); /* blue 9 */
+  --info-foreground: oklch(1.0 0 0); /* gray 1 */
+  --info-text: oklch(0.446 0.219 279.3); /* blue 11 */
+  --info-tint: oklch(0.522 0.255 280.3 / 0.1); /* blue 9 at 10% */
+  --border: oklch(0.88 0.006 262); /* gray 6 */
+  --input: oklch(0.576 0.006 95.2); /* gray 9 */
+  --input-fill: oklch(0.962 0.003 262); /* gray 3 */
+  --ring: oklch(0.522 0.255 280.3); /* blue 9 */
+  --primary-tint: oklch(0.0 0 0 / 0.05); /* accent 9 at 5% */
+  --primary-edge: oklch(0.0 0 0 / 0.3); /* accent 9 at 30% */
+  --frame: oklch(0.942 0.004 262); /* gray 4 */
+  --sidebar: oklch(1.0 0 0); /* gray 1 */
+  --sidebar-foreground: oklch(0.4 0.008 262); /* gray 11 */
+  --sidebar-primary: oklch(0.962 0.003 262); /* gray 3 */
+  --sidebar-primary-foreground: oklch(0.0 0 0); /* gray 12 */
+  --sidebar-accent: oklch(0.962 0.003 262); /* gray 3 */
+  --sidebar-accent-foreground: oklch(0.0 0 0); /* gray 12 */
+  --sidebar-border: oklch(0.88 0.006 262); /* gray 6 */
+  --sidebar-ring: oklch(0.522 0.255 280.3); /* blue 9 */
+  --overlay: oklch(0 0 0 / 0.4); /* black at 40% */
+  --overlay-edge: oklch(0.149 0.002 106.7 / 0.1); /* accent 12 at 10% */
+  --shadow-color: oklch(0 0 0); /* black */
+  --backdrop: oklch(0.962 0.003 262); /* gray 3 */
+  --backdrop-foreground: oklch(0.0 0 0); /* gray 12 */
+  --board-level-1: oklch(1.0 0 0); /* gray 1 */
+  --board-level-2: oklch(0.985 0.002 262); /* gray 2 */
+  --board-level-3: oklch(0.962 0.003 262); /* gray 3 */
+  --board-level-4: oklch(0.942 0.004 262); /* gray 4 */
+}
+:root[data-preset="glass"].dark {
+  --glass-fill: oklch(0.215 0.004 262 / 0.78); /* gray 2 at 78% */
+  --glass-fill-deep: oklch(0.215 0.004 262 / 0.9); /* gray 2 at 90% */
+  --glass-saturate: 1.5;
+  --glass-brightness: 0.7;
+  --glass-light: oklch(0.96 0.002 262 / 0.22); /* gray 12 at 22% */
+  --glass-rim: oklch(0.96 0.002 262 / 0.07); /* gray 12 at 7% */
+  --background: oklch(0.215 0.004 262); /* gray 2 */
+  --foreground: oklch(0.96 0.002 262); /* gray 12 */
+  --card: oklch(0.245 0.005 262); /* gray 3 */
+  --card-foreground: oklch(0.96 0.002 262); /* gray 12 */
+  --popover: oklch(0.275 0.006 262); /* gray 4 */
+  --popover-foreground: oklch(0.96 0.002 262); /* gray 12 */
+  --surface-modal: oklch(0.275 0.006 262); /* gray 4 */
+  --primary: oklch(0.946 0.004 91.4); /* accent 9 */
+  --primary-hover: oklch(1.0 0 0); /* accent 10 */
+  --primary-foreground: oklch(0.215 0.004 262); /* gray 2 */
+  --secondary: oklch(0.32 0.007 262); /* gray 5 */
+  --secondary-hover: oklch(0.405 0.009 262); /* gray 7 */
+  --badge: oklch(0.32 0.007 262); /* gray 5 */
+  --badge-hover: oklch(0.405 0.009 262); /* gray 7 */
+  --secondary-foreground: oklch(0.97 0.004 91.4); /* accent 12 */
+  --muted: oklch(0.32 0.007 262); /* gray 5 */
+  --muted-tint: oklch(0.32 0.007 262 / 0.5); /* gray 5 at 50% */
+  --selected: oklch(0.246 0.075 286.2); /* blue 3 */
+  --muted-foreground: oklch(0.83 0.006 262); /* gray 11 */
+  --accent: oklch(0.32 0.007 262); /* gray 5 */
+  --accent-foreground: oklch(0.97 0.004 91.4); /* accent 12 */
+  --destructive: oklch(0.538 0.189 26.4); /* red 9 */
+  --destructive-foreground: oklch(0.96 0.002 262); /* gray 12 */
+  --destructive-text: oklch(0.78 0.128 22.1); /* red 11 */
+  --destructive-tint: oklch(0.538 0.189 26.4 / 0.2); /* red 9 at 20% */
+  --destructive-tint-hover: oklch(0.538 0.189 26.4 / 0.3); /* red 9 at 30% */
+  --destructive-ring: oklch(0.538 0.189 26.4 / 0.4); /* red 9 at 40% */
+  --destructive-edge: oklch(0.538 0.189 26.4 / 0.4); /* red 9 at 40% */
+  --success: oklch(0.45 0.11 150); /* green 9 */
+  --success-foreground: oklch(0.96 0.002 262); /* gray 12 */
+  --success-text: oklch(0.75 0.15 150); /* green 11 */
+  --success-tint: oklch(0.45 0.11 150 / 0.2); /* green 9 at 20% */
+  --warning: oklch(0.77 0.16 70); /* amber 9 */
+  --warning-foreground: oklch(0.215 0.004 262); /* gray 2 */
+  --warning-text: oklch(0.8 0.15 75); /* amber 11 */
+  --warning-tint: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --warning-mark: oklch(0.77 0.16 70 / 0.2); /* amber 9 at 20% */
+  --info: oklch(0.522 0.255 280.3); /* blue 9 */
+  --info-foreground: oklch(0.96 0.002 262); /* gray 12 */
+  --info-text: oklch(0.785 0.117 290.1); /* blue 11 */
+  --info-tint: oklch(0.522 0.255 280.3 / 0.2); /* blue 9 at 20% */
+  --border: oklch(0.355 0.008 262); /* gray 6 */
+  --input: oklch(0.83 0.006 262); /* gray 11 */
+  --input-fill: oklch(0.32 0.007 262); /* gray 5 */
+  --ring: oklch(0.785 0.117 290.1); /* blue 11 */
+  --primary-tint: oklch(0.946 0.004 91.4 / 0.1); /* accent 9 at 10% */
+  --primary-edge: oklch(0.946 0.004 91.4 / 0.2); /* accent 9 at 20% */
+  --frame: oklch(0.275 0.006 262); /* gray 4 */
+  --sidebar: oklch(0.245 0.005 262); /* gray 3 */
+  --sidebar-foreground: oklch(0.83 0.006 262); /* gray 11 */
+  --sidebar-primary: oklch(0.32 0.007 262); /* gray 5 */
+  --sidebar-primary-foreground: oklch(0.97 0.004 91.4); /* accent 12 */
+  --sidebar-accent: oklch(0.32 0.007 262); /* gray 5 */
+  --sidebar-accent-foreground: oklch(0.97 0.004 91.4); /* accent 12 */
+  --sidebar-border: oklch(0.355 0.008 262); /* gray 6 */
+  --sidebar-ring: oklch(0.785 0.117 290.1); /* blue 11 */
+  --overlay: oklch(0 0 0 / 0.5); /* black at 50% */
+  --overlay-edge: oklch(0.96 0.002 262 / 0.1); /* gray 12 at 10% */
+  --shadow-color: oklch(0 0 0); /* black */
+  --backdrop: oklch(0.215 0.004 262); /* gray 2 */
+  --backdrop-foreground: oklch(0.96 0.002 262); /* gray 12 */
+  --board-level-1: oklch(0.245 0.005 262); /* gray 3 */
+  --board-level-2: oklch(0.275 0.006 262); /* gray 4 */
+  --board-level-3: oklch(0.32 0.007 262); /* gray 5 */
+  --board-level-4: oklch(0.355 0.008 262); /* gray 6 */
+}
+/* presets:end */
+
+/*
+ * Elevation, three levels over the page: a card is
+ * its fill, no edge and no shadow; `raised` lifts what scrolls over
+ * the page, a sticky header; `overlay` floats a menu, a popover, a select's
+ * list, a tooltip; `modal` a dialog or a sheet. Each level is two layers,
+ * the light's direct and its ambient, their offset and blur doubling, in
+ * `--shadow-color` at its own opacity: the light theme's darkest neutral, so
+ * a rebrand that tints the neutral tints its shadows, and black on the dark. On the dark theme an
+ * overlay and a modal also stand on a lighter surface. To tune a level, its
+ * offsets, blurs and opacities are here and nowhere else.
+ * No class writes `shadow-sm` to `shadow-2xl`, nor any other shadow outside
+ * `components/ui/`.
+ */
+/*
+ * Motion: Tailwind's `ease-out`, `ease-in` and
+ * `ease-in-out` replaced by the curves an entrance, an exit and a move
+ * between two places take, and the default of every `transition-*` set to
+ * the fast duration and the entrance curve, so a hover or a toggle needs no
+ * class of its own. A menu or a dialog names its durations and curves per
+ * state, the exit faster than the entrance,
+ * `data-open:duration-(--duration-base) data-closed:duration-(--duration-fast)`,
+ * which tw-animate-css's `animate-in` and `animate-out` read.
+ * A focus ring is never transitioned: it is there the frame the key lands.
+ * No class writes another duration, delay or curve, nor a transition of the
+ * shadow the ring is drawn with.
+ */
+@theme {
+  /* An entrance: quick off the mark, settling (an ease-out-quint). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* An exit: accelerating away, on a shorter duration than the entrance. */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* A move from one place to another. */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* A sheet or a drawer, the curve iOS draws them on. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* The springs of `:root`, sampled over `--duration-spring` for what no
+     finger drives: a screen pushed, a shared element. Written by
+     `springCurve()` (`apps/web/src/lib/motion.ts`). */
+  --ease-spring: linear(0, 0.06, 0.187, 0.331, 0.467, 0.586, 0.684, 0.763, 0.824, 0.871, 0.906, 0.932, 0.952, 0.966, 0.977, 0.984, 0.99, 0.994, 0.997, 0.999, 1);
+  --ease-spring-flick: linear(0, 0.078, 0.242, 0.423, 0.588, 0.721, 0.822, 0.894, 0.942, 0.972, 0.99, 1, 1.004, 1.005, 1.005, 1.004, 1.003, 1.002, 1.001, 1, 1);
+  /* A button under the pointer or the key, `active:scale-press`. */
+  --scale-press: 0.97;
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-out);
+}
+
+@theme {
+  --shadow-raised:
+    0 1px 1px oklch(from var(--shadow-color) l c h / 0.02),
+    0 1px 3px oklch(from var(--shadow-color) l c h / 0.04);
+  --shadow-overlay:
+    0 0 4px oklch(from var(--shadow-color) l c h / 0.04),
+    0 4px 8px oklch(from var(--shadow-color) l c h / 0.08);
+  --shadow-modal:
+    0 1px 6px oklch(from var(--shadow-color) l c h / 0.06),
+    0 2px 32px oklch(from var(--shadow-color) l c h / 0.16);
+}
+
+/*
+ * A sticky bar's elevation, only while something scrolls under it: at rest a
+ * raised shadow on a bar of the page's own fill reads as a rule under it
+ * (`apps/web/tests/lines.test.ts`). The app's header draws it by the page's
+ * scroll (`scroll-shadow`), reached over its own height; a table's header by
+ * `data-stuck`, which `DataTable` sets while its rows pass under it
+ * (`data-stuck:shadow-raised`). A browser without scroll-driven animations
+ * draws no shadow, which separates nothing it needs.
+ */
+@keyframes scroll-shadow {
+  from {
+    box-shadow: none;
+  }
+  to {
+    box-shadow: var(--shadow-raised);
+  }
+}
+@utility scroll-shadow {
+  @supports (animation-timeline: scroll()) {
+    /* Filled forwards alone, from the first pixel scrolled: at rest the
+       animation has not started, so the bar draws no shadow at all. */
+    animation: scroll-shadow linear forwards;
+    animation-timeline: scroll(root);
+    animation-range: 1px var(--size-header);
+  }
+}
+
+/*
+ * A legal page's table of contents glides to its section, on a screen and
+ * where no less motion is asked. Nothing fades as it enters the screen: a
+ * section half faded at the screen's foot reads under the contrast the
+ * audit holds (`apps/web/e2e/accessibility.spec.ts`).
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:has([data-legal-toc]) {
+    scroll-behavior: smooth;
+  }
+}
+
+@theme inline {
+  /* Tailwind's palette is gone: only the theme's colours exist, so
+     `bg-blue-500` and `text-white` draw nothing (`apps/web/tests/theme.test.ts`).
+     `transparent`, `current` and `inherit` are keywords and stay. */
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-surface-modal: var(--surface-modal);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-badge: var(--badge);
+  --color-badge-hover: var(--badge-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-tint: var(--muted-tint);
+  --color-selected: var(--selected);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-text: var(--destructive-text);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-tint: var(--destructive-tint);
+  --color-destructive-tint-hover: var(--destructive-tint-hover);
+  --color-destructive-ring: var(--destructive-ring);
+  --color-destructive-edge: var(--destructive-edge);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-text: var(--success-text);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-text: var(--warning-text);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-mark: var(--warning-mark);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-text: var(--info-text);
+  --color-info-tint: var(--info-tint);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  /* A field's edge at rest: between its fill and `--input`, a soft line that says "field" without
+     drawing a box. Under the pointer it darkens to `--muted-foreground`, focused it is `--primary`. */
+  --color-field-edge: var(--field-edge);
+  --color-input-fill: var(--input-fill);
+  --color-ring: var(--ring);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-edge: var(--primary-edge);
+  --color-frame: var(--frame);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-overlay: var(--overlay);
+  --color-overlay-edge: var(--overlay-edge);
+  --color-backdrop: var(--backdrop);
+  --color-backdrop-foreground: var(--backdrop-foreground);
+  /* A checkbox's corner and a skeleton's line: the scale's step below `sm`,
+     so it follows a rebrand's `--radius`, capped at a quarter of a 16px box
+     so a round preset's checkbox stays a square. */
+  --radius-xs: clamp(0px, calc(var(--radius) - 6px), 4px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  /* The radius roles: every corner of a screen is one of these, so a preset's
+     `--radius` moves them all together. Each nests in the next by the padding
+     between them: an item in a menu, a control in a card, a card in a window.
+     At the default's 12px: 8, 10, 16 and 24px. */
+  --radius-item: var(--radius-sm);      /* a row inside a container: a menu's item, a select's option, a tab, a sidebar's link */
+  --radius-control: var(--radius-md);   /* what is pressed or typed in: a button, a field, a toggle, a swatch */
+  --radius-surface: var(--radius-xl);   /* what holds controls: a card, a tile, a menu, a popover, a toast, an alert */
+  --radius-window: calc(var(--radius) * 2); /* what frames a task: a dialog, a sheet, the settings' window, the sign-in card, the app's panels */
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  /* The app's own scrollbar, wherever a thing scrolls: thin, round, in the accent turning to a
+     warmer hue along its length, light at rest and full under the pointer. Firefox, which draws
+     no part of it, takes its thin one in the accent. */
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 0.375rem;
+      height: 0.375rem;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      --thumb: 50%;
+      border-radius: calc(infinity * 1px);
+      background: linear-gradient(
+        to bottom,
+        color-mix(in oklch, var(--ring) var(--thumb), transparent),
+        color-mix(in oklch, oklch(from var(--ring) l c calc(h + 60)) var(--thumb), transparent)
+      );
+    }
+    ::-webkit-scrollbar-thumb:horizontal {
+      background: linear-gradient(
+        to right,
+        color-mix(in oklch, var(--ring) var(--thumb), transparent),
+        color-mix(in oklch, oklch(from var(--ring) l c calc(h + 60)) var(--thumb), transparent)
+      );
+    }
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      --thumb: 100%;
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklch, var(--ring) 60%, transparent) transparent;
+    }
+  }
+  /* A field's edge at rest (`ui/field-surface.ts`): between its fill and `--input`, a soft line.
+     Who asked the system for more contrast gets it at full strength again, 3:1 on its fill and on
+     the page: the soft line is a choice of look, never a wall. */
+  :root {
+    --field-edge: color-mix(in oklch, var(--input) 45%, var(--input-fill));
+  }
+  @media (prefers-contrast: more) {
+    :root {
+      --field-edge: var(--input);
+    }
+  }
+  /* A board fills the window and moves inside itself: the document under it, the site's footer
+     below the window included, stays still, and shows no scrollbar of its own. */
+  html:has([data-board-canvas]) {
+    overflow: hidden;
+  }
+  /* A board's page the browser zoomed by a trackpad's pinch: a screen's page, which stops every
+     pinch, lets the pointer go, so the one that undoes the zoom reaches the window. Never under a
+     finger, where an enlarged page is still tapped. */
+  @media (pointer: fine) {
+    html[data-page-zoomed] iframe {
+      pointer-events: none;
+    }
+  }
+  /* A focused element scrolled into view stops below the app shell's sticky
+     header rather than under it (WCAG 2.4.11), and below the page's banner,
+     which sticks under the header while it shows: `PageBanner` writes its
+     height in `--page-banner-height`. */
+  html {
+    scroll-padding-top: var(--sticky-under-header);
+  }
+  /* The product's own arrow, the board's, on every page, the landing included: wherever the
+     system's default one would show, a control the browser gives the default pointer to among
+     them. A link keeps its hand, a field its text bar. */
+  html,
+  button,
+  select,
+  summary,
+  label,
+  option,
+  optgroup,
+  video,
+  ::file-selector-button,
+  ::-webkit-search-cancel-button,
+  ::-webkit-calendar-picker-indicator,
+  [role="button"],
+  input:where(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="color"],
+      [type="image"]
+    ) {
+    cursor: var(--cursor-arrow);
+  }
+  /* A link points; a field takes text; a control that cannot be used says so, one at work too. */
+  a[href],
+  area[href],
+  [role="link"] {
+    cursor: var(--cursor-pointer);
+  }
+  input:not(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="color"],
+      [type="image"]
+    ),
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    cursor: var(--cursor-text);
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: var(--cursor-not-allowed);
+  }
+  [aria-busy="true"] {
+    cursor: var(--cursor-progress);
+  }
+  /* A table's header sticks under both: a focused row stops below all three. */
+  html:has([data-sticky-header]) {
+    scroll-padding-top: calc(var(--sticky-under-header) + var(--size-table-header));
+  }
+  /* Figures in columns: counts, amounts, dates and times line up from one
+     row to the next, with Inter's tabular digits (`tnum`), everywhere. */
+  /* `position: relative`: Safari from iOS 26 draws under its chrome, so a
+     dialog's backdrop is absolute against the body to cover the whole
+     visual viewport once scrolled (Base UI's quick start). */
+  /* A title breaks into lines of a like length, never one word alone under the rest. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* A column a screen tall: a page that fills what its footer leaves
+     (`flex-1`) shows both without a scroll. */
+  body {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* In the Mac app under the glass preset the window itself is of glass (`apps/desktop/src/glass.ts`):
+     the frame lets it through, and the panels it surrounds stay as they are. */
+  @media (prefers-reduced-transparency: no-preference) {
+    html[data-mac-app][data-preset="glass"] {
+      --frame: transparent;
+      & body {
+        background-color: color-mix(in oklch, var(--background) 45%, transparent);
+      }
+    }
+  }
+}
+
+/*
+ * A screen replacing the last (`components/route-transition.tsx`), by the
+ * type its navigation carries. Forward, the new screen is pushed in from
+ * the right over the last, which slides a quarter of its width under it
+ * and dims; Back is the same path reversed, so a screen leaves where it
+ * came from. Both ride the default spring, sampled (`--ease-spring`). A
+ * computer's wide panel moves the screens by a step and fades them, since
+ * a quarter of its width would cross the sidebar. The sidebar's
+ * destinations crossfade, fast. The browser's Back and Forward, which carry
+ * no type, are named on `<html>` (`data-nav-direction`): pushed back the
+ * same way, `dismiss` after a finger took the view away (the list
+ * returning beneath it, nothing left to move out), `skip` when the browser
+ * drew its own, a second one playing it twice. A shared element (`.morph`)
+ * flies from its place to its new one on the same spring, above the
+ * screens. The shell stays still: the root's snapshot does not animate.
+ */
+@keyframes screen-from-right {
+  from {
+    transform: translateX(100vw);
+  }
+}
+@keyframes screen-to-right {
+  to {
+    transform: translateX(100vw);
+  }
+}
+@keyframes screen-from-under {
+  from {
+    transform: translateX(-25%);
+    opacity: 0.9;
+  }
+}
+@keyframes screen-to-under {
+  to {
+    transform: translateX(-25%);
+    opacity: 0.9;
+  }
+}
+@keyframes screen-from-step {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+@keyframes screen-to-step {
+  to {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+@keyframes screen-from-step-under {
+  from {
+    transform: translateX(-2rem);
+    opacity: 0;
+  }
+}
+@keyframes screen-to-step-under {
+  to {
+    transform: translateX(-2rem);
+    opacity: 0;
+  }
+}
+@keyframes screen-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes screen-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(.push-in),
+::view-transition-group(.pop-out),
+::view-transition-group(.traverse-in) {
+  z-index: 1;
+}
+:root[data-nav-direction="back"]::view-transition-group(.traverse-out) {
+  z-index: 1;
+}
+::view-transition-group(.morph) {
+  z-index: 2;
+  animation-duration: var(--duration-spring);
+  animation-timing-function: var(--ease-spring);
+}
+::view-transition-old(.morph) {
+  animation: screen-fade-out var(--duration-fast) var(--ease-out) both;
+}
+::view-transition-new(.morph) {
+  animation: screen-fade-in var(--duration-fast) var(--ease-out) both;
+}
+
+::view-transition-new(.push-in),
+:root[data-nav-direction="forward"]::view-transition-new(.traverse-in) {
+  animation: screen-from-right var(--duration-spring) var(--ease-spring) both;
+}
+::view-transition-old(.push-under),
+:root[data-nav-direction="forward"]::view-transition-old(.traverse-out) {
+  animation: screen-to-under var(--duration-spring) var(--ease-spring) both;
+}
+::view-transition-old(.pop-out),
+:root[data-nav-direction="back"]::view-transition-old(.traverse-out) {
+  animation: screen-to-right var(--duration-spring) var(--ease-spring) both;
+}
+::view-transition-new(.pop-under),
+:root[data-nav-direction="back"]::view-transition-new(.traverse-in),
+:root[data-nav-direction="dismiss"]::view-transition-new(.traverse-in) {
+  animation: screen-from-under var(--duration-spring) var(--ease-spring) both;
+}
+:root[data-nav-direction="dismiss"]::view-transition-old(.traverse-out) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-new(.fade-in) {
+  animation: screen-fade-in var(--duration-fast) var(--ease-out) both;
+}
+::view-transition-old(.fade-out) {
+  animation: screen-fade-out var(--duration-fast) var(--ease-in) both;
+}
+/*
+ * A screen of a prototype replacing another as its link says (`play-window.tsx`): the same paths,
+ * whole at any width, cut by the window it is played in, and short: a screen moving takes no press.
+ */
+::view-transition-group(.play-cut) {
+  overflow: clip;
+  animation-duration: var(--duration-nav);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-group(.play-round) {
+  border-radius: var(--radius-surface);
+}
+::view-transition-new(.play-fade) {
+  animation: screen-fade-in var(--duration-base) var(--ease-out) both;
+}
+::view-transition-old(.play-fade) {
+  animation: screen-fade-out var(--duration-base) var(--ease-out) both;
+}
+::view-transition-new(.play-push) {
+  animation: play-from-right var(--duration-nav) var(--ease-out) both;
+}
+::view-transition-old(.play-push) {
+  animation: screen-to-under var(--duration-nav) var(--ease-out) both;
+}
+::view-transition-new(.play-back) {
+  animation: screen-from-under var(--duration-nav) var(--ease-out) both;
+}
+::view-transition-old(.play-back) {
+  z-index: 1;
+  animation: play-to-right var(--duration-nav) var(--ease-out) both;
+}
+@keyframes play-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes play-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* A navigation of no type and no direction keeps still. */
+:root:not([data-nav-direction])::view-transition-old(.traverse-out),
+:root:not([data-nav-direction])::view-transition-new(.traverse-in) {
+  animation: none;
+}
+
+@media (width >= 48rem) {
+  ::view-transition-new(.push-in),
+  :root[data-nav-direction="forward"]::view-transition-new(.traverse-in) {
+    animation: screen-from-step var(--duration-nav) var(--ease-out) both;
+  }
+  ::view-transition-old(.push-under),
+  :root[data-nav-direction="forward"]::view-transition-old(.traverse-out) {
+    animation: screen-to-step-under var(--duration-fast) var(--ease-in) both;
+  }
+  ::view-transition-old(.pop-out),
+  :root[data-nav-direction="back"]::view-transition-old(.traverse-out) {
+    animation: screen-to-step var(--duration-fast) var(--ease-in) both;
+  }
+  ::view-transition-new(.pop-under),
+  :root[data-nav-direction="back"]::view-transition-new(.traverse-in),
+  :root[data-nav-direction="dismiss"]::view-transition-new(.traverse-in) {
+    animation: screen-from-step-under var(--duration-nav) var(--ease-out) both;
+  }
+}
+
+/*
+ * Honours the operating system's reduced-motion preference: the meaning
+ * stays, the movement goes. An entrance or an exit of `tw-animate-css` — a
+ * menu, a dialog, a sheet — keeps its duration with its translation, zoom
+ * and spin set to none, a fade; a loop that spins pulses instead (its
+ * `motion-reduce:` class); a transition, a property following another
+ * (a thumb, a toast, a sheet's rise), takes an instant, near zero rather
+ * than none, so `transitionend` still fires. A view transition's
+ * pseudo-elements hang off the document root, where `*` misses them: a
+ * screen pushed, taken back or a shared element becomes a crossfade in
+ * place, nothing flying. Back drawn by the browser is still not drawn twice.
+ * Its overlay never takes the pointer, which would swallow a click landing
+ * while it plays.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    --tw-enter-scale: 1 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-rotate: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+  }
+  ::view-transition-old(*) {
+    animation: screen-fade-out var(--duration-base) var(--ease-out) both !important;
+  }
+  ::view-transition-new(*) {
+    animation: screen-fade-in var(--duration-base) var(--ease-out) both !important;
+  }
+}
+
+:root[data-nav-direction="skip"]::view-transition-group(*),
+:root[data-nav-direction="skip"]::view-transition-old(*),
+:root[data-nav-direction="skip"]::view-transition-new(*) {
+  animation: none !important;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/*
+ * A row added to a list fades in; one removed goes at once, and one a sort
+ * moves stands still. `DataTable` marks
+ * `data-entering` a row its last render did not show, never one of its
+ * first render, which is the page arriving. Outside any layer, to carry the
+ * row's own colour transition beside the fade.
+ */
+[data-entering] {
+  transition-property: color, background-color, opacity;
+  transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-base);
+  transition-timing-function: var(--ease-out);
+}
+@starting-style {
+  [data-entering] {
+    opacity: 0;
+  }
+}
+
+/*
+ * Toasts (`ui/toast.tsx`): their region, below the app's sticky header at
+ * the top right of a computer, above the home indicator at the bottom of a
+ * phone, the newest nearest that edge. A toast enters from its edge with a
+ * fade on `--duration-base` and the entrance curve, follows a finger that
+ * swipes it, and leaves faster on the exit curve, along its swipe when it
+ * was swiped away. Reduced motion cuts both to an instant (below).
+ */
+@utility toast-viewport {
+  position: fixed;
+  z-index: 50;
+  inset-inline: 1rem;
+  bottom: calc(1rem + var(--spacing-safe-bottom));
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  outline: none;
+  pointer-events: none;
+  --toast-enter: 100%;
+  @media (width >= 48rem) {
+    inset-inline: auto 1rem;
+    top: calc(var(--size-header) + 1rem);
+    bottom: auto;
+    width: 24rem;
+    flex-direction: column;
+    --toast-enter: -100%;
+  }
+}
+@utility toast-motion {
+  transform: translate(var(--toast-swipe-movement-x, 0px), var(--toast-swipe-movement-y, 0px));
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+  &[data-swiping] {
+    transition-duration: 0ms;
+  }
+  &[data-starting-style] {
+    opacity: 0;
+    transform: translateY(var(--toast-enter));
+  }
+  &[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-in);
+  }
+  &[data-ending-style][data-swipe-direction="right"] {
+    transform: translateX(calc(var(--toast-swipe-movement-x, 0px) + 100%));
+  }
+  &[data-ending-style][data-swipe-direction="up"] {
+    transform: translateY(calc(var(--toast-swipe-movement-y, 0px) - 100%));
+  }
+  &[data-ending-style][data-swipe-direction="down"] {
+    transform: translateY(calc(var(--toast-swipe-movement-y, 0px) + 100%));
+  }
+  &[data-limited] {
+    display: none;
+  }
+}
+
+/* Unlayered, to hold over the footer's own utilities. */
+/* The app is one screen: its shell fills it, and the legal links, which
+   every public page shows, stay out of it; the consent's banner, fixed,
+   still shows. The board has no sidebar but is one screen too: under its
+   canvas the links let the window scroll and carry the toolbar away. */
+body:is(:has([data-slot="sidebar-wrapper"]), :has(main[data-board])) > [data-slot="site-footer"] {
+  padding: 0;
+  & > :is(nav, button) {
+    display: none;
+  }
+}
+/* The sign-in's dark field runs under the site's footer from a tablet's
+   width: one field, the sheet on it, the legal links at its foot. */
+@media (min-width: 48rem) {
+  body:has(main[data-field="backdrop"]) {
+    background-color: var(--backdrop);
+    & > footer :is(a, button) {
+      color: color-mix(in oklab, var(--backdrop-foreground) 72%, transparent);
+      &:hover {
+        color: var(--backdrop-foreground);
+      }
+    }
+  }
+}
+
+/* No rubber band past the page's ends: the app is one screen, its frame still. */
+html {
+  overscroll-behavior: none;
+}

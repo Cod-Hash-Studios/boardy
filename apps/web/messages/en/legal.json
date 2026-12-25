@@ -1,0 +1,171 @@
+{
+  "cookies": {
+    "intro": "The service keeps these in your browser. Those of analytics are written only if you accept.",
+    "kind": "Where",
+    "kinds": {
+      "cookie": "Cookie",
+      "indexedDB": "IndexedDB",
+      "localStorage": "Local storage",
+      "sessionStorage": "Session storage"
+    },
+    "meta": {
+      "description": "What {app} keeps in your browser, and why.",
+      "title": "Cookies and storage · {app}"
+    },
+    "name": "Name",
+    "purpose": "Why",
+    "purposes": {
+      "analytics": "Measures how the product is used, only if you accept.",
+      "consent": "Remembers your choice about analytics, for six months at most.",
+      "impersonation": "Keeps a platform admin's own session while they act as another person.",
+      "locale": "Remembers the language chosen.",
+      "pictures": "Keeps the pictures of the screens you opened, so a board shows at once on your next visit.",
+      "preferences": "Remembers your display settings.",
+      "push": "Lets this browser receive push notifications, once you turn them on.",
+      "session": "Keeps you signed in, securely.",
+      "theme": "Remembers the theme and its light or dark mode.",
+      "timeZone": "Shows dates in your time zone."
+    },
+    "title": "Cookies and storage"
+  },
+  "countries": {
+    "AT": "Austria",
+    "BE": "Belgium",
+    "CA": "Canada",
+    "CH": "Switzerland",
+    "DE": "Germany",
+    "DK": "Denmark",
+    "ES": "Spain",
+    "FI": "Finland",
+    "FR": "France",
+    "GB": "United Kingdom",
+    "IE": "Ireland",
+    "IT": "Italy",
+    "LU": "Luxembourg",
+    "NL": "Netherlands",
+    "NO": "Norway",
+    "PL": "Poland",
+    "PT": "Portugal",
+    "SE": "Sweden",
+    "US": "United States"
+  },
+  "deleteAccount": {
+    "contact": {
+      "body": "Write to us at {email} from your account's address: we delete it for you.",
+      "title": "Without access to your account"
+    },
+    "how": {
+      "openAccount": "Open my account",
+      "soleOwner": "If you are the sole owner of an organization with other members, hand it over to one of them first.",
+      "steps": "Sign in, open your account, then choose “Delete my account”. We email you a link, valid for {hours, plural, one {# hour} other {# hours}}. Your account is deleted when you open it.",
+      "title": "How"
+    },
+    "meta": {
+      "description": "How to delete your {app} account and what remains of it.",
+      "title": "Delete your account · {app}"
+    },
+    "title": "Delete your account",
+    "what": {
+      "erased": "Your account, your sessions, and the organizations you were the only member of, with all their content. Your name and address are removed from the other organizations' history and from the invitations sent to you, and your analytics data is deleted at our provider.",
+      "kept": "What you recorded in an organization with other members stays with it.",
+      "title": "What is deleted"
+    }
+  },
+  "notice": {
+    "fields": {
+      "address": "Address",
+      "country": "Country",
+      "director": "Publication director",
+      "email": "Contact",
+      "legalForm": "Legal form",
+      "name": "Name",
+      "registration": "Registration",
+      "vat": "VAT number"
+    },
+    "host": "Host",
+    "meta": {
+      "description": "Who publishes and who hosts {app}.",
+      "title": "Legal notice · {app}"
+    },
+    "publisher": "Publisher",
+    "software": {
+      "body": "This site and its app are built with software and fonts made by others. <notices>Their licences</notices> say who made each one.",
+      "title": "Open-source software"
+    },
+    "title": "Legal notice"
+  },
+  "openInApp": {
+    "address": "If the app did not open, open this address on the phone where you are signed in:",
+    "body": "Your deletion is finished in the app, on this phone: it opens now.",
+    "button": "Open the app",
+    "noApp": "The app is not set up on this site: ask for the deletion from the web instead.",
+    "noToken": "This link holds no deletion request: ask for a new one from the app's Account tab.",
+    "onThePhone": "On a computer? Open this e-mail on the phone where you are signed in to the app.",
+    "title": "Back to the app"
+  },
+  "privacy": {
+    "controller": {
+      "body": "{name} is responsible for the data the service processes. For any question about your data, write to {email}.",
+      "title": "Controller"
+    },
+    "data": {
+      "account": "Your account, to sign you in and let you work in your organizations: your email address, your name, your language. Basis: performing the service you asked for.",
+      "activity": "The days you use the service, one line per day, to know how many people use it and come back. No page, no action, no time of day. Basis: our legitimate interest in knowing whether the service is used. You may object by writing to {email}.",
+      "analytics": "The pages and features you use, only if you accept, to improve the product. Basis: your consent, which you withdraw at any time from the bottom of every page.",
+      "audience": "The pages that are visited and where visitors come from, only if you accept: the page's name (never its address with your identifiers), the steps of sign-up and onboarding you reach (by name), the site or campaign that sent you, your platform. The audience statistics store nothing on your device. A visitor is only two codes derived from your address, one with your browser, which change every day and are deleted when the day ends: only counts remain. Basis: your consent, which you withdraw at any time from the bottom of every page.",
+      "content": "What you and your organizations record in the service: your screens and their files, your comments, your agents' links, each organization's history of changes, and what a client says through the link made for them, under the name a team gave them. Basis: performing the service.",
+      "errors": "The technical details of an error, without your name or address, to fix it. Basis: our interest in a working service.",
+      "push": "If you turn on push notifications, the words of each one reach your device through Google (Firebase Cloud Messaging) and your device's push service (Apple, or your browser's vendor), unless a notification is marked private, when only a generic line passes. Google knows your device by an installation identifier, created only once you turn push on, and deleted with the device when you sign out. Basis: performing the service you asked for.",
+      "signIn": "If you sign in with Google or GitHub, the email address and the name the provider gives us when you allow it. Basis: performing the service you asked for.",
+      "title": "The data processed"
+    },
+    "meta": {
+      "description": "The data {app} processes, why, where and for how long.",
+      "title": "Privacy policy · {app}"
+    },
+    "recipients": {
+      "admins": "Our platform administrators read the audience statistics, in aggregate counts. The deliveries of an announcement (delivered, opened) are read by the product's platform administrators, which reads one person's when it reaches few: one person, an organization of one, a small segment or narrow filters.",
+      "intro": "These providers process data on our behalf, each for its own task alone.",
+      "kept": "Kept {period}",
+      "title": "Our processors and the countries of your data"
+    },
+    "retention": {
+      "account": "Your account is kept until you delete it.",
+      "activity": "The days you use the service are kept {months} months, or until you delete your account, whichever comes first.",
+      "ai": "The suggestions an artificial intelligence feature makes are deleted {days, plural, one {# day} other {# days}} after they were made.",
+      "audience": "The two codes that stand for visitors are deleted when their day ends, normally within about an hour. The counts that remain, which identify no one, are kept {months} months.",
+      "audit": "An organization's history of changes is kept for a fixed period the publisher sets, then deleted. When you delete your account, your name and address are removed from it.",
+      "backups": "Backups of the database, which still hold a deleted account, are kept {period}, then overwritten.",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "invitation": "An invitation's address is deleted {days, plural, one {# day} other {# days}} after it expires.",
+      "logs": "The service's technical logs, which name your account, are kept {period}.",
+      "notifications": "A notification and the record of its sending are deleted {days, plural, one {# day} other {# days}} after it was sent.",
+      "title": "For how long"
+    },
+    "rights": {
+      "body": "You may access your data, correct it, delete it, receive it in a readable format and object to its processing, by writing to {email}. You may also complain to your country's data protection authority: the CNIL in France, the FDPIC in Switzerland.",
+      "title": "Your rights"
+    },
+    "title": "Privacy policy"
+  },
+  "purposes": {
+    "ai": "Artificial intelligence features",
+    "analytics": "Usage analytics, with your consent",
+    "email": "Sending the service's emails",
+    "errors": "Reporting technical errors",
+    "hosting": "Hosting the service and its data",
+    "push": "Sending push notifications to your devices",
+    "sign-in": "Sign-in with Google or Apple",
+    "storage": "File storage"
+  },
+  "terms": {
+    "meta": {
+      "description": "The terms of use of {app}.",
+      "title": "Terms of use · {app}"
+    },
+    "title": "Terms of use"
+  },
+  "toc": {
+    "label": "On this page"
+  }
+}

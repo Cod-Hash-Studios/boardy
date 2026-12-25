@@ -1,0 +1,35 @@
+{
+  "name": "@app/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "bun build.ts",
+    "start": "bun build.ts && electron .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "clean": "bun -e \"for (const p of ['dist','packaging/dist','.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\"",
+    "test": "NODE_ENV=test bun test tests --randomize --timeout=15000 --reporter=junit --reporter-outfile=.test-report.xml",
+    "test:coverage": "bun run test --coverage --coverage-reporter=text --coverage-reporter=lcov",
+    "test:journey": "bun build.ts && playwright test -c e2e/playwright.config.ts",
+    "measure": "bun build.ts && playwright test -c e2e/measures.config.ts",
+    "package": "bun install --frozen-lockfile --cwd packaging && bun run --cwd packaging audit && bun build.ts && bun --no-env-file package.ts"
+  },
+  "dependencies": {
+    "@app/types": "workspace:*",
+    "@app/utils": "workspace:*",
+    "electron-updater": "6.8.12",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@app/testing": "workspace:*",
+    "@app/tooling": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.2",
+    "bun-types": "^1.4.5",
+    "electron": "45.8.2",
+    "sharp": "^0.35.5",
+    "typescript": "^6.0.3"
+  }
+}

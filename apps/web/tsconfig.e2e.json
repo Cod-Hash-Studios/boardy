@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Playwright runs on Node, outside the Next.js build: no `next` plugin,
+    // no DOM-only assumptions beyond what @playwright/test provides.
+    "plugins": [],
+    "types": ["node"]
+  },
+  "include": ["e2e/**/*.ts", "playwright.config.ts"],
+  "exclude": ["node_modules", ".next", "src", "tests"]
+}

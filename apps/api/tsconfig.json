@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["bun-types"],
+    "jsx": "react-jsx"
+  },
+  "include": ["src", "tests", "scripts", "drizzle.config.ts"],
+  "exclude": ["dist", "drizzle"]
+}

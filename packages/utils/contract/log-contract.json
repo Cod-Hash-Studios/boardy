@@ -1,0 +1,80 @@
+{
+  "version": "b2098a007ac3",
+  "generatedBy": "bun run log:contract, in the Codhash boilerplate: never edited by hand",
+  "exampleValues": [
+    "time",
+    "durationMs",
+    "stack",
+    "fingerprint",
+    "uptimeSeconds",
+    "rssMb",
+    "heapUsedMb",
+    "eventLoopLagMs",
+    "errors"
+  ],
+  "levels": ["debug", "info", "warn", "error"],
+  "requestId": { "pattern": "^[A-Za-z0-9_=-]{1,255}$" },
+  "messages": {
+    "request": "request",
+    "jobOverdue": "job overdue",
+    "jobBackOnSchedule": "job back on schedule",
+    "jobFailed": "job failed",
+    "unhandledError": "unhandled error",
+    "accountEmailFailed": "an account email failed"
+  },
+  "p95BoundsMs": [5, 10, 25, 50, 100, 250, 500, 1000, 2000, 2500, 5000, 10000],
+  "lines": {
+    "apiRequest": "{\"time\":\"2026-01-15T09:30:00.000Z\",\"level\":\"info\",\"msg\":\"request\",\"service\":\"api\",\"env\":\"production\",\"release\":\"3216e3df\",\"requestId\":\"0b9c3f9e-5a51-4f0e-9a3e-2d6f1f0c7a42\",\"method\":\"GET\",\"route\":\"/api/v1/projects/:id\",\"path\":\"/api/v1/projects/42\",\"status\":401,\"code\":\"UNAUTHORIZED\",\"durationMs\":12}",
+    "apiRequestFailed": "{\"time\":\"2026-01-15T09:30:00.000Z\",\"level\":\"warn\",\"msg\":\"request\",\"service\":\"api\",\"env\":\"production\",\"release\":\"3216e3df\",\"requestId\":\"0b9c3f9e-5a51-4f0e-9a3e-2d6f1f0c7a42\",\"method\":\"GET\",\"route\":\"/api/v1/projects/:id/export\",\"path\":\"/api/v1/projects/42/export\",\"status\":500,\"code\":\"INTERNAL_ERROR\",\"durationMs\":12}",
+    "apiUnhandledError": "{\"time\":\"2026-01-15T09:30:00.000Z\",\"level\":\"error\",\"msg\":\"unhandled error\",\"service\":\"api\",\"env\":\"production\",\"release\":\"3216e3df\",\"requestId\":\"0b9c3f9e-5a51-4f0e-9a3e-2d6f1f0c7a42\",\"method\":\"GET\",\"path\":\"/api/v1/projects/42/export\",\"status\":500,\"error\":\"the export's renderer stopped\",\"name\":\"Error\",\"stack\":\"Error: (the error's message)\\n    at (the first frame)\",\"fingerprint\":\"5f3a9c1e\"}",
+    "jobOverdue": "{\"time\":\"2026-01-15T09:30:00.000Z\",\"level\":\"error\",\"msg\":\"job overdue\",\"service\":\"worker\",\"env\":\"production\",\"release\":\"3216e3df\",\"job\":\"digest\",\"lastSucceededAt\":\"2026-01-13T06:00:02.000Z\",\"overdueSince\":\"2026-01-15T06:00:02.000Z\",\"error\":\"no run succeeded within twice its period\",\"name\":\"Error\",\"stack\":\"Error: (the error's message)\\n    at (the first frame)\",\"fingerprint\":\"5f3a9c1e\"}",
+    "jobBackOnSchedule": "{\"time\":\"2026-01-15T09:30:00.000Z\",\"level\":\"info\",\"msg\":\"job back on schedule\",\"service\":\"worker\",\"env\":\"production\",\"release\":\"3216e3df\",\"job\":\"digest\"}",
+    "jobFailed": "{\"time\":\"2026-01-15T09:30:00.000Z\",\"level\":\"error\",\"msg\":\"job failed\",\"service\":\"worker\",\"env\":\"production\",\"release\":\"3216e3df\",\"job\":\"digest\",\"jobId\":\"6f1c2b8e-3d4a-4e5f-8a9b-0c1d2e3f4a5b\",\"attempt\":3,\"error\":\"{\\\"message\\\":\\\"the digest's provider answered 503\\\"}\",\"name\":\"Error\",\"stack\":\"Error: (the error's message)\\n    at (the first frame)\",\"fingerprint\":\"5f3a9c1e\"}",
+    "accountEmailFailed": "{\"time\":\"2026-01-15T09:30:00.000Z\",\"level\":\"error\",\"msg\":\"an account email failed\",\"service\":\"api\",\"env\":\"production\",\"release\":\"3216e3df\",\"error\":\"the email provider refused the send\",\"name\":\"Error\",\"stack\":\"Error: (the error's message)\\n    at (the first frame)\",\"fingerprint\":\"5f3a9c1e\"}",
+    "webRequest": "{\"time\":\"2026-01-15T09:30:00.000Z\",\"level\":\"info\",\"msg\":\"request\",\"service\":\"web\",\"env\":\"production\",\"release\":\"3216e3df\",\"requestId\":\"0b9c3f9e-5a51-4f0e-9a3e-2d6f1f0c7a42\",\"method\":\"GET\",\"path\":\"/api/v1/projects/42\",\"status\":200,\"durationMs\":12}"
+  },
+  "metrics": {
+    "api": {
+      "status": "ok",
+      "version": "3216e3df",
+      "uptimeSeconds": 86400,
+      "memory": { "rssMb": 182.4, "heapUsedMb": 61.2 },
+      "eventLoopLagMs": 1.5,
+      "errors": { "last15min": 0, "lastErrorAt": null },
+      "requests": { "last15min": 22, "status5xx": 1, "p95Ms": 2000 },
+      "database": { "connected": true }
+    },
+    "apiWithoutRequests": {
+      "status": "ok",
+      "version": "3216e3df",
+      "uptimeSeconds": 86400,
+      "memory": { "rssMb": 182.4, "heapUsedMb": 61.2 },
+      "eventLoopLagMs": 1.5,
+      "errors": { "last15min": 0, "lastErrorAt": null },
+      "requests": { "last15min": 0, "status5xx": 0, "p95Ms": null },
+      "database": { "connected": true }
+    },
+    "workerOk": {
+      "status": "ok",
+      "version": "3216e3df",
+      "uptimeSeconds": 86400,
+      "memory": { "rssMb": 182.4, "heapUsedMb": 61.2 },
+      "eventLoopLagMs": 1.5,
+      "errors": { "last15min": 0, "lastErrorAt": null },
+      "database": { "connected": true },
+      "queue": { "depth": 0, "oldestAgeSeconds": null },
+      "overdue": []
+    },
+    "workerDegraded": {
+      "status": "degraded",
+      "version": "3216e3df",
+      "uptimeSeconds": 86400,
+      "memory": { "rssMb": 182.4, "heapUsedMb": 61.2 },
+      "eventLoopLagMs": 1.5,
+      "errors": { "last15min": 0, "lastErrorAt": null },
+      "database": { "connected": true },
+      "queue": { "depth": 3, "oldestAgeSeconds": 420 },
+      "overdue": ["digest"]
+    }
+  }
+}

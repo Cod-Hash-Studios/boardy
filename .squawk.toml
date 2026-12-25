@@ -1,0 +1,19 @@
+# Run on each migration as the applier runs it (`tests/migration-safety.test.ts`).
+pg_version = "18.0"
+excluded_rules = [
+  # The migrator sets `lock_timeout` but no `statement_timeout`, so a long build is not cancelled.
+  "require-lock-timeout",
+  "require-statement-timeout",
+  "require-timeout-settings",
+  # Column types are the schema's choice, not a lock hazard.
+  "prefer-bigint-over-int",
+  "prefer-bigint-over-smallint",
+  "prefer-identity",
+  "prefer-text-field",
+  "ban-drop-column",
+  "ban-drop-table",
+  "ban-drop-type",
+  "ban-drop-not-null",
+  # A DROP INDEX holds its lock for an instant, and `lock_timeout` bounds its wait.
+  "require-concurrent-index-deletion",
+]

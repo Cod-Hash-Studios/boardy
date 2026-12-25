@@ -1,0 +1,70 @@
+{
+  "bell": "Notifications",
+  "bellCapped": "Notifications, more than {count} unread",
+  "bellUnread": "{count, plural, one {Notifications, # unread} other {Notifications, # unread}}",
+  "empty": {
+    "description": "When something concerns you, it shows here.",
+    "title": "Nothing new"
+  },
+  "errors": {
+    "NOTIFICATION_NOT_FOUND": "This notification no longer exists.",
+    "UNAUTHORIZED": "This link no longer works. Choose your notifications from your account."
+  },
+  "loadError": "The notifications could not be loaded.",
+  "managePreferences": "Choose my notifications",
+  "markAllRead": "Mark all as read",
+  "markedRead": "All notifications are marked as read.",
+  "preferences": {
+    "channel": {
+      "email": "Email",
+      "in_app": "In the app",
+      "push": "Browser"
+    },
+    "description": "How each kind of notification reaches you.",
+    "emailStopped": {
+      "description": "Our email provider reported your address as undeliverable, so we stopped sending you emails.",
+      "resume": "Resume my emails",
+      "resumed": "Your emails are back on.",
+      "stillBlocked": "If mail still does not arrive after you resume, your address is blocked at the provider: write to support, who can lift it.",
+      "title": "Your emails are stopped"
+    },
+    "loadError": "Your choices could not be loaded.",
+    "mandatory": "Always on",
+    "push": {
+      "blocked": "Notifications are blocked for this site. Allow them in your browser's settings for this site, then turn this on.",
+      "label": "Notifications in this browser",
+      "off": "Turn this on to be told even when the app is closed. Your browser asks your permission first.",
+      "on": "The notifications ticked “Browser” arrive here, even when the app is closed.",
+      "unsupported": "This browser cannot receive notifications. Try another one."
+    },
+    "quiet": {
+      "both": "Give both times, or neither.",
+      "description": "No browser notification nor email between these times, in your time zone ({zone}): they wait until the end.",
+      "from": "From",
+      "none": "None",
+      "same": "The two times must differ.",
+      "save": "Save the quiet hours",
+      "saved": "Your quiet hours are saved.",
+      "title": "Quiet hours",
+      "to": "To"
+    },
+    "saved": "Your choice is saved.",
+    "title": "Notifications"
+  },
+  "seeAll": "See all",
+  "shown": "{count, plural, one {# notification shown} other {# notifications shown}}",
+  "subtitle": "What happened while you were away, and how you are told.",
+  "title": "Notifications",
+  "unread": "Unread",
+  "unsubscribe": {
+    "confirm": "Stop these emails",
+    "description": "You will no longer get an email for this kind of notification. You will still see it in the app.",
+    "done": "You will no longer get these emails.",
+    "doneDescription": "You can change your mind any time from your notifications.",
+    "doneTitle": "Done",
+    "invalidDescription": "This link holds nothing to unsubscribe you with. Choose your notifications from your account.",
+    "invalidTitle": "Incomplete link",
+    "preferences": "Choose my notifications",
+    "title": "Stop these emails"
+  }
+}

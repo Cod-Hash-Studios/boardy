@@ -1,0 +1,48 @@
+{
+  "changeEmail": "Change email",
+  "dangerZone": "Account deletion",
+  "deleteAccount": "Delete my account",
+  "deleteConfirm": "Send the confirmation email",
+  "deleteDescription": "Permanently deletes your account, the organizations only you belong to, and all your data.",
+  "deleteEmailSent": "Confirmation email sent. Open the link to delete your account.",
+  "deleteTitle": "Delete your account?",
+  "deleteWarning": "We will send you a confirmation email. Deletion cannot be undone once the link is opened.",
+  "email": "Email",
+  "emailChangeRequested": "Confirm the change from the email sent to {email}",
+  "emailHint": "A confirmation link is sent to the current address, then a verification link to the new one.",
+  "identity": "Identity",
+  "loadError": "Your account could not be loaded.",
+  "memberSince": "Member since {date}",
+  "name": "Name",
+  "nameHelp": "The name other members see.",
+  "preferences": {
+    "appearance": "Appearance",
+    "description": "How the app shows itself to you, on this device.",
+    "desktopApp": "Desktop app",
+    "desktopLinks": "Open links in the app",
+    "desktopLinksHelp": "A board or a project opened in this browser opens in the {app} app.",
+    "language": "Language",
+    "languageHelp": "The language of the interface and of the emails you receive.",
+    "preset": "Theme",
+    "presetHelp": "The interface's colours, shapes and density.",
+    "replayWelcome": "Play the welcome again",
+    "scheme": "Mode",
+    "schemeHelp": "Light, dark, or as your system is.",
+    "title": "Preferences"
+  },
+  "profile": "Profile",
+  "profileDescription": "Who you are to your organizations, and how you sign in.",
+  "save": "Save",
+  "saved": "Profile updated",
+  "theme": {
+    "label": "Interface theme",
+    "presets": {
+      "boardy": "Boardy",
+      "contrast": "High contrast",
+      "glass": "Glass",
+      "graphite": "Graphite",
+      "soft": "Soft",
+      "warm": "Warm"
+    }
+  }
+}

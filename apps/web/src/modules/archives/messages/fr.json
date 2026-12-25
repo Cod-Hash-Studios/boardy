@@ -1,0 +1,34 @@
+{
+  "agentNote": "Seule une personne peut supprimer pour de bon : aucun agent ne le peut.",
+  "audit": {
+    "action": {
+      "archive_entry": {
+        "purged": "a supprimé pour de bon {label}",
+        "restored": "a restauré {label}"
+      }
+    }
+  },
+  "daysLeft": "{days, plural, =0 {dernier jour} one {encore # jour} other {encore # jours}}",
+  "deleted": "supprimé {when}",
+  "deletedBy": "supprimé par {name} {when}",
+  "description": "Rien n'est supprimé sur le coup. Ce que toi, un membre ou un agent supprime arrive ici et y reste 30 jours.",
+  "empty": {
+    "description": "Ce que tu supprimes arrive ici et y reste 30 jours.",
+    "title": "Rien dans les archives"
+  },
+  "errors": {
+    "ARCHIVE_ENTRY_NOT_FOUND": "Cet élément n'est plus dans les archives.",
+    "ARCHIVE_PARENT_ARCHIVED": "Restaure d'abord ce qui le contenait : il est aussi dans les archives."
+  },
+  "holds": "{count, plural, one {# tableau} other {# tableaux}}",
+  "kind": "{kind, select, project {Dossier} board {Tableau} page {Page} zone {Section} section {Section} other {Écran}}",
+  "loadError": "Les archives n'ont pas pu se charger.",
+  "purge": "Supprimer pour de bon",
+  "purgeDescription": "Ça ne se défait pas : les versions le perdent aussi.",
+  "purged": "{label} est supprimé pour de bon.",
+  "purgeTitle": "Supprimer {label} pour de bon ?",
+  "restore": "Restaurer",
+  "restored": "{label} est de retour.",
+  "shown": "{count, plural, one {# élément} other {# éléments}}",
+  "title": "Archives"
+}

@@ -1,0 +1,223 @@
+@import "./cursors.css";
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(oklch(1 0 0), oklch(0.235 0 0));
+  --strip: light-dark(oklch(0.961 0.003 84.6), oklch(0.19 0 0));
+  --raised: light-dark(oklch(1 0 0), oklch(0.28 0 0));
+  --hover: light-dark(oklch(0.922 0.005 95.1), oklch(0.32 0 0));
+  --ink: light-dark(oklch(0.149 0.002 106.7), oklch(0.946 0 0));
+  --muted: light-dark(oklch(0.48 0.005 95), oklch(0.72 0 0));
+  --focus: oklch(0.62 0.19 285);
+  font: 13px/1.4 system-ui, sans-serif;
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+button {
+  cursor: var(--cursor-arrow);
+}
+input {
+  cursor: var(--cursor-text);
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+#strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 8px;
+  background: var(--strip);
+  -webkit-app-region: drag;
+}
+.mac #strip {
+  padding-left: 84px;
+}
+#tabs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  flex: 0 1 200px;
+  min-width: 44px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--muted);
+  -webkit-app-region: no-drag;
+}
+.tab:hover {
+  background: var(--hover);
+}
+.tab[data-active] {
+  background: var(--raised);
+  color: var(--ink);
+}
+.tab-title {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 12px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.tab-close,
+#new-tab {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  -webkit-app-region: no-drag;
+}
+.tab-close:hover,
+#new-tab:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+#panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: calc(100vh - 40px);
+  padding: 40px;
+  text-align: center;
+  background: var(--ground);
+}
+#panel h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+#panel p {
+  max-width: 44ch;
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+#panel-action {
+  height: 40px;
+  margin-top: 16px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-weight: 500;
+  background: var(--ink);
+  color: var(--ground);
+}
+#panel-action:hover {
+  opacity: 0.85;
+}
+#palette {
+  position: fixed;
+  inset: 40px 0 0;
+  padding: 72px 24px 24px;
+  background: oklch(0 0 0 / 0.2);
+}
+#palette-box {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: min(440px, 100%);
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--raised);
+  box-shadow: 0 16px 48px oklch(0 0 0 / 0.24);
+}
+#palette-search {
+  flex: none;
+  height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+#palette-list {
+  overflow-y: auto;
+}
+.group {
+  padding: 12px 12px 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.entry {
+  padding: 8px 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 8px;
+}
+.entry[aria-selected="true"] {
+  background: var(--hover);
+}
+#palette-empty {
+  margin: 0;
+  padding: 0 12px;
+  color: var(--muted);
+}
+#palette-empty:not(:empty) {
+  padding: 12px;
+}
+/* Of glass: the window's blur is the ground (`window.ts`), and any wallpaper may be behind it. */
+.glass #strip {
+  --muted: light-dark(oklch(0.3 0 0), oklch(0.9 0 0));
+  --hover: light-dark(oklch(1 0 0 / 0.32), oklch(1 0 0 / 0.09));
+  --raised: light-dark(oklch(1 0 0 / 0.55), oklch(1 0 0 / 0.16));
+  background: none;
+}
+.glass :is(.tab, .tab-title, .tab-close, #new-tab) {
+  border-radius: 999px;
+}
+.glass .tab-close {
+  margin-right: 2px;
+}
+.glass .tab[data-active] {
+  box-shadow: inset 0 1px 1px light-dark(oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.14));
+}
+/* Its filter reaches the shell's own page alone, never the document's under it: the fill is what
+   keeps the words readable. */
+.glass #palette-box {
+  background: light-dark(oklch(1 0 0 / 0.86), oklch(0.26 0 0 / 0.86));
+  backdrop-filter: blur(24px) saturate(1.8);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass #strip {
+    --raised: light-dark(oklch(1 0 0), oklch(0.28 0 0));
+    --hover: light-dark(oklch(0.922 0.005 95.1), oklch(0.32 0 0));
+    background: var(--strip);
+  }
+  .glass #palette-box {
+    background: var(--raised);
+    backdrop-filter: none;
+  }
+}

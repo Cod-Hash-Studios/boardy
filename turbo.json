@@ -1,0 +1,71 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [".env", "tsconfig.json", "biome.json"],
+  "globalEnv": ["NODE_ENV"],
+  "cacheMaxAge": "7d",
+  "cacheMaxSize": "1GB",
+  "tasks": {
+    "dev": {
+      "persistent": true,
+      "cache": false
+    },
+    "dev:worker": {
+      "persistent": true,
+      "cache": false
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "env": [
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_TELEMETRY_DISABLED",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "NEXT_PUBLIC_SENTRY_ENVIRONMENT",
+        "NEXT_PUBLIC_SENTRY_SAMPLE_RATE",
+        "NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE",
+        "NEXT_PUBLIC_POSTHOG_KEY",
+        "RELEASE"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!tests/**",
+        "!e2e/**",
+        "!playwright.config.ts",
+        "!tsconfig.e2e.json"
+      ],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", "out/**", "public/licences.txt"],
+      "passThroughEnv": ["NEXT_BUILD_CPUS", "SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT"]
+    },
+    "typecheck": {
+      "dependsOn": ["transit"],
+      "cache": true
+    },
+    "test": {
+      "dependsOn": ["transit"],
+      "cache": true,
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!e2e/**",
+        "!playwright.config.ts",
+        "!tsconfig.e2e.json",
+        "!.test-report*"
+      ],
+      // Each runner's report, which `scripts/slow-tests.ts` reads after a cached run too.
+      "outputs": [".test-report*"],
+      "passThroughEnv": ["NEXT_BUILD_CPUS", "DATABASE_URL", "TEST_DATABASE_URL"]
+    },
+    // On demand, never a gate: each package's report in its own coverage/.
+    "test:coverage": {
+      "dependsOn": ["transit"],
+      "cache": false,
+      "passThroughEnv": ["NEXT_BUILD_CPUS", "DATABASE_URL", "TEST_DATABASE_URL"]
+    },
+    "clean": {
+      "cache": false
+    },
+    // No package defines it. It puts a dependency's files in the hash of a typecheck or a test
+    // without running a build first (Turborepo's "transit nodes").
+    "transit": {
+      "dependsOn": ["^transit"]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "audit": {
+    "action": {
+      "asset": {
+        "written": "a écrit l'image ou la police {path} du dossier"
+      },
+      "export": {
+        "requested": "a demandé un export {kind, select, png {en PNG} pdf {en PDF} other {en archive}}"
+      },
+      "file": {
+        "added": "a placé une image sur un tableau"
+      },
+      "part": {
+        "written": "a écrit la partie {path} ({usedBy, plural, =0 {aucun écran} one {# écran} other {# écrans}})"
+      },
+      "preview": {
+        "captured": "a mis à jour l'aperçu d'un tableau"
+      },
+      "screen": {
+        "archived": "a supprimé l'écran {title}",
+        "renamed": "a renommé l'écran {from} en {to}",
+        "start_chosen": "{starts, select, true {fait commencer la maquette à l'écran {path}} other {ne fait plus commencer la maquette à l'écran {path}}}",
+        "written": "{created, select, true {a créé} other {a modifié}} l'écran {path}"
+      },
+      "variables": {
+        "written": "a écrit la feuille de variables du dossier"
+      }
+    }
+  },
+  "errors": {
+    "EXPORT_LIMIT_REACHED": "Trois exports sont déjà en préparation. Attends qu'un d'eux soit prêt, puis relance celui-ci.",
+    "EXPORT_NOT_FOUND": "Cet export n'existe plus : un export est gardé 24 heures. Relance-le depuis le menu du tableau.",
+    "EXPORT_TOO_LARGE": "Un PDF tient 200 écrans au plus. Exporte une section, ou une sélection d'écrans en PNG.",
+    "FILE_TOO_LARGE": "Cette image dépasse 10 Mo. Réduis-la, puis place-la de nouveau.",
+    "FILE_TYPE_REFUSED": "Ce fichier n'est ni une image PNG, JPEG, WebP, GIF ou SVG, ni une vidéo MP4, WebM ou MOV. Choisis un fichier de l'un de ces types.",
+    "ORGANIZATION_BOUNDS_REACHED": "L'organisation a atteint ses limites de la bêta : 5 000 écrans et 5 Go de fichiers. Ce qui est supprimé compte encore tant qu'il attend dans les archives : supprime-le pour de bon depuis les archives pour faire de la place.",
+    "PART_NOT_FOUND": "Cette partie n'existe plus.",
+    "PREVIEW_NOT_FOUND": "L'aperçu de ce tableau n'est pas encore dessiné.",
+    "SCREEN_NOT_FOUND": "Cet écran n'existe plus, ou tu n'y as plus accès.",
+    "SCREEN_PARENT_INVALID": "Cet écran ne peut pas aller là : la section n'est plus sur la page.",
+    "SCREEN_PATH_TAKEN": "Un autre écran a pris ce nom de fichier entre-temps : renomme-le, puis restaure celui-ci de nouveau.",
+    "SECTION_NOT_FOUND": "Cette section n'existe plus."
+  }
+}

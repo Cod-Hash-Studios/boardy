@@ -1,0 +1,409 @@
+{
+  "component": {
+    "changed": {
+      "everywhere": "Changed{count, plural, =0 {.} one { on # screen.} other { on # screens.}}",
+      "here": "Changed here, and nowhere else."
+    },
+    "close": "Close the sheet",
+    "code": "See the code",
+    "faults": {
+      "intro": "To fix in {file}",
+      "text": "{fault, select, missing {{component} is not on this board.} unreadable {Its settings cannot be read.} root {It needs a single element, which holds its settings.} unknown_setting {{component} has no setting {name}.} unknown_value {{component} has no value {value} for {name}.} unknown_state {{component} has no state {value}.} unknown_slot {{component} has no slot {name}.} no_slot {{component} does not show what it is given.} unclosed {{component} is not closed.} inside_itself {{component} contains itself.} too_deep {{component} is nested too deep.} repeated {A screen shows {component} as {value} only once.} other {{component} needs a look.}}"
+    },
+    "follows": "{value}, as the original",
+    "gallery": "{name}, with each value and each state",
+    "keeps": "{count, plural, one {# place keeps its own setting.} other {# places keep their own setting.}}",
+    "loadError": "This component could not be loaded.",
+    "noSetting": "This component has no setting. Edit the original to change every screen.",
+    "nothingToSet": "Nothing to set here. Edit the original to change every screen.",
+    "open": "Open its sheet",
+    "original": {
+      "cancel": "Cancel",
+      "edit": "Edit the original",
+      "save": "{count, plural, =0 {Save} one {Save on # screen} other {Save on # screens}}",
+      "since": "Someone changed this component while you were writing. Nothing was saved. Copy your text, close, then open the original again."
+    },
+    "page": "Open its page",
+    "place": {
+      "label": "Place",
+      "nth": "{place}, no. {nth}",
+      "words": "{place}, “{words}”"
+    },
+    "places": "{count, plural, =0 {On no screen yet} one {# screen} other {# screens}}",
+    "repository": {
+      "file": "File",
+      "from": "Import",
+      "loadError": "This component could not load.",
+      "name": "Export",
+      "none": "Nobody has said where it is yet.",
+      "note": "The screens' code will import it from there. Leave “Import” empty to follow the file.",
+      "refused": "The file ends with .tsx, .jsx, .ts or .js, and the export starts with a capital.",
+      "removed": "The place is removed.",
+      "save": "Save",
+      "saved": "Noted.",
+      "title": "In the repository",
+      "undo": "Undo"
+    },
+    "rest": "At rest",
+    "settings": "Settings",
+    "sheet": "{name} component sheet",
+    "state": "State",
+    "undo": "Undo",
+    "untouched": "None",
+    "unused": "No screen uses it by its name yet.",
+    "useGone": "This element moved. Select it again.",
+    "where": {
+      "everywhere": "Everywhere, {count}",
+      "here": "Here",
+      "label": "Where to change it",
+      "try": "Try"
+    },
+    "words": "Text",
+    "write": "How to write it"
+  },
+  "components": {
+    "empty": {
+      "description": "A button or a bar several screens share. Ask your agent to make it a component: it will show here.",
+      "title": "No component yet"
+    },
+    "gone": "This component is no longer on the board. Choose another one.",
+    "list": "The board's components",
+    "loadError": "The components could not load.",
+    "none": {
+      "description": "No component has this name. Try a shorter word.",
+      "title": "No results"
+    },
+    "search": "Search a component",
+    "shown": "{name}, {count, plural, one {# screen} other {# screens}}",
+    "survey": "Survey",
+    "title": "Components",
+    "titleOf": "Components · {board}"
+  },
+  "copy": {
+    "copied": "The code is copied.",
+    "copy": "Copy",
+    "copyFailed": "The browser refused the copy. Select the code and copy it."
+  },
+  "dev": {
+    "code": "Code to take",
+    "components": "Components used",
+    "css": "These styles do not fit in classes. Put them in your stylesheet.",
+    "cssLabel": "Styles beside it",
+    "delivery": {
+      "after": "Now",
+      "before": "Before",
+      "board": "The whole board",
+      "causes": {
+        "file": "Screen changed",
+        "new": "Never delivered",
+        "parts": "{count, plural, one {# component changed} other {# components changed}}",
+        "tokens": "{count, plural, one {# token changed} other {# tokens changed}}"
+      },
+      "changesError": "The changes could not load.",
+      "component": {
+        "changed": "Changed",
+        "new": "New",
+        "removed": "Removed"
+      },
+      "components": "Components",
+      "errors": {
+        "REVISION_CHANGED": "A screen just changed, so nothing was marked. See what moved, then try again.",
+        "SCREEN_NOT_FOUND": "This screen is no longer on the board.",
+        "SECTION_NOT_FOUND": "This section is empty or no longer on the board."
+      },
+      "inTheme": "{name}, {theme} theme",
+      "last": "On {date}",
+      "lastBy": "On {date}, by {by}",
+      "line": "Line {line}",
+      "loadError": "The last delivery could not load.",
+      "mark": "Mark as delivered",
+      "marked": "Delivered. What changes next will show here.",
+      "moreComponents": "{count, plural, one {And one more component.} other {And # more components.}}",
+      "moreTokens": "{count, plural, one {And one more token.} other {And # more tokens.}}",
+      "never": "Nothing has been delivered yet. Mark what you have built: from then on you see only what changes.",
+      "nothing": "Nothing has changed.",
+      "removed": "{count, plural, other {Removed from the board: {names}}}",
+      "rest": "{count, plural, one {One other screen is the same.} other {# other screens are the same.}}",
+      "sameCode": {
+        "description": "A component of this screen changed, not the way the screen uses it.",
+        "title": "Same code"
+      },
+      "screen": "This screen: {name}",
+      "screens": "Changed screens",
+      "section": "Section: {name}",
+      "seenIn": "{count, plural, =0 {no screen} one {# screen} other {# screens}}",
+      "title": "Since the last delivery",
+      "tokenGone": "removed",
+      "tokens": "Tokens",
+      "tooLarge": "Too large a board to tell where"
+    },
+    "download": "Download",
+    "element": "An element of {screen}",
+    "empty": {
+      "description": "Once a screen is on the board, you read its code here.",
+      "title": "No screens yet"
+    },
+    "gone": "This screen is no longer on this page. Pick another one.",
+    "loadError": "This code could not load.",
+    "noScreen": "No screens on this page.",
+    "noTokens": {
+      "description": "The colours and sizes your screens share will appear here.",
+      "title": "No tokens yet"
+    },
+    "notDrawn": {
+      "description": "This screen's preview will be here in a moment. Its code already is.",
+      "title": "Picture on its way"
+    },
+    "notInRepository": "Not in the repository yet",
+    "page": "Page",
+    "screens": "Screens of the page",
+    "screensError": "The screens could not load.",
+    "shown": {
+      "changes": "Changes",
+      "html": "HTML",
+      "label": "Code format",
+      "react": "React",
+      "tokens": "Tokens"
+    },
+    "title": "Code",
+    "titleOf": "Code · {board}",
+    "tokenFile": "Token file",
+    "tokens": {
+      "css": "CSS",
+      "json": "JSON",
+      "tailwind": "Tailwind"
+    },
+    "tokensError": "The tokens could not load.",
+    "whole": "Whole screen"
+  },
+  "errors": {
+    "CONFLICT": "One of these names is already used, or changes with the theme. Give it another name.",
+    "REVISION_CHANGED": "A file just changed: nothing was applied. Everything is up to date, try again."
+  },
+  "kits": {
+    "about": {
+      "bright": "Green and lime, round shapes. For a brand that stands out.",
+      "paper": "Cream ground, serif titles. To tell a story, sell a craft.",
+      "plain": "White and blue, crisp edges. For a tool used every day."
+    },
+    "description": "Light and dark tokens, six components, and three screens that show them on this page.",
+    "descriptionBeside": "Six components, and three screens that show them on this page. The project's tokens stay as they are: only those it lacks are added.",
+    "done": "{components, plural, =0 {} one {# component added. } other {# components added. }}{screens, plural, =0 {} one {# screen put on the page. } other {# screens put on the page. }}{kept, plural, =0 {} one {# file of the board stayed as it was.} other {# files of the board stayed as they were.}}",
+    "errors": {
+      "CONFLICT": "Nothing was placed: the token file is damaged. Ask your agent to rewrite it.",
+      "REVISION_CHANGED": "The board just changed: nothing was put on it. Try again."
+    },
+    "names": {
+      "bright": "Bright",
+      "paper": "Paper",
+      "plain": "Plain"
+    },
+    "open": "Start from a kit",
+    "start": "Use this kit",
+    "title": "Start from a kit"
+  },
+  "library": {
+    "all": "Select all",
+    "board": "Board",
+    "changes": {
+      "description": "Someone changed the original since you took it. Check the ones to bring up to date, you can undo it.",
+      "done": "{count, plural, one {# component is up to date.} other {# components are up to date.}}",
+      "edited": "Changed here too: your version will be replaced.",
+      "from": "Taken from {board}",
+      "here": "Here",
+      "open": "See them",
+      "there": "The original",
+      "title": "Originals changed",
+      "told": "{count, plural, one {# original changed} other {# originals changed}}",
+      "undo": "Undo",
+      "update": "{count, plural, =0 {Update} one {Update # component} other {Update # components}}"
+    },
+    "count": "{count, plural, one {# component} other {# components}}",
+    "description": "Each component is copied with what it uses. This project's tokens and images stay as they are: only the missing ones are added.",
+    "errors": {
+      "CONFLICT": "Nothing was taken: the token file of one of the two projects is damaged. Ask your agent to rewrite it.",
+      "FILE_TOO_LARGE": "That is too much at once. Take fewer components.",
+      "FORBIDDEN": "These components add tokens or images to the project, which you cannot change. Nothing was taken.",
+      "PART_NOT_FOUND": "One of these components is no longer on the other board. Nothing was taken.",
+      "PROJECT_NOT_FOUND": "These components add tokens or images to the project, which you cannot change. Nothing was taken.",
+      "REVISION_CHANGED": "A component just changed: nothing was replaced. Look at it, then try again."
+    },
+    "held": "Already here",
+    "list": "Components to take",
+    "loadError": "This board's components could not load.",
+    "none": "Select none",
+    "nothing": "Nothing to add: everything is on this board already.",
+    "open": "Take from another board",
+    "take": "{count, plural, =0 {Take} one {Take # component} other {Take # components}}",
+    "taken": "{components, plural, =0 {} one {# component added. } other {# components added. }}{tokens, plural, =0 {} one {# token added. } other {# tokens added. }}{images, plural, =0 {} one {# image added. } other {# images added. }}{kept, plural, =0 {} one {# item here has the same name and stays as it is.} other {# items here have the same name and stay as they are.}}",
+    "title": "Take from another board"
+  },
+  "preview": {
+    "loadError": "The preview could not be loaded.",
+    "noSheet": "This screen does not use the tokens: these values change nothing in it.",
+    "title": "Preview of {file}"
+  },
+  "survey": {
+    "all": "The whole board",
+    "applied": "{count, plural, one {# file follows} other {# files follow}} your tokens.",
+    "apply": "{count, plural, =0 {Apply} one {Apply # token} other {Apply # tokens}}",
+    "badName": "Start with a letter, then letters, digits and dashes.",
+    "blocks": {
+      "ask": {
+        "announced": "The request is copied.",
+        "copied": "Request copied",
+        "copy": "Copy the request for “{name}”",
+        "known": "In Boardy, on the board “{board}”, replace the block “{name}” with the component {path} wherever it is drawn again: {files}. Nothing may change on the screen.",
+        "new": "In Boardy, on the board “{board}”, make the block “{name}” the component {path}, then use it wherever it is drawn: {files}. Nothing may change on the screen.",
+        "refused": "The browser refused the copy."
+      },
+      "known": "Exists already: {name}",
+      "note": "Ask your agent to make them components: one change, and every place follows.",
+      "title": "Repeated blocks",
+      "uses": "{uses} times",
+      "ways": "Written {count} ways"
+    },
+    "color": {
+      "note": "Shades the eye cannot tell apart are gathered. Everything else stays.",
+      "noteNamed": "Shades the eye cannot tell apart are gathered. Click a name to change it.",
+      "title": "{count, plural, one {# colour} other {# colours}}, {kept} to keep"
+    },
+    "effect": {
+      "after": "After",
+      "before": "Before",
+      "open": "See the effect",
+      "screen": "Screen shown",
+      "side": "Before or after",
+      "title": "The survey's effect"
+    },
+    "empty": {
+      "description": "The colours, sizes and corners of these screens are tokens already, or are used only once.",
+      "title": "Nothing to tidy"
+    },
+    "last": {
+      "text": "{count, plural, one {# file changed} other {# files changed}}, {ago}",
+      "title": "Last change",
+      "undo": "Undo"
+    },
+    "length": "{value}, in place of {values}",
+    "loadError": "The survey could not be made.",
+    "more": "+{count}",
+    "name": "Name of {value}",
+    "nothing": "Nothing changed: no file could take these tokens.",
+    "pill": "Pill",
+    "places": "{uses, plural, one {# use} other {# uses}}, {files, plural, one {# file} other {# files}}",
+    "radius": {
+      "title": "{count, plural, one {# corner} other {# corners}}, {kept} to keep"
+    },
+    "sameName": "Another line has this name.",
+    "scope": "Screens read",
+    "size": {
+      "title": "{count, plural, one {# text size} other {# text sizes}}, {kept} to keep"
+    },
+    "skipped": {
+      "title": "{count, plural, one {# file left as it is} other {# files left as they are}}",
+      "why": {
+        "no_head": "has no head to load the tokens from",
+        "own_name": "gives one of these names a value of its own",
+        "sheet_rules": "does not use the tokens, whose file holds styles too",
+        "shown_elsewhere": "also shows on screens this survey does not change"
+      }
+    },
+    "take": "Keep {token}, {value}",
+    "title": "Survey",
+    "titleOf": "Survey · {board}",
+    "tooLarge": "This board is too large to read at once. Choose a page."
+  },
+  "tokens": {
+    "add": {
+      "bad": "Start with a letter, then letters, digits and dashes.",
+      "cancel": "Cancel",
+      "done": "The theme is added.",
+      "example": "night",
+      "from": "Starting from",
+      "name": "Theme's name",
+      "note": "A screen wears it with data-theme=\"{name}\".",
+      "open": "Add a theme",
+      "submit": "Add",
+      "taken": "This theme exists already."
+    },
+    "alone": "One theme",
+    "base": "Base",
+    "cell": "{name}, {value}{changed, select, true {, changed} other {}}",
+    "drop": "Discard",
+    "effect": "Effect before saving",
+    "empty": {
+      "description": "The colours, text sizes and spacing your screens share will appear here.",
+      "title": "No tokens"
+    },
+    "errors": {
+      "CONFLICT": "Nothing was saved: the token file is damaged. Ask your agent to rewrite it.",
+      "REVISION_CHANGED": "The tokens just changed: nothing was saved. Your values are kept, check them and try again."
+    },
+    "import": {
+      "added": "{count, plural, one {# token added} other {# tokens added}}",
+      "back": "Back",
+      "changed": "{count, plural, one {# value changed} other {# values changed}}",
+      "choose": "Choose a file",
+      "description": "From a Tailwind theme, a CSS sheet or Figma's variables. You see what changes before importing.",
+      "done": "{added, plural, =0 {} one {# token added. } other {# tokens added. }}{changed, plural, =0 {} one {# value changed.} other {# values changed.}}",
+      "errors": {
+        "CONFLICT": "Nothing was imported: the project's token file is damaged. Ask your agent to rewrite it.",
+        "FILE_TOO_LARGE": "This is too much for one import. Give a smaller file, or import one theme at a time.",
+        "REVISION_CHANGED": "The tokens just changed: nothing was imported. Here is what your file would do to them now.",
+        "VALIDATION_ERROR": "This text could not be read. Give a whole CSS or JSON file, of 4,000 values and 20 themes at most."
+      },
+      "example": "@theme '{'\n  --color-ink: #10241b;\n'}'",
+      "help": "CSS or JSON, 1 MB at most. You can also drop it here.",
+      "ignored": "{count, plural, one {# value left out} other {# values left out}}",
+      "inTheme": "{name}, {theme} theme",
+      "more": "{count, plural, one {And # more} other {And # more}}",
+      "newTheme": "{theme}, to create",
+      "nothing": "No token in this text. It takes CSS variables, such as --ink, or a JSON of tokens.",
+      "open": "Import tokens",
+      "paste": "Paste your tokens",
+      "plan": "What the import changes",
+      "same": "{count, plural, one {# value is the same already.} other {# values are the same already.}}",
+      "see": "See what changes",
+      "submit": "Import",
+      "theme": "Theme of the values that name none",
+      "title": "Import tokens",
+      "under": "{theme} theme",
+      "undo": "Undo",
+      "why": {
+        "base": "Given for one theme alone, with no base value",
+        "name": "A name CSS cannot take, or taken already in this file",
+        "own": "Set another way in the project's sheet",
+        "place": "Holds for one width or one place of the page only",
+        "reference": "Names a token found nowhere, or itself",
+        "type": "Not one plain value: a whole typography, a gradient, a yes or no",
+        "value": "Value refused: an address, an expression or one too long"
+      }
+    },
+    "kinds": {
+      "color": "Colours",
+      "font": "Fonts",
+      "other": "Others",
+      "radius": "Corners",
+      "shadow": "Shadows",
+      "size": "Text sizes",
+      "spacing": "Spacing"
+    },
+    "loadError": "The tokens could not be loaded.",
+    "outside": "{count, plural, =0 {No value outside the system} one {# value outside the system} other {# values outside the system}}",
+    "pick": "Choose the colour of {name}",
+    "save": "{count, plural, one {Save # value} other {Save # values}}",
+    "saved": "The screens follow the new values.",
+    "see": "See them",
+    "survey": "Survey what repeats",
+    "theme": "Theme",
+    "themeChanged": "{theme}, changed",
+    "undo": "Undo",
+    "value": "Value of {name}",
+    "worth": "Value"
+  },
+  "undo": {
+    "already": "This change was already undone.",
+    "done": "{count, plural, =0 {No file put back} one {# file is as it was} other {# files are as they were}}.{kept, plural, =0 {} one { # was changed since and stays as it is.} other { # were changed since and stay as they are.}}"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "download": {
+    "account": "You sign in from your browser, with the account you already have.",
+    "browser": "Open in the browser",
+    "description": "Your boards in tabs, in a window of their own. You find them again where you left them.",
+    "mac": {
+      "arm64": "Download for Apple silicon",
+      "install": "Open the file, then drag {app} to Applications.",
+      "needs": "macOS 13 or later",
+      "title": "Mac",
+      "which": "Not sure which? Apple menu, then “About This Mac”.",
+      "x64": "Download for Intel"
+    },
+    "meta": {
+      "description": "{app} on your Mac: your boards in tabs, in a window of their own.",
+      "title": "Download {app} for Mac"
+    },
+    "onPhone": "The app runs on a computer: open this page on yours.",
+    "title": "{app} on your computer",
+    "updates": "The app updates by itself. Version {version}.",
+    "windows": {
+      "arm64": "Download for an ARM PC",
+      "install": "Open the file: {app} installs, then opens.",
+      "later": "The Windows app comes later",
+      "meanwhile": "Until then, {app} opens in your browser, with the same boards.",
+      "needs": "Windows 10 or later",
+      "title": "Windows",
+      "which": "Not sure which? It is most likely the first.",
+      "x64": "Download for most PCs"
+    }
+  },
+  "meta": {
+    "description": "{app} is a board where every screen is a real web page: your agents write the apps, the sites and the ideas, your team arranges them by hand.",
+    "title": "{app}: your apps, sites and ideas on one board"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "bell": "Notifications",
+  "bellCapped": "Notifications, plus de {count} non lues",
+  "bellUnread": "{count, plural, one {Notifications, # non lue} other {Notifications, # non lues}}",
+  "empty": {
+    "description": "Quand quelque chose te concerne, cela s'affiche ici.",
+    "title": "Rien de nouveau"
+  },
+  "errors": {
+    "NOTIFICATION_NOT_FOUND": "Cette notification n'existe plus.",
+    "UNAUTHORIZED": "Ce lien ne fonctionne plus. Choisis tes notifications depuis ton compte."
+  },
+  "loadError": "Les notifications n'ont pas pu être chargées.",
+  "managePreferences": "Choisir mes notifications",
+  "markAllRead": "Tout marquer comme lu",
+  "markedRead": "Toutes les notifications sont marquées comme lues.",
+  "preferences": {
+    "channel": {
+      "email": "E-mail",
+      "in_app": "Dans l'application",
+      "push": "Navigateur"
+    },
+    "description": "Comment chaque type de notification te parvient.",
+    "emailStopped": {
+      "description": "Notre service d'e-mail a signalé ton adresse comme injoignable : nous avons cessé de t'écrire.",
+      "resume": "Reprendre mes e-mails",
+      "resumed": "Tes e-mails reprennent.",
+      "stillBlocked": "Si les e-mails n'arrivent toujours pas après la reprise, ton adresse est bloquée chez le fournisseur : écris au support, qui peut la débloquer.",
+      "title": "Tes e-mails sont arrêtés"
+    },
+    "loadError": "Tes choix n'ont pas pu être chargés.",
+    "mandatory": "Toujours actif",
+    "push": {
+      "blocked": "Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur pour ce site, puis active ceci.",
+      "label": "Notifications dans ce navigateur",
+      "off": "Active ceci pour être prévenu même quand l'application est fermée. Ton navigateur te demande d'abord ton accord.",
+      "on": "Les notifications cochées « Navigateur » arrivent ici, même quand l'application est fermée.",
+      "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Essaie avec un autre."
+    },
+    "quiet": {
+      "both": "Indique les deux heures, ou aucune.",
+      "description": "Ni navigateur ni e-mail entre ces heures, dans ton fuseau ({zone}) : tout attend la fin.",
+      "from": "De",
+      "none": "Aucune",
+      "same": "Les deux heures doivent différer.",
+      "save": "Enregistrer les heures calmes",
+      "saved": "Tes heures calmes sont enregistrées.",
+      "title": "Heures calmes",
+      "to": "À"
+    },
+    "saved": "Ton choix est enregistré.",
+    "title": "Notifications"
+  },
+  "seeAll": "Tout voir",
+  "shown": "{count, plural, one {# notification affichée} other {# notifications affichées}}",
+  "subtitle": "Ce qui s'est passé en ton absence, et comment tu en es averti.",
+  "title": "Notifications",
+  "unread": "Non lue",
+  "unsubscribe": {
+    "confirm": "Ne plus recevoir ces e-mails",
+    "description": "Tu ne recevras plus d'e-mail pour ce type de notification. Tu la verras toujours dans l'application.",
+    "done": "Tu ne recevras plus ces e-mails.",
+    "doneDescription": "Tu peux changer d'avis à tout moment depuis tes notifications.",
+    "doneTitle": "C'est fait",
+    "invalidDescription": "Ce lien ne contient pas de quoi te désabonner. Choisis tes notifications depuis ton compte.",
+    "invalidTitle": "Lien incomplet",
+    "preferences": "Choisir mes notifications",
+    "title": "Ne plus recevoir ces e-mails"
+  }
+}

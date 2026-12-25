@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Boardy</title>
+    <link rel="stylesheet" href="shell.css" />
+    <script type="module" src="shell.js"></script>
+  </head>
+  <body>
+    <header id="strip">
+      <div id="tabs" role="tablist"></div>
+      <button id="new-tab" type="button">+</button>
+    </header>
+    <main id="panel" aria-live="polite" hidden>
+      <h1 id="panel-title"></h1>
+      <p id="panel-description"></p>
+      <button id="panel-action" type="button"></button>
+    </main>
+    <div id="palette" hidden>
+      <div id="palette-box" role="dialog" aria-modal="true">
+        <input
+          id="palette-search"
+          type="text"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div id="palette-list" role="listbox"></div>
+        <p id="palette-empty" role="status"></p>
+      </div>
+    </div>
+  </body>
+</html>

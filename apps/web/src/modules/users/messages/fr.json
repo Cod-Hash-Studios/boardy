@@ -1,0 +1,46 @@
+{
+  "actions": {
+    "ban": "Suspendre",
+    "banSelected": "Suspendre la sélection",
+    "demote": "Rétrograder",
+    "promote": "Promouvoir",
+    "unban": "Réactiver",
+    "unbanSelected": "Réactiver la sélection"
+  },
+  "banConfirm": "Bannir ce compte ?",
+  "banDescription": "{name} ne pourra plus se connecter. Tu peux lever le bannissement ensuite.",
+  "banManyConfirm": "{count, plural, one {Suspendre # compte ?} other {Suspendre # comptes ?}}",
+  "banManyDescription": "Ces personnes ne pourront plus se connecter. Tu peux les réactiver ensuite.",
+  "columns": {
+    "createdAt": "Inscrit le",
+    "role": "Rôle",
+    "status": "Statut",
+    "user": "Utilisateur"
+  },
+  "empty": {
+    "description": "Aucun compte ne correspond à cette recherche. Essaie un autre nom ou une autre adresse.",
+    "title": "Aucun utilisateur trouvé"
+  },
+  "errors": {
+    "USER_NOT_FOUND": "Ce compte n'existe plus."
+  },
+  "loadError": "Impossible de charger les utilisateurs",
+  "nav": "Utilisateurs",
+  "next": "Suivant",
+  "pageOf": "page {page} sur {count}",
+  "previous": "Précédent",
+  "promoteConfirm": "Donner les droits d'administration ?",
+  "promoteDescription": "{name} pourra gérer tous les comptes de la plateforme.",
+  "roles": {
+    "admin": "Admin",
+    "user": "Utilisateur"
+  },
+  "searchLabel": "Rechercher un utilisateur",
+  "searchPlaceholder": "Rechercher par e-mail",
+  "status": {
+    "active": "Actif",
+    "banned": "Suspendu"
+  },
+  "title": "Utilisateurs",
+  "total": "{count, plural, one {# utilisateur} other {# utilisateurs}}"
+}

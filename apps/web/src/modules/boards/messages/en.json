@@ -1,0 +1,860 @@
+{
+  "audit": {
+    "action": {
+      "board": {
+        "archived": "deleted the board {name}",
+        "background_changed": "changed the background of the board {name}",
+        "copied": "created the board {name} as a copy of {from} ({screens, plural, =0 {no screen} one {# screen} other {# screens}})",
+        "copied_out": "copied the board {name} to another organization",
+        "created": "created the board {name}",
+        "made_private": "made the board {name} private",
+        "made_public": "made the board {name} public",
+        "prototype_changed": "changed the published prototype {prototype} of the board {name}",
+        "prototype_cut": "cut the link of the prototype {prototype} of the board {name}",
+        "prototype_published": "published the prototype {prototype} of the board {name}",
+        "renamed": "renamed the board {from} to {to}"
+      },
+      "node": {
+        "archived": "deleted {kind, select, zone {the section} section {the section} other {the object}} {name}"
+      },
+      "page": {
+        "archived": "deleted the page {name}",
+        "changed": "changed a page ({applied, plural, one {# change} other {# changes}})",
+        "created": "created the page {name}",
+        "moved": "moved a page",
+        "renamed": "renamed the page {from} to {to}"
+      }
+    }
+  },
+  "board": {
+    "agentMark": "written by the agent",
+    "arrived": {
+      "show": "Show the new screens",
+      "text": "{count, plural, one {A new screen arrived out of view.} other {# new screens arrived out of view.}}"
+    },
+    "canvasLabel": "Board page {name}",
+    "code": "See the code",
+    "comments": {
+      "add": "Comment",
+      "count": "{count, plural, =0 {Comments} other {Comments, # open}}",
+      "list": "Comments",
+      "stop": "Stop commenting"
+    },
+    "drawnWarning": {
+      "fix": "Ask the agent to fix it.",
+      "past_height": "This screen is cut: the page is past {max} px. Ask the agent to split it into screens.",
+      "scrolls_inside": "This screen is cut: a block scrolls inside the page. Ask the agent to let the page scroll.",
+      "small_target": "Some buttons are too small for a finger, and right against each other.",
+      "text_unfit": "A text is cut, or runs out of its block.",
+      "texts_overlap": "Some texts overlap.",
+      "too_wide": "This screen is wider than its frame.",
+      "viewport_bound": "A fixed element is drawn on the first screen: a block is as tall as the screen (vh). Ask the agent to size it by its content."
+    },
+    "element": {
+      "add": {
+        "after": "Add after",
+        "inside": "Add in this block",
+        "what": {
+          "block": "Block",
+          "button": "Button",
+          "image": "Image",
+          "part": "Component",
+          "text": "Text",
+          "title": "Title"
+        },
+        "words": {
+          "button": "New button",
+          "text": "New text",
+          "title": "New title"
+        }
+      },
+      "aligns": {
+        "center": "Centred",
+        "end": "At the end",
+        "start": "At the start"
+      },
+      "changedSince": "{what, select, component {The component} tokens {The tokens} other {The screen}} changed since: nothing was undone.",
+      "close": "Close the settings",
+      "describe": "Describe the image",
+      "describeShort": "Describe",
+      "describeWhy": "For screen readers and search engines.",
+      "duplicate": "Duplicate",
+      "editToken": "Edit {name} everywhere",
+      "fits": {
+        "contain": "Whole",
+        "cover": "Fill"
+      },
+      "gone": {
+        "description": "The screen changed since. Pick an element in the layers.",
+        "title": "Element not found"
+      },
+      "groups": {
+        "look": "Appearance",
+        "size": "Layout"
+      },
+      "layout": "Content",
+      "layouts": {
+        "column": "Column",
+        "grid": "Grid",
+        "row": "Row"
+      },
+      "loadError": "The settings could not load.",
+      "locked": "Locked. Unlock it in the layers to change it.",
+      "loose": "Outside the system",
+      "mixed": "Mixed",
+      "mixedWords": "This text has several styles: edit it on the screen itself.",
+      "noColour": "Type a colour like #1a2b3c, or a token's name.",
+      "noDescription": "No description yet.",
+      "noImage": "Image not found",
+      "noValue": "Type a number, a sum like 16*2, or a token's name.",
+      "padding": "Inner space",
+      "panel": "Element settings",
+      "part": "This component changes once for every screen that uses it. Ask your agent.",
+      "place": "Position",
+      "point": "{y}, {x}",
+      "points": {
+        "x": {
+          "center": "middle",
+          "end": "right",
+          "start": "left"
+        },
+        "y": {
+          "center": "Centre",
+          "end": "Bottom",
+          "start": "Top"
+        }
+      },
+      "properties": {
+        "background-color": "Fill",
+        "border-radius": "Corners",
+        "color": "Colour",
+        "flex-wrap": "Wrap onto lines",
+        "font-family": "Font",
+        "font-size": "Size",
+        "font-weight": "Weight",
+        "gap": "Gap",
+        "height": "Height",
+        "letter-spacing": "Letters",
+        "line-height": "Line height",
+        "object-fit": "Framing",
+        "object-position": "Focus",
+        "padding-bottom": "Bottom space",
+        "padding-left": "Left space",
+        "padding-right": "Right space",
+        "padding-top": "Top space",
+        "text-align": "Alignment",
+        "width": "Width"
+      },
+      "remove": "Delete",
+      "replace": "Replace the image",
+      "said": {
+        "added": "Element added",
+        "duplicated": "Element duplicated",
+        "removed": "{count, plural, one {Element deleted} other {# elements deleted}}"
+      },
+      "several": "{count, plural, one {# element} other {# elements}}",
+      "tokens": "Choose a token for: {name}",
+      "unset": "Auto",
+      "useToken": "Use {name}",
+      "weights": {
+        "400": "Regular",
+        "500": "Medium",
+        "600": "Semibold",
+        "700": "Bold"
+      },
+      "words": "Element's text"
+    },
+    "emptyPage": {
+      "description": "Here, each screen is a real HTML page your agent writes (Claude Code, Cursor, Codex). Link it so it draws them, or start with a section, with the Section tool.",
+      "link": "Link an agent",
+      "title": "This page is empty"
+    },
+    "filesRefused": "{count, plural, one {One file was not sent.} other {# files were not sent.}} {reason}",
+    "follow": {
+      "end": "Stop",
+      "following": "You are following {name}",
+      "led": "{name} follows you: you lead.",
+      "left": "{name} left the board.",
+      "start": "Follow {name}",
+      "stop": "Stop following {name}"
+    },
+    "gone": {
+      "boards": "See my boards",
+      "description": "It was archived, or you can no longer open it. Someone in its folder can restore it from the archives.",
+      "title": "This board is gone"
+    },
+    "imageGone": "This image may not come back.",
+    "imageSending": "{count, plural, one {Sending the image…} other {Sending the images… {done} of {count}}}",
+    "imagesRemoved": "{count, plural, one {Image deleted} other {# images deleted}}",
+    "layers": {
+      "backToPage": "Back to the layers of the page {name}",
+      "close": "Close the layers",
+      "components": "Components",
+      "empty": {
+        "description": "Its page is empty, or a script draws what it shows.",
+        "title": "Nothing in this screen"
+      },
+      "fold": "Fold",
+      "hide": "Hide",
+      "isLocked": "This element is locked: unlock it, then try again.",
+      "kinds": {
+        "arrow": "Arrow",
+        "diamond": "Diamond",
+        "drawing": "Drawing",
+        "ellipse": "Ellipse",
+        "image": "Image",
+        "line": "Line",
+        "rectangle": "Rectangle",
+        "screen": "Screen",
+        "section": "Section",
+        "text": "Text",
+        "video": "Video"
+      },
+      "line": "{kind} · {name}",
+      "loadError": "The layers could not be loaded.",
+      "lock": "Lock",
+      "matches": "{count, plural, one {# result} other {# results}}",
+      "name": "Layer name",
+      "noMatch": {
+        "description": "Try a word from the screen, or “title”, “image”, “link”.",
+        "onPage": "Try a word written on the board, or “screen”, “section”, “arrow”.",
+        "title": "No results"
+      },
+      "nothing": {
+        "description": "The screens your agent draws, your sections and your drawings will be listed here.",
+        "title": "Nothing on this page"
+      },
+      "open": "Layers",
+      "panel": "What the board holds",
+      "said": {
+        "hidden": "“{name}” is hidden",
+        "locked": "“{name}” is locked",
+        "moved": "“{name}” moved",
+        "named": "Layer renamed “{name}”",
+        "shown": "“{name}” is shown",
+        "unlocked": "“{name}” is unlocked",
+        "unnamed": "Layer named after its content again"
+      },
+      "search": "Search the screen",
+      "searchPage": "Search the page",
+      "show": "Show",
+      "title": "Layers",
+      "tokens": {
+        "title": "Tokens"
+      },
+      "tree": "The screen's layers",
+      "treePage": "Layers of the page",
+      "undo": "Undo",
+      "unfold": "Unfold",
+      "unlock": "Unlock"
+    },
+    "leave": {
+      "confirm": "Leave without saving",
+      "description": "Your last change is not saved: leaving the page loses it.",
+      "title": "Leave without saving?"
+    },
+    "loadError": "The board could not load.",
+    "menu": "The board's menu",
+    "newPage": "New page",
+    "newPageName": "Page {count}",
+    "newSection": "New section",
+    "newZone": "New section",
+    "noGpu": {
+      "description": "It draws without the graphics card. Quit it and open it again, or turn on hardware acceleration in its settings.",
+      "title": "Boards will be slow in this browser"
+    },
+    "objectMenu": {
+      "back": "Send to back",
+      "backward": "Send backward",
+      "copySvg": "Copy as SVG",
+      "copySvgDone": "SVG copied",
+      "copySvgRefused": "The SVG was not copied. Try again with the board in front.",
+      "forward": "Bring forward",
+      "front": "Bring to front",
+      "group": "Group",
+      "lock": "Lock",
+      "remove": "Delete",
+      "ungroup": "Ungroup",
+      "unlockAll": "Unlock all"
+    },
+    "pages": "Board pages",
+    "pageTab": {
+      "archive": "Delete page",
+      "archiveDescription": "It goes to the archives with what it holds, for 30 days.",
+      "archiveTitle": "Delete the page « {name} »?",
+      "menu": "Options of the page {name}",
+      "name": "Page name",
+      "rename": "Rename"
+    },
+    "phone": {
+      "emptyPage": "The screens placed on this page will appear here.",
+      "emptySection": "No screen here yet.",
+      "where": "{project} · {page}"
+    },
+    "play": "Play the prototype",
+    "presence": {
+      "label": "On the board",
+      "more": "+{count}",
+      "visitorName": "Visitor",
+      "visitors": "{count, plural, one {# visitor through the public link} other {# visitors through the public link}}"
+    },
+    "proposals": {
+      "count": "{count, plural, =0 {Proposals} one {Proposals, # open} other {Proposals, # open}}"
+    },
+    "publicLink": {
+      "announced": "Public link copied.",
+      "copied": "Link copied",
+      "copy": "Copy the public link",
+      "off": "Anyone with the link will see this board, with no account and without changing anything.",
+      "on": "Anyone with this link sees this board, read only.",
+      "refused": "The link could not be copied.",
+      "switch": "Make this board public",
+      "title": "Public link"
+    },
+    "readOnly": "Read only",
+    "redo": "Redo",
+    "refusal": {
+      "PARENT_CYCLE": "A section cannot go into what it holds.",
+      "SECTION_TOO_DEEP": "Sections go four levels deep at most."
+    },
+    "renameScreen": {
+      "name": "Screen name",
+      "submit": "Rename",
+      "title": "Rename the screen"
+    },
+    "retry": "Try again",
+    "save": {
+      "failed": "Not saved, your change stays on screen",
+      "offline": "Offline",
+      "refused": "Change refused: the page is read again",
+      "saved": "Saved at {time}",
+      "saving": "Saving…",
+      "upToDate": "Everything is saved"
+    },
+    "screenActions": {
+      "comment": "Comment",
+      "fit": "Fit in view",
+      "label": "Screen actions",
+      "play": "Play",
+      "rename": "Rename"
+    },
+    "setAside": {
+      "one": "{count, plural, one {Your change to {subject} was set aside} other {Your # changes to {subject} were set aside}}: someone else touched it meanwhile.",
+      "removed": "Your deletion of {subject} was set aside: the {kind, select, zone {section} other {section}} changed since your last read. Delete it again if you want.",
+      "several": "{count, plural, one {# change set aside} other {# changes set aside}} on {things}: someone else touched them meanwhile.",
+      "show": "Show",
+      "subject": {
+        "arrow": "the arrow",
+        "image": "the image",
+        "named": "“{name}”",
+        "note": "the note",
+        "screen": "the screen",
+        "section": "the section",
+        "shape": "the shape",
+        "zone": "the section"
+      },
+      "things": {
+        "arrow": "{count, plural, one {# arrow} other {# arrows}}",
+        "image": "{count, plural, one {# image} other {# images}}",
+        "mixed": "{count, plural, one {# item} other {# items}}",
+        "note": "{count, plural, one {# note} other {# notes}}",
+        "screen": "{count, plural, one {# screen} other {# screens}}",
+        "section": "{count, plural, one {# section} other {# sections}}",
+        "shape": "{count, plural, one {# shape} other {# shapes}}",
+        "zone": "{count, plural, one {# section} other {# sections}}"
+      }
+    },
+    "share": "Share",
+    "style": {
+      "align": "Alignment",
+      "aligns": {
+        "center": "Centre",
+        "end": "Right",
+        "start": "Left"
+      },
+      "arrange": {
+        "bottom": "Align bottom",
+        "center": "Centre horizontally",
+        "label": "Align",
+        "left": "Align left",
+        "middle": "Centre vertically",
+        "right": "Align right",
+        "spread-x": "Distribute horizontally",
+        "spread-y": "Distribute vertically",
+        "top": "Align top"
+      },
+      "box": {
+        "h": "H",
+        "height": "Height",
+        "label": "Size",
+        "mixed": "Mixed",
+        "w": "W",
+        "width": "Width"
+      },
+      "colour": "Colour",
+      "cornerKinds": {
+        "round": "Round",
+        "sharp": "Sharp"
+      },
+      "corners": "Corners",
+      "dash": "Stroke",
+      "dashes": {
+        "dashed": "Dashed",
+        "dotted": "Dotted",
+        "solid": "Solid"
+      },
+      "defaultColour": "Default colour",
+      "fill": "Fill",
+      "font": "Font",
+      "fonts": {
+        "code": "Code",
+        "hand": "Hand-drawn",
+        "plain": "Plain"
+      },
+      "head": "Heads",
+      "heads": {
+        "arrow": "One",
+        "both": "Two",
+        "none": "None"
+      },
+      "label": "Style",
+      "noFill": "No fill",
+      "route": "Path",
+      "routes": {
+        "curve": "Curved",
+        "elbow": "Elbow",
+        "straight": "Straight"
+      },
+      "size": "Text size",
+      "sizes": {
+        "16": "S",
+        "20": "M",
+        "28": "L",
+        "36": "XL"
+      },
+      "width": "Line",
+      "widths": {
+        "1": "Thin",
+        "2": "Bold",
+        "4": "Extra bold",
+        "auto": "Auto"
+      }
+    },
+    "title": "{board} · {project}",
+    "tools": {
+      "arrow": "Arrow",
+      "diamond": "Diamond",
+      "ellipse": "Ellipse",
+      "eraser": "Eraser",
+      "hand": "Hand",
+      "image": "Place an image or a video",
+      "label": "Tools",
+      "lasso": "Lasso",
+      "line": "Line",
+      "pencil": "Pencil",
+      "rectangle": "Rectangle",
+      "section": "Section",
+      "select": "Move",
+      "sticky": "Sticky note",
+      "tag": "Tag",
+      "text": "Text",
+      "zone": "Section"
+    },
+    "undo": "Undo",
+    "undoRemoval": "Undo",
+    "undoSkipped": {
+      "changed": "Undo skipped: {subject} changed since your gesture.",
+      "gone": "Undo skipped: {subject} {gender, select, other {was deleted}} since.",
+      "many": "{count, plural, one {# undo skipped} other {# undos skipped}}: these items changed since your gesture."
+    },
+    "undoSubject": {
+      "arrow": "an arrow",
+      "image": "an image",
+      "named": "“{name}”",
+      "note": "a note",
+      "screen": "a screen",
+      "section": "a section",
+      "shape": "a shape",
+      "zone": "a section"
+    },
+    "useScreen": {
+      "back": "Back to the board",
+      "escape": "Esc",
+      "stop": "Stop using this screen"
+    },
+    "versions": {
+      "back": "Back to today",
+      "by": "by {name}",
+      "canvas": "{name}, version “{version}”, read-only",
+      "changed": "{count, plural, =0 {no screen changed} one {# screen changed} other {# screens changed}}",
+      "close": "Close",
+      "days": {
+        "today": "Today",
+        "yesterday": "Yesterday"
+      },
+      "empty": {
+        "description": "A version is kept after each agent pass, after half an hour with no change by hand, and when you name one.",
+        "title": "No version yet"
+      },
+      "kinds": {
+        "delivered": "Board delivered",
+        "deliveredOf": "{name} delivered",
+        "pass": "Pass by {agent}",
+        "pause": "Changes by hand",
+        "restore": "State before a restore"
+      },
+      "loadError": "The history could not be loaded.",
+      "name": "Name the current version",
+      "nameLabel": "Name of the current version",
+      "namePlaceholder": "Before the redesign",
+      "open": "History",
+      "pages": "The version's pages",
+      "restore": "Restore this version",
+      "restored": "Version restored. The state before it is kept in the history.",
+      "screen": {
+        "changed": "changed since",
+        "gone": "deleted since"
+      },
+      "title": "History",
+      "underWay": {
+        "note": "It becomes a version once it stops, or once you change the board.",
+        "title": "{agent}'s pass under way"
+      },
+      "viewing": "Version: {version}"
+    },
+    "video": {
+      "failed": "The video could not be sent. Place it again.",
+      "fullscreen": "Full screen",
+      "pause": "Pause the video",
+      "play": "Play the video",
+      "seek": "Position in the video",
+      "sending": "Sending the video… {percent}%",
+      "soundOff": "Mute",
+      "soundOn": "Turn the sound on",
+      "tooLarge": "This video is larger than 200 MB. Shorten or compress it, then place it again.",
+      "unreadable": "This browser cannot play this video. Export it as MP4 (H.264), then place it again.",
+      "volume": "Volume"
+    },
+    "words": {
+      "address": "Link address",
+      "addressRefused": "This address does not work. Write it in full, example.com for example.",
+      "bar": "Text formatting",
+      "bold": "Bold",
+      "code": "Code",
+      "italic": "Italic",
+      "label": "Text on the board",
+      "link": "Link",
+      "nameSection": "Section name",
+      "nameZone": "Zone name",
+      "openLink": "Open the link",
+      "setApart": "Someone changed this object while you were writing. Your words are kept in a text of their own.",
+      "strike": "Strikethrough"
+    },
+    "zoom": "Zoom {value}",
+    "zoomFit": "See all"
+  },
+  "errors": {
+    "BOARD_LIMIT_REACHED": "The folder holds as many boards as it may: delete one to create another.",
+    "BOARD_NOT_FOUND": "This board is gone, or you no longer have access to it.",
+    "NODE_NOT_ARCHIVED": "An object is removed directly, not through the archives.",
+    "NODE_NOT_FOUND": "This element is gone.",
+    "NODE_PARENT_INVALID": "This element cannot go there.",
+    "NODE_PARENT_ON_OTHER_PAGE": "This element is on another page.",
+    "PAGE_IS_LAST": "A board keeps one page at least.",
+    "PAGE_LIMIT_REACHED": "The board holds as many pages as it may: delete one to create another.",
+    "PAGE_NOT_FOUND": "This page is gone.",
+    "PUBLICATION_LIMIT_REACHED": "The board has published as many prototypes as it may: cut a link to publish another.",
+    "PUBLICATION_NOT_FOUND": "This prototype is no longer published.",
+    "SECTION_TOO_DEEP": "A section goes four levels deep at most."
+  },
+  "exports": {
+    "archive": "Export the board as an archive",
+    "dismiss": "Close",
+    "download": "Download",
+    "failed": "The export could not be prepared. Start it again from the menu.",
+    "label": "Export",
+    "page": "Export the page as PDF",
+    "png": "{count, plural, =0 {Export the chosen screens as PNG} one {Export the chosen screen as PNG} other {Export the # chosen screens as PNG}}",
+    "preparing": "{kind, select, archive {The archive is being prepared…} pdf {The PDF is being prepared…} other {The PNG is being prepared…}}",
+    "ready": "{kind, select, archive {The archive is ready.} pdf {The PDF is ready.} other {The PNG is ready.}}",
+    "section": "Export the section as PDF",
+    "tooLarge": "Too heavy for one export. Choose fewer screens, or export one section at a time."
+  },
+  "grid": {
+    "actions": "Actions for {name}",
+    "copy": {
+      "defaultName": "{name} (copy)",
+      "destination": "Folder",
+      "done": "{name} is copied to {project}.",
+      "loadError": "The folders could not load.",
+      "name": "Name of the copy",
+      "nowhere": "You may create a board in no folder yet.",
+      "open": "Open",
+      "submit": "Duplicate",
+      "title": "Duplicate {name}"
+    },
+    "create": "Create the board",
+    "created": "The board {name} is created.",
+    "duplicate": "Duplicate…",
+    "emptyDescription": "A board gathers the screens of a journey, arranged in sections.",
+    "emptyTitle": "No board yet",
+    "emptyWaiting": "The folder's boards will show here.",
+    "label": "The folder's boards",
+    "lastChange": "changed {when}",
+    "loadError": "The boards could not load.",
+    "nameLabel": "Board name",
+    "namePlaceholder": "App mockups",
+    "newBoard": "New board",
+    "noneFound": "No board holds “{q}”.",
+    "noneFoundTitle": "No board found",
+    "noPreviewYet": "No preview yet",
+    "nothingYet": "Nothing on it yet",
+    "pages": "{count} pages",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "preview": "Preview of {name}",
+    "previewEmpty": "{name} is still empty",
+    "screens": "{count, plural, one {# screen} other {# screens}}",
+    "search": "Search a board"
+  },
+  "menu": {
+    "actions": "The board's actions",
+    "appearance": "Appearance",
+    "back": "Back to {project}",
+    "background": {
+      "default": "Back to the theme's background",
+      "label": "Background colour",
+      "names": {
+        "blue": "Pale blue",
+        "cream": "Cream",
+        "green": "Pale green",
+        "grey": "Light grey",
+        "night": "Night",
+        "pink": "Pale pink",
+        "slate": "Slate",
+        "white": "White"
+      }
+    },
+    "boards": "Boards",
+    "boardsOf": "Boards · {organization}",
+    "cursors": "Others' cursors",
+    "ground": {
+      "dots": "Dots",
+      "grid": "Grid",
+      "label": "Canvas",
+      "plain": "Plain"
+    },
+    "home": "Back to the home",
+    "loadError": "The boards could not load.",
+    "loops": "Animated screens' loops",
+    "noBoard": "No board",
+    "none": "No folder matches.",
+    "noneFound": "No board matches.",
+    "noneFoundIn": "No board matches in {organization}.",
+    "open": "The board's menu",
+    "search": "Search for a board",
+    "searchError": "The search did not go through.",
+    "settings": "Board settings",
+    "shortcuts": "Shortcuts",
+    "signOut": "Sign out",
+    "theme": "Theme"
+  },
+  "minimap": {
+    "empty": "Nothing on this page yet.",
+    "inView": "{count, plural, =0 {No screen in view} one {One screen in view} other {# screens in view}}",
+    "label": "The whole page. The arrows move the view.",
+    "title": "Minimap"
+  },
+  "palette": {
+    "boardsError": "The other boards could not be searched.",
+    "elsewhereError": "The screens on other pages could not load.",
+    "field": "Go to a screen, a page, a board, or run an action",
+    "found": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "groups": {
+      "acts": "Actions",
+      "boards": "Boards",
+      "drawings": "Drawings",
+      "elsewhere": "Screens on other pages",
+      "pages": "Pages",
+      "screens": "Screens",
+      "sections": "Sections",
+      "selection": "Selection"
+    },
+    "none": "Nothing matches “{words}”.",
+    "title": "Command palette"
+  },
+  "play": {
+    "asDrawn": "As drawn",
+    "back": "Leave",
+    "closeOver": "Close {title}",
+    "comment": "Comment",
+    "compare": "Side by side",
+    "controls": "Prototype controls",
+    "devices": {
+      "computer": "Computer",
+      "galaxy-s24": "Galaxy S24",
+      "ipad-air": "iPad Air",
+      "iphone-16": "iPhone 16",
+      "iphone-se": "iPhone SE"
+    },
+    "drawnFor": {
+      "computer": "Desktop",
+      "label": "Format",
+      "only": {
+        "computer": "drawn for desktop",
+        "phone": "drawn for mobile"
+      },
+      "phone": "Mobile"
+    },
+    "emptyDescription": "Once an agent has laid screens on this board, the prototype plays them in their order.",
+    "emptyTitle": "No screen to play yet",
+    "fold": "Fold the controls",
+    "link": {
+      "announced": {
+        "anyone": "Link copied. Anyone who has it can open it.",
+        "people": "Link copied. It opens for the people who have access to the board."
+      },
+      "copied": "Link copied",
+      "copy": "Copy the link",
+      "refused": "The link could not be copied."
+    },
+    "loadError": "The prototype's screens could not load.",
+    "map": {
+      "alone": "Not linked",
+      "broken": "{count, plural, one {A link leads nowhere} other {# links lead nowhere}}: {paths}. Ask the agent to write the screen, or to change the link.",
+      "close": "Back to the prototype",
+      "none": "No screen opens another yet. A link to a screen's file draws its arrow here.",
+      "page": "The whole page",
+      "play": "Open {title}",
+      "playOpening": "Open {title}, which leads to {opened}",
+      "start": "Start",
+      "startAt": "Start the prototype at {title}",
+      "started": "Start chosen",
+      "startHere": "Start here",
+      "startsAt": "The prototype starts at {title}.",
+      "title": "Map of links"
+    },
+    "more": "More",
+    "next": "Next screen",
+    "previous": "Previous screen",
+    "run": "Full screen",
+    "screens": {
+      "base": "Normal",
+      "hide": "Hide the screens",
+      "journeys": "Journeys",
+      "loose": "Outside any section",
+      "more": "{count, plural, one {One more} other {# more}}. Type more of the name to see them.",
+      "none": "No screen has that name.",
+      "search": "Find a screen",
+      "show": "Show the screens",
+      "states": "States of {title}",
+      "title": "Screens"
+    },
+    "shownIn": "Shown in: {device}",
+    "stopRun": "Leave full screen",
+    "title": "Prototype · {board}",
+    "turned": "On its side",
+    "unfold": "Show the controls",
+    "where": "{title} · {index} of {count}",
+    "whereIn": "{journey} · {title} · {index} of {count}"
+  },
+  "publications": {
+    "announced": "Prototype link copied.",
+    "closed": "Closed: what it shows is in the archives.",
+    "copied": "Link copied",
+    "copy": "Copy the link of {name}",
+    "cut": {
+      "action": "Cut the link",
+      "confirm": "Cut the link",
+      "description": "The link will open for no one, and it cannot be brought back.",
+      "done": "The link of {name} is cut.",
+      "title": "Cut the link of {name}?"
+    },
+    "device": {
+      "auto": "Automatic",
+      "desktop": "Computer",
+      "phone": "Phone"
+    },
+    "edit": "Edit",
+    "empty": "Publish a page or a section for people to try. Anyone with the link can try it, with no account and without seeing the board.",
+    "form": {
+      "device": "Format",
+      "deviceHint": "Automatic adapts to the person's device.",
+      "name": "Name",
+      "nameHint": "The people who open the link will see it.",
+      "namePlaceholder": "Checkout",
+      "published": "The prototype is published.",
+      "save": "Save",
+      "saved": "The prototype is up to date.",
+      "start": "First screen",
+      "submit": "Publish",
+      "unnamed": "Untitled section",
+      "usualStart": "The usual start",
+      "what": "What you publish",
+      "wholePage": "All of {name}"
+    },
+    "loadError": "The published prototypes could not be read.",
+    "open": "Open {name}",
+    "publish": "Publish a prototype",
+    "refused": "The link could not be copied.",
+    "shows": {
+      "page": "All of {name}",
+      "section": "Section {name}"
+    },
+    "title": "Published prototypes"
+  },
+  "recents": {
+    "description": "The boards changed last, across every folder.",
+    "empty": "Your folders’ boards will show here, the last changed first.",
+    "emptyTitle": "No board yet",
+    "groups": {
+      "month": "This month",
+      "older": "Earlier",
+      "today": "Today",
+      "week": "This week",
+      "yesterday": "Yesterday"
+    },
+    "loadError": "The recent boards could not be loaded.",
+    "title": "Recents"
+  },
+  "settings": {
+    "delete": "Delete the board",
+    "deleteDescription": "It goes to the archives with its pages and stays there 30 days. You can bring it back.",
+    "deleted": "{name} is in the archives.",
+    "deleteTitle": "Delete {name}?",
+    "name": "Board's name",
+    "save": "Save",
+    "saved": "The board is up to date.",
+    "title": "The board"
+  },
+  "shared": {
+    "askAlready": "Your request already went: the board’s team will answer you.",
+    "askSent": "Request sent: the board’s team will answer you by email.",
+    "askToEdit": "Ask to edit",
+    "canvas": "Board {name}, read only",
+    "description": "A Boardy board shared read only.",
+    "invitedAccept": "Accept {organization}’s invitation",
+    "invitedDescription": "An invitation waits for your address. Accept it to open this board.",
+    "invitedTitle": "You already have an invitation",
+    "loops": {
+      "play": "Play the loops",
+      "stop": "Stop the loops"
+    },
+    "made": "Made with {app}",
+    "pages": "Pages",
+    "play": "Play",
+    "readOnly": "Read only",
+    "signInTitle": "Sign in to ask for access",
+    "title": "{board} · shared board"
+  },
+  "shortcuts": {
+    "click": "click",
+    "fit": "See everything",
+    "palette": "Command palette",
+    "redo": "Redo",
+    "remove": "Delete the selection",
+    "title": "Shortcuts",
+    "undo": "Undo",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  }
+}

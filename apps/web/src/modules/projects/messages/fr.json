@@ -1,0 +1,63 @@
+{
+  "audit": {
+    "action": {
+      "project": {
+        "archived": "a supprimé le dossier {name}",
+        "created": "a créé le dossier {name}",
+        "logo_changed": "a changé le logo d'un dossier",
+        "renamed": "a renommé le dossier {from} en {to}",
+        "rules_written": "a écrit les règles de design du dossier {name}"
+      }
+    }
+  },
+  "changeLogo": "Changer le logo de {name}",
+  "colorLabel": "Couleur",
+  "create": "Créer le dossier",
+  "created": "{name} est créé.",
+  "delete": "Supprimer le dossier",
+  "deleteDescription": "Il part dans les archives avec ses tableaux et y reste 30 jours. Tu peux l'en ressortir.",
+  "deleted": "{name} est dans les archives.",
+  "deleteTitle": "Supprimer {name} ?",
+  "editTitle": "Le dossier",
+  "empty": {
+    "action": "Créer un dossier",
+    "title": "Pas encore de dossier"
+  },
+  "errors": {
+    "LOGO_IMAGE_REFUSED": "Cette image ne peut pas servir de logo.",
+    "PROJECT_LIMIT_REACHED": "L'organisation a atteint le nombre de dossiers qu'elle peut tenir : supprimes-en un pour en créer un autre.",
+    "PROJECT_NOT_FOUND": "Ce dossier n'existe plus, ou tu n'y as plus accès.",
+    "SITE_ICON_NOT_FOUND": "Aucun logo trouvé sur ce site. Vérifie son adresse, ou importe une image."
+  },
+  "figures": "{boards, plural, =0 {Aucun tableau} one {# tableau} other {# tableaux}}, {people, plural, one {# personne} other {# personnes}}, {agents, plural, =0 {aucun agent relié} one {# agent relié} other {# agents reliés}}.",
+  "first": {
+    "create": "Créer",
+    "nameLabel": "Nom du dossier",
+    "title": "Crée ton premier dossier",
+    "waiting": "Quand un membre en crée un, il apparaît ici."
+  },
+  "list": "Dossiers",
+  "loadError": "Les dossiers n'ont pas pu se charger.",
+  "logo": {
+    "help": "Sans image, le logo est l'initiale du dossier.",
+    "import": "Importer une image",
+    "label": "Logo",
+    "refused": "Cette image ne peut pas servir de logo : choisis un PNG, un JPG, un WebP ou un SVG.",
+    "remove": "Retirer l'image",
+    "site": "Ou le logo d'un site",
+    "sitePlaceholder": "pomelo.app"
+  },
+  "menu": "Actions du dossier",
+  "nameLabel": "Nom du dossier",
+  "namePlaceholder": "Appli mobile, site, refonte",
+  "newProject": "Nouveau dossier",
+  "notFound": {
+    "description": "Il a été supprimé, ou tu n'y as plus accès.",
+    "title": "Ce dossier n'est plus là"
+  },
+  "rename": "Renommer le dossier",
+  "save": "Enregistrer",
+  "saved": "Le dossier est à jour.",
+  "settings": "Réglages du dossier",
+  "share": "Partager"
+}

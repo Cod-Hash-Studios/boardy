@@ -1,0 +1,35 @@
+{
+  "acceptance": {
+    "accepted": "Acceptées",
+    "description": "Pour chaque tâche et version de consigne, sur {days, plural, one {le dernier jour} other {les # derniers jours}} : les propositions encore ouvertes, acceptées telles quelles, modifiées, rejetées, et la part acceptée parmi celles décidées.",
+    "edited": "Modifiées",
+    "empty": {
+      "description": "Quand des membres demanderont des propositions à l'IA, leur sort apparaîtra ici.",
+      "title": "Aucune proposition de l'IA"
+    },
+    "loadError": "Le sort des propositions de l'IA n'a pas pu être chargé.",
+    "noDecision": "Aucune décision",
+    "open": "Ouvertes",
+    "rate": "Acceptées telles quelles",
+    "rejected": "Rejetées",
+    "rowName": "{task}, version {version}",
+    "task": "Tâche",
+    "title": "Le sort des propositions de l'IA",
+    "version": "Version de la consigne"
+  },
+  "audit": {
+    "action": {
+      "ai_proposal": {
+        "accepted": "a accepté la proposition de l'IA ({task})",
+        "edited": "a appliqué la proposition de l'IA, modifiée ({task})",
+        "rejected": "a refusé la proposition de l'IA ({task})",
+        "requested": "a demandé une proposition de l'IA ({task})"
+      }
+    }
+  },
+  "errors": {
+    "AI_PROPOSAL_CLOSED": "Cette proposition a déjà été traitée, ou ne contient rien à appliquer.",
+    "AI_PROPOSAL_NOT_FOUND": "Cette proposition n'existe pas ou plus.",
+    "AI_PROPOSAL_STALE": "Cette proposition date d'avant la dernière modification. Demandes-en une nouvelle."
+  }
+}
