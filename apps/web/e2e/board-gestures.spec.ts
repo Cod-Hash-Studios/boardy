@@ -3,6 +3,7 @@ import { type BoardCanvas, drag, type Rect, viewOf } from "./board-canvas";
 import { sql } from "./db";
 import { type Account, expect, test } from "./fixtures";
 import { apiWrite, newBoard, pressHistory, t } from "./helpers";
+import { seedScreens } from "./seed-screens";
 
 /** The hand's and the keyboard's gestures on a board. */
 
@@ -485,4 +486,107 @@ test("Shift keeps a proportion and Alt a middle, several stretch together, a let
   await goFar();
   await page.keyboard.press("ControlOrMeta+0");
   await expect.poll(zoomNow, { timeout: 10_000 }).toBeCloseTo(1, 2);
+});
+
+test("BRD-72: a section goes to another page with all it holds, from its menu then cut and pasted, and comes back by an undo", async ({
+  page,
+  account,
+  canvas,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const organizationId = account.organization?.id ?? "";
+  const { boardId, pageId, home, cart } = await seedScreens(page, organizationId);
+  const archive = await apiWrite(page, organizationId, `/api/v1/boards/${boardId}/pages`, {
+    name: "Archive",
+    position: 1,
+  });
+  const section = seed(-80, -80, 550, 1000, "section");
+  // Seen in the section, and the page's own.
+  const note = seed(100, 860, 120, 40);
+  const shape = { kind: "shape", shape: "rectangle", layer: 1 };
+  await apiWrite(page, organizationId, `/api/v1/pages/${pageId}/changes`, {
+    changes: [
+      { op: "create", ...section, kind: "zone", name: "Parcours" },
+      { op: "reparentScreen", id: home, parentId: section.id, x: 0, y: 0 },
+      { op: "create", ...note, object: shape },
+    ],
+  });
+  /** Each one's page, and where it stands from the section's corner. */
+  const held = async () => {
+    const found = await sql()<{ id: string; page: string; x: number; y: number }[]>`
+      select id, page_id as page, x, y from board_node where id in ${sql()([section.id, note.id])}
+      union all
+      select id, page_id as page, x, y from screen where id in ${sql()([home, cart])}
+    `;
+    const of = (id: string) => found.find((one) => one.id === id);
+    const corner = of(section.id);
+    return [section.id, home, note.id, cart].map((id) => {
+      const one = of(id);
+      const from = id === cart ? { x: 0, y: 0 } : corner;
+      const name = one?.page === pageId ? "first" : one?.page === archive.id && "Archive";
+      return [
+        name,
+        ...(["x", "y"] as const).map((k) => Math.round(Number(one?.[k]) - Number(from?.[k]))),
+      ];
+    });
+  };
+  const on = (name: string) => [
+    [name, 0, 0],
+    [name, 80, 80],
+    [name, 180, 940],
+    ["first", 500, 0],
+  ];
+  const isOn = (name: string) => expect.poll(held, { timeout: 15_000 }).toEqual(on(name));
+  await canvas.open(boardId);
+  await isOn("first");
+  const said = (key: string) => t("fr", `boards.board.sent.${key}`);
+  const [{ name: first = "" } = {}] = await sql()<{ name: string }[]>`
+    select name from board_page where id = ${pageId}
+  `;
+  const open = async (name: string) => {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("button", { name, exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await canvas.shown();
+  };
+  // Its name, over its corner.
+  const { left, top, x, y, zoom } = await viewOf(page);
+  const title = [left + (section.x + x) * zoom + 10, top + (section.y + y) * zoom - 18] as const;
+
+  await page.mouse.click(...title, { button: "right" });
+  await page.getByRole("menuitem", { name: said("toPage") }).click();
+  await page.getByRole("menuitem", { name: "Archive", exact: true }).click();
+  await isOn("Archive");
+  await page.getByRole("button", { name: said("open") }).click();
+  await expect(page.getByRole("button", { name: "Archive", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await open(first);
+  await pressHistory(page, "undo");
+  await isOn("first");
+  const place = async () =>
+    (
+      await sql()<{ x: number; y: number }[]>`select x, y from board_node where id = ${section.id}`
+    ).map(({ x, y }) => [Number(x), Number(y)]);
+  expect(await place()).toEqual([[section.x, section.y]]);
+
+  // Cut, it waits where it is; pasted on the other page, it lands about the pointer.
+  await page.mouse.click(...title);
+  await page.keyboard.press("ControlOrMeta+x");
+  await expect(page.getByText(said("cut"))).toBeVisible();
+  await isOn("first");
+  await open("Archive");
+  const box = await canvas.surface.boundingBox();
+  if (!box) throw new Error("no canvas box");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.7);
+  await page.keyboard.press("ControlOrMeta+v");
+  await isOn("Archive");
+  await pressHistory(page, "undo");
+  await isOn("first");
+  expect(await place()).toEqual([[section.x, section.y]]);
 });

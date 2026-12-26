@@ -649,6 +649,57 @@ export async function shiftNodes(
     .where(scoped(boardNodes, grant, inArray(boardNodes.id, ids)));
 }
 
+/** Where nodes sent to another page land: by how much they move, and under what, for those named. */
+export interface Landing {
+  dx: number;
+  dy: number;
+  depth: number;
+  /** Absent for what its own holder carries. */
+  under?: { parentId: string | null; kind?: "zone" | "section" };
+}
+
+/**
+ * Nodes sent to another page of their board (BRD-72), in one statement. Both facets take the revision
+ * of the page they land on: a stamp counts the batches of the page a node is on, and one kept from
+ * the page it left would set aside every change made here.
+ */
+export async function sendNodes(
+  grant: Grant,
+  ids: readonly string[],
+  toPageId: string,
+  { dx, dy, depth, under }: Landing,
+  revision: number,
+  tx: Executor,
+): Promise<void> {
+  await tx
+    .update(boardNodes)
+    .set({
+      pageId: toPageId,
+      x: sql`${boardNodes.x} + ${dx}`,
+      y: sql`${boardNodes.y} + ${dy}`,
+      ...under,
+      depth: sql`case when ${boardNodes.kind} = 'object' then 0 else ${boardNodes.depth} + ${depth} end`,
+      placeChangedIn: revision,
+      lookChangedIn: revision,
+      revision: bumpRevision(boardNodes.revision),
+    })
+    .where(scoped(boardNodes, grant, inArray(boardNodes.id, ids)));
+}
+
+/** The published prototypes of sections sent to another page, which show them there. */
+export async function sendPublications(
+  grant: Grant,
+  sectionIds: readonly string[],
+  toPageId: string,
+  tx: Executor,
+): Promise<void> {
+  if (sectionIds.length === 0) return;
+  await tx
+    .update(boardPublications)
+    .set({ pageId: toPageId })
+    .where(scoped(boardPublications, grant, inArray(boardPublications.sectionId, sectionIds)));
+}
+
 export async function setNodeArchived(
   grant: Grant,
   id: string,
@@ -841,6 +892,30 @@ export async function restorePageRow(
       },
       setWhere: eq(boardPages.organizationId, grant.organizationId),
     });
+}
+
+/**
+ * What a version's restore leaves on another page than the zone or section that held it, brought back
+ * by it to `pageId`: it stays on its page, held by nothing there.
+ */
+export async function releaseAcrossPages(
+  grant: Grant,
+  holderIds: readonly string[],
+  pageId: string,
+  tx: Executor,
+): Promise<void> {
+  if (holderIds.length === 0) return;
+  await tx
+    .update(boardNodes)
+    .set({ parentId: null, revision: bumpRevision(boardNodes.revision) })
+    .where(
+      scoped(
+        boardNodes,
+        grant,
+        inArray(boardNodes.parentId, [...holderIds]),
+        ne(boardNodes.pageId, pageId),
+      ),
+    );
 }
 
 /** The nodes a version's restore removes: what each holds goes with it (its key cascades). */

@@ -410,6 +410,37 @@ const read: PageDTO = {
   far: null,
 };
 
+describe("flush: what goes to another page leaves behind what was drawn (BRD-72)", () => {
+  it("sends what waits at once, and answers once the last batch is written, the canvas gone or not", async () => {
+    const calls = render(() => "ok");
+    expect(await hook?.flush()).toBe(true);
+    expect(calls).toHaveLength(0);
+    let written: boolean | undefined;
+    act(() => {
+      hook?.push(move(1));
+      void hook?.flush().then((is) => {
+        written = is;
+      });
+      // Drawn while the first is on its way: it is waited for too.
+      hook?.push(move(2));
+    });
+    calls.leave();
+    await waitFor(() => expect(written).toBe(true));
+    expect(sent(calls)).toEqual([[move(1)], [move(2)]]);
+  });
+
+  it("answers no while a batch is kept after a failure", async () => {
+    render(() => 503);
+    act(() => hook?.push(move(1)));
+    let written: boolean | undefined;
+    await act(async () => {
+      written = await hook?.flush();
+    });
+    expect(written).toBe(false);
+    expect(await hook?.flush()).toBe(false);
+  });
+});
+
 let store: ApiPageStore | null = null;
 
 function Wired() {

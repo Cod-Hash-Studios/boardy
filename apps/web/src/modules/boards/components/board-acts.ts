@@ -5,6 +5,7 @@ import {
   ArrowUp,
   BringToFront,
   FileCode,
+  FileOutput,
   Group,
   Lock,
   LockOpen,
@@ -39,6 +40,17 @@ export interface BoardAct {
   run: () => void;
 }
 
+/** One that asks among which: a page to send to. Each is an act of its own, under a name of its own. */
+export interface BoardChoice extends Omit<BoardAct, "run"> {
+  among: readonly { name: string; act: BoardAct }[];
+}
+
+/** The board's other pages, and how what is selected is sent to one (BRD-72). */
+export interface PageSends {
+  pages: readonly { id: string; name: string }[];
+  toPage: (ids: readonly string[], page: { id: string; name: string }) => void;
+}
+
 export type ActedOn = Pick<
   BoardControls,
   | "page"
@@ -55,13 +67,14 @@ export type ActedOn = Pick<
 
 /**
  * The acts on what `ids` name (BRD-52), by groups: one screen's own (BRD-53); for objects, their
- * group, their order among the others, their copy as SVG, their lock and their removal; on nothing,
- * the page's.
+ * group, their order among the others, their copy as SVG, the page they go to (BRD-72), their lock
+ * and their removal; on nothing, the page's. `sends`: none where nobody arranges.
  */
 export function useActsOn(
   engine: ActedOn,
   screenActs: ScreenActs,
-): (ids: readonly string[]) => BoardAct[][] {
+  sends: PageSends | null,
+): (ids: readonly string[]) => (BoardAct | BoardChoice)[][] {
   const t = useTranslations("boards.board");
   const snapshot = useSyncExternalStore(engine.page.subscribe, engine.page.read, engine.page.read);
   const fail = useFailure();
@@ -93,9 +106,23 @@ export function useActsOn(
     return [fit, { ...unlock, run: () => engine.unlockAll() }];
   };
 
-  const screen = (id: string): BoardAct[] => {
+  const toPage = (ids: readonly string[]): BoardChoice[] => {
+    if (!sends || sends.pages.length === 0) return [];
+    const among = sends.pages.map((page) => ({
+      name: page.name,
+      act: {
+        id: `toPage-${page.id}`,
+        label: t("sent.toPageNamed", { page: page.name }),
+        icon: FileOutput,
+        run: () => sends.toPage(ids, page),
+      },
+    }));
+    return [{ id: "toPage", label: t("sent.toPage"), icon: FileOutput, among }];
+  };
+
+  const screen = (id: string): (BoardAct | BoardChoice)[] => {
     const { play, comment, rename } = screenActs;
-    const acts: BoardAct[] = [
+    const acts: (BoardAct | BoardChoice)[] = [
       { id: "play", label: t("screenActions.play"), icon: Play, run: () => play(id) },
     ];
     if (comment)
@@ -114,11 +141,12 @@ export function useActsOn(
         keys: keysOf("fitSelection"),
         run: () => engine.fit(new Set([id])),
       },
+      ...toPage([id]),
     );
     return acts;
   };
 
-  const objects = (ids: readonly string[]): BoardAct[][] => {
+  const objects = (ids: readonly string[]): (BoardAct | BoardChoice)[][] => {
     const act = (
       id: Exclude<keyof typeof ACT_SHORTCUTS, "fit" | "fitSelection" | "palette">,
       icon: LucideIcon,
@@ -144,6 +172,7 @@ export function useActsOn(
       ],
       [
         { id: "copySvg", label: t("objectMenu.copySvg"), icon: FileCode, run: () => copySvg(ids) },
+        ...toPage(ids),
         act("lock", Lock, () => engine.lock(ids, true)),
         { ...act("remove", Trash2, () => engine.remove(ids)), destructive: true },
       ],

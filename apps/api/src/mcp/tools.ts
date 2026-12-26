@@ -9,7 +9,6 @@ import type {
   AssetDTO,
   BoardCopyDTO,
   BoardOutlineDTO,
-  ScreenDTO,
   UploadAddressDTO,
   UploadBatchDTO,
 } from "@app/types/modules/screens/dto";
@@ -17,8 +16,9 @@ import { z } from "zod";
 import { context, elementOf } from "./brief";
 import { deliveryOf, design, designOf } from "./design";
 import { draw } from "./drawing";
-import { fileTools, heightOnceDrawn } from "./files";
+import { fileTools } from "./files";
 import { GUIDE, GUIDE_TOPICS } from "./guide";
+import { move, stayedBehind, withHeld } from "./moving";
 import { Names, sectionOn, sectionsOf } from "./names";
 import { propose } from "./proposals";
 import { barred, counted, faulted, oneLine, quoted, short, some, speaker } from "./said";
@@ -99,6 +99,8 @@ const SCREENS_LISTED = 200;
 interface Narrowed {
   only?: ReadonlySet<string>;
   section?: string;
+  /** The drawings already listed by the calls before. */
+  skip?: number;
 }
 
 function pageLines(
@@ -106,7 +108,7 @@ function pageLines(
   head: string,
   outline: BoardOutlineDTO,
   detail: Detail,
-  { only, section: alone }: Narrowed = {},
+  { only, section: alone, skip = 0 }: Narrowed = {},
 ): string[] {
   const noted = new Map(outline.screens.map((screen) => [screen.id, screen]));
   if (only) {
@@ -116,16 +118,18 @@ function pageLines(
   const sections = sectionsOf(page);
   const shared = sharedIn(sections);
   const lines = [head];
-  const inside = (parentId: string | null) => {
+  /** What a section holds at any depth, itself with it; `null`, the whole page. */
+  const within = (parentId: string | null) => {
     const held = new Set([parentId]);
     // A section is found under its holder whatever their order: a pass a level, four at most.
     for (let size = 0; size !== held.size; ) {
       size = held.size;
       for (const node of sections) if (held.has(node.parentId)) held.add(node.id);
     }
-    return page.screens.filter((screen) => held.has(screen.parentId)).length;
+    return held;
   };
-  const count = inside(alone ?? null);
+  const shown = within(alone ?? null);
+  const count = page.screens.filter((screen) => shown.has(screen.parentId)).length;
   const folded = count > SCREENS_LISTED;
   if (folded)
     lines.push(
@@ -155,40 +159,62 @@ function pageLines(
   };
   if (alone) {
     for (const section of sections) if (section.id === alone) sectionUnder(section, "  ");
-    return lines;
+  } else {
+    for (const section of sections) if (section.parentId === null) sectionUnder(section, "  ");
+    screensUnder(null, "  ", true);
   }
-  for (const section of sections) if (section.parentId === null) sectionUnder(section, "  ");
-  screensUnder(null, "  ", true);
-  const drawn = page.nodes.filter((node) => node.kind === "object" && node.object);
-  if (drawn.length && detail !== "objects") lines.push(`  Drawn on the page: ${drawn.length}`);
-  else if (drawn.length) {
-    const names = new Map<string, string>([
-      ...page.screens.map((screen) => [screen.id, screen.path] as const),
-      ...page.nodes.map((node) => [node.id, `${node.kind} ${node.id}`] as const),
-    ]);
-    const heldBy = (node: PageDTO["nodes"][number]) => {
-      const { group, locked, layer } = node.object ?? {};
-      return [
-        node.parentId ? `, in ${names.get(node.parentId) ?? node.parentId}` : "",
-        group ? `, group ${group.map(oneLine).join(" in ")}` : "",
-        locked ? ", locked" : "",
-        layer ? `, layer ${layer}` : "",
-      ].join("");
-    };
-    lines.push("  Drawn on the page:");
-    // A page of thousands of drawings is not listed whole: the first ones, then a count.
-    for (const node of drawn.slice(0, DRAWN_LISTED)) {
-      lines.push(
-        `    ${drawingOf(node, names)} (object: ${node.id}) ${placed(node)}${heldBy(node)}${node.color ? ` in ${node.color}` : ""}`,
-      );
-    }
-    if (drawn.length > DRAWN_LISTED) lines.push(`    and ${drawn.length - DRAWN_LISTED} more`);
-  }
+  const drawn = page.nodes.filter(
+    (node) => node.kind === "object" && node.object && shown.has(node.parentId),
+  );
+  if (detail === "objects") lines.push(...drawnLines(page, drawn, shared, skip));
+  else if (drawn.length && !alone) lines.push(`  Drawn on the page: ${drawn.length}`);
   if (lines.length === 1) lines.push("  (empty)");
   return lines;
 }
 
+/** A page of thousands of drawings is not listed whole: these a call, then a count. */
 const DRAWN_LISTED = 200;
+
+/** What is drawn, a line each with its id, and the section that holds it, by its id too when names repeat. */
+function drawnLines(
+  page: PageDTO,
+  drawn: PageDTO["nodes"],
+  shared: ReadonlySet<string>,
+  skip: number,
+): string[] {
+  if (drawn.length === 0) return [];
+  const names = new Map<string, string>([
+    ...page.screens.map((screen) => [screen.id, screen.path] as const),
+    ...page.nodes.map(
+      (node) =>
+        [
+          node.id,
+          node.kind === "object"
+            ? `object ${node.id}`
+            : `section "${oneLine(node.name)}"${shared.has(node.name) ? ` (section: ${node.id})` : ""}`,
+        ] as const,
+    ),
+  ]);
+  const heldBy = (node: PageDTO["nodes"][number]) => {
+    const { group, locked, layer } = node.object ?? {};
+    return [
+      node.parentId ? `, in ${names.get(node.parentId) ?? node.parentId}` : "",
+      group ? `, group ${group.map(oneLine).join(" in ")}` : "",
+      locked ? ", locked" : "",
+      layer ? `, layer ${layer}` : "",
+    ].join("");
+  };
+  const listed = drawn.slice(skip, skip + DRAWN_LISTED);
+  const left = drawn.length - skip - listed.length;
+  return [
+    `  Drawn on the page${skip ? `, ${skip} skipped` : ""}:`,
+    ...listed.map(
+      (node) =>
+        `    ${drawingOf(node, names)} (object: ${node.id}) ${placed(node)}${heldBy(node)}${node.color ? ` in ${node.color}` : ""}`,
+    ),
+    ...(left > 0 ? [`    and ${left} more: \`skip\` ${skip + listed.length} lists the next`] : []),
+  ];
+}
 
 /** A drawing's words, quoted on one line, their beginning past 80 characters; nothing with none. */
 function wordsOf(text: string | undefined): string {
@@ -262,9 +288,9 @@ function partLines(parts: BoardOutlineDTO["parts"]): string[] {
 async function oneBoard(
   api: Api,
   boardId: string,
-  asked: { page?: string; section?: string; since?: string; detail?: Detail },
+  asked: { page?: string; section?: string; since?: string; detail?: Detail; skip?: number },
 ): Promise<string> {
-  const { detail } = asked;
+  const { detail, skip } = asked;
   // A section is listed whole: what changed is said of the board.
   const since = asked.section === undefined ? asked.since : undefined;
   const [outline, held] = await Promise.all([
@@ -297,7 +323,7 @@ async function oneBoard(
       if (sectionsOf(page).some((one) => one.id === id))
         return [
           ...lines,
-          ...pageLines(page, headOf(tab), outline, detail, { section: id }),
+          ...pageLines(page, headOf(tab), outline, detail, { section: id, skip }),
           until,
         ].join("\n");
     }
@@ -331,7 +357,8 @@ async function oneBoard(
     return [...lines, until].join("\n");
   }
   if (since) lines.push("What changed since cannot be told: here is the whole.");
-  for (const tab of tabs) lines.push(...pageLines(await read(tab), headOf(tab), outline, detail));
+  for (const tab of tabs)
+    lines.push(...pageLines(await read(tab), headOf(tab), outline, detail, { skip }));
   if (only && held.pages.length > 1)
     lines.push(
       `Other pages: ${held.pages
@@ -368,8 +395,13 @@ const outline = tool({
       .enum(["objects", "assets", "design", "delivery"])
       .optional()
       .describe(
-        "Also list what is drawn, with ids, or every asset; `design`: instead, the values and blocks its files repeat, with a token for each; `delivery`: topic 'code'.",
+        "Also list what is drawn, with ids and the section holding each, or every asset; `design`: instead, the values and blocks its files repeat, with a token for each; `delivery`: topic 'code'.",
       ),
+    skip: z
+      .int()
+      .nonnegative()
+      .optional()
+      .describe("Drawings listed already: 200 a page each time."),
   }),
   run: async (input, api) => {
     if (!input.board) return [text(await everyBoard(api))];
@@ -531,6 +563,7 @@ const arrange = tool({
     }
     if (asked.length === 0) throw new ToolRefusal("Nothing to arrange: give at least one change.");
     const { applied, notes } = await sendChanges(api, pageId, asked, true);
+    const moved = places.map(({ what }) => what).filter((what) => nodes.get(what)?.object === null);
     return [
       text(
         [
@@ -539,6 +572,11 @@ const arrange = tool({
             ? `Drawn:\n${drawn.map(({ name, id }) => `  "${oneLine(name)}" (section: ${id})`).join("\n")}`
             : "",
           notes,
+          stayedBehind(
+            page,
+            moved,
+            places.map(({ what }) => what),
+          ),
         ]
           .filter(Boolean)
           .join("\n"),
@@ -724,60 +762,6 @@ const duplicate = tool({
   },
 });
 
-const move = tool({
-  name: "move",
-  title: "Rename, size or move a screen",
-  description:
-    "Gives a screen another title, path (its file's name), height or page of its board, or makes its page's prototype start at it. Its content, comments and history stay with it. Links to its old name are not rewritten: replace them. On another page it lands in no section, at the place it had: arrange it next.",
-  needs: "arrange",
-  input: z.object({
-    board,
-    path: z.string().min(1).max(200).describe("The screen's path now, as outline lists it."),
-    to: z.string().min(1).max(200).optional().describe("Its new path, like panier.html."),
-    page: nameOrId.optional().describe("The page it goes to, by name or id."),
-    title: z.string().min(1).max(100).optional(),
-    h: z
-      .number()
-      .optional()
-      .describe("Its height; a taller content keeps its own, and the answer says the gap."),
-    start: z.boolean().optional().describe("The prototype starts at it."),
-  }),
-  run: async (input, api) => {
-    if (
-      [input.to, input.page, input.title, input.h, input.start].every((one) => one === undefined)
-    ) {
-      throw new ToolRefusal("Nothing to do: give `to`, `page`, `title`, `h` or `start`.");
-    }
-    const outline = await api.get<BoardOutlineDTO>(`${boardAt(input.board)}/outline`);
-    const found = outline.screens.find((screen) => screen.path === input.path);
-    if (!found) {
-      throw new ToolRefusal(`No screen at ${input.path} on this board: read outline again.`);
-    }
-    const screen = await api.get<ScreenDTO>(`/api/v1/screens/${found.id}`);
-    const changed = await api.send<ScreenDTO>(
-      "PATCH",
-      `/api/v1/screens/${found.id}`,
-      {
-        title: input.title,
-        h: input.h,
-        starts: input.start,
-        ...(input.to === undefined ? {} : { path: input.to }),
-        ...(input.page === undefined
-          ? {}
-          : { pageId: await new Names(api, input.board).page(input.page) }),
-      },
-      { revision: screen.revision },
-    );
-    const sized =
-      input.h === undefined ? "" : ` ${await heightOnceDrawn(api, input.board, changed)}`;
-    return [
-      text(
-        `Done: ${changed.path} "${oneLine(changed.title)}" on page ${changed.pageId}, at ${round(changed.x)},${round(changed.y)}.${sized}`,
-      ),
-    ];
-  },
-});
-
 const createBoard = tool({
   name: "create",
   title: "Create a board",
@@ -901,22 +885,27 @@ const rename = tool({
 
 const archive = tool({
   name: "archive",
-  title: "Archive a folder, a board or a page",
+  title: "Archive a folder, a board, a page or an empty section",
   description:
-    "Moves a folder (a project) with its boards, a board, or a page to the organization's archives, as a person's archiving does: gone from the boards, restored from the archives by a person. Nothing is deleted for good. A board's last page stays.",
+    "Moves a folder (a project) with its boards, a board, a page, or a section that holds no screen, to the organization's archives, as a person's archiving does: gone from the boards, restored from the archives by a person. Nothing is deleted for good. A board's last page stays.",
   needs: "delete",
   input: z
     .object({
       project: z.uuid().optional().describe("The folder, as `outline` lists it."),
       board: board.optional(),
       page: z.uuid().optional().describe("The page, by its id."),
+      section: nameOrId.optional().describe("With its `board`: that section alone."),
     })
     .refine(
-      (input) =>
-        [input.project, input.board, input.page].filter((one) => one !== undefined).length === 1,
-      { message: "Name one folder, board or page" },
+      ({ project, board: ofBoard, page, section }) =>
+        section === undefined
+          ? [project, ofBoard, page].filter((one) => one !== undefined).length === 1
+          : ofBoard !== undefined && project === undefined && page === undefined,
+      { message: "Name one folder, board or page, or a section with its board" },
     ),
   run: async (input, api) => {
+    if (input.section !== undefined && input.board !== undefined)
+      return [text(await archiveSection(api, input.board, input.section))];
     const [kind, path] = input.project
       ? ["folder", `/api/v1/projects/${input.project}`]
       : input.board
@@ -930,6 +919,24 @@ const archive = tool({
     ];
   },
 });
+
+/** A screen is a person's to remove: a section goes once it holds none, its drawings with it. */
+async function archiveSection(api: Api, boardId: string, value: string): Promise<string> {
+  const names = new Names(api, boardId);
+  const { id } = await names.section(value);
+  const page = (await names.pagesBut("")).find((one) =>
+    sectionsOf(one).some((section) => section.id === id),
+  );
+  if (!page) throw new ToolRefusal(`This board has no section ${value}: read outline again.`);
+  const held = withHeld(page, [id]);
+  const screens = page.screens.filter((screen) => held.has(screen.parentId ?? "")).length;
+  if (screens > 0)
+    throw new ToolRefusal(
+      `It holds ${counted(screens, "screen")}: move them out first, or ask your person to remove it.`,
+    );
+  await api.remove(`/api/v1/nodes/${id}`);
+  return `Archived: section ${id}, with what was drawn in it. A person restores it from the archives.`;
+}
 
 const guide = tool({
   name: "guide",

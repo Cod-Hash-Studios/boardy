@@ -17,6 +17,7 @@ import { boardFileUrl, publicationToken } from "../addresses";
 import { askPreviews, drawScreenImageJob } from "../jobs";
 import { inWebp, sharpOwed, toPlace, toPlay } from "../mappers";
 import {
+  archivedScreensIn,
   boardFilesByKey,
   countScreensOfBoards,
   drawingsOwed,
@@ -28,8 +29,10 @@ import {
   screenStampsOf,
   screensOfBoard,
   screensOfPages,
+  sendScreensTo,
   sheetsOfPages,
   shiftScreensIn,
+  startAt,
   tilesOfPages,
 } from "../queries";
 import { overlapping, shownAsItStands, tilePlans } from "../sheet";
@@ -210,6 +213,18 @@ export const PAGE_CONTENT: PageContent = {
       });
     }
     return { applied, skipped };
+  },
+
+  archivedIn(grant, holders, tx) {
+    return archivedScreensIn(grant, holders, tx);
+  },
+
+  // Both pages are locked by their caller; their screens next, down their rank.
+  async sendScreens(grant, boardId, pages, sent, { revision, starts }, tx) {
+    await lockScreensOfPage(grant, pages.from, tx);
+    for (const one of sent) await sendScreensTo(grant, pages, one, revision, tx);
+    if (starts) await startAt(grant, starts, tx);
+    await withTransaction((joined) => askPreviews(grant, [boardId], joined));
   },
 
   // The page is locked by the batch, as `apply`'s; the screens keep their places, so nothing is drawn again.

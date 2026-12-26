@@ -5,25 +5,34 @@ import type { Editor } from "@app/canvas/tools/editor";
 import { BOARD_LIMITS } from "@app/types/modules/boards/limits";
 import { listenClipboard } from "../../../../src/modules/boards/canvas/clipboard";
 import { PageEditing } from "../../../../src/modules/boards/canvas/page-editing";
+import type { Sending } from "../../../../src/modules/boards/canvas/sending";
 import { History, RecordingStore } from "../../../../src/modules/boards/engine/history";
 import { MemoryPageStore } from "../../../../src/modules/boards/engine/memory-page-store";
+import type { PageNode, ScreenPlace } from "../../../../src/modules/boards/engine/page-store";
 
 const CLIP = "application/x-boardy";
+const BOARD = crypto.randomUUID();
 const closing: (() => void)[] = [];
 afterEach(() => {
   for (const close of closing.splice(0)) close();
 });
 
 /** A page of a board, open. */
-function open({ mayWrite = true, at = { x: 0, y: 0 } } = {}) {
+function open({
+  mayWrite = true,
+  at = { x: 0, y: 0 },
+  boardId = BOARD,
+  nodes = new Map<string, PageNode>(),
+  screens = new Map<string, ScreenPlace>(),
+} = {}) {
   const host = document.createElement("div");
   host.tabIndex = 0;
   document.body.append(host);
   const page = new MemoryPageStore({
     pageId: crypto.randomUUID(),
     revision: 1,
-    nodes: new Map(),
-    screens: new Map(),
+    nodes,
+    screens,
   });
   const recording = new RecordingStore(page, new History("page"));
   const editing = new PageEditing(recording);
@@ -37,8 +46,14 @@ function open({ mayWrite = true, at = { x: 0, y: 0 } } = {}) {
   editing.attach(editor);
   const files: string[] = [];
   const texts: string[] = [];
+  const sent: Sending[] = [];
+  let cuts = 0;
   const stop = listenClipboard(host, {
     editor,
+    boardId,
+    page: page.read,
+    onCut: () => cuts++,
+    onSent: (sending) => sent.push(sending),
     mayWrite: () => mayWrite,
     at: () => at,
     onFiles: (sent) => files.push(...sent.map(({ name }) => name)),
@@ -51,7 +66,7 @@ function open({ mayWrite = true, at = { x: 0, y: 0 } } = {}) {
     host.remove();
   };
   closing.push(close);
-  return { host, page, recording, editor, files, texts, close };
+  return { host, page, recording, editor, files, texts, sent, cuts: () => cuts, close };
 }
 
 /** The browser's event, over a clipboard kept from one to the next. */
@@ -144,6 +159,25 @@ const draw = async (editor: Editor) => {
   editor.step(() => editor.write(drawn));
   await settled();
 };
+const HOME = crypto.randomUUID();
+const LOOSE = crypto.randomUUID();
+/**
+ * All of it, a screen in the inner section, and a drawing that lies in it though the page holds it
+ * itself, as those drawn before a page kept their section.
+ */
+async function openHeld(at?: { x: number; y: number }) {
+  const made = open();
+  await draw(made.editor);
+  const nodes = new Map(made.page.read().nodes);
+  made.close();
+  const note = nodes.get(ids.note);
+  if (note) nodes.set(LOOSE, { ...note, id: LOOSE, parentId: null, x: 300, y: 500, w: 50, h: 50 });
+  const home: ScreenPlace = {
+    ...{ id: HOME, name: "Home", parentId: ids.inner, x: 120, y: 120, w: 200, h: 300 },
+    ...{ url: null, previewUrl: null, version: "1", previewVersion: null, byAgent: false },
+  };
+  return open({ at, nodes, screens: new Map([[HOME, home]]) });
+}
 const added = (page: MemoryPageStore) =>
   [...page.read().nodes.values()].filter(({ id }) => !drawn.some((one) => one.id === id));
 
@@ -214,43 +248,100 @@ describe("what a hand copies, cuts and pastes", () => {
     expect(page.read().nodes.has(ids.free)).toBe(true);
   });
 
-  test("a screen is its agent's: none is copied, nor cut", async () => {
-    const { page, editor } = open();
-    const place = { x: 0, y: 0, w: 200, h: 300 };
-    editor.store.transact(
-      () =>
-        editor.store.put([
-          { typeName: "screen", id: "home", name: "Home", parentId: null, ...place },
-        ]),
-      "remote",
-    );
-    editor.select(["home"]);
-    expect(send("cut").taken).toBe(false);
-    expect(editor.store.get("home")?.x).toBe(0);
-    expect(page.read().nodes.size).toBe(0);
+  test("a screen is its agent's: none is copied", async () => {
+    const { editor } = await openHeld();
+    editor.select([HOME]);
+    expect(send("copy").taken).toBe(false);
   });
 
-  test("a section that holds a screen stays where it is once cut, the rest leaves", async () => {
-    const { page, editor } = open();
-    const place = { x: 0, y: 0, w: 200, h: 300 };
-    editor.store.transact(
-      () =>
-        editor.store.put([
-          ...drawn,
-          { typeName: "screen", id: "home", name: "Home", parentId: ids.inner, ...place },
-        ]),
-      "remote",
-    );
+  test("BRD-72: what is cut with a screen in it stays, and is said to wait", async () => {
+    const { editor, cuts } = await openHeld();
+    const all = editor.store.size;
     editor.select([ids.zone, ids.free]);
     expect(send("cut").taken).toBe(true);
     await settled();
-    expect([ids.zone, ids.inner, "home"].map((id) => editor.store.get(id)?.id)).toEqual([
-      ids.zone,
-      ids.inner,
-      "home",
+    expect(cuts()).toBe(1);
+    expect(editor.store.size).toBe(all);
+  });
+
+  test("BRD-72: pasted on another page of the board, it goes there whole, in the section under it", async () => {
+    const from = await openHeld();
+    from.editor.select([ids.free, ids.inner]);
+    const { data } = send("cut");
+    const { pageId } = from.page.read();
+    from.close();
+    const to = open({ at: { x: 10_000, y: 5000 } });
+    const under = crypto.randomUUID();
+    const box = { x: 8000, y: 4000, w: 4000, h: 2000 };
+    to.editor.step(() =>
+      to.editor.write([
+        { ...own, typeName: "section", id: under, parentId: null, name: "Là", ...box },
+      ]),
+    );
+    await settled();
+    expect(send("paste", data).taken).toBe(true);
+    await settled();
+    // From 100 to 3100 across, 0 to 700 down: its middle lands on the pointer.
+    const by = { x: 8400, y: 4650 };
+    expect(to.sent).toEqual([
+      {
+        from: pageId,
+        were: [
+          { id: ids.free, parentId: null, x: 3000, y: 0 },
+          { id: ids.inner, parentId: ids.zone, x: 100, y: 100 },
+          // Seen in the section, though the page holds it itself: it goes along, and stays so.
+          { id: LOOSE, parentId: null, x: 300, y: 500 },
+        ],
+        are: [
+          { id: ids.free, parentId: under, x: 3000 + by.x, y: by.y },
+          { id: ids.inner, parentId: under, x: 100 + by.x, y: 100 + by.y },
+          { id: LOOSE, parentId: null, x: 300 + by.x, y: 500 + by.y },
+        ],
+      },
     ]);
-    expect(editor.store.get(ids.free)).toBeUndefined();
-    expect(page.read().nodes.has(ids.free)).toBe(false);
+    // Nothing is made here: it is what comes.
+    expect(to.page.read().nodes.size).toBe(1);
+  });
+
+  test("BRD-72: a screen goes alone too, out of the section that held it", async () => {
+    const from = await openHeld();
+    from.editor.select([HOME]);
+    const { data } = send("cut");
+    from.close();
+    const to = open();
+    expect(send("paste", data).taken).toBe(true);
+    expect(to.sent.map(({ were, are }) => [were, are])).toEqual([
+      [
+        [{ id: HOME, parentId: ids.inner, x: 120, y: 120 }],
+        [{ id: HOME, parentId: null, x: -100, y: -150 }],
+      ],
+    ]);
+  });
+
+  test("BRD-72: pasted on the page that holds it, it is moved there, one step", async () => {
+    const { page, recording, editor, sent } = await openHeld({ x: 5000, y: 5000 });
+    editor.select([HOME]);
+    const { data } = send("cut");
+    for (const _ of [1, 2]) {
+      send("paste", data);
+      await settled();
+      expect(page.read().screens.get(HOME)).toMatchObject({ x: 4900, y: 4850, parentId: null });
+    }
+    expect(sent).toEqual([]);
+    await recording.undo();
+    expect(page.read().screens.get(HOME)).toMatchObject({ x: 120, y: 120, parentId: ids.inner });
+  });
+
+  test("BRD-72: pasted on another board, its sections and drawings are copied, its screens are not", async () => {
+    const from = await openHeld();
+    from.editor.select([ids.zone]);
+    const { data } = send("cut");
+    from.close();
+    const to = open({ boardId: crypto.randomUUID() });
+    expect(send("paste", data).taken).toBe(true);
+    await settled();
+    expect(to.sent).toEqual([]);
+    expect([to.page.read().nodes.size, to.page.read().screens.size]).toEqual([7, 0]);
   });
 
   test("an image of the clipboard is handed to who places it", () => {

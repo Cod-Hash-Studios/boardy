@@ -338,6 +338,15 @@
       "play": "Lancer",
       "rename": "Renommer"
     },
+    "sent": {
+      "cut": "Coupé. Colle-le où tu veux, sur cette page ou une autre du tableau.",
+      "cutGone": "Ce que tu as coupé n'est plus sur sa page : coupe-le de nouveau.",
+      "done": "Déplacé vers la page « {page} »",
+      "open": "Ouvrir la page",
+      "tooMany": "{max} éléments au plus à la fois : déplace-les en plusieurs fois.",
+      "toPage": "Déplacer vers la page…",
+      "toPageNamed": "Déplacer vers la page « {page} »"
+    },
     "setAside": {
       "one": "{count, plural, one {Ta modification {subject} est mise de côté} other {Tes # modifications {subject} sont mises de côté}} : quelqu'un d'autre y a touché entre-temps.",
       "removed": "Ta suppression {subject} est mise de côté : {kind, select, zone {la section} other {la section}} a changé depuis ta dernière lecture. Supprime-la de nouveau si tu le veux.",
@@ -465,7 +474,8 @@
     "undoSkipped": {
       "changed": "Annulation ignorée : {subject} a changé depuis ton geste.",
       "gone": "Annulation ignorée : {subject} a été {gender, select, feminine {supprimée} other {supprimé}} depuis.",
-      "many": "{count, plural, one {# annulation ignorée} other {# annulations ignorées}} : ces éléments ont changé depuis ton geste."
+      "many": "{count, plural, one {# annulation ignorée} other {# annulations ignorées}} : ces éléments ont changé depuis ton geste.",
+      "sent": "Annulation ignorée : ce que tu avais déplacé vers une autre page a changé depuis."
     },
     "undoSubject": {
       "arrow": "une flèche",
@@ -560,12 +570,14 @@
     "NODE_NOT_FOUND": "Cet élément n'existe plus.",
     "NODE_PARENT_INVALID": "Cet élément ne peut pas aller là.",
     "NODE_PARENT_ON_OTHER_PAGE": "Cet élément est sur une autre page.",
+    "PAGE_FULL": "La page d'arrivée n'a pas la place de tout tenir.",
     "PAGE_IS_LAST": "Un tableau garde au moins une page.",
     "PAGE_LIMIT_REACHED": "Le tableau a atteint le nombre de pages qu'il peut tenir : supprimes-en une pour en créer une autre.",
     "PAGE_NOT_FOUND": "Cette page n'existe plus.",
     "PUBLICATION_LIMIT_REACHED": "Le tableau a atteint le nombre de maquettes qu'il peut publier : coupe un lien pour en publier une autre.",
     "PUBLICATION_NOT_FOUND": "Cette maquette n'est plus publiée.",
-    "SECTION_TOO_DEEP": "Une section descend sur quatre niveaux au plus."
+    "SECTION_TOO_DEEP": "Une section descend sur quatre niveaux au plus.",
+    "THINGS_CHANGED": "Quelqu'un vient d'y toucher : recommence."
   },
   "exports": {
     "archive": "Exporter le tableau en archive",

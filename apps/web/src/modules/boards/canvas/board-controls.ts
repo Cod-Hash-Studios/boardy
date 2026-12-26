@@ -2,6 +2,7 @@ import type { StyleValues } from "@app/types/modules/screens/channel";
 import type { PageStore } from "../engine/page-store";
 import type { LiveLink } from "../engine/presence";
 import type { MinimapParts } from "./minimap";
+import type { Placed } from "./sending";
 
 type Ids = readonly string[];
 
@@ -81,6 +82,10 @@ export interface BoardControls {
   fit(ids?: ReadonlySet<string>): void;
   /** Selected, and fitted in view; none, nothing is selected any more. */
   show(ids: ReadonlySet<string>): void;
+  /** Selected where they are, the view left as it is. */
+  select(ids: Ids): void;
+  /** What these send to another page, and where it is on this one (BRD-72). */
+  going(ids: Ids): readonly Placed[];
   onView(tell: (view: BoardView) => void): () => void;
   onClick(tell: (at: { x: number; y: number }) => void): () => void;
   onMenu(tell: (at: { x: number; y: number }, ids: Ids) => void): () => void;

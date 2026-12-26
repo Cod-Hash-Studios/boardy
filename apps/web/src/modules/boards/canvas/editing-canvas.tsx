@@ -23,10 +23,13 @@ import type { BoardControls, CanvasTool } from "./board-controls";
 import { EditingBoard } from "./editing-board";
 import type { LiveScreensOptions } from "./live-screens";
 import type { ScreenHandsOptions } from "./screen-hands";
+import type { Sending } from "./sending";
 import { WordsBar } from "./words-bar";
 import type { WordsSelected } from "./words-editing";
 
 export interface EditingCanvasProps {
+  /** The board the page is of, for who arranges: what is cut there is pasted on its other pages (BRD-72). */
+  boardId?: string;
   /** The page shown: one store per page, so a new page opens a new canvas. */
   store: PageStore;
   tool: CanvasTool;
@@ -52,6 +55,10 @@ export interface EditingCanvasProps {
   onRefusal?: (refusal: Refusal, at: { x: number; y: number }) => void;
   /** Files dropped or pasted on the board, where they should sit (BRD-06). */
   onFiles?: (files: readonly File[], at: { x: number; y: number }) => void;
+  /** What was cut on another page is pasted on this one (BRD-72). */
+  onSent?: (sending: Sending) => void;
+  /** Something was cut that stays where it is until it is pasted. */
+  onCut?: () => void;
   /** Images a gesture removed from the page, how many, and the entry of the history that undoes it. */
   onImagesRemoved?: (count: number, entryId: string) => void;
   /** That entry can no longer be undone by its toast. */
@@ -90,6 +97,7 @@ const UNNAMED = { zone: "", section: "" };
  * so in its place and opens again when asked: the page's changes are the store's, none is lost.
  */
 export function EditingCanvas({
+  boardId = "",
   store,
   tool,
   readOnly = false,
@@ -102,6 +110,8 @@ export function EditingCanvas({
   onTool,
   onRefusal,
   onFiles,
+  onSent,
+  onCut,
   onImagesRemoved,
   onRemovalEnded,
   onArrived,
@@ -138,6 +148,7 @@ export function EditingCanvas({
     mountWarningMark(where, sentenceOf(warnings)),
   );
   const options = useEffectEvent(() => ({
+    boardId,
     tool,
     readOnly,
     names,
@@ -150,6 +161,8 @@ export function EditingCanvas({
   }));
   const refuse = useEffectEvent<Told<"onRefusal">>((refusal, at) => onRefusal?.(refusal, at));
   const place = useEffectEvent<Told<"onFiles">>((files, at) => onFiles?.(files, at));
+  const sent = useEffectEvent<Told<"onSent">>((sending) => onSent?.(sending));
+  const cut = useEffectEvent(() => onCut?.());
   const removed = useEffectEvent<Told<"onImagesRemoved">>((many, id) =>
     onImagesRemoved?.(many, id),
   );
@@ -187,6 +200,8 @@ export function EditingCanvas({
       onTool: took,
       onRefusal: refuse,
       onFiles: place,
+      onSent: sent,
+      onCut: cut,
       onImagesRemoved: removed,
       onRemovalEnded: ended,
       onArrived: arrived,

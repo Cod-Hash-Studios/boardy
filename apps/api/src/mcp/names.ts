@@ -77,17 +77,28 @@ export class Names {
     return isUuid(value) ? value : oneNamed("page", value, (await this.#read()).pages).id;
   }
 
-  #sectionsOn(pageId: string): Promise<PageDTO> {
+  #held(pageId: string): Promise<PageDTO> {
     const held = this.#pages.get(pageId) ?? this.#api.get<PageDTO>(`/api/v1/pages/${pageId}`);
     this.#pages.set(pageId, held);
     return held;
+  }
+
+  /** A page, by its id. */
+  onPage(pageId: string): Promise<PageDTO> {
+    return this.#held(pageId);
+  }
+
+  /** The board's pages, but one. */
+  async pagesBut(pageId: string): Promise<PageDTO[]> {
+    const others = (await this.#read()).pages.filter((one) => one.id !== pageId);
+    return Promise.all(others.map((one) => this.#held(one.id)));
   }
 
   /** On the page given, else on every page of the board; its page is said for one found by name. */
   async section(value: string, page?: string): Promise<{ id: string; page: string | undefined }> {
     if (isUuid(value)) return { id: value, page };
     const ids = page ? [page] : (await this.#read()).pages.map((one) => one.id);
-    const pages = await Promise.all(ids.map((id) => this.#sectionsOn(id)));
+    const pages = await Promise.all(ids.map((id) => this.#held(id)));
     const among = pages.flatMap((one) =>
       sectionsOf(one).map(({ id, name }) => ({ id, name, page: one.id })),
     );

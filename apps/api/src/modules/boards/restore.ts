@@ -9,6 +9,7 @@ import {
   type NodeRow,
   type NodeValues,
   nodesOf,
+  releaseAcrossPages,
   restoreNodeRow,
   restorePageRow,
   setNodeArchived,
@@ -86,6 +87,16 @@ export async function restoreArrangement(
       grant,
       { ...node, held: node.held ?? null },
       stamps.get(node.pageId) ?? 1,
+      tx,
+    );
+  }
+  // A section sent to another page since (BRD-72) comes back alone: what was put in it there stays.
+  for (const { id: pageId } of pages) {
+    const holders = nodes.filter((node) => node.pageId === pageId && node.kind !== "object");
+    await releaseAcrossPages(
+      grant,
+      holders.map((node) => node.id),
+      pageId,
       tx,
     );
   }

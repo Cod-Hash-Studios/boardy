@@ -1,5 +1,6 @@
 import type { TakeBackInput } from "@app/types/modules/screens/inputs";
 import type { DesignAsked } from "@/lib/design-change";
+import type { Placed } from "../canvas/sending";
 import { HISTORY_BOUND, type History } from "../engine/history";
 import type { ElementPick } from "./layer-rows";
 
@@ -26,7 +27,24 @@ export interface DesignStep {
   pick: Pick<ElementPick, "screenId" | "nodes"> | null;
 }
 
-export type PageStep = ElementStep | DesignStep;
+/** Things sent to another page of the board, or brought back from it (BRD-72). */
+export interface SentStep {
+  /** The page they are on, and where. */
+  on: string;
+  are: readonly Placed[];
+  /** The page they go back to, and where. */
+  to: string;
+  were: readonly Placed[];
+  /** The revision of the page they are on that brought them there. */
+  base: number;
+  /** The one of them the prototype of the page they left started at. */
+  starts: string | null;
+}
+
+export type PageStep = ElementStep | DesignStep | SentStep;
+
+/** The file a step wrote; none for what was sent. */
+const pathOf = (step: PageStep | null) => (step && "path" in step ? step.path : null);
 
 /**
  * Takes one back, answering what makes it again; `null` when it never will be, its file no longer the
@@ -100,19 +118,20 @@ export class PageSteps {
   /**
    * A change written in its turn, then kept through `record` where it was asked for: a gesture made
    * before its answer is newer. ⌘Z pressed meanwhile waits for it. `latest`: the version one asked
-   * for is read against, the one those before it in the queue left when they moved no place.
+   * for is read against, the one those before it in the queue left when they moved no place. `path`:
+   * the file it writes, `null` for none.
    */
   write<T>(
-    path: string,
+    path: string | null,
     change: (record: (step: PageStep) => void, latest: (sha256: string) => string) => Promise<T>,
   ): Promise<T> {
     const { generation } = this.#history;
     const asked = this.#newest;
-    const was = this.#left.get(path);
+    const was = this.#left.get(path ?? "");
     return this.#inOrder(() => {
       // With no gesture since, one taken back since is the one it no longer comes after.
       const after = this.#history.generation === generation ? this.#newest : asked;
-      const left = this.#left.get(path);
+      const left = this.#left.get(path ?? "");
       return change(
         (step) => {
           this.#redo = [];
@@ -170,7 +189,7 @@ export class PageSteps {
       taken.pop();
       if (!step) return door.redo();
       if (again) this.#push(again, this.#newest);
-      else this.#lose(step.path);
+      else this.#lose(step);
     });
   }
 
@@ -179,12 +198,13 @@ export class PageSteps {
     const back = await take(step);
     if (back === step) return;
     this.#undo = this.#undo.filter((one) => one.step !== step);
-    if (!back) return this.#lose(step.path);
+    if (!back) return this.#lose(step);
     this.#made(back);
     this.#taken().push(back);
   }
 
   #made(step: PageStep): void {
+    if (!("path" in step)) return;
     this.#left.set(step.path, step.undo.sha256);
     // One that picks nothing, the page's own among them, may move any place.
     const isInPlace =
@@ -194,10 +214,13 @@ export class PageSteps {
     if (isInPlace) this.#origins.set(step.undo.sha256, this.#originOf(step.from));
   }
 
-  /** Someone else wrote the file: what came before is read against files that are gone too. */
-  #lose(path: string): void {
-    this.#undo = this.#undo.filter(({ step }) => step.path !== path);
-    this.#redo = this.#redo.filter((step) => step?.path !== path);
+  /** Someone else wrote its file: what came before is read against files that are gone too. */
+  #lose(lost: PageStep): void {
+    const path = pathOf(lost);
+    if (path !== null) {
+      this.#undo = this.#undo.filter(({ step }) => pathOf(step) !== path);
+      this.#redo = this.#redo.filter((step) => pathOf(step) !== path);
+    }
     this.#notify();
   }
 

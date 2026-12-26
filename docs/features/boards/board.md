@@ -3,7 +3,7 @@ status: building
 prefix: BRD
 cells:
   "BOARD · Editor · Main":
-    scenarios: [BRD-01, BRD-02, BRD-03, BRD-04, BRD-05, BRD-06, BRD-07, BRD-08, BRD-09, BRD-10, BRD-21, BRD-22, BRD-23, BRD-24, BRD-25, BRD-26, BRD-27, BRD-28, BRD-29, BRD-30, BRD-31, BRD-32, BRD-33, BRD-34, BRD-35, BRD-36, BRD-37, BRD-38, BRD-39, BRD-40, BRD-41, BRD-42, BRD-43, BRD-44, BRD-45, BRD-49, BRD-46, BRD-47, BRD-48, BRD-50, BRD-51, BRD-52, BRD-53, BRD-54, BRD-55, BRD-56, BRD-57, BRD-58, BRD-59, BRD-60, BRD-61, BRD-62, BRD-63, BRD-64, BRD-65, BRD-66, BRD-67, BRD-68, BRD-69, BRD-70, BRD-71]
+    scenarios: [BRD-01, BRD-02, BRD-03, BRD-04, BRD-05, BRD-06, BRD-07, BRD-08, BRD-09, BRD-10, BRD-21, BRD-22, BRD-23, BRD-24, BRD-25, BRD-26, BRD-27, BRD-28, BRD-29, BRD-30, BRD-31, BRD-32, BRD-33, BRD-34, BRD-35, BRD-36, BRD-37, BRD-38, BRD-39, BRD-40, BRD-41, BRD-42, BRD-43, BRD-44, BRD-45, BRD-49, BRD-46, BRD-47, BRD-48, BRD-50, BRD-51, BRD-52, BRD-53, BRD-54, BRD-55, BRD-56, BRD-57, BRD-58, BRD-59, BRD-60, BRD-61, BRD-62, BRD-63, BRD-64, BRD-65, BRD-66, BRD-67, BRD-68, BRD-69, BRD-70, BRD-71, BRD-72]
 ---
 
 # The board
@@ -59,8 +59,9 @@ written by an agent alone (Screens).
   rewritten; a screen takes another height, the floor of its frame: a content that is
   taller keeps the height measured, never cut; and a screen goes to another page of its board, where it lands
   on the page itself, its place kept, with its content, its comments and
-  its history. Both through the API and the connector's `move`; the editor
-  offers neither yet.
+  its history. The file's name and the height through the API and the
+  connector's `move` alone; to another page, from the editor too, with the
+  section that holds it or without (BRD-72).
 - **BRD-06** Given objects — an arrow, a note, a shape, an image — when
   drawn, then they sit on the page or in a section like screens (BRD-04),
   never inside a screen. A note, a
@@ -331,10 +332,10 @@ sentence says how many.
   selected. What is copied (⌘C, ⌘X) is pasted at the pointer on
   this page, another page or another board, with the sections it holds, its
   groups and the arrows between what is copied, up to what a
-  page holds; a screen, its agent's file, is
-  neither copied nor cut, and a section that holds one stays where it is once
-  cut. A text drawn in a coloured shape takes the ink that reads on its
-  fill, not the shape's colour (BRD-42). What is moved snaps to the others' edges and middles,
+  page holds; a screen, its agent's file, is not copied, and what is cut with
+  one in it is not taken away: it waits to be pasted (BRD-72). A text drawn in a
+  coloured shape takes the ink that reads on its fill, not the shape's colour
+  (BRD-42). What is moved snaps to the others' edges and middles,
   guides drawn; two things or more selected, screens, sections or objects,
   are lined up on an edge or a middle, three or more spaced evenly, the arrows
   bound to them following their ends. A zone or a section with no colour of its own wears its
@@ -642,6 +643,25 @@ sentence says how many.
   serve its screens alone, whatever other name is tried under them, and stop
   within ten seconds of the cut; the project's assets, its fonts and its
   variables sheet, which any screen may load, are served beside them.
+- **BRD-72** Given screens, sections and drawings of a page, when who may
+  arrange sends them to another page of the board, then they all go in one
+  change or none does: a section with all it holds at any depth, its screens,
+  what is drawn in it or lies wholly on it, and what waits in the archives,
+  each at the same place in it. They keep their ids, so their titles,
+  comments, versions, links between screens, drawings' ties and published
+  addresses go on as they were. An arrow whose other end stays keeps the line
+  it had, and the screen the page's prototype started at starts nothing there
+  (PRO-12). Up to 1,000 things named at once, whatever
+  they hold; refused whole, and said, when the page they go to would pass what
+  one holds, when a section would sit too deep there, or when one of them has
+  gone. From the board: "Déplacer vers la page…" of the menu that opens on a
+  right click, and of the palette, puts them on the other page where they were
+  on this one; ⌘X with a screen in the selection takes nothing away, and ⌘V on
+  another page of the board brings it all at the pointer, in the section under
+  it, or on the same page moves it there. ⌘Z sends them back where they were,
+  the prototype's start too, in the order of the other steps (BRD-61), unless
+  someone placed one of them since: it then stays, and the person is told. An
+  agent sends them with `move` (`../agents/agent-links.md`).
 
 ## Refusals
 
@@ -780,6 +800,13 @@ Every rule above is built. What proves each:
   image of a screen (`apps/web/e2e/board-from-afar.spec.ts`).
 - BRD-69, said once and closed (`tests/modules/boards/no-gpu-toast.test.tsx`), and end to end as the
   board is drawn and edited without a graphics card (`apps/web/e2e/canvas.spec.ts`).
+- BRD-72, what is sent to another page: all of it or none, its places, its
+  ids, its archives, its prototype's start, its refusals and its way back
+  (`apps/api/tests/integration/modules/sent-things.test.ts`; `boards.isolation.ts`,
+  `boards.concurrency.ts`), the connector's `move` (`mcp.test.ts`), the menu, the cut and the paste
+  (`board-context-menu.test.tsx`, `canvas/clipboard.test.ts`), their undo, refused or not
+  (`use-sent-things.test.tsx`, `element-steps.test.ts`), and end to end, there and back twice
+  (`apps/web/e2e/board-gestures.spec.ts`).
 - BRD-70 and BRD-71, the published prototypes
   (`apps/api/tests/integration/modules/publications.test.ts`; `boards.isolation.ts`,
   `boards.concurrency.ts`), their part of the share window

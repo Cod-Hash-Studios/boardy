@@ -3,6 +3,7 @@ import {
   type ElementStep,
   type PageStep,
   PageSteps,
+  type SentStep,
 } from "@/modules/boards/components/element-steps";
 import { type Entry, History } from "@/modules/boards/engine/history";
 
@@ -33,6 +34,11 @@ function world() {
   let refused = false;
   let unanswered = false;
   const take = async (step: PageStep) => {
+    if (!("path" in step)) {
+      done.push(`${step.to}<${step.on}`);
+      if (refused) return null;
+      return { ...step, on: step.to, are: step.were, to: step.on, were: step.are };
+    }
     done.push(`~${step.from}>${step.undo.sha256}`);
     if (refused) return null;
     if (unanswered) return step;
@@ -64,6 +70,12 @@ function world() {
         after: moved ? [] : [{ at: 1, kind: "title", words: "Deux" }],
       });
     });
+  /** Things sent from this page to another. */
+  const send = (to: string) =>
+    steps.write(null, async (record) => {
+      const step: SentStep = { on: to, are: [], to: "ici", were: [], base: 1, starts: null };
+      record(step);
+    });
   return {
     history,
     steps,
@@ -71,6 +83,7 @@ function world() {
     read,
     gesture,
     change,
+    send,
     undo: () => steps.undo(door, take),
     redo: () => steps.redo(door, take),
     refuse: () => {
@@ -100,6 +113,29 @@ describe("one undo for the page (BRD-61)", () => {
     w.done.length = 0;
     for (let i = 0; i < 5; i++) await w.undo();
     expect(w.done).toEqual(["~3>4", "~2>3", "-B'", "~1>2", "-A'"]);
+  });
+
+  it("BRD-72: brings back what was sent to another page in its turn, and sends it again", async () => {
+    const w = world();
+    w.gesture("A");
+    await w.send("là");
+    await w.change("1", "2");
+    for (let i = 0; i < 3; i++) await w.undo();
+    expect(w.done).toEqual(["~1>2", "ici<là", "-A"]);
+    w.done.length = 0;
+    for (let i = 0; i < 3; i++) await w.redo();
+    expect(w.done).toEqual(["+A", "là<ici", "~2>1"]);
+  });
+
+  it("BRD-72: what can no longer be brought back stays, and takes no other step with it", async () => {
+    const w = world();
+    await w.change("1", "2");
+    await w.send("là");
+    w.refuse();
+    await w.undo();
+    expect([w.steps.canUndo, w.steps.canRedo]).toEqual([true, false]);
+    await w.undo();
+    expect(w.done).toEqual(["ici<là", "~1>2"]);
   });
 
   it("keeps the order of presses faster than their answers", async () => {

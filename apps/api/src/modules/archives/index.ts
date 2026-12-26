@@ -15,7 +15,11 @@ export {
   type RestoreRefusal,
 } from "./kinds";
 /** What left a board, for its outline (`screens`). */
-export { archivedOfBoard } from "./queries";
+export {
+  archivedOfBoard,
+  /** @public what waits in the archives follows what holds it to another page (`boards`). */
+  sendEntriesToPage,
+} from "./queries";
 export {
   archiveSubject,
   /** @public what a version's restore brought back leaves the archives (`versions`). */

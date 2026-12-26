@@ -9,9 +9,16 @@ const MB = 1024 * 1024;
  * The routes whose bodies pass `BODY_LIMIT_BYTES`, each with its own ceiling: a screen's HTML (2 MB,
  * JSON-escaped), a part's, a variables sheet, a file in base64 (10 MB and a third). The service bounds
  * the bytes themselves; this only lets them in. A body past its ceiling is refused as the file it
- * carries, too large, its bound named (`bound`), as the service would.
+ * carries, too large, its bound named (`bound`), as the service would; one that carries no file is
+ * refused as any body is.
  */
-const LARGE_BODIES: readonly { method: string; path: RegExp; bytes: number; bound: number }[] = [
+const LARGE_BODIES: readonly { method: string; path: RegExp; bytes: number; bound?: number }[] = [
+  // The places of a thousand things sent to another page (`boards`, BRD-72).
+  {
+    method: "POST",
+    path: /^\/api\/v1\/pages\/[^/]+\/sent-things$/,
+    bytes: MB / 4,
+  },
   {
     method: "PUT",
     path: /^\/api\/v1\/boards\/[^/]+\/screens\/[^/]+$/,
@@ -112,7 +119,9 @@ export const LARGEST_BODY_BYTES = Math.max(
 export function largeBodyOf(
   method: string,
   path: string,
-): { bytes: number; refusal: () => AppError } | null {
+): { bytes: number; refusal: (() => AppError) | null } | null {
   const body = LARGE_BODIES.find((one) => one.method === method && one.path.test(path));
-  return body ? { bytes: body.bytes, refusal: () => tooLarge(body.bound) } : null;
+  if (!body) return null;
+  const { bytes, bound } = body;
+  return { bytes, refusal: bound === undefined ? null : () => tooLarge(bound) };
 }

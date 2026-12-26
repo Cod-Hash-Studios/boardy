@@ -20,7 +20,7 @@ import {
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { BoardControls } from "../canvas/board-controls";
 import { isMac, shortcutOf } from "../engine/keys";
-import { type ActedOn, type BoardAct, useActsOn } from "./board-acts";
+import { type ActedOn, type BoardAct, type PageSends, useActsOn } from "./board-acts";
 import type { PageSteps } from "./element-steps";
 import { drawnKind, drawnWords, PAGE_ICONS } from "./page-layers";
 import { type PaletteEntry, type PaletteGroup, paletteGroups } from "./palette-entries";
@@ -31,6 +31,7 @@ interface PaletteProps {
   engine: ActedOn & Pick<BoardControls, "focus" | "show">;
   selected: readonly string[];
   screenActs: ScreenActs;
+  sends: PageSends;
   /** What the board's bars and its menu offer, in the order the palette lists them. */
   acts: readonly BoardAct[];
   steps: PageSteps;
@@ -91,6 +92,7 @@ function Choices({
   engine,
   selected,
   screenActs,
+  sends,
   acts,
   steps,
   onStep,
@@ -108,11 +110,15 @@ function Choices({
   const everywhere = useBoardOutline(board.id, isElsewhere);
   const boards = useSearchBoards(settled);
   const projects = useProjects();
-  const actsOn = useActsOn(engine, screenActs);
-
   const canEdit = board.myAccess === "edit";
+  const choices = useActsOn(engine, screenActs, canEdit ? sends : null);
+  /** A choice's answers, an entry each: a page is found by its name. */
+  const actsOn = (ids: readonly string[]) =>
+    choices(ids).flatMap((group) =>
+      group.flatMap((act) => ("among" in act ? act.among.map((one) => one.act) : act)),
+    );
   const allowed = (all: readonly BoardAct[]) => all.filter(({ id }) => canEdit || LOOKING.has(id));
-  const selection = selected.length > 0 ? allowed(actsOn(selected).flat()) : [];
+  const selection = selected.length > 0 ? allowed(actsOn(selected)) : [];
   const mac = isMac();
   const step = (chord: "undo" | "redo", icon: BoardAct["icon"]): BoardAct => ({
     id: chord,
@@ -122,7 +128,7 @@ function Choices({
     run: () => onStep(chord),
   });
   const everyAct = [
-    ...allowed(actsOn([]).flat()),
+    ...allowed(actsOn([])),
     ...(canEdit && steps.canUndo ? [step("undo", Undo2)] : []),
     ...(canEdit && steps.canRedo ? [step("redo", Redo2)] : []),
     ...acts,

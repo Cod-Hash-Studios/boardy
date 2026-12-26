@@ -1,7 +1,8 @@
 import type { BoardHeld } from "@app/types/modules/boards/dto";
-import { asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { bumpRevision } from "../../../db/revision";
 import { type Executor, type Grant, locked, scoped } from "../../../db/tenant";
+import type { SentScreens } from "../../boards";
 import { screens } from "../schema";
 import { shown } from "./shared";
 
@@ -100,6 +101,65 @@ export async function shiftScreensIn(
     );
 }
 
+/** The screens some zones and sections hold themselves that wait in the archives by their own entry. */
+export async function archivedScreensIn(
+  grant: Grant,
+  holders: readonly string[],
+  tx: Executor,
+): Promise<string[]> {
+  if (holders.length === 0) return [];
+  const rows = await tx
+    .select({ id: screens.id })
+    .from(screens)
+    .where(
+      scoped(screens, grant, inArray(screens.parentNodeId, holders), isNotNull(screens.archivedAt)),
+    );
+  return rows.map(({ id }) => id);
+}
+
+/**
+ * Screens sent to another page of their board, each moved by as much (BRD-72): those named, handed to
+ * `parentId`, or all that `holders` hold, what waits in the archives with them included.
+ */
+export async function sendScreensTo(
+  grant: Grant,
+  pages: { from: string; to: string },
+  { which, dx, dy }: SentScreens,
+  placeChangedIn: number,
+  tx: Executor,
+): Promise<void> {
+  const named = "ids" in which;
+  await tx
+    .update(screens)
+    .set({
+      pageId: pages.to,
+      x: sql`${screens.x} + ${dx}`,
+      y: sql`${screens.y} + ${dy}`,
+      ...(named ? { parentNodeId: which.parentId } : {}),
+      starts: false,
+      placeChangedIn,
+      revision: bumpRevision(screens.revision),
+    })
+    .where(
+      scoped(
+        screens,
+        grant,
+        eq(screens.pageId, pages.from),
+        ...(named
+          ? [inArray(screens.id, which.ids), shown()]
+          : [inArray(screens.parentNodeId, which.holders)]),
+      ),
+    );
+}
+
+/** The screen its page's prototype starts at, chosen under the page's lock by a caller who found none. */
+export async function startAt(grant: Grant, id: string, tx: Executor): Promise<void> {
+  await tx
+    .update(screens)
+    .set({ starts: true })
+    .where(scoped(screens, grant, eq(screens.id, id)));
+}
+
 /** Locks a page's shown screens a batch names, down their rank, before it changes them. */
 export async function lockScreensOfPage(
   grant: Grant,
@@ -121,6 +181,9 @@ const SCREEN_STAMPS = {
   parentNodeId: screens.parentNodeId,
   held: screens.held,
   placeChangedIn: screens.placeChangedIn,
+  x: screens.x,
+  y: screens.y,
+  starts: screens.starts,
 };
 
 export type ScreenStampRow = {
@@ -128,6 +191,9 @@ export type ScreenStampRow = {
   parentNodeId: string | null;
   held: BoardHeld | null;
   placeChangedIn: number;
+  x: number;
+  y: number;
+  starts: boolean;
 };
 
 /**

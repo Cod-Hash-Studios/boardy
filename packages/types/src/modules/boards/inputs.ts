@@ -280,4 +280,36 @@ export const pageChangesSchema = z.object({
 export type PageChangesInput = z.input<typeof pageChangesSchema>;
 export type PageChanges = z.output<typeof pageChangesSchema>;
 
+/**
+ * Things of a page sent to another page of its board (BRD-72), each a zone, a section, a drawing or a
+ * screen by its id, with all it holds: all of them go, or none does.
+ */
+export const sendThingsSchema = z.object({
+  toPageId: z.uuid(),
+  things: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        /** The zone or section of the landing page that takes it; `null`, the page itself. */
+        parentId: z.uuid().nullable().default(null),
+        /** Where it lands; absent, where it stands. */
+        x: coordinate.optional(),
+        y: coordinate.optional(),
+      }),
+    )
+    .min(1)
+    .max(BOARD_LIMITS.changesPerBatch),
+  /** Each zone or section sent takes the drawings nothing holds that lie entirely inside it. */
+  drawings: z.literal(true).optional(),
+  /**
+   * The revision of the page they leave through which the sender knows their places: one placed by
+   * another since, and none goes. Absent, they go as they stand.
+   */
+  base,
+  /** One of the screens sent, which the landing page's prototype starts at when it has no start. */
+  starts: z.uuid().optional(),
+});
+export type SendThingsInput = z.input<typeof sendThingsSchema>;
+export type SendThings = z.output<typeof sendThingsSchema>;
+
 export const playQuerySchema = z.object({ page: z.uuid().optional() });

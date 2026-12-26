@@ -27,6 +27,13 @@ export interface Skipped {
   facet?: Facet;
 }
 
+/** Screens sent to another page, moved alike: those named, under `parentId`, or all that `holders` hold. */
+export interface SentScreens {
+  which: { ids: readonly string[]; parentId: string | null } | { holders: readonly string[] };
+  dx: number;
+  dy: number;
+}
+
 /** What a page's screens are to `boards`: `screens`, above it, fills it. */
 export interface PageContent {
   /** Each page's screens, in the board's order, and its far view's tiles, for `PageDTO`. */
@@ -81,7 +88,31 @@ export interface PageContent {
     grant: Grant,
     pageId: string,
     tx: Executor,
-  ): Promise<{ id: string; parentNodeId: string | null; placeChangedIn: number }[]>;
+  ): Promise<
+    {
+      id: string;
+      parentNodeId: string | null;
+      placeChangedIn: number;
+      x: number;
+      y: number;
+      starts: boolean;
+    }[]
+  >;
+  /** The screens some zones and sections hold themselves that wait in the archives by their own entry. */
+  archivedIn(grant: Grant, holders: readonly string[], tx: Executor): Promise<string[]>;
+  /**
+   * Screens sent to another page of their board (BRD-72), in the transaction that holds both pages,
+   * their content untouched. What a section holds goes whole, what waits in the archives included.
+   * None starts a prototype there but `starts`.
+   */
+  sendScreens(
+    grant: Grant,
+    boardId: string,
+    pages: { from: string; to: string },
+    sent: readonly SentScreens[],
+    landing: { revision: number; starts: string | null },
+    tx: Executor,
+  ): Promise<void>;
   /**
    * A page's screens as the prototype plays them, in the board's order, each address signed (PRO-01),
    * with the zone or section that holds each. For a publication, each address is its own, which

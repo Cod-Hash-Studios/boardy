@@ -6,6 +6,7 @@ import type {
   CreatePageInput,
   CreatePublicationInput,
   PageChangesInput,
+  SendThingsInput,
   UpdateBoardInput,
   UpdatePublicationInput,
 } from "@app/types/modules/boards/inputs";
@@ -37,6 +38,7 @@ import {
   cutPublication,
   getPage,
   publishPrototype,
+  sendThings,
   setPublicLink,
   updateBoard,
   updatePage,
@@ -266,6 +268,19 @@ function fitting(changes: readonly PageChange[]): PageChange[] {
 
 const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 
+/** BRD-72: things sent from a page to another of the board, whose pages are then read again. */
+export function useSendThings(boardId: string) {
+  const organizationId = useOrganizationId();
+  return useModuleWrite({
+    mutationFn: (
+      { pageId, input }: { pageId: string; input: SendThingsInput },
+      { key, organization },
+    ) => sendThings(pageId, input, { idempotencyKey: key(), organization }),
+    failsOffline: true,
+    stale: () => staleAfterWrite(boardKeys.detail(organizationId ?? "", boardId)),
+  });
+}
+
 /**
  * BRD-10: the editor's gestures, sent as one batch once it pauses. A batch lost to the network or a
  * 5xx is kept and sent again as it was, under the same idempotency key, so a lost answer never
@@ -309,6 +324,8 @@ export function usePageChanges(
   const kept = useRef(false);
   /** Asked for while its batch was on its way: sent again at once, should that try be lost. */
   const asked = useRef(false);
+  /** Those waiting for all of it to be written (`flush`). */
+  const waiters = useRef<((written: boolean) => void)[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [status, setStatus] = useState<PageChangesStatus>("idle");
   const [savedAt, setSavedAt] = useState<Date | null>(null);
@@ -319,6 +336,10 @@ export function usePageChanges(
   useEffect(() => {
     told.current = options;
   });
+
+  const tell = useCallback((written: boolean) => {
+    for (const waiter of waiters.current.splice(0)) waiter(written);
+  }, []);
 
   const send = useCallback(async (): Promise<void> => {
     // On its way already: its answer sends what waits behind it.
@@ -332,6 +353,7 @@ export function usePageChanges(
       if (pending.current.length === 0) {
         // What waited cancelled itself out: nothing left to send.
         setStatus((now) => (now === "waiting" ? "saved" : now));
+        tell(true);
         return;
       }
       // A batch takes so many: the rest leaves behind it, once it is answered.
@@ -359,6 +381,7 @@ export function usePageChanges(
         kept.current = true;
         setStatus(offline() ? "offline" : "failed");
         if (asked.current) await send();
+        else tell(false);
         return;
       }
       inflight.current = null;
@@ -366,7 +389,17 @@ export function usePageChanges(
     }
     setStatus(pending.current.length > 0 ? "waiting" : "saved");
     if (pending.current.length > 0) await send();
-  }, [mutateAsync, pageId]);
+    else tell(true);
+  }, [mutateAsync, pageId, tell]);
+
+  const flush = useCallback((): Promise<boolean> => {
+    if (kept.current) return Promise.resolve(false);
+    if (!inflight.current && pending.current.length === 0) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      waiters.current.push(resolve);
+      if (!inflight.current) void send();
+    });
+  }, [send]);
 
   const push = useCallback(
     (...changes: PageChange[]) => {
@@ -449,6 +482,11 @@ export function usePageChanges(
     push,
     /** Sends what waits now: the failed batch first, as it was. */
     send,
+    /**
+     * Sends what waits, and answers once all of it is written; `false` when a batch is kept after a
+     * failure. It goes on answering after the canvas left.
+     */
+    flush,
     status,
     /** "Enregistré à 14:02" */
     savedAt,

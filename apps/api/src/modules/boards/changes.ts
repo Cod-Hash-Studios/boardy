@@ -38,7 +38,7 @@ import { pageGone, requirePage } from "./service";
 const invalidParent = (why: string) => new AppError(why, "NODE_PARENT_INVALID");
 
 /** The page's nodes as the batch changes them, so each change reads what the ones before it did. */
-class Arrangement {
+export class Arrangement {
   private readonly nodes: Map<string, NodeRow>;
 
   constructor(rows: readonly NodeRow[]) {
@@ -250,21 +250,23 @@ const placedBy = (changes: readonly (NodeChange | ScreenChange)[]): ReadonlySet<
     ),
   );
 
-/**
- * What each zone or section the batch moves takes when it asks for `drawings`: the drawings nothing
- * holds, lying entirely inside it as the page stood before the batch, so two sections that swap their
- * places each keep their own; never one the batch places itself.
- */
-function drawingsInside(
-  rows: readonly NodeRow[],
-  changes: readonly (NodeChange | ScreenChange)[],
-  placed: ReadonlySet<string>,
-): Map<string, string[]> {
-  const taking = new Set(
+const movedBy = (changes: readonly (NodeChange | ScreenChange)[]): ReadonlySet<string> =>
+  new Set(
     changes.flatMap((change) =>
       change.op === "move" || change.op === "reparent" ? change.id : [],
     ),
   );
+
+/**
+ * What each zone or section moved takes when the batch asks for `drawings`: the drawings nothing
+ * holds, lying entirely inside it as the page stood before, so two sections that swap their places
+ * each keep their own; never one the batch places itself.
+ */
+export function drawingsInside(
+  rows: readonly NodeRow[],
+  taking: ReadonlySet<string>,
+  placed: ReadonlySet<string>,
+): Map<string, string[]> {
   const drawn = rows.flatMap((row) =>
     row.kind === "object" && row.parentId === null && !placed.has(row.id)
       ? { id: row.id, box: extentOf(row) }
@@ -628,7 +630,7 @@ export async function changePage(
       tx,
       arrangement,
       held: [],
-      drawings: drawings ? drawingsInside(rows, changes, placed) : new Map(),
+      drawings: drawings ? drawingsInside(rows, movedBy(changes), placed) : new Map(),
       placed,
       images: false,
       revision,

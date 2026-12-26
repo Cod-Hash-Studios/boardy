@@ -25,6 +25,8 @@ export {
   /** @public what `screens` fills with a page's screens. */
   type PageContent,
   pageContentHook,
+  /** @public screens sent to another page with what holds them (`screens`). */
+  type SentScreens,
   type Skipped,
 } from "./content";
 /** @public a board's own rows written whole, for `screens`' copy of a board (BRD-47). */

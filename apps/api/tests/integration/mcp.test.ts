@@ -654,7 +654,7 @@ describe("the connector's tools", () => {
     expect([route, tail, rest.locked]).toEqual(["curve", "arrow", true]);
     expect([rest.label, rest.group]).toEqual([undefined, undefined]);
     const said = (await call(client, "outline", { board: boardId, detail: "objects" })).text;
-    expect(said).toMatch(/Rectangle "Prix ferme" .*, in zone [0-9a-f-]{36}, group g1, layer 2/);
+    expect(said).toMatch(/Rectangle "Prix ferme" .*, in section "Achat", group g1, layer 2/);
     // What a drawing does not take, a value past the list: what it takes is said, nothing written.
     const refusedOf = async (more: object) => {
       const refused = await call(client, "draw", { page: pageId, ...more });
@@ -1374,6 +1374,222 @@ describe("the connector's tools", () => {
     await client.close();
   });
 
+  /** Page 1 with « Anciennes » holding « Lot 1 », three screens, drawings, and a neighbour. */
+  async function oldVersions(client: Client, org: string, boardId: string, pageId: string) {
+    await fillScreens(org, boardId, pageId, 5, 0);
+    const at = (x: number, y: number) => ({ x, y });
+    const arranged = await call(client, "arrange", {
+      page: pageId,
+      sections: [
+        { name: "Anciennes", ...at(1000, 1000), w: 4000, h: 3000 },
+        { name: "Lot 1", ...at(1100, 1100), w: 2000, h: 1500, into: "Anciennes" },
+        { name: "Voisine", ...at(9000, 0), w: 1000, h: 1000 },
+        { name: "Vide", ...at(12000, 0), w: 1000, h: 1000 },
+      ],
+      place: [
+        { what: "filler-1.html", ...at(1200, 1200), into: "Lot 1" },
+        { what: "filler-2.html", ...at(1700, 1200), into: "Lot 1" },
+        { what: "filler-3.html", ...at(3500, 1200), into: "Anciennes" },
+        { what: "filler-4.html", ...at(0, 5000) },
+        { what: "filler-5.html", ...at(500, 5000) },
+      ],
+    });
+    expect(arranged.failed).toBe(false);
+    const drawn = await call(client, "draw", {
+      page: pageId,
+      add: [
+        { kind: "text", as: "tenu", text: "Dans le lot", ...at(1200, 2300), into: "Lot 1" },
+        { kind: "text", as: "libre", text: "Posé dessus", ...at(1200, 3500) },
+        { kind: "text", as: "voisin", text: "À la voisine", ...at(2400, 3500), into: "Voisine" },
+      ],
+    });
+    expect(drawn.failed).toBe(false);
+    const nodes = await db.select().from(boardNodes).where(eq(boardNodes.pageId, pageId));
+    const idOf = (name: string) => nodes.find((node) => node.name === name)?.id ?? "";
+    const text = (words: string) =>
+      nodes.find((node) => node.object?.kind === "note" && node.object.text === words)?.id ?? "";
+    return { idOf, text };
+  }
+
+  const pageOf = async (id: string) =>
+    (await db.select().from(boardNodes).where(eq(boardNodes.id, id)))[0];
+
+  it("BRD-72: move sends sections by their names to another page, with all they hold, and names the drawings another section keeps", async () => {
+    const { link, org, boardId, pageId, otherPageId } = await linked();
+    const client = await connect(link.secret);
+    const { idOf, text } = await oldVersions(client, org.id, boardId, pageId);
+    const moved = await call(client, "move", {
+      board: boardId,
+      page: "Page 2",
+      sections: ["Anciennes"],
+    });
+    expect(moved.text).toContain(
+      `Moved from page "Page 1" to page ${otherPageId}: 2 sections, 3 screens, 2 drawings, from 1000,1000 to 5000,4000.`,
+    );
+    // The one a section that stays holds is named, never silently left.
+    expect(moved.text).toContain(
+      `Left where they were: 1 drawing lying in what moved but held by "Voisine": ${text("À la voisine")}.`,
+    );
+    for (const id of [idOf("Anciennes"), idOf("Lot 1"), text("Dans le lot"), text("Posé dessus")])
+      expect((await pageOf(id))?.pageId).toBe(otherPageId);
+    expect(await pageOf(idOf("Lot 1"))).toMatchObject({
+      parentId: idOf("Anciennes"),
+      x: 1100,
+      y: 1100,
+    });
+    expect((await pageOf(text("À la voisine")))?.pageId).toBe(pageId);
+    const there = await db.select().from(screens).where(eq(screens.pageId, otherPageId));
+    expect(there.map(({ path, x, y }) => [path, x, y]).sort()).toEqual([
+      ["filler-1.html", 1200, 1200],
+      ["filler-2.html", 1700, 1200],
+      ["filler-3.html", 3500, 1200],
+    ]);
+    await client.close();
+  });
+
+  it("BRD-72: move sends a list of screens and drawings into a section of another page, in its free room or where x and y say", async () => {
+    const { link, org, boardId, pageId, otherPageId } = await linked();
+    const client = await connect(link.secret);
+    const { text } = await oldVersions(client, org.id, boardId, pageId);
+    const archive = await insertTestZone(org.id, otherPageId, {
+      name: "Archive",
+      w: 1000,
+      h: 1200,
+    });
+    const first = await call(client, "move", {
+      board: boardId,
+      page: otherPageId,
+      screens: ["filler-4.html", "filler-5.html"],
+      into: "Archive",
+    });
+    expect(first.text).toContain("0 sections, 2 screens, 0 drawings, from 40,40 to 930,884.");
+    expect(first.text).not.toContain("past the frame");
+    // Under what it holds now, which its frame does not reach: said.
+    const second = await call(client, "move", {
+      board: boardId,
+      page: otherPageId,
+      path: "filler-1.html",
+      into: "Archive",
+      drawings: [text("Posé dessus")],
+    });
+    expect(second.text).toContain("0 sections, 1 screen, 1 drawing, from 40,924 to ");
+    expect(second.text).toContain("past the frame");
+    const third = await call(client, "move", {
+      board: boardId,
+      page: otherPageId,
+      screens: ["filler-2.html"],
+      x: 7000,
+      y: 80,
+    });
+    expect(third.failed).toBe(false);
+    const there = await db.select().from(screens).where(eq(screens.pageId, otherPageId));
+    expect(there.map(({ path, x, y, parentNodeId }) => [path, x, y, parentNodeId]).sort()).toEqual([
+      ["filler-1.html", 40, 924, archive],
+      ["filler-2.html", 7000, 80, null],
+      ["filler-4.html", 40, 40, archive],
+      ["filler-5.html", 540, 40, archive],
+    ]);
+    await client.close();
+  });
+
+  it("BRD-72: move refuses whole what it cannot do whole: unknown, shared, on two pages, no page, two things at once", async () => {
+    const { link, org, boardId, pageId, otherPageId } = await linked();
+    const client = await connect(link.secret);
+    await oldVersions(client, org.id, boardId, pageId);
+    const elsewhere = await insertTestZone(org.id, otherPageId, { name: "Ailleurs" });
+    const third = await call(client, "page", { board: boardId, name: "Archive" });
+    expect(third.failed).toBe(false);
+    const refused = async (input: object) => {
+      const answer = await call(client, "move", { board: boardId, ...input });
+      expect(answer.failed).toBe(true);
+      return answer.text;
+    };
+    const page = "Archive";
+    expect(await refused({ page, sections: ["Anciennes", "Nulle part"] })).toContain(
+      'no section "Nulle part" on another page',
+    );
+    expect(await refused({ page, sections: ["Anciennes", "Ailleurs"] })).toContain(
+      'they are on several pages, "Page 1", "Page 2"',
+    );
+    await insertTestZone(org.id, pageId, { name: "Ailleurs" });
+    expect(await refused({ page, sections: ["Ailleurs"] })).toContain(elsewhere);
+    expect(await refused({ sections: ["Anciennes"] })).toContain("Give the `page` they go to");
+    expect(await refused({ page })).toContain("Nothing to do");
+    expect(await refused({ path: "filler-1.html" })).toContain("Nothing to do");
+    expect(await refused({ page, title: "Neuf" })).toContain("Give the `path`");
+    expect(
+      await refused({ page, path: "filler-1.html", title: "Neuf", sections: ["Anciennes"] }),
+    ).toContain("in a call of its own");
+    expect(await refused({ page: pageId, sections: ["Anciennes"] })).toContain("on another page");
+    const left = await db.select().from(screens).where(eq(screens.pageId, pageId));
+    expect(left).toHaveLength(5);
+    await client.close();
+  });
+
+  it("arrange names the drawings that lie in a section it moves and do not follow it", async () => {
+    const { link, org, boardId, pageId } = await linked();
+    const client = await connect(link.secret);
+    const { text } = await oldVersions(client, org.id, boardId, pageId);
+    const place = [{ what: "Anciennes", x: 1000, y: 6000 }];
+    const moved = await call(client, "arrange", { page: pageId, place });
+    expect(moved.text).toContain(
+      `Left where they were: 1 drawing lying in what moved but held by "Voisine": ${text("À la voisine")}.`,
+    );
+    const back = [
+      { what: "Anciennes", x: 1000, y: 1000 },
+      { what: text("À la voisine"), x: 2400, y: 3500, into: "Anciennes" },
+    ];
+    const both = await call(client, "arrange", { page: pageId, place: back });
+    expect(both.text).toBe("Applied 2 of 2.");
+    await client.close();
+  });
+
+  it("archive takes a section that holds no screen, by its name, and refuses one that holds some", async () => {
+    const { link, org, boardId, pageId } = await linked();
+    const client = await connect(link.secret);
+    const { idOf } = await oldVersions(client, org.id, boardId, pageId);
+    const gone = await call(client, "archive", { board: boardId, section: "Vide" });
+    expect(gone.text).toContain(`Archived: section ${idOf("Vide")}`);
+    expect((await pageOf(idOf("Vide")))?.archivedAt).toBeInstanceOf(Date);
+    const kept = await call(client, "archive", { board: boardId, section: "Anciennes" });
+    expect(kept.failed).toBe(true);
+    expect(kept.text).toContain("It holds 3 screens");
+    expect((await pageOf(idOf("Anciennes")))?.archivedAt).toBeNull();
+    // Alone it names no board, and beside a page it says two things: nothing is archived.
+    for (const input of [{ section: "Vide" }, { board: boardId, page: pageId, section: "Vide" }])
+      expect((await call(client, "archive", input)).failed).toBe(true);
+    await client.close();
+  });
+
+  it("outline says the section holding each drawing, a section's own when it is named, and goes on past the first two hundred", async () => {
+    const { link, org, boardId, pageId } = await linked();
+    const client = await connect(link.secret);
+    const { idOf } = await oldVersions(client, org.id, boardId, pageId);
+    const objects = async (more: object = {}) =>
+      (await call(client, "outline", { board: boardId, detail: "objects", ...more })).text;
+    const all = await objects();
+    expect(all).toMatch(/"Dans le lot" [^\n]*, in section "Lot 1"/);
+    expect(all).toMatch(/"À la voisine" [^\n]*, in section "Voisine"/);
+    expect(all).toMatch(/"Posé dessus" [^\n]*×\d+\n/);
+    const own = await objects({ section: "Anciennes" });
+    expect(own).toContain('"Dans le lot"');
+    expect(own).not.toContain('"À la voisine"');
+    // Two of one name: the id tells them apart.
+    await insertTestZone(org.id, pageId, { name: "Voisine" });
+    expect(await objects()).toContain(`, in section "Voisine" (section: ${idOf("Voisine")})`);
+    const add = Array.from({ length: 200 }, (_, n) => ({
+      ...{ kind: "text", text: `Note ${n}`, x: n * 100, y: 20000 },
+    }));
+    expect((await call(client, "draw", { page: pageId, add })).failed).toBe(false);
+    const drawings = (said: string) => said.match(/\(object: [0-9a-f-]{36}\)/g) ?? [];
+    const first = await objects();
+    expect(first).toContain("and 3 more: `skip` 200 lists the next");
+    const next = await objects({ skip: 200 });
+    expect(new Set([...drawings(first), ...drawings(next)]).size).toBe(203);
+    expect(drawings(next)).toHaveLength(3);
+    await client.close();
+  });
+
   it("manages the organization's folders, boards and pages as its person may: made, renamed, archived, never deleted", async () => {
     // 14/12/2026: everything of the organization is an agent's to manage, the archives keeping it.
     const { user, org } = await signInMember("owner", { person: { name: "Camille" } });
@@ -1514,7 +1730,7 @@ describe("the connector's tools", () => {
     weights.write = wrote.text.length;
     // About 4 characters a token. Raising one is a choice: every session of every agent pays it.
     const budgets = {
-      definitions: 24_900,
+      definitions: 25_400,
       instructions: 1_900,
       outline: 2_500,
       context: 1_000,

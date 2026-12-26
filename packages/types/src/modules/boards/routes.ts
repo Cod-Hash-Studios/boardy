@@ -12,6 +12,7 @@ import {
   publicLinkSchema,
   publicPrototypeSchema,
   recentBoardSchema,
+  sentThingsSchema,
 } from "./dto";
 import {
   boardQuerySchema,
@@ -24,6 +25,7 @@ import {
   publicBoardQuerySchema,
   publicPrototypeQuerySchema,
   searchBoardsQuerySchema,
+  sendThingsSchema,
   setPublicLinkSchema,
   updateBoardSchema,
   updatePageSchema,
@@ -131,6 +133,12 @@ export const BOARDS_ROUTES = {
   // (`docs/features/boards/board.md`, BRD-29).
   "POST /api/v1/pages/{id}/changes": inOrganization(answers(pageChangesResultSchema), {
     input: { param: idParamSchema, json: pageChangesSchema },
+    contract: { idempotencyKey: "required" },
+    agent: "arrange",
+  }),
+  // BRD-72: a `base` for the whole, for the same reason.
+  "POST /api/v1/pages/{id}/sent-things": inOrganization(answers(sentThingsSchema), {
+    input: { param: idParamSchema, json: sendThingsSchema },
     contract: { idempotencyKey: "required" },
     agent: "arrange",
   }),

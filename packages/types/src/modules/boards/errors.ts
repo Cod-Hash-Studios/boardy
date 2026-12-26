@@ -21,6 +21,10 @@ export const BOARDS_ERRORS = {
   NODE_PARENT_ON_OTHER_PAGE: 400,
   /** A zone with a parent, a section without one or in an object, an object in anything, a node in itself. */
   NODE_PARENT_INVALID: 400,
+  /** The page things are sent to would hold more than `BOARD_LIMITS.nodesPerPage` (BRD-72). */
+  PAGE_FULL: 403,
+  /** One of the things sent was placed by another since the sender's revision: none went (BRD-72). */
+  THINGS_CHANGED: 409,
   /** An object is removed by the batch, never archived. */
   NODE_NOT_ARCHIVED: 400,
 } as const satisfies Record<string, ErrorStatus | null>;

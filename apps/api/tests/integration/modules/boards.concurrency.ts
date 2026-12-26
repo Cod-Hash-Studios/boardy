@@ -233,6 +233,25 @@ export const BOARDS_CASES = {
       expect((answer.json as { data: { revision: number } }).data.revision).toBe(3);
     },
   },
+  "POST /api/v1/pages/{id}/sent-things": {
+    name: "a zone sent beside its deletion, which archived it first, answers 404 and nothing goes",
+    run: async () => {
+      const { pageId, otherPageId, zoneId } = await maquettes();
+      const answer = await beside(
+        (tx) => tx`with held as (select id from board_page where id = ${pageId} for update)
+          update board_node set archived_at = now() where id = ${zoneId} and page_id in (select id from held)`,
+        () =>
+          POST(
+            app,
+            `/api/v1/pages/${pageId}/sent-things`,
+            { toPageId: otherPageId, things: [{ id: zoneId }] },
+            key(),
+          ),
+      );
+      expect(answer.status).toBe(404);
+      expectFail(answer.json, "NODE_NOT_FOUND");
+    },
+  },
   "DELETE /api/v1/nodes/{id}": {
     name: "a deletion beside a deletion that archived the zone first answers 404",
     run: async () => {

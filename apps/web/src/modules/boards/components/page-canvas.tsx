@@ -34,6 +34,7 @@ import { useBoardCapture } from "./use-board-capture";
 import type { ElementEdits } from "./use-element-edits";
 import { usePlaceImage } from "./use-place-image";
 import { useRemovalToast } from "./use-removal-toast";
+import type { useSentThings } from "./use-sent-things";
 import { useSetAsideToast } from "./use-set-aside-toast";
 
 /** The board's canvas (decision 0037), on this page alone: its module loads as the board opens. */
@@ -59,6 +60,7 @@ export function PageCanvas({
   asked,
   focus,
   onKept,
+  onSent,
   room,
   history,
   engine,
@@ -81,6 +83,8 @@ export function PageCanvas({
   /** The seal of the files its screens may name (`BoardDTO.filesSeal`). */
   filesSeal: string;
   onKept: (kept: boolean) => void;
+  /** What was cut on another page is pasted on this one (BRD-72). */
+  onSent: ReturnType<typeof useSentThings>["land"];
   history: History;
   engine: BoardControls | null;
   onEngine: (engine: BoardControls | null) => void;
@@ -157,6 +161,11 @@ export function PageCanvas({
       changes.push(...wire);
     };
   }, [store, changes.push]);
+
+  // Left in place as the canvas leaves: what it drew last is still on its way.
+  useEffect(() => {
+    history.flush = changes.flush;
+  }, [history, changes.flush]);
 
   // The page read again (a focus, a skipped change) is drawn once nothing waits to be sent.
   const fresh = usePage(boardId, asked);
@@ -285,6 +294,7 @@ export function PageCanvas({
   return (
     <>
       <EditingCanvas
+        boardId={boardId}
         store={recording}
         tool={tool}
         readOnly={readOnly}
@@ -297,6 +307,8 @@ export function PageCanvas({
         onTool={onTool}
         onRefusal={refuse}
         onFiles={(files, at) => void placeFiles(files, at)}
+        onSent={onSent}
+        onCut={() => toast.info(t("sent.cut"))}
         onImagesRemoved={removal.removed}
         onRemovalEnded={removal.ended}
         onArrived={arrived}

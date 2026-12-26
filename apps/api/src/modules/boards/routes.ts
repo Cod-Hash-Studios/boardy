@@ -1,6 +1,7 @@
 import { pathOf } from "@app/types";
 import { moduleRoutes } from "../routing";
 import { archiveNodeById, changePage } from "./changes";
+import { sendThings } from "./moves";
 import { publicLinkOf, readPublicBoard, setPublicLink } from "./public-link";
 import {
   cutPublication,
@@ -232,6 +233,25 @@ mount("POST /api/v1/pages/{id}/changes", {
     "NODE_PARENT_INVALID",
   ],
   handler: ({ caller, input: { param, json } }) => changePage(caller, param.id, json),
+});
+
+mount("POST /api/v1/pages/{id}/sent-things", {
+  summary: "Send things to another page",
+  description:
+    "Zones, sections, drawings and screens of the page sent to another page of its board, in one transaction: all go, or none does. Each goes with all it holds, at any depth, its ids kept, so its history, its comments and its links are too; one held by another of them goes with it. `parentId` is the zone or the section that takes it there, null the page itself, and `x`, `y` where it lands, its own place when absent. With `drawings`, each zone or section takes the drawings nothing holds that lie entirely inside it. With `base`, the revision of this page the caller read, refused when another placed one of them since. A prototype's start does not follow: `started` names the screen this page started at, and `starts` gives the other page a start when it has none.",
+  errors: [
+    "VALIDATION_ERROR",
+    "NO_ACTIVE_ORGANIZATION",
+    "FORBIDDEN",
+    "PAGE_NOT_FOUND",
+    "NODE_NOT_FOUND",
+    "NODE_PARENT_INVALID",
+    "NODE_PARENT_ON_OTHER_PAGE",
+    "SECTION_TOO_DEEP",
+    "PAGE_FULL",
+    "THINGS_CHANGED",
+  ],
+  handler: ({ caller, input: { param, json } }) => sendThings(caller, param.id, json),
 });
 
 mount("DELETE /api/v1/nodes/{id}", {

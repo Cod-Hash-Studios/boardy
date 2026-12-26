@@ -110,22 +110,34 @@ function homeOf(unit: Unit, places: readonly Place[]): BoardItem | null {
   return best?.section ?? null;
 }
 
-function putIn(editor: Editor, units: readonly Unit[], home: (unit: Unit) => string | null): void {
-  const changed = units.flatMap((unit) => {
-    const parentId = home(unit);
-    return unit.items.flatMap((item) => (item.parentId === parentId ? [] : { ...item, parentId }));
+function putIn(editor: Editor, homes: ReadonlyMap<string, string | null>): void {
+  const changed = editor.board.items(homes.keys()).flatMap((item) => {
+    const parentId = homes.get(item.id) ?? null;
+    return item.parentId === parentId ? [] : { ...item, parentId };
   });
   if (changed.length > 0) editor.write(changed);
 }
 
-/** Gives each of these the section it now lies in, or the page. What they hold goes with them. */
-export function settle(editor: Editor, ids: Iterable<string>): void {
-  const { board } = editor;
+/**
+ * The section each of these now lies in, or `null` for the page. What they hold goes with them, and
+ * one that keeps its place is not named.
+ */
+export function homesOf(board: Board, ids: Iterable<string>): Map<string, string | null> {
   const roots = board.roots(new Set(ids));
   const units = unitsOf(board, roots);
   const middles = middlesOf(units);
   const places = middles ? placesOf(board, middles, board.withHeld(roots)) : [];
-  putIn(editor, units, (unit) => homeOf(unit, places)?.id ?? null);
+  return new Map(
+    units.flatMap((unit) => {
+      const home = homeOf(unit, places)?.id ?? null;
+      return unit.items.map(({ id }): [string, string | null] => [id, home]);
+    }),
+  );
+}
+
+/** Gives each of these the section it now lies in, or the page. */
+export function settle(editor: Editor, ids: Iterable<string>): void {
+  putIn(editor, homesOf(editor.board, ids));
 }
 
 /** Takes into a section just drawn what lies in it, but for what a section as deep holds already. */
@@ -141,7 +153,7 @@ export function adopt(editor: Editor, section: BoardItem): void {
   const units = unitsOf(board, roots).filter(
     (unit) => liesIn(unit, section) && (unit.levels === 0 || depth + unit.levels <= LIMITS.depth),
   );
-  putIn(editor, units, () => section.id);
+  putIn(editor, new Map(units.flatMap(({ items }) => items.map(({ id }) => [id, section.id]))));
 }
 
 /**

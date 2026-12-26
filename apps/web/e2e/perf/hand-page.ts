@@ -213,6 +213,7 @@ const size = { width: innerWidth, height: innerHeight, dpr: devicePixelRatio };
 const whole = wholeOf(store.read(), size);
 let selected: readonly string[] = [];
 const board = await EditingBoard.open(host, {
+  boardId: "",
   store,
   camera: whole,
   worker: new Worker("/tile.worker.js", { type: "module" }),
@@ -234,6 +235,8 @@ const board = await EditingBoard.open(host, {
   onTool: () => {},
   onRefusal: () => {},
   onFiles: () => {},
+  onSent: () => {},
+  onCut: () => {},
   onImagesRemoved: () => {},
   onRemovalEnded: () => {},
   onArrived: () => {},

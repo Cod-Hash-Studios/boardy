@@ -57,7 +57,9 @@ function Panel({
   const board = { undo: async () => {}, redo: async () => {} };
   const undo = () => {
     const take = edits.takeBack();
-    return steps.undo(board, async (step) => ("asked" in step ? null : take(step)));
+    return steps.undo(board, async (step) =>
+      "path" in step && !("asked" in step) ? take(step) : null,
+    );
   };
   return (
     <>

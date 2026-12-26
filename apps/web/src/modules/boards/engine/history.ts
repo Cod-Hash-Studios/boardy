@@ -397,6 +397,11 @@ export class History {
   onEnded: ((entryId: string) => void) | null = null;
   /** A sentence to say near the bar. */
   onSaid: ((said: Said) => void) | null = null;
+  /**
+   * Sends what this tab drew of the page and answers once it is written, `false` when it could not
+   * be: what goes to another page (BRD-72) leaves behind it. The last canvas to show the page gives it.
+   */
+  flush: (() => Promise<boolean>) | null = null;
   #undo: Entry[] = [];
   #redo: Entry[] = [];
   readonly #listeners = new Set<() => void>();

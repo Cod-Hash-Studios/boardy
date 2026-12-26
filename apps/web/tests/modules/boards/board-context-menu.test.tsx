@@ -56,20 +56,41 @@ async function pressed(ids: readonly string[], svg: string | null) {
       return svg;
     },
   } as unknown as BoardControls;
-  renderWithProviders(<BoardContextMenu engine={engine} acts={acts} />);
+  renderWithProviders(<BoardContextMenu engine={engine} acts={acts} sends={sends} />);
   act(() => tell({ x: 10, y: 10 }, ids));
+  return asked;
+}
+/** What was sent, and to which page. */
+const sent: unknown[] = [];
+const sends = {
+  pages: [
+    { id: "p2", name: "Archive" },
+    { id: "p3", name: "Essais" },
+  ],
+  toPage: (ids: readonly string[], page: { id: string }) => sent.push([ids, page.id]),
+};
+
+async function copySvg(ids: readonly string[], svg: string | null) {
+  const asked = await pressed(ids, svg);
   fireEvent.click(await screen.findByRole("menuitem", { name: says("copySvg") }));
   return asked;
 }
 
 it("BRD-52: what is pressed is copied as SVG, and said so", async () => {
-  expect(await pressed(["a", "b"], "<svg></svg>")).toEqual([["a", "b"]]);
+  expect(await copySvg(["a", "b"], "<svg></svg>")).toEqual([["a", "b"]]);
   await waitFor(() => expect(copied).toEqual(["<svg></svg>"]));
   expect(await screen.findByText(says("copySvgDone"))).toBeDefined();
 });
 
 it("BRD-52: nothing to copy leaves the clipboard as it was, and is said", async () => {
-  await pressed(["a"], null);
+  await copySvg(["a"], null);
   expect(await screen.findByText(says("copySvgRefused"))).toBeDefined();
   expect(copied).toEqual([]);
+});
+
+it("BRD-72: what is pressed is sent to the page chosen among the board's others", async () => {
+  await pressed(["a", "b"], null);
+  fireEvent.click(await screen.findByRole("menuitem", { name: t("boards.board.sent.toPage") }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Archive" }));
+  expect(sent).toEqual([[["a", "b"], "p2"]]);
 });

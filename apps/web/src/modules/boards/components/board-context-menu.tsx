@@ -7,9 +7,12 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { BoardControls } from "../canvas/board-controls";
-import { type ActedOn, useActsOn } from "./board-acts";
+import { type ActedOn, type PageSends, useActsOn } from "./board-acts";
 import type { ScreenActs } from "./screen-actions";
 
 /**
@@ -20,9 +23,11 @@ import type { ScreenActs } from "./screen-actions";
 export function BoardContextMenu({
   engine,
   acts,
+  sends,
 }: {
   engine: ActedOn & Pick<BoardControls, "onMenu" | "focus">;
   acts: ScreenActs;
+  sends: PageSends;
 }) {
   const [open, setOpen] = useState(false);
   // Kept as it closes: what fades out is what was open, where it was.
@@ -30,7 +35,12 @@ export function BoardContextMenu({
     anchor: { getBoundingClientRect: () => DOMRect };
     ids: readonly string[];
   } | null>(null);
-  const actsOn = useActsOn(engine, acts);
+  const actsOn = useActsOn(engine, acts, sends);
+  const choose = (run: () => void) => {
+    run();
+    setOpen(false);
+    engine.focus();
+  };
 
   useEffect(
     () =>
@@ -52,20 +62,29 @@ export function BoardContextMenu({
       >
         {actsOn(pressed?.ids ?? []).map((group) => (
           <DropdownMenuGroup key={group[0]?.id}>
-            {group.map(({ id, label, keys, destructive, run }) => (
-              <DropdownMenuItem
-                key={id}
-                variant={destructive ? "destructive" : "default"}
-                onSelect={() => {
-                  run();
-                  setOpen(false);
-                  engine.focus();
-                }}
-              >
-                {label}
-                {keys ? <DropdownMenuShortcut>{keys}</DropdownMenuShortcut> : null}
-              </DropdownMenuItem>
-            ))}
+            {group.map((act) =>
+              "among" in act ? (
+                <DropdownMenuSub key={act.id}>
+                  <DropdownMenuSubTrigger>{act.label}</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="max-w-64">
+                    {act.among.map(({ name, act: one }) => (
+                      <DropdownMenuItem key={one.id} onSelect={() => choose(one.run)}>
+                        <span className="min-w-0 truncate">{name}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              ) : (
+                <DropdownMenuItem
+                  key={act.id}
+                  variant={act.destructive ? "destructive" : "default"}
+                  onSelect={() => choose(act.run)}
+                >
+                  {act.label}
+                  {act.keys ? <DropdownMenuShortcut>{act.keys}</DropdownMenuShortcut> : null}
+                </DropdownMenuItem>
+              ),
+            )}
           </DropdownMenuGroup>
         ))}
       </DropdownMenuContent>

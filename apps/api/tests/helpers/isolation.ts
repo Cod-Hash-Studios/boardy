@@ -162,6 +162,8 @@ export interface IsolationCase<World> {
    * audit inserts fail, the write must fail and change nothing. Required of every `/api/v1` write.
    */
   audits?: AuditAction;
+  /** How many entries that write records, one when absent: a write on two pages tells each. */
+  auditsTimes?: number;
   /**
    * A link scoped to a board of the row's project gets in (§2.5: a board's link reads its project's
    * variables sheet, which the board's address serves anyway); every other case keeps it out.
@@ -279,7 +281,7 @@ async function expectIsolated<World>(isolationCase: IsolationCase<World>, world:
 
   // A former member's refusal is proven once on the membership guard (`app.test.ts`), not per route.
 
-  const { audits } = isolationCase;
+  const { audits, auditsTimes = 1 } = isolationCase;
   if (audits) {
     const refused = await whileAuditRefused(() => isolationCase.send(world, "insider"));
     expect(refused.status).toBe(500);
@@ -289,7 +291,7 @@ async function expectIsolated<World>(isolationCase: IsolationCase<World>, world:
 
   const insider = await isolationCase.send(world, "insider");
   expect(succeeded(insider.status)).toBe(true);
-  if (audits) expect(await entriesOf(audits)).toBe(recorded + 1);
+  if (audits) expect(await entriesOf(audits)).toBe(recorded + auditsTimes);
   if ("hides" in expectation) expect(expectation.hides.shows(insider.json, world)).toBe(true);
   if (state) expect(await state(world)).not.toEqual(before);
 }

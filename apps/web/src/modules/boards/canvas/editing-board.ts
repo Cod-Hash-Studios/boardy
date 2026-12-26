@@ -39,6 +39,7 @@ import { Arrivals, dragOf, Others } from "./others";
 import { PageEditing } from "./page-editing";
 import { Ranks } from "./ranks";
 import { ScreenHands, type ScreenHandsOptions } from "./screen-hands";
+import { goingWith, type Placed, type Sending } from "./sending";
 import { FACES } from "./theme";
 import { WordsEditing, type WordsSelected } from "./words-editing";
 
@@ -46,6 +47,7 @@ type Ids = readonly string[];
 type Point = { x: number; y: number };
 
 export interface EditingBoardOptions {
+  readonly boardId: string;
   readonly store: PageStore;
   readonly camera: Camera | null;
   readonly worker: Worker;
@@ -70,6 +72,9 @@ export interface EditingBoardOptions {
   /** What the page refused of a gesture, and where the pointer let go, in the window. */
   readonly onRefusal: (refusal: Refusal, at: Point) => void;
   readonly onFiles: (files: readonly File[], at: Point) => void;
+  /** What was cut on another page is pasted on this one (BRD-72), or waits to be. */
+  readonly onSent: (sending: Sending) => void;
+  readonly onCut: () => void;
   readonly onImagesRemoved: (count: number, entryId: string) => void;
   readonly onRemovalEnded: (entryId: string) => void;
   /** Screens a read brought, none of them in view; `null` once one is. */
@@ -283,6 +288,10 @@ export class EditingBoard implements BoardControls {
       this.#listenLinks(),
       listenClipboard(this.#host, {
         editor: this.#editor,
+        boardId: this.#options.boardId,
+        page: () => this.page.read(),
+        onCut: this.#options.onCut,
+        onSent: this.#options.onSent,
         mayWrite: () => !this.#readOnly,
         at: () => this.#pointed ?? this.centre(),
         onFiles: this.#options.onFiles,
@@ -551,6 +560,18 @@ export class EditingBoard implements BoardControls {
     if (ids.size > 0 && this.#editor.board.items(ids).length === 0) return;
     this.#editor.select(ids);
     this.fit(ids);
+  }
+
+  select(ids: Ids): void {
+    this.#editor.select([...this.#editor.board.roots(new Set(ids))]);
+  }
+
+  going(ids: Ids): readonly Placed[] {
+    let things: readonly Placed[] = [];
+    this.#on(ids, (editor) => {
+      things = goingWith(editor, this.page.read());
+    });
+    return things;
   }
 
   #lookFrom(camera: Camera): void {

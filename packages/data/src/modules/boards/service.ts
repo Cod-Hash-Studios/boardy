@@ -7,12 +7,14 @@ import type {
   PublicationDTO,
   PublicLinkDTO,
   RecentBoardDTO,
+  SentThingsDTO,
 } from "@app/types/modules/boards/dto";
 import type {
   CreateBoardInput,
   CreatePageInput,
   CreatePublicationInput,
   PageChangesInput,
+  SendThingsInput,
   UpdateBoardInput,
   UpdatePageInput,
   UpdatePublicationInput,
@@ -219,6 +221,21 @@ export async function changePage(
   const { data } = await call(
     "POST /api/v1/pages/{id}/changes",
     { params: { id }, body: { changes } },
+    writeOptions({ idempotencyKey, organization }, options),
+  );
+  return data;
+}
+
+/** BRD-72: things of a page sent to another of its board, all of them or none. */
+export async function sendThings(
+  id: string,
+  input: SendThingsInput,
+  { idempotencyKey, organization }: { idempotencyKey: string; organization: string | null },
+  options: ApiRequestOptions = {},
+): Promise<SentThingsDTO> {
+  const { data } = await call(
+    "POST /api/v1/pages/{id}/sent-things",
+    { params: { id }, body: input },
     writeOptions({ idempotencyKey, organization }, options),
   );
   return data;

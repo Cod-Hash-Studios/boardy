@@ -106,9 +106,11 @@ export const ARCHIVABLE_SCREEN: ArchivableKind = {
     await assertWithinBounds(grant, screen.sizeBytes, 1, tx);
     // Its page's next revision, taken first, stamps its place: another's stale move of it is set aside.
     const revision = await bumpPage(grant, screen.pageId, tx);
-    // Its section removed for good meanwhile, by a version's restore: it comes back on the page.
+    // Its section removed for good meanwhile, or brought back to another page, by a version's
+    // restore: it comes back on the page.
     const adrift =
-      screen.parentNodeId !== null && !(await findNode(grant, screen.parentNodeId, tx));
+      screen.parentNodeId !== null &&
+      (await findNode(grant, screen.parentNodeId, tx))?.pageId !== screen.pageId;
     await setScreenArchived(grant, screen.id, false, tx, {
       placeChangedIn: revision,
       ...(adrift ? { parentNodeId: null } : {}),

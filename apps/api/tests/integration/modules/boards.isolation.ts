@@ -350,6 +350,22 @@ export const boardsIsolation: IsolationSuite<BoardsWorld> = {
       audits: "page.changed",
     },
     {
+      operation: "POST /api/v1/pages/{id}/sent-things",
+      async send(world, sender) {
+        await signInSender(world, sender);
+        return POST(
+          app,
+          `/api/v1/pages/${world.pageId}/sent-things`,
+          { toPageId: world.otherPageId, things: [{ id: world.zoneId }] },
+          withAuth({ headers: { "idempotency-key": crypto.randomUUID() } }),
+        );
+      },
+      expect: { refuses: { status: 404, code: "PAGE_NOT_FOUND" } },
+      state: async (world) => (await zoneOf(world))?.pageId,
+      audits: "page.changed",
+      auditsTimes: 2,
+    },
+    {
       operation: "DELETE /api/v1/nodes/{id}",
       async send(world, sender) {
         await signInSender(world, sender);

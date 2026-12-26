@@ -169,15 +169,17 @@ export function createApp(options: CreateAppOptions = {}) {
   const defaultLimit: MiddlewareHandler = bodyLimit({ maxSize: env.BODY_LIMIT_BYTES });
   const JSON_TYPE = /^application\/([a-z.+-]+\+)?json\b/i;
   // A file's route past its ceiling answers its own refusal, the file too large, its bound named.
-  const limitOf = (large: ReturnType<typeof largeBodyOf>): MiddlewareHandler =>
-    large
-      ? bodyLimit({
-          maxSize: large.bytes,
-          onError: () => {
-            throw large.refusal();
-          },
-        })
-      : defaultLimit;
+  const limitOf = (large: ReturnType<typeof largeBodyOf>): MiddlewareHandler => {
+    if (!large) return defaultLimit;
+    const { bytes, refusal } = large;
+    if (!refusal) return bodyLimit({ maxSize: bytes });
+    return bodyLimit({
+      maxSize: bytes,
+      onError: () => {
+        throw refusal();
+      },
+    });
+  };
   app.use(
     "/api/*",
     documented(

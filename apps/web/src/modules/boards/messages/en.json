@@ -338,6 +338,15 @@
       "play": "Play",
       "rename": "Rename"
     },
+    "sent": {
+      "cut": "Cut. Paste it where you like, on this page or another of the board.",
+      "cutGone": "What you cut is no longer on its page: cut it again.",
+      "done": "Moved to the page « {page} »",
+      "open": "Open the page",
+      "tooMany": "{max} items at most at once: move them in several goes.",
+      "toPage": "Move to page…",
+      "toPageNamed": "Move to the page « {page} »"
+    },
     "setAside": {
       "one": "{count, plural, one {Your change to {subject} was set aside} other {Your # changes to {subject} were set aside}}: someone else touched it meanwhile.",
       "removed": "Your deletion of {subject} was set aside: the {kind, select, zone {section} other {section}} changed since your last read. Delete it again if you want.",
@@ -465,7 +474,8 @@
     "undoSkipped": {
       "changed": "Undo skipped: {subject} changed since your gesture.",
       "gone": "Undo skipped: {subject} {gender, select, other {was deleted}} since.",
-      "many": "{count, plural, one {# undo skipped} other {# undos skipped}}: these items changed since your gesture."
+      "many": "{count, plural, one {# undo skipped} other {# undos skipped}}: these items changed since your gesture.",
+      "sent": "Undo skipped: what you moved to another page changed since."
     },
     "undoSubject": {
       "arrow": "an arrow",
@@ -560,12 +570,14 @@
     "NODE_NOT_FOUND": "This element is gone.",
     "NODE_PARENT_INVALID": "This element cannot go there.",
     "NODE_PARENT_ON_OTHER_PAGE": "This element is on another page.",
+    "PAGE_FULL": "The page it goes to has no room for all of it.",
     "PAGE_IS_LAST": "A board keeps one page at least.",
     "PAGE_LIMIT_REACHED": "The board holds as many pages as it may: delete one to create another.",
     "PAGE_NOT_FOUND": "This page is gone.",
     "PUBLICATION_LIMIT_REACHED": "The board has published as many prototypes as it may: cut a link to publish another.",
     "PUBLICATION_NOT_FOUND": "This prototype is no longer published.",
-    "SECTION_TOO_DEEP": "A section goes four levels deep at most."
+    "SECTION_TOO_DEEP": "A section goes four levels deep at most.",
+    "THINGS_CHANGED": "Someone just changed it: try again."
   },
   "exports": {
     "archive": "Export the board as an archive",

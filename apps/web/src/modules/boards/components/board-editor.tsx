@@ -69,6 +69,7 @@ import { useBoardLook } from "./use-board-look";
 import { useDesignSteps } from "./use-design-steps";
 import { useElementEdits } from "./use-element-edits";
 import { useElementPick } from "./use-element-pick";
+import { useSentThings } from "./use-sent-things";
 import { useUndoToast } from "./use-undo-toast";
 
 /** The exports' menu and their jobs, loaded after the board: its button shows once they are. */
@@ -309,7 +310,10 @@ function Editor({
   const goBack = (chord: "undo" | "redo") => {
     if (!engine) return;
     const [design, element] = [takeBack(), edits.takeBack()];
-    void steps[chord](engine, (step) => ("asked" in step ? design(step) : element(step)));
+    void steps[chord](engine, (step) => {
+      if ("asked" in step) return design(step);
+      return "are" in step ? sent.takeBack(step) : element(step);
+    });
   };
   useBoardKeys({
     onStep: readOnly || !engine ? null : goBack,
@@ -359,6 +363,11 @@ function Editor({
       ),
     );
   const newPage = useNewPage(board, openPage);
+  const sent = useSentThings(board, { steps, engine, openPage });
+  const sends = {
+    pages: board.pages.filter(({ id }) => id !== board.page.id),
+    toPage: sent.toPage,
+  };
   const { tools, placed } = useBoardTools({ engine, onTool: setTool, picker });
   const settingsAct: BoardAct | null = readOnly
     ? null
@@ -548,6 +557,7 @@ function Editor({
         }
         focus={screenId}
         onKept={onKept}
+        onSent={sent.land}
         room={room}
         history={history}
         edits={edits}
@@ -726,7 +736,9 @@ function Editor({
       selected.length === 1 ? (
         <ScreenActions screenId={first} acts={screenActs} />
       ) : null}
-      {!readOnly && engine ? <BoardContextMenu engine={engine} acts={screenActs} /> : null}
+      {!readOnly && engine ? (
+        <BoardContextMenu engine={engine} acts={screenActs} sends={sends} />
+      ) : null}
       {right === "versions" ? (
         <VersionsPanel
           board={board}
@@ -799,6 +811,7 @@ function Editor({
           engine={engine}
           selected={selected}
           screenActs={screenActs}
+          sends={sends}
           acts={[
             ...(readOnly ? [] : [...tools, ...placed]),
             ...Object.values(bar).filter((act) => act != null),

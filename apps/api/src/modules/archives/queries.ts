@@ -178,6 +178,22 @@ export async function deleteEntriesWithin(
     );
 }
 
+/** What waits in the archives and went to another page with what holds it: its entries follow. */
+export async function sendEntriesToPage(
+  grant: Grant,
+  subjectIds: readonly string[],
+  pageId: string,
+  tx: Executor,
+): Promise<void> {
+  if (subjectIds.length === 0) return;
+  await tx
+    .update(archiveEntries)
+    .set({
+      within: sql`jsonb_set(${archiveEntries.within}, '{pageId}', to_jsonb(${pageId}::text))`,
+    })
+    .where(scoped(archiveEntries, grant, inArray(archiveEntries.subjectId, [...subjectIds])));
+}
+
 /** What a board sent to the archives since a moment and still waits there. */
 export async function archivedOfBoard(
   grant: Grant,

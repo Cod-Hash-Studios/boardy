@@ -494,6 +494,22 @@ export const pageChangesResultSchema = z
   .meta({ id: "PageChangesResultDTO" });
 export type PageChangesResultDTO = z.infer<typeof pageChangesResultSchema>;
 
+/** What went to another page (BRD-72): what it holds counted with each thing sent. */
+export const sentThingsSchema = z
+  .object({
+    /** The revision of the page they left. */
+    revision: z.int().positive(),
+    /** The revision of the page they are on, which knows the place of each. */
+    landedRevision: z.int().positive(),
+    sections: z.int().nonnegative(),
+    drawings: z.int().nonnegative(),
+    screens: z.int().nonnegative(),
+    /** The screen sent that the prototype of the page they left started at. */
+    started: z.uuid().nullable(),
+  })
+  .meta({ id: "SentThingsDTO" });
+export type SentThingsDTO = z.infer<typeof sentThingsSchema>;
+
 /** A screen as the prototype plays it, its address signed and short-lived. */
 export const playScreenSchema = z
   .object({
