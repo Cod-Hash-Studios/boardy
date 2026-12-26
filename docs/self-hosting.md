@@ -47,7 +47,8 @@ In production these are required:
 | `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | `api`, `worker` | the store |
 | `RESEND_API_KEY`, `EMAIL_FROM` | `api`, `worker` | sign-in codes leave by email |
 | `NOTIFICATIONS_UNSUBSCRIBE_SECRET` | `api`, `worker` | `openssl rand -base64 64` |
-| `ADMIN_EMAILS` | `api` | who may open the operator's area |
+| `ADMIN_EMAILS` | `api` | who may open the operator's area; an organization one of them owns has no bound |
+| `BOUNDS_PHONE` | `api` | optional: the number to call once an organization is full, `+41 …` |
 
 Google and GitHub sign-in, the error tracker, the analytics and push are
 optional: unset, each is off.

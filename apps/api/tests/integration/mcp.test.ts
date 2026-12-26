@@ -3,9 +3,11 @@ import { until } from "@app/testing/wait";
 import { AGENT_CAPABILITIES, type AgentCapability } from "@app/types/modules/agents/enums";
 import type { DeliveryDTO } from "@app/types/modules/design/dto";
 import { DESIGN_LIMITS } from "@app/types/modules/design/limits";
+import { SCREEN_LIMITS } from "@app/types/modules/screens/limits";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { eq, sql } from "drizzle-orm";
+import { env } from "../../src/config/env";
 import {
   boardFiles,
   boardNodes,
@@ -14,12 +16,14 @@ import {
   boardVersions,
   commentThreads,
   liveContext,
+  member,
   projects,
   proposalScreens,
   proposals,
   screenAssets,
   screenParts,
   screens,
+  shares,
   user as users,
 } from "../../src/db/schema";
 import { BRIEF_CHARS } from "../../src/mcp/brief";
@@ -117,6 +121,88 @@ async function call(client: Client, name: string, input: Record<string, unknown>
     content: result.content,
   };
 }
+
+describe("an organization that is full (MEM-15)", () => {
+  const PHONE = "+41 00 000 00 00";
+  beforeEach(() => {
+    env.BOUNDS_PHONE = PHONE;
+  });
+  afterEach(() => {
+    env.BOUNDS_PHONE = undefined;
+  });
+  const flow = (...names: string[]) =>
+    names.map((name) => ({ path: `${name}.html`, content: screenHtml(name) }));
+  const pathsOf = async (boardId: string) =>
+    (await db.select({ path: screens.path }).from(screens).where(eq(screens.boardId, boardId))).map(
+      ({ path }) => path,
+    );
+
+  it("a flow past the room left is refused whole, with the room, the figures and whom to call", async () => {
+    const { link, org, boardId, pageId } = await linked();
+    const client = await connect(link.secret);
+    await fillScreens(org.id, boardId, pageId, SCREEN_LIMITS.boundScreens - 2, 0);
+    const refused = await call(client, "write", {
+      board: boardId,
+      files: [{ path: "variables.css", content: ":root{--a:1px}" }, ...flow("one", "two", "three")],
+    });
+    expect(refused.failed).toBe(true);
+    expect(refused.text).toContain("Nothing was written: this call adds 3 screens");
+    expect(refused.text).toContain("has room for 2, 4998 of its 5000 being taken");
+    expect(refused.text).toContain(PHONE);
+    expect(refused.text).toContain("Tell your person now");
+    expect(await pathsOf(boardId)).not.toContain("one.html");
+    expect(
+      (await call(client, "read", { board: boardId, path: "variables.css" })).text,
+    ).not.toContain("--a:1px");
+
+    // What fits is written, one already there taking no room.
+    const fits = await call(client, "write", { board: boardId, files: flow("one", "two") });
+    expect(fits.failed).toBe(false);
+    const again = await call(client, "write", { board: boardId, files: flow("one", "two") });
+    expect(again.failed).toBe(false);
+    await client.close();
+  }, 60_000);
+
+  it("a screen refused says so once, whom to call, and that trying again or removing is no way out", async () => {
+    const { link, org, boardId, pageId } = await linked();
+    const client = await connect(link.secret);
+    await fillScreens(org.id, boardId, pageId, SCREEN_LIMITS.boundScreens, 0);
+    for (const sent of [
+      { path: "one.html", content: screenHtml("one") },
+      { files: flow("one", "two") },
+    ]) {
+      const refused = await call(client, "write", { board: boardId, ...sent });
+      expect(refused.failed).toBe(true);
+      expect(refused.text).toContain("5000");
+      expect(refused.text).toContain(PHONE);
+      expect(refused.text).toContain("do not try again, and remove nothing to make room");
+    }
+    expect(await pathsOf(boardId)).not.toContain("one.html");
+    await client.close();
+  }, 60_000);
+
+  it("a guest's link writes its flow where they may edit, though the organization's bounds are not theirs to read", async () => {
+    const { user, org, projectId, boardId } = await linked();
+    const guest = await insertTestUser();
+    await addTestMember(org.id, guest.id, "guest");
+    const [held] = await db
+      .select({ id: member.id })
+      .from(member)
+      .where(eq(member.userId, guest.id));
+    await db.insert(shares).values({
+      organizationId: org.id,
+      memberId: held?.id ?? "",
+      access: "edit",
+      projectId,
+      sharedByUserId: user.id,
+    });
+    const link = await insertTestAgentLink(guest.id, org.id, { projects: [projectId] });
+    const client = await connect(link.secret);
+    const wrote = await call(client, "write", { board: boardId, files: flow("one", "two") });
+    expect(wrote.failed).toBe(false);
+    await client.close();
+  });
+});
 
 /** One JSON-RPC message, sent as it is, for what the SDK's client never sends. */
 const raw = (secret: string, message: unknown) =>

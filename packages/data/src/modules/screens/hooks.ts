@@ -153,10 +153,25 @@ export function useExport(id: string | null) {
   });
 }
 
-/** @public the organization against the beta's bounds, for the organization's settings. */
-export function useBounds() {
-  const organizationId = useOrganizationId();
-  return useRead({ ...boundsQuery(organizationId ?? ""), enabled: !!organizationId });
+/**
+ * The organization shown, or the one named, against the beta's bounds. Read again as the tab is come
+ * back to: what fills an organization is most often an agent, in another window.
+ */
+export function useBounds({
+  organizationId: named,
+  enabled,
+}: {
+  organizationId?: string;
+  /** A guest may not read them (`readBounds`). */
+  enabled: boolean;
+}) {
+  const shown = useOrganizationId();
+  const organizationId = named ?? shown;
+  return useRead({
+    ...boundsQuery(organizationId ?? ""),
+    enabled: enabled && !!organizationId,
+    refetchOnWindowFocus: true,
+  });
 }
 
 /** BRD-05, PRO-12: its new title, or the prototype's new start, shows on every open board, the page read again. */

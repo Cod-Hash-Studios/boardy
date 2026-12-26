@@ -5,6 +5,7 @@ import { SCREEN_LIMITS } from "@app/types/modules/screens/limits";
 import { isPlatformAdmin } from "@app/utils/roles";
 import { SECOND } from "@app/utils/time";
 import { AppError, forbidden, notFound } from "../../../common/errors";
+import { env } from "../../../config/env";
 import { afterCommit, type Executor, type Grant, inTransaction } from "../../../db/tenant";
 import { accessOf, allows } from "../../access";
 import { type Caller, reachOf } from "../../auth";
@@ -280,7 +281,12 @@ export async function assertRoomFor(
 
 const boundsReached = (held: { screens: number; bytes: number }) =>
   forbidden(
-    `The organization holds ${held.screens} of ${SCREEN_LIMITS.boundScreens} screens and ${gigabytes(held.bytes)} of ${gigabytes(SCREEN_LIMITS.boundBytes)} GB of files`,
+    [
+      `The organization is full: it holds ${held.screens} of ${SCREEN_LIMITS.boundScreens} screens and ${gigabytes(held.bytes)} of ${gigabytes(SCREEN_LIMITS.boundBytes)} GB of files.`,
+      env.BOUNDS_PHONE ? `For more room, call ${env.BOUNDS_PHONE}.` : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
     "ORGANIZATION_BOUNDS_REACHED",
   );
 

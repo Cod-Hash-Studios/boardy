@@ -14,6 +14,7 @@ import {
   ERROR_SUBJECT,
   type ErrorSubject,
 } from "@/lib/auth/errors";
+import { sayFull } from "@/stores/full-organization";
 
 /**
  * An API issue's body path, joined by dots (`copy.fr.title`),
@@ -35,6 +36,8 @@ export type SayOptions<TValues extends FieldValues, T = unknown> = {
   fields?: RefusedFields<TValues>;
   /** Empties a refused field first, for a value retyped whole such as a sign-in code. */
   clear?: boolean;
+  /** The organization written in, when it is not the one shown: what a full one's window is about. */
+  into?: string;
   /** Returns true when the screen handled the refusal itself, so nothing else shows it. */
   handled?: (error: unknown) => boolean;
 };
@@ -51,6 +54,8 @@ export type SayOptions<TValues extends FieldValues, T = unknown> = {
  * 5. the top of `form`;
  * 6. the page banner.
  *
+ * A full organization opens its window besides, which says whom to call for more room (`sayFull`).
+ *
  *   const say = useOutcome("<module>.errors");
  *   const saved = await say(update.mutateAsync(input), { done: t("saved"), form, fields });
  */
@@ -62,7 +67,7 @@ export function useOutcome(namespace?: ErrorsNamespace) {
   return useCallback(
     async <T, TValues extends FieldValues = FieldValues>(
       act: Promise<T>,
-      { done, offer, form, fields, clear = false, handled }: SayOptions<TValues, T> = {},
+      { done, offer, form, fields, clear = false, into, handled }: SayOptions<TValues, T> = {},
     ): Promise<{ value: T } | null> => {
       if (!form) banner(null);
       const left = () => form !== undefined && !formOnScreen(form);
@@ -73,6 +78,7 @@ export function useOutcome(namespace?: ErrorsNamespace) {
         if (done) toast.success(done, { action: offer?.(value) });
         return left() ? null : { value };
       } catch (error) {
+        sayFull(error, into);
         if (left()) toastLeftFailure(failed(error));
         else if (handled?.(error) || (form && saidByRevisionConflict(form, error))) {
           // Said by the screen's way out, or by `RevisionConflict`.

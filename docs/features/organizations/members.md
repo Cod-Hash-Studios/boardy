@@ -3,7 +3,7 @@ status: building
 prefix: MEM
 cells:
   "SET · Members · Main":
-    scenarios: [MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08, MEM-09, MEM-10, MEM-11, MEM-12, MEM-13, MEM-14]
+    scenarios: [MEM-01, MEM-02, MEM-03, MEM-04, MEM-05, MEM-06, MEM-07, MEM-08, MEM-09, MEM-10, MEM-11, MEM-12, MEM-13, MEM-14, MEM-15]
 ---
 
 # The organization and its members
@@ -71,6 +71,16 @@ Several organizations, one person (decision 0039):
 - **MEM-14** Given a person removed from the organization a tab shows, or
   that organization deleted, then the tab says so once at its next request
   and shows the home of one they are in.
+- **MEM-15** Given an organization at its bound of screens or of files, then a window says so to its
+  members: what it holds of each, that nothing more can be added while what
+  is there stays, and the number to call for more room (`BOUNDS_PHONE`; with
+  none, whoever hosts this Boardy). It opens each time a write of theirs is
+  refused, about the organization written in, and once a day on a browser
+  when the organization is found full, which is how a person learns what
+  their agents were refused. A guest, who may not read the bounds, reads the
+  refusal's sentence alone. The agent is told the same figures and number,
+  to tell its person, neither to try again nor to remove anything; several
+  new screens with no room for all are refused before the first is written.
 
 ## Refusals
 

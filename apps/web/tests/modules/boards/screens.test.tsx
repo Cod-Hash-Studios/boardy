@@ -27,6 +27,7 @@ import { usePlaceImage } from "@/modules/boards/components/use-place-image";
 import { History, RecordingStore } from "@/modules/boards/engine/history";
 import { MemoryPageStore } from "@/modules/boards/engine/memory-page-store";
 import { emptySnapshot, type PageStore } from "@/modules/boards/engine/page-store";
+import { useFullOrganization } from "@/stores/full-organization";
 import { type ApiAnswers, installApi, success } from "../../helpers/api";
 import { ORGANIZATION_A, profile, signedInCache } from "../../helpers/fixtures";
 import { pageWindow, portsRead } from "../../helpers/page-port";
@@ -914,6 +915,9 @@ it("BRD-06: says each refusal: a type, a size past 10 MB before sending, the org
   expect(calls.filter((call) => call.route === "POST /api/v1/boards/{id}/files")).toEqual([]);
   await act(() => placer?.place([png()], { x: 0, y: 0 }));
   await waitFor(() => expect(said(t("screens.errors.ORGANIZATION_BOUNDS_REACHED"))).toBe(true));
+  // MEM-15: its window says whom to call.
+  expect(useFullOrganization.getState().about).toEqual({ organizationId: null });
+  useFullOrganization.getState().reset();
   expect(store.read().nodes.size).toBe(0);
 });
 

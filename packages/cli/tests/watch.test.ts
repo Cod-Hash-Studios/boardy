@@ -378,7 +378,7 @@ describe("the watch and the send", () => {
     });
     await write("profil.html", "<p>x</p>");
     const message = await linked.done;
-    expect(message).toContain("L'organisation a atteint ses limites de la bêta");
+    expect(message).toContain("L'organisation est pleine");
     expect(message).not.toContain("réglages");
     expect(message).not.toContain("The organization holds");
   });

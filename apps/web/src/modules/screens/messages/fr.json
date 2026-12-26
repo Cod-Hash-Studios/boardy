@@ -33,12 +33,26 @@
     "EXPORT_TOO_LARGE": "Un PDF tient 200 écrans au plus. Exporte une section, ou une sélection d'écrans en PNG.",
     "FILE_TOO_LARGE": "Cette image dépasse 10 Mo. Réduis-la, puis place-la de nouveau.",
     "FILE_TYPE_REFUSED": "Ce fichier n'est ni une image PNG, JPEG, WebP, GIF ou SVG, ni une vidéo MP4, WebM ou MOV. Choisis un fichier de l'un de ces types.",
-    "ORGANIZATION_BOUNDS_REACHED": "L'organisation a atteint ses limites de la bêta : 5 000 écrans et 5 Go de fichiers. Ce qui est supprimé compte encore tant qu'il attend dans les archives : supprime-le pour de bon depuis les archives pour faire de la place.",
+    "ORGANIZATION_BOUNDS_REACHED": "L'organisation est pleine : la bêta s'arrête à 5 000 écrans et 5 Go de fichiers. Un fichier supprimé compte encore tant qu'il attend dans les archives.",
     "PART_NOT_FOUND": "Cette partie n'existe plus.",
     "PREVIEW_NOT_FOUND": "L'aperçu de ce tableau n'est pas encore dessiné.",
     "SCREEN_NOT_FOUND": "Cet écran n'existe plus, ou tu n'y as plus accès.",
     "SCREEN_PARENT_INVALID": "Cet écran ne peut pas aller là : la section n'est plus sur la page.",
     "SCREEN_PATH_TAKEN": "Un autre écran a pris ce nom de fichier entre-temps : renomme-le, puis restaure celui-ci de nouveau.",
     "SECTION_NOT_FOUND": "Cette section n'existe plus."
+  },
+  "full": {
+    "call": "Appeler le {phone}",
+    "contact": "Il te faut plus de place ? Appelle-nous, on s'en occupe.",
+    "copied": "Numéro copié",
+    "copy": "Copier le numéro",
+    "description": "La bêta est limitée à {screens} écrans et {size} Go de fichiers par organisation. Tu ne peux plus rien y ajouter, tes agents non plus. Ce qui existe déjà reste en place.",
+    "files": "Fichiers",
+    "held": "{held} sur {limit}",
+    "heldSize": "{held} Go sur {limit} Go",
+    "host": "Il te faut plus de place ? Demande-la à la personne qui héberge ce Boardy.",
+    "refused": "Ton navigateur refuse la copie. Le numéro est le {phone}.",
+    "screens": "Écrans",
+    "title": "L'organisation est pleine"
   }
 }

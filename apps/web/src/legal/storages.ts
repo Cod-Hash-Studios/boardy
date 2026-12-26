@@ -39,6 +39,8 @@ export const STORAGES: readonly BrowserStorage[] = [
   { id: "preferences", name: "welcome", kinds: ["localStorage"], afterConsent: false },
   // Whether this browser opens boards in the desktop app, once signed in from it (`stores/desktop-app.ts`).
   { id: "preferences", name: "desktop-app", kinds: ["localStorage"], afterConsent: false },
+  // When this browser last said an organization is full, once a day (`stores/full-organization.ts`).
+  { id: "preferences", name: "full-organization", kinds: ["localStorage"], afterConsent: false },
   {
     id: "analytics",
     name: "ph_*",

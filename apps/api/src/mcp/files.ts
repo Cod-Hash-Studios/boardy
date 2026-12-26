@@ -3,6 +3,7 @@ import type { ProjectRulesDTO } from "@app/types/modules/projects/dto";
 import type { ProposalDTO } from "@app/types/modules/proposals/dto";
 import type {
   BoardOutlineDTO,
+  BoundsDTO,
   FileLinesDTO,
   ImageDTO,
   PartDTO,
@@ -25,6 +26,7 @@ import {
   boardAt,
   type Content,
   enc,
+  FULL,
   nameOrId,
   round,
   ToolRefusal,
@@ -381,6 +383,33 @@ type OneFile = z.infer<typeof oneFile>;
 /** The variables, then the parts, then the screens: each screen is drawn once, with what it loads. */
 const RANK = { rules: 0, sheet: 0, part: 1, screen: 2 };
 
+/**
+ * Several new screens the organization has no room for are refused before the first is written: a
+ * flow half sent is worth less to its person than none, and the agent says so once.
+ */
+async function assertRoomForAll(api: Api, boardId: string, screens: readonly string[]) {
+  if (screens.length < 2) return;
+  const bounds = await api.get<BoundsDTO>(`${boardAt(boardId)}/room`);
+  const room = Math.max(0, bounds.limitScreens - bounds.screens);
+  if (bounds.unbounded || screens.length <= room) return;
+  const outline = await api.get<BoardOutlineDTO>(`${boardAt(boardId)}/outline`);
+  const held = new Set(outline.screens.map(({ path }) => path));
+  const added = screens.filter((path) => !held.has(path)).length;
+  if (added <= room) return;
+  throw new ToolRefusal(
+    [
+      `Nothing was written: this call adds ${counted(added, "screen")} and the organization has room for ${room}, ${bounds.screens} of its ${bounds.limitScreens} being taken.`,
+      bounds.phone ? `For more room, call ${bounds.phone}.` : "",
+      room === 0
+        ? FULL
+        : "Tell your person now, in their language, with these figures and the number to call when one is given, and ask which screens to send first.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    { code: "ORGANIZATION_BOUNDS_REACHED" },
+  );
+}
+
 const write = tool({
   name: "write",
   title: "Write files",
@@ -424,6 +453,11 @@ const write = tool({
         ranked.push({ file, rank: RANK[targetOf(file.path).kind] });
       });
     }
+    await assertRoomForAll(
+      api,
+      boardId,
+      ranked.filter(({ rank }) => rank === RANK.screen).map(({ file }) => file.path),
+    );
     // One after the other: screens placed for the agent line up in the order it gave.
     for (const { file } of ranked.sort((a, b) => a.rank - b.rank)) {
       await refusals.keep(file.path, async () => {

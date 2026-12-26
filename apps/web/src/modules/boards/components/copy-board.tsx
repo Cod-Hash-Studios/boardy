@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { useOutcome } from "@/hooks/use-outcome";
 import { useRouter } from "@/i18n/navigation";
+import { errorKeyOf } from "@/lib/error-key";
 import { useValidationMessages } from "@/lib/validation";
 
 type Values = { name: string; destination: string };
@@ -112,6 +113,13 @@ function CopyBoardForm({
           onClick: () => router.push({ pathname: "/boards/[boardId]", params: { boardId: id } }),
         }),
         form,
+        into: chosen.organizationId,
+        // The full organization's window takes this one's place, and never stands over it.
+        handled: (error) => {
+          const full = errorKeyOf(error) === "ORGANIZATION_BOUNDS_REACHED";
+          if (full) onDone();
+          return full;
+        },
       },
     );
     if (made) onDone();

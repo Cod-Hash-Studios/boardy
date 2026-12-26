@@ -9,7 +9,7 @@ import { INSTRUCTIONS } from "./guide";
 import { connectorChallenge, MCP_PATH, oauthRoutes } from "./oauth";
 import { answer, RPC_ERRORS, rpcError } from "./protocol";
 import { unbroken } from "./said";
-import { type Api, ToolRefusal } from "./tool";
+import { type Api, FULL, ToolRefusal } from "./tool";
 import { toolsFor } from "./tools";
 
 /**
@@ -40,6 +40,7 @@ function refusalOf(response: Response, problem: Problem | null): string {
   const after = response.headers.get("retry-after");
   const sentence = [
     problem?.code ? `${said} (${problem.code})` : said,
+    problem?.code === "ORGANIZATION_BOUNDS_REACHED" ? FULL : "",
     issues.length ? issues.join("; ") : "",
     after ? `Retry in ${after} s.` : "",
   ]

@@ -127,6 +127,7 @@ const apiEnv = {
   RESEND_BASE_URL: RESEND_URL,
   EMAIL_FROM: "App <noreply@e2e.test>",
   ADMIN_EMAILS: "",
+  BOUNDS_PHONE: "+41 00 000 00 00",
   // Made-up web push values so the CSP names Firebase's hosts. The web keys
   // are read only beside a service account. No worker runs, so FCM is never called.
   FCM_PROJECT_ID: "e2e-push",

@@ -191,6 +191,11 @@ export const SCREENS_ROUTES = {
     contract: { idempotencyKey: "required" },
     agent: "arrange",
   }),
+  // MEM-15: what an agent reads before it writes several screens, on a board it may write alone.
+  "GET /api/v1/boards/{id}/room": inOrganization(answers(boundsSchema), {
+    input: { param: idParamSchema },
+    agent: "write_screens",
+  }),
   "GET /api/v1/boards/{id}/preview": inOrganization(answers(boardPreviewSchema), {
     input: { param: idParamSchema },
     agent: "read",

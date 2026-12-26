@@ -23,6 +23,10 @@ export class ToolRefusal extends Error {
   }
 }
 
+/** What an agent does once the organization is full: its person alone can have more room made. */
+export const FULL =
+  "Nothing more can be added to any of its boards: do not try again, and remove nothing to make room. Tell your person now, in their language, that their organization is full, with these figures and the number to call when one is given. What is already there can still be changed.";
+
 /** Our own API, called as the caller's link. A refusal is thrown as a `ToolRefusal`, its sentence kept. */
 export interface Api {
   /** The person the link acts for, by id. */

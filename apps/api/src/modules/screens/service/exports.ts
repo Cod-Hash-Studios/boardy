@@ -7,6 +7,7 @@ import type {
 import type { CreateExportInput, SectionImageQuery } from "@app/types/modules/screens/inputs";
 import { SCREEN_LIMITS } from "@app/types/modules/screens/limits";
 import { AppError, forbidden, notFound } from "../../../common/errors";
+import { env } from "../../../config/env";
 import { enqueue } from "../../../db/jobs";
 import { type Grant, withTransaction } from "../../../db/tenant";
 import { recordAudit } from "../../audit";
@@ -163,7 +164,14 @@ export async function readBounds(caller: Caller): Promise<BoundsDTO> {
     limitScreens: SCREEN_LIMITS.boundScreens,
     limitBytes: SCREEN_LIMITS.boundBytes,
     unbounded,
+    phone: env.BOUNDS_PHONE ?? null,
   };
+}
+
+/** The same, for who may write on the board: the room its organization has left for what they send. */
+export async function boardRoom(caller: Caller, boardId: string): Promise<BoundsDTO> {
+  await requireBoard(caller, boardId, "edit");
+  return readBounds(caller);
 }
 
 /** PRJ-08: the board's preview, signed; 404 while none is drawn. */

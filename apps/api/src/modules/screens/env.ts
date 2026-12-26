@@ -12,4 +12,10 @@ export const SCREENS_ENV = {
   SCREENS_PORT: z.coerce.number().int().min(1).max(65535).default(3003),
   /** Signs each address of the screens' origin. Unset outside production, one is derived. */
   SCREENS_SIGNING_SECRET: mintedSecret(),
+  /** Whom a person calls once their organization is full, said to them and to their agents. Unset, no one is named. */
+  BOUNDS_PHONE: z
+    .string()
+    .trim()
+    .regex(/^\+\d[\d ]{6,18}\d$/, "An international number, +41 …")
+    .optional(),
 };

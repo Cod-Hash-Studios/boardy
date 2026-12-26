@@ -776,6 +776,6 @@ function refusalOf(error: ApiRefusal, kind: FileKind): string {
 
 function forbidden(error: ApiRefusal): string {
   if (error.code === "ORGANIZATION_BOUNDS_REACHED")
-    return "L'organisation a atteint ses limites de la bêta : 5 000 écrans et 5 Go de fichiers. Supprime des écrans ou des images dans Boardy, puis relance boardy.";
+    return "L'organisation est pleine : la bêta s'arrête à 5 000 écrans et 5 Go de fichiers. Ouvre Boardy, qui dit comment avoir plus de place, puis relance boardy.";
   return `Le tableau refuse cet envoi (${error.message}) : vérifie ce que le lien peut faire dans les réglages, puis relance boardy.`;
 }

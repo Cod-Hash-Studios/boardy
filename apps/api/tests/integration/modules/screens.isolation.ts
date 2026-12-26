@@ -503,6 +503,14 @@ export const screensIsolation: IsolationSuite<ScreensWorld> = {
       audits: "file.added",
     },
     {
+      operation: "GET /api/v1/boards/{id}/room",
+      async send(world, sender) {
+        await signInSender(world, sender);
+        return GET(app, `/api/v1/boards/${world.boardId}/room`, withAuth());
+      },
+      expect: { refuses: { status: 404, code: "BOARD_NOT_FOUND" } },
+    },
+    {
       operation: "GET /api/v1/boards/{id}/preview",
       async send(world, sender) {
         await signInSender(world, sender);

@@ -33,12 +33,26 @@
     "EXPORT_TOO_LARGE": "A PDF holds 200 screens at most. Export a section, or a selection of screens as PNG.",
     "FILE_TOO_LARGE": "This image is over 10 MB. Make it smaller, then place it again.",
     "FILE_TYPE_REFUSED": "This file is neither a PNG, JPEG, WebP, GIF or SVG image nor an MP4, WebM or MOV video. Choose a file of one of these types.",
-    "ORGANIZATION_BOUNDS_REACHED": "The organization reached the beta's bounds: 5,000 screens and 5 GB of files. What is deleted still counts while it waits in the archives: delete it for good from the archives to make room.",
+    "ORGANIZATION_BOUNDS_REACHED": "The organization is full: the beta stops at 5,000 screens and 5 GB of files. A deleted file still counts while it waits in the archives.",
     "PART_NOT_FOUND": "This part no longer exists.",
     "PREVIEW_NOT_FOUND": "This board's preview is not drawn yet.",
     "SCREEN_NOT_FOUND": "This screen no longer exists, or you no longer have access to it.",
     "SCREEN_PARENT_INVALID": "This screen cannot go there: the section is no longer on the page.",
     "SCREEN_PATH_TAKEN": "Another screen took this file name since: rename it, then restore this one again.",
     "SECTION_NOT_FOUND": "This section no longer exists."
+  },
+  "full": {
+    "call": "Call {phone}",
+    "contact": "Need more room? Call us, we will sort it out.",
+    "copied": "Number copied",
+    "copy": "Copy the number",
+    "description": "The beta is limited to {screens} screens and {size} GB of files per organization. You and your agents can add nothing more to it. What is already there stays.",
+    "files": "Files",
+    "held": "{held} of {limit}",
+    "heldSize": "{held} GB of {limit} GB",
+    "host": "Need more room? Ask whoever hosts this Boardy.",
+    "refused": "Your browser refuses the copy. The number is {phone}.",
+    "screens": "Screens",
+    "title": "The organization is full"
   }
 }

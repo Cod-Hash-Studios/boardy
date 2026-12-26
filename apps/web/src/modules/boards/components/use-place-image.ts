@@ -8,6 +8,7 @@ import { SCREEN_LIMITS } from "@app/types/modules/screens/limits";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useErrorMessage } from "@/hooks/use-error-message";
+import { sayFull, useFullOrganization } from "@/stores/full-organization";
 import type { PageStore } from "../engine/page-store";
 
 /** What a board takes as an image (`POST /api/v1/boards/{id}/files`), said before it is sent. */
@@ -208,6 +209,7 @@ export function usePlaceImage(boardId: string, store: PageStore) {
       const video = { fileKey, url };
       return { object: { kind: "image", fileKey: poster.fileKey, url: poster.url, video }, w, h };
     } catch (error) {
+      sayFull(error);
       if (error instanceof ApiRequestError && error.code === "CONFLICT")
         return said("video.failed");
       return error instanceof ApiRequestError && error.code === "FILE_TOO_LARGE"
@@ -230,6 +232,7 @@ export function usePlaceImage(boardId: string, store: PageStore) {
       const { fileKey, url } = await upload.mutateAsync({ boardId, file: picture.file });
       return { object: { kind: "image", fileKey, url }, ...picture.size };
     } catch (error) {
+      sayFull(error);
       return errorMessage(error);
     }
   };
@@ -275,7 +278,10 @@ export function usePlaceImage(boardId: string, store: PageStore) {
       );
   };
 
-  const boundsReached = () => setFailure(t("ORGANIZATION_BOUNDS_REACHED"));
+  const boundsReached = () => {
+    setFailure(t("ORGANIZATION_BOUNDS_REACHED"));
+    useFullOrganization.getState().refuse();
+  };
 
   return {
     place,

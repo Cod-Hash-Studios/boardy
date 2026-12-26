@@ -271,6 +271,8 @@ export const boundsSchema = z
     limitBytes: z.int().positive(),
     /** Its owner is a platform admin: no bound holds. */
     unbounded: z.boolean(),
+    /** Whom to call for more room, as the deployment names them; `null` when it names no one. */
+    phone: z.string().nullable(),
   })
   .meta({ id: "BoundsDTO" });
 export type BoundsDTO = z.infer<typeof boundsSchema>;

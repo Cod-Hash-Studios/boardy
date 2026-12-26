@@ -24,6 +24,7 @@ import {
   getServerOrganizations,
 } from "@/modules/organizations/server";
 import { FullMessages } from "@/providers/full-messages";
+import { FullOrganization } from "./full-organization";
 import { PushRefresh } from "./push-refresh";
 
 /**
@@ -109,6 +110,7 @@ export async function SignedIn({
             <OrganizationScope />
             <AnalyticsIdentity />
             <StoreHydration />
+            <FullOrganization />
             {pushKeys && <PushRefresh keys={pushKeys} userId={user.id} />}
             {frame(organizationId ? children : <ResumeOrganization />)}
           </OrganizationAddress>

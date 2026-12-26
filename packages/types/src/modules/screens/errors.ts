@@ -9,7 +9,7 @@ export const SCREENS_ERRORS = {
   PREVIEW_NOT_FOUND: 404,
   /** Not this person's export, or deleted after its 24 hours. */
   EXPORT_NOT_FOUND: 404,
-  /** The organization holds 5,000 live screens or 5 GB of files already; the detail says both. */
+  /** The organization holds 5,000 live screens or 5 GB of files already; the detail says both, and whom to call. */
   ORGANIZATION_BOUNDS_REACHED: 403,
   /** A screen past 2 MB, a part past 512 KB, a variables sheet past 256 KB, a file past 10 MB. */
   FILE_TOO_LARGE: 413,

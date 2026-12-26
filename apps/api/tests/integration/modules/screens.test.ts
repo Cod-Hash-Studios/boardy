@@ -3,6 +3,7 @@ import { read } from "@app/testing/files";
 import { hexOf, themeTokens } from "@app/tooling/colour";
 import type { PageDTO } from "@app/types/modules/boards/dto";
 import { BOARD_LAYOUT } from "@app/types/modules/boards/layout";
+import type { BoundsDTO } from "@app/types/modules/screens/dto";
 import { farTileName } from "@app/types/modules/screens/far";
 import { SCREENS_JOBS } from "@app/types/modules/screens/jobs";
 import { SCREEN_LIMITS } from "@app/types/modules/screens/limits";
@@ -1713,6 +1714,24 @@ describe("the beta's bounds", () => {
       limitBytes: 5 * 1024 ** 3,
       unbounded: false,
     });
+  }, 60_000);
+
+  it("MEM-15: names whom to call where the deployment has one, in the bounds and in the refusal", async () => {
+    const { boardId, pageId, org } = await pomelo();
+    const read = async () =>
+      (await GET<Answer<BoundsDTO>>(app, "/api/v1/organization/bounds", withAuth())).json.data;
+    expect((await read()).phone).toBeNull();
+    await fill(org.id, boardId, pageId, SCREEN_LIMITS.boundScreens, 0);
+    env.BOUNDS_PHONE = "+41 00 000 00 00";
+    try {
+      expect((await read()).phone).toBe("+41 00 000 00 00");
+      const past = await write(boardId, "past.html", { html: screenHtml("De trop") });
+      expect(past.json.detail).toContain("For more room, call +41 00 000 00 00.");
+    } finally {
+      env.BOUNDS_PHONE = undefined;
+    }
+    const unnamed = await write(boardId, "past.html", { html: screenHtml("De trop") });
+    expect(unnamed.json.detail).not.toContain("call");
   }, 60_000);
 
   it("counts every file's bytes: an asset past 5 GB is refused", async () => {

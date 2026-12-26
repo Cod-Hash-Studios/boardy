@@ -6,6 +6,7 @@ import {
   boardLines,
   boardOutline,
   boardPreview,
+  boardRoom,
   captureBoardPreview,
   changeScreen,
   copyBoard,
@@ -356,6 +357,14 @@ mount("PUT /api/v1/boards/{id}/videos", {
     "SERVICE_UNAVAILABLE",
   ],
   handler: ({ caller, input: { param, json } }) => sendBoardVideoPart(caller, param.id, json),
+});
+
+mount("GET /api/v1/boards/{id}/room", {
+  summary: "The room left for a board's files",
+  description:
+    "Its organization's live screens and the bytes of its files against the beta's bounds, for who may write on the board: read before several screens are sent, so they are sent whole or not at all.",
+  errors: ["VALIDATION_ERROR", "NO_ACTIVE_ORGANIZATION", "FORBIDDEN", "BOARD_NOT_FOUND"],
+  handler: ({ caller, input: { param } }) => boardRoom(caller, param.id),
 });
 
 mount("GET /api/v1/boards/{id}/preview", {

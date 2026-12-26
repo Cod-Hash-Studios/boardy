@@ -32,7 +32,14 @@ export {
   idsOfScreens,
   storeIds,
 } from "./elements";
-export { boardPreview, createExport, getExport, readBounds, sectionImage } from "./exports";
+export {
+  boardPreview,
+  boardRoom,
+  createExport,
+  getExport,
+  readBounds,
+  sectionImage,
+} from "./exports";
 export {
   addBoardFile,
   captureBoardPreview,
