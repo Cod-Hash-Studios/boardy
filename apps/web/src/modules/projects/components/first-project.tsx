@@ -10,7 +10,6 @@ import { Form, FormSubmit, useAppForm } from "@/components/form";
 import { FormField } from "@/components/form-field";
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -23,12 +22,24 @@ import { useValidationMessages } from "@/lib/validation";
 import { FIRST_COLOR } from "../first-color";
 
 /**
- * PRJ-01: the home of an organization with no project, the first page after the onboarding. One
- * action, a name and Enter, the project opening at once, and no sentence around it. A person who
- * may make no project reads that one will show here (PRJ-06).
+ * PRJ-01: an organization with no project. Under the home's field, a name and Enter, the project
+ * opening at once, and no sentence around it. A person who may make no project reads that one will
+ * show here (PRJ-06).
  */
 export function FirstProject({ canCreate }: { canCreate: boolean }) {
   const t = useTranslations("projects");
+  if (canCreate)
+    return (
+      <section
+        aria-labelledby="first-project"
+        className="mx-auto flex w-full max-w-md flex-col gap-3"
+      >
+        <h2 id="first-project" className="text-center text-muted-foreground type-body">
+          {t("first.title")}
+        </h2>
+        <FirstProjectForm />
+      </section>
+    );
   return (
     <Empty className="min-h-96">
       <EmptyHeader>
@@ -36,15 +47,10 @@ export function FirstProject({ canCreate }: { canCreate: boolean }) {
           <FolderPlus />
         </EmptyMedia>
         <EmptyTitle>
-          <h2 id="first-project">{canCreate ? t("first.title") : t("empty.title")}</h2>
+          <h2 id="first-project">{t("empty.title")}</h2>
         </EmptyTitle>
-        {canCreate ? null : <EmptyDescription>{t("first.waiting")}</EmptyDescription>}
+        <EmptyDescription>{t("first.waiting")}</EmptyDescription>
       </EmptyHeader>
-      {canCreate ? (
-        <EmptyContent>
-          <FirstProjectForm />
-        </EmptyContent>
-      ) : null}
     </Empty>
   );
 }

@@ -359,7 +359,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="sidebar-content"
       data-sidebar="content"
       className={cn(
-        "no-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-auto pt-4 group-data-[collapsible=icon]:overflow-hidden",
+        "no-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto overscroll-contain pt-4 scroll-blur",
         className,
       )}
       {...props}
@@ -389,6 +389,7 @@ function SidebarGroupLabel({
     <Comp
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
+      data-blurs=""
       className={cn(
         "flex h-7 shrink-0 items-start rounded-item px-3 type-caption font-medium text-sidebar-foreground ring-sidebar-ring outline-hidden transition-opacity group-data-[collapsible=icon]:-mt-7 group-data-[collapsible=icon]:opacity-0 focus-visible:focus-ring [&>svg]:size-4 [&>svg]:shrink-0",
         className,

@@ -3,7 +3,7 @@
 import { useMe } from "@app/data/modules/users/hooks";
 import { may } from "@app/utils/permissions";
 import { isPlatformAdmin } from "@app/utils/roles";
-import { ArrowLeft, ChevronRight, Clock, Settings, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clock, House, Images, Settings, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { AheadLink } from "@/components/ahead-link";
@@ -36,6 +36,13 @@ import { UserMenu } from "./user-menu";
 const ON_SIDEBAR =
   "size-(--size-target) rounded-control text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-expanded:bg-sidebar-accent";
 
+/** What stands over the folders, on every page. */
+const PLACES = [
+  { href: "/dashboard", label: "common.nav.dashboard", icon: House },
+  { href: "/library", label: "common.nav.library", icon: Images },
+  { href: "/recents", label: "common.nav.recents", icon: Clock },
+] as const;
+
 // `"true"` marks the section the page is in, such as a record under its list.
 function currentness(pathname: string, href: string): "page" | "true" | undefined {
   if (pathname === href) return "page";
@@ -43,7 +50,7 @@ function currentness(pathname: string, href: string): "page" | "true" | undefine
 }
 
 /**
- * The sidebar's head: the product's mark and the control that folds the
+ * The sidebar's head: the product's name in its middle and the control that folds the
  * sidebar; the language is in the person's menu, the notifications at the
  * foot. Folded to its rail, the two stack in one column. On a phone the
  * sheet shows the mark alone: the page's header holds the controls.
@@ -54,9 +61,10 @@ function SidebarBrand() {
   if (isMobile) return <Logo className={cn("h-(--size-header) px-3", mark)} />;
   if (state === "expanded")
     return (
-      <div className="flex h-(--size-header) items-center ps-3">
-        <Logo className={cn("flex-1", mark)} />
-        <SidebarTrigger className={ON_SIDEBAR} />
+      <div className="relative flex h-(--size-header) items-center justify-center">
+        {/* Its letters on the control's middle, whatever its y reaches under them. */}
+        <Logo className={cn("translate-y-0.5", mark)} />
+        <SidebarTrigger className={cn("absolute end-0", ON_SIDEBAR)} />
       </div>
     );
   return (
@@ -98,7 +106,7 @@ export function AppSidebar() {
         <OrgSwitcher />
       </SidebarHeader>
       <SidebarContent>
-        <nav aria-label={t("common.nav.label")} className="flex flex-col gap-4">
+        <nav aria-label={t("common.nav.label")} className="flex min-h-0 flex-1 flex-col gap-4">
           {inAdmin ? (
             <SidebarGroup>
               <SidebarMenu>
@@ -119,23 +127,28 @@ export function AppSidebar() {
             <>
               <SidebarGroup>
                 <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={currentness(pathname, "/recents") !== undefined}
-                      tooltip={folded ? t("common.nav.recents") : undefined}
-                    >
-                      <AheadLink
-                        soon
-                        href="/recents"
-                        aria-current={currentness(pathname, "/recents")}
-                        transitionTypes={[...TRANSITION.tab]}
-                      >
-                        <Clock />
-                        <span>{t("common.nav.recents")}</span>
-                      </AheadLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  {PLACES.map(({ href, label, icon: Icon }) => {
+                    const current = currentness(pathname, href);
+                    return (
+                      <SidebarMenuItem key={href}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={current !== undefined}
+                          tooltip={folded ? t(label) : undefined}
+                        >
+                          <AheadLink
+                            soon
+                            href={href}
+                            aria-current={current}
+                            transitionTypes={[...TRANSITION.tab]}
+                          >
+                            <Icon />
+                            <span>{t(label)}</span>
+                          </AheadLink>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
                 </SidebarMenu>
               </SidebarGroup>
               <ProjectsNav canCreate={may("createProject", role)} />
@@ -175,37 +188,16 @@ export function AppSidebar() {
         {admin && !inAdmin ? (
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                size="lg"
-                tooltip={folded ? t("common.nav.admin") : undefined}
-                className="group/admin group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
-              >
+              <SidebarMenuButton asChild tooltip={folded ? t("common.nav.admin") : undefined}>
                 <Link href="/admin" transitionTypes={[...TRANSITION.tab]}>
-                  <span
-                    aria-hidden
-                    className="grid size-9 shrink-0 place-items-center rounded-item bg-sidebar-accent text-sidebar-accent-foreground transition-colors group-hover/admin:bg-sidebar-primary group-hover/admin:text-sidebar-primary-foreground [&_svg]:size-(--size-icon-sm)"
-                  >
-                    <ShieldCheck />
-                  </span>
-                  <span className="grid min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
-                    <span className="truncate type-body-strong">{t("common.nav.admin")}</span>
-                    <span className="truncate type-caption text-muted-foreground">
-                      {t("common.nav.adminHint")}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    aria-hidden
-                    className="me-1 text-muted-foreground transition-transform group-hover/admin:translate-x-1 group-data-[collapsible=icon]:hidden"
-                  />
+                  <ShieldCheck />
+                  <span>{t("common.nav.admin")}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         ) : null}
-        {/* The settings, the organization's first: at the foot, above the person, where one looks
-            for them. A button by its outline, its icon and its word in its middle: the one line of
-            the sidebar, asked for by its owner. */}
+        {/* The settings, the organization's first: at the foot, above the person, where one looks for them. */}
         {inAdmin ? null : (
           <SidebarMenu>
             <SidebarMenuItem>
@@ -213,7 +205,6 @@ export function AppSidebar() {
                 asChild
                 isActive={currentness(pathname, "/settings") !== undefined}
                 tooltip={folded ? t("common.nav.settings") : undefined}
-                className="button-outline justify-center gap-2 border-sidebar-border"
               >
                 <Link href="/settings/organization">
                   <Settings />

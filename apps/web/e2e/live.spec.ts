@@ -380,6 +380,17 @@ async function dragScreen(
   dy: number,
 ) {
   const from = screenOf({ x: at.x + 75, y: at.y + 50 });
+  // Under the pointer first: a page just opened is still being framed, and a press would miss it.
+  await expect
+    .poll(async () => {
+      const box = await screenBox(on, id).boundingBox();
+      return (
+        !!box &&
+        Math.abs(from.x - box.x - box.width / 2) < box.width / 2 &&
+        Math.abs(from.y - box.y - box.height / 2) < box.height / 2
+      );
+    })
+    .toBe(true);
   const before = await screenBox(on, id).boundingBox();
   await on.mouse.move(from.x, from.y);
   await on.mouse.down();

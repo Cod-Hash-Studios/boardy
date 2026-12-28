@@ -6,7 +6,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
-import { bridgeOf } from "@/lib/local-agents";
+import { lookAgain, useBridge } from "@/lib/local-agents";
 import { cn } from "@/lib/utils";
 import { GET_IT, type ProgramId, shownAgents } from "../lib/bridge";
 import type { Packages } from "./app-step";
@@ -16,23 +16,20 @@ import { MAKER, type Marks, WhoDraws } from "./who-draws";
 type Found = "looking" | "old" | "unread" | readonly LocalAgent[];
 
 /** The machine's agents, looked for again when the window is back in front (STA-19). */
-function useAgents() {
+function useAgents(hosted: boolean) {
   const [found, setFound] = useState<Found>("looking");
+  const bridge = useBridge();
   const look = useCallback(async () => {
-    const bridge = bridgeOf();
-    if (!bridge) return setFound("old");
+    // A server's comes a moment after the page; an app without one is older than it.
+    if (!bridge) return setFound(hosted ? "looking" : "old");
     try {
       setFound(await bridge.agents());
     } catch {
       setFound("unread");
     }
-  }, []);
-  useEffect(() => {
-    void look();
-    window.addEventListener("focus", look);
-    return () => window.removeEventListener("focus", look);
-  }, [look]);
-  return { found, look };
+  }, [bridge, hosted]);
+  useEffect(() => lookAgain(() => void look()), [look]);
+  return { bridge, found, look };
 }
 
 /**
@@ -42,6 +39,7 @@ function useAgents() {
 export function AgentStep({
   board,
   marks,
+  hosted,
   signIn,
   packages,
   onDraw,
@@ -49,6 +47,8 @@ export function AgentStep({
 }: {
   board: string;
   marks: Marks;
+  /** In a browser, the agent is the one the server hosts for the person (HST-04). */
+  hosted: boolean;
   signIn: Readonly<Record<ProgramId, ReactNode>>;
   packages: Packages;
   /** Asks the app to start it; answers why it did not, or nothing once the board opens. */
@@ -56,7 +56,7 @@ export function AgentStep({
   onAnother: () => void;
 }) {
   const t = useTranslations("start.agent");
-  const { found, look } = useAgents();
+  const { bridge, found, look } = useAgents(hosted);
   const [picked, setPicked] = useState<LocalAgentId | null>(null);
   const [fault, setFault] = useState<LocalRunFault | null>(null);
   const [drawing, setDrawing] = useState(false);
@@ -68,7 +68,7 @@ export function AgentStep({
         <h1 className="scene-title">{t("title")}</h1>
         <p role="status" className="scene-said mt-8 flex items-center gap-3">
           <Spinner aria-hidden="true" />
-          {t("looking")}
+          {t(hosted ? "hosted.looking" : "looking")}
         </p>
       </section>
     );
@@ -92,8 +92,6 @@ export function AgentStep({
   const agents = found === "unread" ? [] : shownAgents(found);
   const ready = agents.filter(({ state }) => state === "ready");
   const chosen = ready.find(({ id }) => id === picked)?.id ?? ready[0]?.id ?? null;
-  const bridge = bridgeOf();
-
   async function draw(agent: LocalAgentId) {
     setFault(null);
     setDrawing(true);
@@ -107,7 +105,7 @@ export function AgentStep({
   return (
     <section className="offer" data-wide="">
       {agents.length > 0 && <p className="scene-said">{t("back", { board })}</p>}
-      <h1 className="scene-title mt-3">{t(agents.length > 0 ? "title" : "noneTitle")}</h1>
+      <h1 className="scene-title mt-3">{t(agents.length > 0 || hosted ? "title" : "noneTitle")}</h1>
       <div className="mt-8 w-full">
         {agents.length > 0 ? (
           <WhoDraws
@@ -118,14 +116,15 @@ export function AgentStep({
               setFault(null);
             }}
             marks={marks}
+            hosted={hosted}
             signIn={signIn}
           />
         ) : (
           <>
             <p className="scene-said max-w-md">
-              {t(found === "unread" ? "unreadNote" : "noneNote")}
+              {t(hosted ? "hosted.unread" : found === "unread" ? "unreadNote" : "noneNote")}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className={cn("mt-6 flex flex-wrap gap-3", hosted && "hidden")}>
               {(Object.keys(GET_IT) as ProgramId[]).map((id) => (
                 <a
                   key={id}
@@ -142,7 +141,7 @@ export function AgentStep({
         )}
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        {bridge && (
+        {bridge && !hosted && (
           <Popover open={keyOpen} onOpenChange={setKeyOpen}>
             <PopoverTrigger className={cn(buttonVariants({ variant: "secondary" }), "scene-pill")}>
               {t("useKey")}
@@ -164,7 +163,7 @@ export function AgentStep({
       </div>
       {fault && (
         <p role="alert" className="mt-6 max-w-md type-body text-destructive-text">
-          {t(`faults.${fault}`)}
+          {t(hosted && fault === "signed-out" ? "hosted.signedOutFault" : `faults.${fault}`)}
         </p>
       )}
       {chosen ? (
@@ -172,9 +171,11 @@ export function AgentStep({
           {t("draw")}
         </Button>
       ) : (
-        <Button variant="ghost" className="scene-pill mt-4" onClick={look}>
-          {t("lookAgain")}
-        </Button>
+        (!hosted || found === "unread") && (
+          <Button variant="ghost" className="scene-pill mt-4" onClick={look}>
+            {t("lookAgain")}
+          </Button>
+        )
       )}
     </section>
   );

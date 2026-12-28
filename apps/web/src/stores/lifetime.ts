@@ -3,6 +3,7 @@ import { useBoardPreferences } from "./board-preferences";
 import { useBoardView } from "./board-view";
 import { useDesktopApp } from "./desktop-app";
 import { useFullOrganization } from "./full-organization";
+import { useHomeDraft } from "./home-draft";
 import { useListPreferences } from "./list-preferences";
 import { useWelcome } from "./welcome";
 
@@ -32,6 +33,7 @@ export const STORES: readonly ClientStore[] = [
   { lifetime: "session", store: useBoardView },
   { lifetime: "session", store: useBoardPreferences },
   { lifetime: "session", store: useFullOrganization },
+  { lifetime: "session", store: useHomeDraft },
   { lifetime: "account", store: useAiDisclosure },
   { lifetime: "account", store: useWelcome },
   { lifetime: "account", store: useDesktopApp },

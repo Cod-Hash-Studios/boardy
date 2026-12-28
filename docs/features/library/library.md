@@ -99,6 +99,29 @@ asked. A reference far under the best is not answered, down to three.
   where the keyboard is, and once it is opened. On a phone it is a sheet to
   look through, and puts nothing on a board (BRD-09).
 
+### The library's page
+
+- **LIB-20** Given "Library" in the sidebar, then the references open on a page of
+  their own, whole, with nothing written over them at rest: under the pointer,
+  the site's name, "Open" and "Start from this". Words, a type, a device and a
+  colour ask it at once, a type no reference shows is not offered, and the address holds them all: a link to it shows
+  the same.
+- **LIB-21** Given a change of what is asked, then the pictures that stay go to
+  their new place and the others fade; at once for who asked for less motion.
+- **LIB-22** Given one pressed, then it grows from its place over the whole window,
+  in the light of its own picture, and the address names it: a link opens it. The
+  left and right arrows go through what was found, Escape and Back return it to
+  its place.
+- **LIB-23** Given one opened, then whose it is and its link, what to keep of it,
+  each part framed in the picture as it is pointed at, its colours, each copied by
+  a press, its typefaces, and its recipe, folded (LIB-06, LIB-10).
+- **LIB-24** Given one opened, then those most like it are under it, never another
+  page of the same site.
+- **LIB-25** Given "Start from this", for who may make a board, then the home opens
+  with it attached, over the words already there (STA-29). Given "Put on a
+  board", then the last boards they may change are offered, and it goes to the
+  "References" of the first page of the one chosen (LIB-13, LIB-14).
+
 ### Where it is kept
 
 - **LIB-09** Given a server that ships no library, then every search answers

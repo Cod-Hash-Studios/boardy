@@ -4,6 +4,28 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: 2.25rem 1.5rem;
 }
+/* One row of them, on the home: what does not fit waits on Recents. */
+.board-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+}
+@media (width >= 48rem) {
+  .board-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+  .board-row > :nth-child(4) {
+    display: none;
+  }
+}
+@media (width >= 80rem) {
+  .board-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .board-row > :nth-child(4) {
+    display: block;
+  }
+}
 .board-card {
   display: flex;
   flex-direction: column;
@@ -123,6 +145,39 @@ input.home-title {
     width: 20rem;
     margin-inline-start: auto;
   }
+}
+/* A row of the home: what it is, and the way to all of them. */
+.home-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.375rem 1rem;
+}
+.home-line h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.home-all {
+  position: relative;
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+  outline: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+.home-all::after {
+  position: absolute;
+  inset: -0.625rem;
+  content: "";
+}
+.home-all:hover {
+  color: var(--foreground);
+}
+.home-all:focus-visible {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
 }
 /* What a search finds beyond the cards: one line each. */
 .home-found {

@@ -24,7 +24,8 @@ boards in the project shared.
 ## Rules and scenarios
 
 - **PRJ-01** Given an organization with no project, when its home opens,
-  then it says there is none yet and offers to create one.
+  then it offers to create the first, under the home's field (STA-28); who may
+  make none reads that none is there yet.
 - **PRJ-02** Given "Nouveau projet", when they give a name and a logo (a
   mark and a colour), then the project is made and its home opens.
 - **PRJ-03** Given a project, when they click its logo, or a linked agent

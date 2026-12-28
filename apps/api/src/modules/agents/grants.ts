@@ -100,7 +100,7 @@ export async function grantConnector(
         scope: input.scope,
         ...(input.capabilities ? { capabilities: input.capabilities } : {}),
       },
-      tokenOf(code, signingSecret()),
+      { secret: tokenOf(code, signingSecret()) },
     );
     await insertGrant(
       caller.grant,

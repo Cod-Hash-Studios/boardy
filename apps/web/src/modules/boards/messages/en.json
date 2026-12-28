@@ -86,7 +86,9 @@
       "stop": "Stop",
       "stopped": "Stopped.",
       "title": "Ask your agent",
+      "unplugged": "It is signed out. Plug it in again in Settings, Agents.",
       "wait": "Send once it is done",
+      "waiting": "Waiting for its turn",
       "who": "Drawn by {agent}",
       "words": "What to ask"
     },
@@ -919,6 +921,7 @@
     "title": "Published prototypes"
   },
   "recents": {
+    "all": "All",
     "elsewhere": "Also found",
     "empty": "Your folders’ boards will show here, the last changed first.",
     "emptyTitle": "No board yet",

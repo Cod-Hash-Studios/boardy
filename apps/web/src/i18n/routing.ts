@@ -5,6 +5,7 @@ import { AUTH_PATHNAMES } from "../modules/auth/pathnames";
 import { BOARDS_PATHNAMES } from "../modules/boards/pathnames";
 import { BROADCASTS_PATHNAMES } from "../modules/broadcasts/pathnames";
 import { DESIGN_PATHNAMES } from "../modules/design/pathnames";
+import { LIBRARY_PATHNAMES } from "../modules/library/pathnames";
 import { NOTIFICATIONS_PATHNAMES } from "../modules/notifications/pathnames";
 import { ORGANIZATIONS_PATHNAMES } from "../modules/organizations/pathnames";
 import { PROJECTS_PATHNAMES } from "../modules/projects/pathnames";
@@ -81,6 +82,7 @@ export const routing = defineRouting({
     projects: PROJECTS_PATHNAMES,
     proposals: PROPOSALS_PATHNAMES,
     boards: BOARDS_PATHNAMES,
+    library: LIBRARY_PATHNAMES,
     design: DESIGN_PATHNAMES,
   }),
 });

@@ -63,3 +63,4 @@ H1 reads.
 | [0040](0040-the-board-has-one-engine-and-no-board-is-converted.md) | The board has one engine, and no board is converted |
 | [0041](0041-a-page-asks-the-app-for-the-agents-of-the-machine.md) | A page asks the desktop app for the agents of the machine, by one narrow bridge |
 | [0042](0042-a-person-s-own-tools-are-turned-on-one-at-a-time.md) | A person's own tools are turned on one at a time, and a page knows their names alone |
+| [0043](0043-a-person-s-own-claude-code-runs-on-a-machine-of-ours.md) | A person's own Claude Code runs on a machine of ours, in a folder and behind walls of their own |

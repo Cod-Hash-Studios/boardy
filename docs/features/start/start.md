@@ -46,8 +46,9 @@ was shared with them.
 ### References
 
 - **STA-26** Given the references, then they are the library's, the nearest to
-  the person's words first; a server with no library shows the pictures the
-  page carries.
+  the person's words first, then others, and always those attached already, on
+  the home or before; a server with no library shows the pictures the page
+  carries.
 - **STA-05** Given the references, when they press one, then it is attached
   whole, over their words, and pressed again it is taken back. Nothing asks
   what they like in it, and nothing is ever written in their words.
@@ -76,9 +77,10 @@ was shared with them.
 
 ### Picking up
 
-- **STA-14** Given a start left at any step, when the person signs in the
-  app, or comes back to the home of any browser, then the same step opens,
-  with their words and their references.
+- **STA-14** Given a start left at any step, when the person signs in the app
+  it sent them to, then the same step opens, with their words and their
+  references. In a browser the home opens as ever, never the start by itself: its
+  board is the first of their recent ones, and the start's own address goes on.
 - **STA-15** Given a link to a board or a project, then it opens, whatever
   the start's step.
 - **STA-16** Given a start ended or left for good, then it never comes back
@@ -103,6 +105,22 @@ was shared with them.
   be written, and "Draw it now" passes over them all. With nothing to ask, it
   draws. Then the board opens and fills under the person's eyes. An app made
   before this draws at once.
+
+### From the home
+
+- **STA-28** Given a member who may make a board, then their home, where a sign-in
+  leads, asks "What are we making?" over the start's own field, with or without
+  a board yet. Under it, their last boards in one row, then a few pictures of the
+  library. Sent, it begins another start in the organization they have open
+  (STA-25), which opens at the references. Who may make nothing is led to the
+  recent boards (BRD-49).
+- **STA-29** Given that field, then a picture of the library is attached by a press
+  and taken back by another; "+" offers the library, an image and a link; an
+  image is dropped or pasted there too. What is attached goes with the words, and
+  is found again on the way back from the library. An image is on the board before
+  the start opens (STA-09).
+- **STA-30** Given what is attached that could not follow the words, then the home
+  says so, and sent again it goes on with the same board: never a second one.
 
 ## Refusals
 

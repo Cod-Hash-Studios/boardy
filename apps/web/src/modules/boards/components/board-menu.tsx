@@ -180,7 +180,7 @@ export function BoardMenu({
               onSearch={setQuery}
               className="mx-1 mt-3 shrink-0"
             />
-            <div className="mt-3 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-3">
+            <div className="no-scrollbar mt-3 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain pb-3 scroll-blur">
               {query.trim() ? null : <Recent current={board.id} open={go} />}
               <Tree
                 board={board}

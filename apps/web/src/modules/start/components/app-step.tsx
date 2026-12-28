@@ -24,12 +24,15 @@ export function AppStep({
   system: drawnFor,
   packages,
   preview,
+  hosted,
   onBrowser,
 }: {
   system: System;
   packages: Packages;
   /** The app's own next page, as it will open. */
   preview: ReactNode;
+  /** The browser's way is an agent plugged in here (HST-04), before the connector. */
+  hosted: boolean;
   onBrowser: () => void;
 }) {
   const t = useTranslations("start.app");
@@ -54,7 +57,17 @@ export function AppStep({
           {t(fetched ? "fetchedTitle" : mac ? "macTitle" : "otherTitle")}
         </h1>
         <p className="scene-said mt-5 max-w-md">
-          {t(opening ? "openedNote" : fetched ? "fetchedNote" : mac ? "macNote" : "otherNote")}
+          {t(
+            opening
+              ? "openedNote"
+              : fetched
+                ? "fetchedNote"
+                : mac
+                  ? "macNote"
+                  : hosted
+                    ? "hostedNote"
+                    : "otherNote",
+          )}
         </p>
         {fetched ? (
           <>
@@ -85,7 +98,7 @@ export function AppStep({
           </>
         ) : (
           <Button className="scene-action mt-9" onClick={onBrowser}>
-            {t("link")}
+            {t(hosted ? "plug" : "link")}
           </Button>
         )}
         {!fetched && (
@@ -109,7 +122,7 @@ export function AppStep({
       </section>
       {mac && (
         <button type="button" className={cn(quiet, "mt-auto self-start")} onClick={onBrowser}>
-          {t("browser")}
+          {t(hosted ? "stay" : "browser")}
         </button>
       )}
       <div aria-hidden="true" inert className="offer-window">

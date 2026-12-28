@@ -35,5 +35,7 @@ jobs:
       - run: bunx playwright install --with-deps chromium-headless-shell
       # The pictures are drawn with Chromium's sandbox on, which this system refuses to a program it does not know.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # The walls a hosted agent's program runs behind.
+      - run: sudo apt-get install -y --no-install-recommends bubblewrap
       - run: bun run check
       - run: bun scripts/test-e2e.ts --build-only

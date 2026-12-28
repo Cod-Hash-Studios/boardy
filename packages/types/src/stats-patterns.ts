@@ -31,6 +31,7 @@ export const STATS_PATTERNS = {
     "/invitations/[id]",
     "/kit",
     "/legal",
+    "/library",
     "/login",
     "/nothing-open",
     "/notifications",

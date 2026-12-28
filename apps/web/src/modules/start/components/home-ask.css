@@ -1,0 +1,66 @@
+/*
+ * The home (`home-ask.tsx`): one question and its field, high in the page, then what the person may go
+ * back to and what they may start from, each in one row.
+ */
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+  padding-bottom: 2rem;
+}
+.home-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 47.5rem;
+  margin-inline: auto;
+  padding-top: 6dvh;
+}
+.home-question {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-wrap: balance;
+}
+/* The first thing attached makes its room as it comes, and the page under it follows. */
+.home-ask .attached {
+  transition: height var(--duration-base) var(--ease-out), margin var(--duration-base) var(--ease-out);
+  @starting-style {
+    height: 0;
+    margin-bottom: 0;
+  }
+}
+.home-drop {
+  position: fixed;
+  inset: 1rem;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-window);
+  background: var(--info);
+  color: var(--info-foreground);
+  font-size: 2.5rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  pointer-events: none;
+}
+@media (width >= 48rem) {
+  .home-page {
+    gap: 3.25rem;
+  }
+  .home-ask {
+    gap: 2.25rem;
+    padding-top: 9dvh;
+  }
+  .home-question {
+    font-size: 3.5rem;
+  }
+}
+/* Sent, the field alone goes from this page to the start's, a whole document (`scene.css`). */
+@view-transition {
+  navigation: auto;
+}

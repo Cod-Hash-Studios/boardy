@@ -1909,6 +1909,69 @@ main [data-slot="empty"] {
 }
 
 /*
+ * A list that scrolls melts at its edges: each row (`li`, or what says `data-blurs`) blurs and fades as
+ * it nears the top or the bottom, while there is more that way. Nothing blurs at the end one has
+ * reached, nor in a list that fits. The rows themselves, never a layer over them: on glass, a
+ * `backdrop-filter` leaves the sharp words showing under their own blur. A browser without
+ * scroll-driven animations cuts the rows, as any list.
+ */
+@property --blur-above {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --blur-below {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --blur-leaving {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --blur-coming {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes blur-above {
+  to {
+    --blur-above: 1;
+  }
+}
+@keyframes blur-below {
+  from {
+    --blur-below: 1;
+  }
+}
+@keyframes blur-leaving {
+  to {
+    --blur-leaving: 1;
+  }
+}
+@keyframes blur-coming {
+  from {
+    --blur-coming: 1;
+  }
+}
+@utility scroll-blur {
+  @supports (animation-timeline: view()) {
+    /* A second is the whole scroll: without one, the build writes `0s`, which is over at once. */
+    animation: blur-above 1s linear both, blur-below 1s linear both;
+    animation-timeline: scroll(self);
+    animation-range: 0 1.5rem, calc(100% - 1.5rem) 100%;
+    & :is(li, [data-blurs]) {
+      --blurred: max(var(--blur-above) * var(--blur-leaving), var(--blur-below) * var(--blur-coming));
+      filter: blur(calc(var(--blurred) * 7px)) opacity(calc(1 - var(--blurred)));
+      animation: blur-leaving 1s linear both, blur-coming 1s linear both;
+      animation-timeline: view();
+      animation-range: exit calc(100% - 4.5rem) exit 100%, entry 0% entry 4.5rem;
+    }
+  }
+}
+
+/*
  * A legal page's table of contents glides to its section, on a screen and
  * where no less motion is asked. Nothing fades as it enters the screen: a
  * section half faded at the screen's foot reads under the contrast the

@@ -13,6 +13,14 @@
       "unknown": "It did not start. Try again, or pick another agent."
     },
     "get": "Get {agent}",
+    "hosted": {
+      "looking": "Looking for your agent",
+      "ready": "Plugged in",
+      "signedOut": "Not plugged in yet",
+      "signedOutFault": "It is signed out. Plug it in again, then draw.",
+      "unread": "Boardy could not reach it. Look again, or pick another agent.",
+      "withPlan": "With your {plan} plan"
+    },
     "keepKey": "Keep this key",
     "key": "Key",
     "keyNote": "Kept by this Mac alone. We never see it.",
@@ -48,6 +56,7 @@
     "download": "Download for Mac",
     "fetchedNote": "Drag it to Applications, then open it from here. It picks up where you are.",
     "fetchedTitle": "Now open it.",
+    "hostedNote": "Plug in the Claude plan you already pay for, and it draws on your board.",
     "intel": "I have an Intel Mac",
     "link": "Link my AI",
     "linux": "Linux, coming soon",
@@ -58,7 +67,9 @@
     "openedNote": "You can close this tab.",
     "otherNote": "Give Claude, ChatGPT or Cursor one address, and it draws on your board.",
     "otherTitle": "Your AI draws, right here.",
+    "plug": "Plug in my AI",
     "silicon": "Apple silicon.",
+    "stay": "Stay in the browser",
     "windows": "Windows, coming soon"
   },
   "arrival": {
@@ -91,7 +102,8 @@
     "now": "Draw it now",
     "reading": "Reading what you asked.",
     "readingReferences": "Looking at your {count, plural, one {reference} other {# references}}.",
-    "readingSite": "Reading {site}{count, plural, =0 {.} one { and looking at your reference.} other { and looking at your # references.}}"
+    "readingSite": "Reading {site}{count, plural, =0 {.} one { and looking at your reference.} other { and looking at your # references.}}",
+    "waiting": "Waiting for its turn. Others are drawing."
   },
   "connect": {
     "app": "In a browser it goes through a connector, by MCP. <app>The Mac app</app> uses your Claude or ChatGPT plan, with nothing to paste.",
@@ -103,6 +115,14 @@
   "errors": {
     "START_INVITED": "An invitation is waiting for you.",
     "START_NOT_FOUND": "This start is over."
+  },
+  "home": {
+    "add": "Add something",
+    "fromLibrary": "From the library",
+    "image": "An image of yours",
+    "link": "Paste a link",
+    "shelf": "Library",
+    "shelfAll": "All"
   },
   "references": {
     "drop": "Drop it here",

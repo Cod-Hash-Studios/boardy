@@ -62,6 +62,15 @@ export function usePlacePictures(of: Of) {
   });
 }
 
+/** STA-29: the person's own images on the board of a start just begun, whose place is known by then. */
+export function usePlaceImages() {
+  return useModuleWrite({
+    mutationFn: ({ pictures, ...of }: Of & { pictures: readonly PictureToPlace[] }) =>
+      placePictures(of, pictures),
+    stale: ({ boardId }: Of) => [startKeys.placed(boardId)],
+  });
+}
+
 export function useRemovePicture(of: Of) {
   return useModuleWrite({
     mutationFn: (id: string) => removePicture(of, id),

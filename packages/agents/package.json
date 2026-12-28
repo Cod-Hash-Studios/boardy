@@ -1,0 +1,29 @@
+{
+  "name": "@app/agents",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "clean": "bun -e \"for (const p of ['dist','.turbo']) require('node:fs').rmSync(p, { recursive: true, force: true })\"",
+    "test": "NODE_ENV=test bun test tests --randomize --timeout=15000 --reporter=junit --reporter-outfile=.test-report.xml",
+    "test:coverage": "bun run test --coverage --coverage-reporter=text --coverage-reporter=lcov"
+  },
+  "exports": {
+    "./arguments": "./src/arguments.ts",
+    "./instructions": "./src/instructions.ts",
+    "./program": "./src/program.ts",
+    "./runner": "./src/runner.ts",
+    "./runs": "./src/runs.ts",
+    "./steps": "./src/steps.ts"
+  },
+  "dependencies": {
+    "@app/types": "workspace:*",
+    "@app/utils": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "bun-types": "^1.4.5",
+    "typescript": "^6.0.3"
+  }
+}

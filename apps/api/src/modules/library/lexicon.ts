@@ -209,6 +209,10 @@ export const TRADES: readonly Meaning[] = [
     for: { inspiration: 3, search: 3, "creative tool": 3 },
   },
   {
+    said: "font, typeface, typographie, police, police de caractere, icon, icone, colour palette, color palette, palette",
+    for: { "creative tool": 3, "design studio": 1 },
+  },
+  {
     said: "design tool, outil de design, creative tool, video editor, montage video, photo editor",
     for: { "creative tool": 3, "video studio": 1, saas: 1 },
   },

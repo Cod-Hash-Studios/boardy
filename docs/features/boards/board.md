@@ -392,9 +392,9 @@ sentence says how many.
   twenty-four at most, as Figma's recent files; a board archived or one
   the person may not open is never among them. A search over them keeps, as
   it is typed, the cards whose board or project holds the words, then names
-  the projects and the other boards that do; Cmd or Ctrl and K go to it. The organization's home, where
-  the app opens, is this page; while no project has a board, its first
-  project's.
+  the projects and the other boards that do; Cmd or Ctrl and K go to it. The home shows the
+  last four of them (STA-28); for who may make nothing, it is this page, and
+  while no project has a board, its first project's.
 - **BRD-50** Given a live screen on the board and a person who may change
   it, then with the select tool it is edited as a design tool's frame, with
   no mode to enter. The page sees no pointer meanwhile: nothing in it moves

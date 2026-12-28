@@ -130,7 +130,9 @@ The app finds Claude Code and Codex where the person installed them, and has
 them draw on a board with the plan the person already pays for, or draws with
 a key of their own ([decision 0041](decisions/0041-a-page-asks-the-app-for-the-agents-of-the-machine.md)).
 The contract with the pages is
-`packages/types/src/modules/agents/local.ts`; the app's half is `src/agents/`.
+`packages/types/src/modules/agents/local.ts`; the app's half is `src/agents/`,
+and what it shares with the agent hosted for a browser
+([the feature](features/hosted/hosted-agent.md)) is `packages/agents`.
 
 *Who may ask.* A page of the product, in a tab of the app. The bridge is not
 loaded in a frame, so a board's screen has none; the main process checks
@@ -149,7 +151,7 @@ are dropped. Windows has none yet.
 window of the app that no page can answer. One draws at a time on a board; a
 second request goes on with the program's own session, until the app quits.
 
-*What an agent may do* (`src/agents/arguments.ts`): call the board's tools,
+*What an agent may do* (`packages/agents/src/arguments.ts`): call the board's tools,
 and read the hosts of the pages pasted. It has no file, no command, no other
 connector but those turned on for the run, none of the person's settings, hooks or plugins, an empty folder
 to work in and an environment without their secrets. One that shows a tool it

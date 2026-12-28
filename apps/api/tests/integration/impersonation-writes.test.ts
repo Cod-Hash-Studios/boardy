@@ -49,6 +49,20 @@ const REQUESTS: Record<string, () => Promise<{ status: number; json: unknown }>>
     POST(app, "/api/v1/start", { words: "A bakery", name: "Renamed" }, withAuth(MUTATION)),
   "PATCH /api/v1/start": () => PATCH(app, "/api/v1/start", { step: "app" }, withAuth(MUTATION)),
   "DELETE /api/v1/start": () => DELETE(app, "/api/v1/start", withAuth(MUTATION)),
+  "POST /api/v1/hosted-agent/sign-in": () =>
+    POST(app, "/api/v1/hosted-agent/sign-in", { way: "plan" }, withAuth(MUTATION)),
+  "POST /api/v1/hosted-agent/sign-in/code": () =>
+    POST(app, "/api/v1/hosted-agent/sign-in/code", { code: "a#b" }, withAuth(MUTATION)),
+  "DELETE /api/v1/hosted-agent": () => DELETE(app, "/api/v1/hosted-agent", withAuth(MUTATION)),
+  "POST /api/v1/hosted-agent/runs": () =>
+    POST(
+      app,
+      "/api/v1/hosted-agent/runs",
+      { organizationId: "o", boardId: DEVICE, words: "Draw", links: [] },
+      withAuth(MUTATION),
+    ),
+  "DELETE /api/v1/hosted-agent/runs/{id}": () =>
+    DELETE(app, `/api/v1/hosted-agent/runs/${DEVICE}`, withAuth(MUTATION)),
   // SHR-13: an operator acting as someone never asks a board's team to let them in.
   "POST /api/v1/edit-requests": () =>
     POST(app, "/api/v1/edit-requests", { token: "t".repeat(32) }, withAuth(MUTATION)),

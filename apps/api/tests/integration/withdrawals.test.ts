@@ -64,6 +64,9 @@ export const LATER_PATHS: Record<string, LaterPath> = {
     none: "settles a vendor's run already paid; its subject's deletion is deleteSubject()'s",
   },
   "auth.analytics-erasure": { none: "the account deletion's own erasure at the vendor" },
+  "hosted.erase": {
+    none: "the account deletion's own erasure of the person's hosted agent (hosted.test.ts)",
+  },
   "comments.attach": {
     none: "names an element in a thread's own screen, or nothing once either is gone",
   },

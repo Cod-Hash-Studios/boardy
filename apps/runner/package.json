@@ -1,0 +1,24 @@
+{
+  "name": "@app/runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "NODE_ENV=production bun build src/index.ts --target bun --outdir dist --sourcemap=linked",
+    "typecheck": "tsc --noEmit",
+    "test": "NODE_ENV=test bun test tests --randomize --timeout=15000 --reporter=junit --reporter-outfile=.test-report.xml",
+    "test:coverage": "bun run test --coverage --coverage-reporter=text --coverage-reporter=lcov"
+  },
+  "dependencies": {
+    "@app/agents": "workspace:*",
+    "@app/types": "workspace:*",
+    "@app/utils": "workspace:*",
+    "hono": "^4.13.20",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@app/testing": "workspace:*",
+    "bun-types": "^1.4.5",
+    "typescript": "^6.0.3"
+  }
+}

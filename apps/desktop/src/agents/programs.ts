@@ -1,31 +1,31 @@
-import { execFile, spawn } from "node:child_process";
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { constants, rmSync } from "node:fs";
 import { access, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { createInterface } from "node:readline";
-import type { LocalAgent, LocalRunFault } from "@app/types/modules/agents/local";
-import { SECOND } from "@app/utils/time";
-import { AGENTS_FOLDER, ORIGIN } from "../config";
 import {
   CLAUDE_ENVIRONMENT,
   claudeArguments,
   codexArguments,
   type Launch,
   LINK_VARIABLE,
-} from "./arguments";
+} from "@app/agents/arguments";
+import { killPrograms, readClaudeStatus, runProgram } from "@app/agents/program";
+import type { Held } from "@app/agents/runs";
+import { claudeReader, readCodex } from "@app/agents/steps";
+import type { LocalAgent, LocalRunFault } from "@app/types/modules/agents/local";
+import { SECOND } from "@app/utils/time";
+import { AGENTS_FOLDER, ORIGIN } from "../config";
 import {
   environmentOf,
   foldersOfShell,
   insideApps,
   knownFolders,
   type Program,
-  readClaudeStatus,
   readCodexStatus,
 } from "./find";
-import type { Held } from "./runs";
-import { claudeReader, codexFault, readCodex } from "./steps";
+import type { KeySession } from "./keys";
 import {
   answered,
   claudeAsks,
@@ -180,28 +180,17 @@ export async function toolsOf(program: Program, folder: string, isAsked: boolean
   return answered(tools, await ask(claudeAsks(asked.path)).finally(asked.forget));
 }
 
-/** How long a program told to stop has to do it. */
-const GRACE = 3 * SECOND;
-const alive = new Set<number>();
-
-/** The whole group: a program may have started others. */
-function signalGroup(pid: number, signal: NodeJS.Signals): void {
-  try {
-    process.kill(-pid, signal);
-  } catch {
-    // Gone already.
-  }
-}
-
 /** As the app quits, which waits for nothing. */
-export function killPrograms(): void {
-  for (const pid of alive) signalGroup(pid, "SIGKILL");
+export function killAgents(): void {
+  killPrograms();
   for (const file of written) rmSync(file, { force: true });
 }
 
-export interface Drawing extends Omit<Launch, "session"> {
+export interface Drawing extends Omit<Launch, "session" | "tools"> {
   readonly file: string;
   readonly secret: string;
+  /** Those of the person's own turned on for this run. */
+  readonly tools?: readonly Tool[];
   readonly words: string;
   /** An empty folder of the app's own, always the same: a session is found again by it. */
   readonly folder: string;
@@ -211,7 +200,7 @@ export interface Drawing extends Omit<Launch, "session"> {
 export async function draw(
   program: Program,
   { file, secret, words, folder, ...asked }: Drawing,
-  { session, step, signal }: Held,
+  { session, step, signal }: Held<KeySession>,
 ): Promise<LocalRunFault | null> {
   await mkdir(folder, { recursive: true, mode: 0o700 });
   const launch: Launch = { ...asked, session: typeof session === "string" ? session : null };
@@ -219,10 +208,10 @@ export async function draw(
   const { tools = [] } = asked;
   if (signal.aborted) return null;
   const given = claude && tools.length > 0 ? await toolsFile(folder, tools) : null;
-  const child = spawn(
-    file,
-    claude ? claudeArguments(launch, given?.path) : codexArguments(launch, folder),
+  const isStarted = await runProgram(
     {
+      file,
+      args: claude ? claudeArguments(launch, given?.path) : codexArguments(launch, folder),
       cwd: folder,
       env: {
         ...environment(file),
@@ -230,47 +219,11 @@ export async function draw(
         ...Object.assign({}, ...tools.map(({ codex }) => codex?.env)),
         [LINK_VARIABLE]: secret,
       },
-      // A group of its own, stopped whole.
-      detached: true,
+      words,
+      read: claude ? claudeReader(tools.map(({ name }) => name)) : readCodex,
     },
+    { step, signal },
+    given?.forget,
   );
-  const started = await new Promise<boolean>((resolve) => {
-    child.once("spawn", () => resolve(true));
-    child.once("error", () => resolve(false));
-  });
-  const { pid } = child;
-  if (!started || pid === undefined) {
-    given?.forget();
-    return "missing";
-  }
-  alive.add(pid);
-  const stop = () => {
-    signalGroup(pid, "SIGTERM");
-    setTimeout(() => {
-      if (alive.has(pid)) signalGroup(pid, "SIGKILL");
-    }, GRACE);
-  };
-  if (signal.aborted) stop();
-  else signal.addEventListener("abort", stop);
-
-  // A program that ends before it has read its words closes the pipe, which is no fault of ours.
-  child.stdin.on("error", () => {});
-  child.stdin.end(words);
-  let complaint = "";
-  child.stderr.on("data", (chunk) => {
-    complaint = (complaint + chunk).slice(-4000);
-  });
-  const read = claude ? claudeReader(tools.map(({ name }) => name)) : readCodex;
-  const lines = createInterface({ input: child.stdout });
-  lines.on("line", (line) => {
-    for (const one of read(line)) step(one);
-  });
-  const closed = new Promise((resolve) => lines.once("close", resolve));
-  child.once("exit", () => {
-    alive.delete(pid);
-    given?.forget();
-    // Its last lines first. A program that ended without a word on it says why on its error output.
-    void closed.then(() => step({ kind: "ended", fault: codexFault(complaint) }));
-  });
-  return null;
+  return isStarted ? null : "missing";
 }

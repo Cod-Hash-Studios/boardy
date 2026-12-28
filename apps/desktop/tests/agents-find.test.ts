@@ -1,10 +1,10 @@
 import { describe, expect, it } from "bun:test";
+import { readClaudeStatus } from "@app/agents/program";
 import {
   environmentOf,
   foldersOfShell,
   insideApps,
   knownFolders,
-  readClaudeStatus,
   readCodexStatus,
 } from "../src/agents/find";
 

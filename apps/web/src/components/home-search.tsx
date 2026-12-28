@@ -7,10 +7,13 @@ import "./home.css";
 /** A home's one search, over what it lists: Cmd or Ctrl and K go to it from anywhere on the page. */
 export function HomeSearch({
   label,
+  placeholder = label,
   value,
   onSearch,
 }: {
   label: string;
+  /** What one may ask, where it says more than the search's name. */
+  placeholder?: string;
   value: string;
   onSearch: (words: string) => void;
 }) {
@@ -28,6 +31,7 @@ export function HomeSearch({
     <div ref={field} className="home-search">
       <SearchField
         label={label}
+        placeholder={placeholder}
         value={value}
         onSearch={onSearch}
         onKeyDown={(event) => {

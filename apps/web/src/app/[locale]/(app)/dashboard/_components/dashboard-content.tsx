@@ -8,7 +8,7 @@ import { ReceivedInvitations } from "@/modules/organizations/components/received
 import { useActiveOrganization } from "@/modules/organizations/hooks";
 import { START_ACTIONS } from "./start-actions";
 
-/** The home of an organization with no project yet; one with a project opens it (`page.tsx`). */
+/** The home of who may make nothing, in an organization with no project yet (`page.tsx`). */
 export function DashboardContent() {
   const t = useTranslations("dashboard");
 

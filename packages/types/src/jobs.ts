@@ -5,6 +5,7 @@ import { ARCHIVES_SCHEDULES } from "./modules/archives/jobs";
 import { AUTH_JOBS } from "./modules/auth/jobs";
 import { BROADCASTS_SCHEDULES } from "./modules/broadcasts/jobs";
 import { COMMENTS_JOBS } from "./modules/comments/jobs";
+import { HOSTED_JOBS } from "./modules/hosted/jobs";
 import { NOTIFICATIONS_JOBS, NOTIFICATIONS_WAKES } from "./modules/notifications/jobs";
 import { ORGANIZATIONS_SCHEDULES } from "./modules/organizations/jobs";
 import { PROPOSALS_JOBS } from "./modules/proposals/jobs";
@@ -40,6 +41,7 @@ export const ON_DEMAND_JOBS = names("ON_DEMAND_JOBS", {
   ai: AI_JOBS,
   auth: AUTH_JOBS,
   comments: COMMENTS_JOBS,
+  hosted: HOSTED_JOBS,
   notifications: NOTIFICATIONS_JOBS,
   proposals: PROPOSALS_JOBS,
   screens: SCREENS_JOBS,

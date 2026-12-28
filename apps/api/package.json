@@ -24,6 +24,7 @@
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.110",
     "@ai-sdk/provider": "4.0.43",
+    "@app/agents": "workspace:*",
     "@app/types": "workspace:*",
     "@app/utils": "workspace:*",
     "@better-auth/core": "1.7.31",

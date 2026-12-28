@@ -1,9 +1,9 @@
 import { describe, expect, it } from "bun:test";
+import { claudeArguments, codexArguments } from "@app/agents/arguments";
+import { wordsFor } from "@app/agents/instructions";
+import { claudeReader, readCodex } from "@app/agents/steps";
 import { localRunSchema } from "@app/types/modules/agents/local";
 import { FORMER_PRODUCT } from "../src/addresses";
-import { claudeArguments, codexArguments } from "../src/agents/arguments";
-import { wordsFor } from "../src/agents/instructions";
-import { claudeReader, readCodex } from "../src/agents/steps";
 import {
   answered,
   claudeAsks,

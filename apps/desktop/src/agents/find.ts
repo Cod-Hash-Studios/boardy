@@ -1,10 +1,8 @@
-import type { LocalAgent } from "@app/types/modules/agents/local";
-import { z } from "zod";
+import type { Status } from "@app/agents/program";
 
 /** Where the two programs are, and what they say of themselves: read from plain values. */
 
 export type Program = "claude" | "codex";
-type Status = Pick<LocalAgent, "state" | "plan">;
 
 /** An app opened from the Finder has none of the terminal's PATH, so these are looked in first. */
 export function knownFolders(home: string, nodeVersions: readonly string[]): string[] {
@@ -61,32 +59,6 @@ export function environmentOf(
   });
   const path = [...new Set([...folders, "/usr/bin", "/bin", "/usr/sbin", "/sbin"])].join(":");
   return { ...Object.fromEntries(kept), PATH: path };
-}
-
-/** Installed, and silent on the rest: a run says what is wrong, if anything is. */
-const UNSAID: Status = { state: "ready", plan: null };
-
-const claudeStatusSchema = z.object({
-  loggedIn: z.boolean(),
-  subscriptionType: z
-    .string()
-    .regex(/^[\w .-]{1,40}$/)
-    .nullish()
-    .catch(null),
-});
-
-/** `claude auth status --json`, of which the address and the organization are never read. */
-export function readClaudeStatus(printed: string): Status {
-  let said: unknown;
-  try {
-    said = JSON.parse(printed);
-  } catch {
-    return UNSAID;
-  }
-  const status = claudeStatusSchema.safeParse(said);
-  if (!status.success) return UNSAID;
-  if (!status.data.loggedIn) return { state: "signed-out", plan: null };
-  return { state: "ready", plan: status.data.subscriptionType ?? null };
 }
 
 /** `codex login status`, whose line on a key shows part of it: only ChatGPT's is a plan. */

@@ -27,6 +27,8 @@ export const MODULE_DOMAINS = [
   "broadcasts",
   "comments",
   "design",
+  "hosted",
+  "library",
   "notifications",
   "organizations",
   "projects",

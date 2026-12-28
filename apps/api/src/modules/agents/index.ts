@@ -5,3 +5,8 @@ export {
   issueConnectorClient,
   redeemConnector,
 } from "./grants";
+export {
+  /** @public the links of the agent hosted for a person (`hosted`). */
+  hostedLink,
+  withdrawHostedLinks,
+} from "./hosted-link";

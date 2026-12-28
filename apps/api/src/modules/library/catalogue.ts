@@ -74,7 +74,7 @@ async function read(directory: string): Promise<Library> {
 
 let held: { directory: string; library: Promise<Library> } | null = null;
 
-/** Read once a process, some 7 MB: what a release holds does not change under it. */
+/** Read once a process, some 13 MB: what a release holds does not change under it. */
 export function library(): Promise<Library> {
   const { directory } = LIBRARY_HOME;
   if (held?.directory !== directory) {

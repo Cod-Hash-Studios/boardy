@@ -2,6 +2,7 @@ import "server-only";
 import { ORGANIZATION_HEADER } from "@app/types";
 import type { LandingDTO, OnboardingDTO } from "@app/types/modules/access/dto";
 import type { LibraryCardDTO } from "@app/types/modules/library/dto";
+import type { LibraryDevice } from "@app/types/modules/library/enums";
 import { LIBRARY_LIMITS } from "@app/types/modules/library/limits";
 import type { StartDTO } from "@app/types/modules/start/dto";
 import type { UserProfileDTO } from "@app/types/modules/users/dto";
@@ -51,19 +52,27 @@ export const getServerStart = cache(async (): Promise<StartDTO | null> => {
 });
 
 /**
- * Every reference, the nearest to these words first; none from a server that has no library, or
+ * The references, the nearest to these words first; none from a server that has no library, or
  * that does not answer: the page then shows the pictures it carries.
  */
 export async function getServerLibrary(
   organizationId: string,
-  words: string,
+  {
+    words,
+    limit = LIBRARY_LIMITS.answered,
+    device,
+  }: { words?: string; limit?: number; device?: LibraryDevice },
 ): Promise<LibraryCardDTO[]> {
   const requestHeaders = await forwardedHeaders();
   if (!requestHeaders) return [];
   const answer = await fetchApi(
     "GET /api/v1/library",
     { ...requestHeaders, [ORGANIZATION_HEADER]: organizationId },
-    { words: words.slice(0, LIBRARY_LIMITS.words), limit: String(LIBRARY_LIMITS.answered) },
+    {
+      ...(words ? { words: words.slice(0, LIBRARY_LIMITS.words) } : {}),
+      ...(device ? { device } : {}),
+      limit: String(limit),
+    },
   ).catch(() => null);
   return answer?.ok ? answer.body.data : [];
 }

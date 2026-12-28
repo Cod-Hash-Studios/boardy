@@ -1,4 +1,6 @@
 import { join } from "node:path";
+import { wordsFor } from "@app/agents/instructions";
+import { type Held, Runs } from "@app/agents/runs";
 import {
   LOCAL_KEY_IDS,
   type LocalAgent,
@@ -16,10 +18,8 @@ import { ORIGIN } from "../config";
 import { words } from "../language";
 import { type LinkMade, linkHolds, makeLink, withdrawLink } from "../product";
 import type { Program } from "./find";
-import { wordsFor } from "./instructions";
-import { drawWithKey } from "./keys";
-import { draw, killPrograms, look, sweepTools, toolsOf } from "./programs";
-import { type Held, Runs } from "./runs";
+import { drawWithKey, type KeySession } from "./keys";
+import { draw, killAgents, look, sweepTools, toolsOf } from "./programs";
 import { type Tool, toldOf } from "./tools";
 import { Vault } from "./vault";
 
@@ -40,7 +40,7 @@ const CONNECTOR = `${ORIGIN}/api/mcp`;
 
 /** The agents of the person's machine (docs/desktop.md): which are there, and each one's drawings. */
 export class Agents {
-  readonly runs: Runs;
+  readonly runs: Runs<KeySession>;
   readonly #vault: Vault;
   readonly #folder: string;
 
@@ -92,7 +92,7 @@ export class Agents {
 
   async #start(
     input: LocalRunInput,
-    held: Held,
+    held: Held<KeySession>,
     window: BaseWindow,
   ): Promise<LocalRunFault | null> {
     const { agent, organizationId, links, tools: wanted = [] } = input;
@@ -206,6 +206,6 @@ export class Agents {
 
   quit(): void {
     this.runs.forget();
-    killPrograms();
+    killAgents();
   }
 }

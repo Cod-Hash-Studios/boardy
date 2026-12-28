@@ -1,10 +1,15 @@
 /**
- * How each program is started (docs/desktop.md, "Agents of the machine"): the connector's tools,
+ * How each program is started (docs/desktop.md, "Agents of the machine"; docs/features/hosted/): the connector's tools,
  * the pages pasted, and nothing of the person's machine or settings. Any program reads another's
  * arguments, so none holds a word of the person's, nor a secret.
  */
 
-import type { Tool } from "./tools";
+/** A tool of the person's own, as a program is told of it. */
+export interface GivenTool {
+  readonly name: string;
+  /** What Codex's arguments say of it, TOML by the name of each setting. */
+  readonly codex?: { readonly settings: Readonly<Record<string, string>> };
+}
 
 /** The variable of the run's environment that holds the link's secret. */
 export const LINK_VARIABLE = "BOARDY_LINK";
@@ -18,7 +23,7 @@ export interface Launch {
   /** The program's own session, to go on with; `null` begins one. */
   readonly session: string | null;
   /** Those of the person's own turned on for this run, and no other. */
-  readonly tools?: readonly Tool[];
+  readonly tools?: readonly GivenTool[];
 }
 
 /** The narrowest rule either program knows is a host, not a page. */

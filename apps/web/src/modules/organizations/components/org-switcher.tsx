@@ -65,7 +65,7 @@ export function OrgSwitcher() {
                     the name first, then what the control is, for a screen reader. */}
                 <DropdownMenuTrigger
                   render={
-                    <SidebarMenuButton className="data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!" />
+                    <SidebarMenuButton className="px-2 data-popup-open:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!" />
                   }
                 >
                   <OrganizationMark name={active?.name ?? ""} logo={active?.logo} active />

@@ -133,3 +133,20 @@ it("folds and unfolds by Ctrl or Cmd and B", async () => {
   await userEvent.keyboard("{Meta>}b{/Meta}");
   await waitFor(() => expect(sidebar()?.getAttribute("data-state")).toBe("expanded"));
 });
+
+it("stands Home, Library and Recents over the folders, and marks the page shown", async () => {
+  renderFoldable();
+  const nav = screen.getByRole("navigation", { name: t("common.nav.label") });
+  await within(nav).findByRole("link", { name: /Pomelo/ });
+  const links = [...nav.querySelectorAll("a")].slice(0, 3);
+  expect(currentness(links)).toEqual({
+    [t("common.nav.dashboard")]: "page",
+    [t("common.nav.library")]: null,
+    [t("common.nav.recents")]: null,
+  });
+  expect(links.map((link) => link.getAttribute("href"))).toEqual([
+    "/dashboard",
+    "/library",
+    "/recents",
+  ]);
+});

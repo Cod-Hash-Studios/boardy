@@ -1,3 +1,4 @@
+import { Sparkle } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
@@ -8,13 +9,16 @@ import { InOrganization } from "@/components/shown-organization";
 import { DESKTOP_RELEASE, desktopPackages } from "@/config/desktop-release";
 import { redirect } from "@/i18n/navigation";
 import { getServerLanding, getServerLibrary, getServerStart } from "@/lib/auth/session";
+import { hostsAgents } from "@/lib/push/config";
 import { AgentMark } from "@/modules/agents/components/agent-mark";
 import { ConnectAccount } from "@/modules/agents/components/connect-account";
 import { FieldMarks } from "@/modules/agents/components/field-marks";
+import { PlugAgent } from "@/modules/hosted/components/plug-agent";
 import { Start } from "@/modules/start/components/start";
 import { TakeWish } from "@/modules/start/components/take-wish";
 import { SIGN_IN } from "@/modules/start/lib/bridge";
 import { inTheApp, systemOf } from "@/modules/start/lib/system";
+import { wallOf } from "@/modules/start/lib/wall";
 
 export async function generateMetadata({
   params,
@@ -32,9 +36,10 @@ export async function generateMetadata({
  */
 export default async function StartPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const [start, requestHeaders, t] = await Promise.all([
+  const [start, requestHeaders, isHosting, t] = await Promise.all([
     getServerStart(),
     headers(),
+    hostsAgents(),
     getTranslations({ locale, namespace: "start.agent" }),
   ]);
   if (!start) {
@@ -50,8 +55,14 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
   }
   const userAgent = requestHeaders.get("user-agent") ?? "";
   // STA-26: the real ones, the nearest to their words first; our own pictures where there are none.
-  const cards = await getServerLibrary(start.organizationId, start.words);
+  const [near, all] = await Promise.all([
+    getServerLibrary(start.organizationId, { words: start.words }),
+    getServerLibrary(start.organizationId, {}),
+  ]);
+  const cards = wallOf(near, all, start.references);
   const library = cards.length > 0 ? picturesOf(cards) : LIBRARY;
+  const inApp = inTheApp(userAgent);
+  const hosted = isHosting && !inApp;
   const claude = <AgentMark name="claude" />;
   const openai = <AgentMark name="openai" />;
   const command = (value: string) => (
@@ -62,7 +73,9 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
       <TakeWish>
         <Start
           start={start}
-          inApp={inTheApp(userAgent)}
+          inApp={inApp}
+          // Its maker's mark names no feature of ours: ours stands for the agent we host.
+          hostedMark={hosted ? <Sparkle className="fill-current" /> : null}
           system={systemOf(userAgent)}
           library={library}
           fieldMarks={<FieldMarks />}
@@ -74,7 +87,11 @@ export default async function StartPage({ params }: { params: Promise<{ locale: 
           }}
           connect={<ConnectAccount />}
           signIn={{
-            "claude-code": command(SIGN_IN["claude-code"]),
+            "claude-code": hosted ? (
+              <PlugAgent scene className="mt-6 mb-4" />
+            ) : (
+              command(SIGN_IN["claude-code"])
+            ),
             codex: command(SIGN_IN.codex),
           }}
           packages={desktopPackages(DESKTOP_RELEASE.mac).mac}

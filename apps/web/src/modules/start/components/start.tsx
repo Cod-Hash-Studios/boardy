@@ -31,6 +31,7 @@ import { bridgeOf, useLocalRun } from "@/lib/local-agents";
 import { morph } from "@/lib/morph";
 import type { ProgramId } from "../lib/bridge";
 import type { System } from "../lib/system";
+import { sizeOf } from "../lib/taken";
 import { pagesOf, sentenceFor, siteOf, wordsForAgent } from "../lib/words";
 import { AgentStep } from "./agent-step";
 import { AppStep, type Packages } from "./app-step";
@@ -58,17 +59,6 @@ const SHOWN: readonly LocalAgent[] = [
 const refusalOf = (answer: LocalRunAnswer | null | undefined): LocalRunFault | null =>
   answer?.ok ? null : (answer?.fault ?? "unknown");
 
-async function sizeOf(file: File): Promise<{ width: number; height: number } | null> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const { width, height } = bitmap;
-    bitmap.close();
-    return { width, height };
-  } catch {
-    return null;
-  }
-}
-
 /** A picture of ours, the width of a screen: past this the network is what fails. */
 const PICTURE_MS = 20_000;
 
@@ -86,6 +76,7 @@ async function fileAt(address: string): Promise<Blob> {
 export function Start({
   start,
   inApp,
+  hostedMark,
   system,
   library,
   fieldMarks,
@@ -97,6 +88,8 @@ export function Start({
   start: StartDTO;
   /** Opened in the desktop app, where the agents are: the app is not offered again. */
   inApp: boolean;
+  /** The mark of the agent this server hosts in a browser (HST-04); `null` where it hosts none. */
+  hostedMark: ReactNode | null;
   system: System;
   library: readonly LibraryPicture[];
   /** The marks in the field, and each agent's, of the agents' module. */
@@ -116,6 +109,7 @@ export function Start({
   const end = useEndStart();
   const place = usePlacePictures(of);
   const remove = useRemovePicture(of);
+  const hosted = hostedMark !== null;
   const [view, setView] = useState<View>(() =>
     start.step === "references" ? "references" : inApp ? "agent" : "app",
   );
@@ -297,7 +291,8 @@ export function Start({
   }
 
   function back() {
-    if (view === "connect") return morph(() => setView(inApp ? "agent" : "app"));
+    if (view === "connect") return morph(() => setView(inApp || hosted ? "agent" : "app"));
+    if (view === "agent" && hosted) return morph(() => setView("app"));
     if (view === "brief") {
       if (run?.running) void bridgeOf()?.stop(board.id);
       return morph(() => setView("agent"));
@@ -313,6 +308,7 @@ export function Start({
       reference?.kind === "library" && library.find(({ id }) => id === reference.picture);
     return picture ? { ...one, src: picture.medium } : one;
   });
+  const marks = hosted ? { ...agentMarks, "claude-code": hostedMark } : agentMarks;
   const quiet = "scene-quiet rounded-control focus-visible:focus-ring focus-visible:ring-ring";
   return (
     <div ref={root} className="contents">
@@ -358,7 +354,8 @@ export function Start({
           <AppStep
             system={system}
             packages={packages}
-            onBrowser={() => morph(() => setView("connect"))}
+            hosted={hosted}
+            onBrowser={() => morph(() => setView(hosted ? "agent" : "connect"))}
             preview={
               <div>
                 <div className="offer" data-wide="">
@@ -375,7 +372,8 @@ export function Start({
           <>
             <AgentStep
               board={board.name}
-              marks={agentMarks}
+              marks={marks}
+              hosted={hosted}
               signIn={signIn}
               packages={packages}
               onDraw={meet}
@@ -390,10 +388,11 @@ export function Start({
             picked={picked}
             site={pages[0] ? siteOf(pages[0]) : null}
             agent={drawer}
-            mark={agentMarks[drawer]}
+            mark={marks[drawer]}
             run={run}
             fault={fault}
             drawing={moving}
+            hosted={hosted}
             onDraw={drawAnswered}
           />
         )}
@@ -410,7 +409,7 @@ export function Start({
                       <button
                         type="button"
                         className="rounded-control text-foreground underline underline-offset-4 focus-visible:focus-ring focus-visible:ring-ring"
-                        onClick={back}
+                        onClick={() => morph(() => setView("app"))}
                       >
                         {words}
                       </button>

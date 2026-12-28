@@ -1,7 +1,7 @@
 "use client";
 
 import { BOARD_FILE_MEDIA_TYPES } from "@app/types/modules/screens/enums";
-import { type StartReference, startReferenceSchema } from "@app/types/modules/start/dto";
+import type { StartReference } from "@app/types/modules/start/dto";
 import { START_LIMITS } from "@app/types/modules/start/limits";
 import { Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -15,11 +15,9 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Hint } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { isPage } from "../lib/taken";
 import { AddressForm } from "./address-form";
 import { isImage, useGiven } from "./use-given";
-
-const isPage = (url: string) =>
-  startReferenceSchema.safeParse({ kind: "link", id: crypto.randomUUID(), url }).success;
 
 /**
  * What the person likes (STA-05 to STA-08): the wall, an address, an image of their own. Each is

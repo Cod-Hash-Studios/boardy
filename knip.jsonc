@@ -63,6 +63,11 @@
       // The package's configuration, read by a tool of the release's alone.
       "electron-builder": false
     },
+    "apps/runner": {
+      // Its image's build runs the script by its path.
+      "entry": ["src/index.ts", "scripts/*.ts", "tests/**/*.test.ts"],
+      "project": ["**/*.ts"]
+    },
     "packages/canvas": {
       // The trial's page and its worker are bundled by their path (`bench/serve.ts`).
       "entry": ["tests/**/*.test.ts", "bench/{page,run,tile.worker}.ts"],

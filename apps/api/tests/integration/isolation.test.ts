@@ -52,6 +52,12 @@ export const NO_ROWS_BY_SENT_ID: Record<string, string> = {
   "PATCH /api/v1/start":
     "the caller's own start, named by their session: the ids sent are its references' own, read as no row's (start.test.ts)",
   "DELETE /api/v1/start": "the caller's own start, named by their session (start.test.ts)",
+  "GET /api/v1/hosted-agent": "the caller's own agent, named by their session (hosted.test.ts)",
+  "POST /api/v1/hosted-agent/sign-in": "the caller's own agent; no id is sent",
+  "POST /api/v1/hosted-agent/sign-in/code": "the caller's own sign-in; no id is sent",
+  "DELETE /api/v1/hosted-agent": "the caller's own agent and links, named by their session",
+  "DELETE /api/v1/hosted-agent/runs/{id}":
+    "the caller's own turn on the board sent, looked for under their own name alone: no row is read (hosted.test.ts)",
   "GET /api/v1/notifications": "the caller's own inbox, named by their session",
   "GET /api/v1/notifications/summary": "the caller's own inbox, named by their session",
   "GET /api/v1/notifications/preferences": "the caller's own choices, named by their session",

@@ -75,7 +75,9 @@ async function answerStart(app: ElectronApplication, answer: 0 | 1) {
 }
 
 type Asked = {
-  [Name in keyof LocalAgentsBridge]: Parameters<NonNullable<LocalAgentsBridge[Name]>>;
+  [Name in keyof Omit<LocalAgentsBridge, "hosted">]: Parameters<
+    NonNullable<LocalAgentsBridge[Name]>
+  >;
 };
 /** Calls the bridge as the page does. */
 const call = <Name extends "agents" | "keepKey" | "run" | "stop" | "runOf">(

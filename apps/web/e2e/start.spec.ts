@@ -91,11 +91,12 @@ test("STA-01 to STA-16: words, a reference, the browser's way, and the board hol
   await button(page, "start.references.linkAdd").click();
   await expect(page.getByText("example.com", { exact: true })).toBeVisible();
 
-  // STA-14: another browser opens the same step, with the same words and references.
+  // STA-14: another browser is held by nothing, and its start goes on at the same step, with the same words and references.
   const other = await (await newContext({ userAgent: MAC })).newPage();
   await other.goto(paths.en.login);
   await signInWithOtp(other, "en", email);
-  await expect(other).toHaveURL(new RegExp(`${paths.en.start}$`));
+  await expect(heading(other, "start.arrival.title")).toBeVisible();
+  await other.goto(paths.en.start);
   await expect(sentence(other)).toHaveValue(WORDS);
   await expect(other.getByText("example.com", { exact: true })).toBeVisible();
   await expect(
@@ -124,10 +125,10 @@ test("STA-01 to STA-16: words, a reference, the browser's way, and the board hol
 
   // STA-16: ended, it never comes back, in this browser or the other.
   await page.goto(paths.en.dashboard);
-  await expect(heading(page, "boards.recents.title")).toBeVisible();
+  await expect(heading(page, "start.arrival.title")).toBeVisible();
   await expect(button(page, "dashboard.welcome.continue")).toBeHidden();
   await other.goto(paths.en.dashboard);
-  await expect(heading(other, "boards.recents.title")).toBeVisible();
+  await expect(heading(other, "start.arrival.title")).toBeVisible();
 });
 
 test("STA-07: an image dropped anywhere is attached, and on the board", async ({
@@ -165,8 +166,11 @@ test("STA-07: an image dropped anywhere is attached, and on the board", async ({
   await page.goto(`/boards/${row?.board_id}`);
   await expect(page).toHaveURL(BOARD);
   expect(await boardHolds(row?.board_id ?? "")).toEqual({ sections: ["References"], images: 1 });
+  // STA-14: the home holds nobody in a start, which goes on where it was left.
   await page.goto(paths.en.dashboard);
-  await expect(page).toHaveURL(new RegExp(`${paths.en.start}$`));
+  await expect(heading(page, "start.arrival.title")).toBeVisible();
+  await page.goto(paths.en.start);
+  await expect(attached(page).getByRole("img", { name: "chair.png" })).toBeVisible();
 });
 
 test("STA-17, STA-21, STA-27: in the app, the first agent ready asks, then draws, and the board opens", async ({
@@ -268,7 +272,7 @@ test("STA-08, STA-16: skipped all the way, the board opens with the words alone"
   await page.goto(paths.en.login);
   await signInWithOtp(page, "en", email);
   await finishOnboarding(page);
-  await expect(heading(page, "boards.recents.title")).toBeVisible();
+  await expect(heading(page, "start.arrival.title")).toBeVisible();
 });
 
 test("STA-24, STA-25: what is written on the landing goes on once signed in, new here or not", async ({

@@ -8,6 +8,7 @@ import { AUTH_ERRORS } from "./modules/auth/errors";
 import { BOARDS_ERRORS } from "./modules/boards/errors";
 import { BROADCASTS_ERRORS } from "./modules/broadcasts/errors";
 import { COMMENTS_ERRORS } from "./modules/comments/errors";
+import { HOSTED_ERRORS } from "./modules/hosted/errors";
 import { NOTIFICATIONS_ERRORS } from "./modules/notifications/errors";
 import { PROJECTS_ERRORS } from "./modules/projects/errors";
 import { SCREENS_ERRORS } from "./modules/screens/errors";
@@ -94,6 +95,7 @@ const ERROR_PARTS = {
   comments: COMMENTS_ERRORS,
   versions: VERSIONS_ERRORS,
   start: START_ERRORS,
+  hosted: HOSTED_ERRORS,
 } as const;
 
 /**

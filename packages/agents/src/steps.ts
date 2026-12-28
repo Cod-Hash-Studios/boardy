@@ -10,6 +10,8 @@ export type Step =
   | { readonly kind: "used"; readonly tool: string }
   | { readonly kind: "said"; readonly text: string }
   | { readonly kind: "ended"; readonly fault: LocalRunFault | null }
+  /** It waits for a place among the runs of a machine it shares, then has one. */
+  | { readonly kind: "queued"; readonly waits: boolean }
   /** It holds, or used, a tool it was not given: its run stops there. */
   | { readonly kind: "strayed" };
 

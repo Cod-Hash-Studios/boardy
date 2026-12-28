@@ -28,13 +28,15 @@ export interface LibraryPicture {
   readonly height: number;
   /** What it does best, two to four things: told to the agent, which takes what serves (STA-09). */
   readonly keep: readonly KeepChoice[];
+  /** The colours of a real one, its ground first. */
+  readonly colours?: readonly string[];
   /** Whose page it is, for a real one: said wherever its picture is looked at (LIB-10). */
   readonly credit?: { readonly site: string; readonly url: string; readonly by: string | null };
 }
 
 /** The references the API answers, as the wall shows them. */
 export const picturesOf = (cards: readonly LibraryCardDTO[]): LibraryPicture[] =>
-  cards.map(({ id, title, width, height, keep, pictures, site, url, by }) => ({
+  cards.map(({ id, title, width, height, keep, pictures, colours, site, url, by }) => ({
     id,
     title,
     small: pictures.small,
@@ -43,6 +45,7 @@ export const picturesOf = (cards: readonly LibraryCardDTO[]): LibraryPicture[] =
     width,
     height,
     keep,
+    colours,
     credit: { site, url, by },
   }));
 

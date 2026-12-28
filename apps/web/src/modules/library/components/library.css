@@ -1,0 +1,543 @@
+/*
+ * The library's page (`library.tsx`): its search, its wall of whole pictures, and the one opened.
+ */
+.seek {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-block: 2rem 0.5rem;
+}
+.seek-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.seek .home-search {
+  width: 100%;
+  max-width: 47.5rem;
+  margin: 0;
+}
+.seek .home-search input {
+  height: 3.5rem;
+  padding-inline: 3.25rem 3.5rem;
+  border-radius: 1.75rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.015em;
+}
+.seek .home-search > div > svg {
+  inset-inline-start: 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.seek .home-search-key {
+  inset-inline-end: 1.25rem;
+}
+/* What it is, in one line that runs past its edge; the screen and the colour stay at its end. */
+.seek-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.seek-row > .seek-types {
+  flex: 1;
+  gap: 0.125rem;
+  min-width: 0;
+  margin-inline-start: -0.25rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+}
+.seek-types > .seek-type {
+  flex: none;
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.seek-types > .seek-type:not([data-pressed], :hover) {
+  color: var(--muted-foreground);
+}
+.seek-types > .seek-type:last-child {
+  margin-inline-end: 2.5rem;
+}
+.seek-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+.seek-end .seek-device {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+}
+.seek-end .seek-device:not([data-pressed], :hover) {
+  color: var(--muted-foreground);
+}
+.seek-end .seek-device svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.seek-colour {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  outline: none;
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+.seek-colour:active {
+  scale: var(--scale-press);
+}
+.seek-colour[aria-pressed="true"] {
+  background: var(--secondary);
+}
+.seek-any {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: conic-gradient(in oklch longer hue, oklch(0.76 0.14 20), oklch(0.76 0.14 20));
+}
+.seek-any[data-large] {
+  width: 2rem;
+  height: 2rem;
+}
+
+/*
+ * The wall. Every place is worked out ahead for each number of columns (`laid.ts`), in widths of a
+ * column and in gaps: the browser alone turns them into pixels, so the server draws the wall as it is.
+ */
+.wall-room {
+  container-type: inline-size;
+}
+.wall-whole {
+  --gap: 0.75rem;
+  --n: var(--sn);
+  --one: calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n));
+  position: relative;
+  height: calc(var(--sr) * var(--one) + var(--sk) * var(--gap));
+}
+.whole {
+  --c: var(--sc);
+  --r: var(--sr);
+  --k: var(--sk);
+  position: absolute;
+  left: calc(var(--c) * (var(--one) + var(--gap)));
+  top: calc(var(--r) * var(--one) + var(--k) * var(--gap));
+  width: var(--one);
+  height: calc(var(--tall) * var(--one));
+}
+@container (width >= 40rem) {
+  .wall-whole {
+    --gap: 1.25rem;
+    --n: var(--mn);
+    height: calc(var(--mr) * var(--one) + var(--mk) * var(--gap));
+  }
+  .whole {
+    --c: var(--mc);
+    --r: var(--mr);
+    --k: var(--mk);
+  }
+}
+@container (width >= 62rem) {
+  .wall-whole {
+    --gap: 1.5rem;
+    --n: var(--ln);
+    height: calc(var(--lr) * var(--one) + var(--lk) * var(--gap));
+  }
+  .whole {
+    --c: var(--lc);
+    --r: var(--lr);
+    --k: var(--lk);
+  }
+}
+@container (width >= 104rem) {
+  .wall-whole {
+    --n: var(--xn);
+    height: calc(var(--xr) * var(--one) + var(--xk) * var(--gap));
+  }
+  .whole {
+    --c: var(--xc);
+    --r: var(--xr);
+    --k: var(--xk);
+  }
+}
+.whole[data-gone] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.whole-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  /* A white page on a white ground is still a page. */
+  box-shadow: var(--shadow-raised);
+  outline: none;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+.whole[data-held] .whole-picture {
+  border-radius: 1.75rem;
+}
+.whole-picture img {
+  width: 100%;
+  height: 100%;
+}
+.whole-picture:active {
+  scale: 0.985;
+}
+.whole-picture[data-wearing] {
+  view-transition-name: reference;
+}
+/* Whose it is, and its two gestures: read under the pointer, and wherever the keyboard is. */
+.whole-said {
+  position: absolute;
+  inset-inline: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.whole:has(:focus-visible) .whole-said {
+  opacity: 1;
+}
+.whole:has(:focus-visible) .whole-said > button {
+  pointer-events: auto;
+}
+@media (hover: hover) {
+  .whole:hover .whole-said {
+    opacity: 1;
+  }
+  .whole:hover .whole-said > button {
+    pointer-events: auto;
+  }
+}
+.whole-site {
+  min-width: 0;
+  max-width: 100%;
+  height: 2rem;
+  margin-inline-end: auto;
+  overflow: hidden;
+  padding-inline: 0.75rem;
+  border-radius: 1rem;
+  background: var(--popover);
+  box-shadow: var(--shadow-raised);
+  color: var(--popover-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 2rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A phone's screen is too narrow for them all in one line. */
+.whole[data-held] .whole-said {
+  flex-wrap: wrap;
+}
+.whole-said .whole-act {
+  flex: none;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-raised);
+}
+.wall-waiting {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 15rem), 1fr));
+  gap: 1.5rem;
+}
+
+/* The one opened: the picture large, and the page lit by it. */
+.opened.opened {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  translate: none;
+  border-radius: 0;
+  background: var(--background);
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: none;
+  view-transition-name: reference-sheet;
+  view-transition-class: fade-in fade-out;
+}
+.opened-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.42;
+  pointer-events: none;
+}
+.dark .opened-light {
+  opacity: 0.46;
+}
+/* Blurred small, then enlarged: a window's worth of softness for a stamp's (`ambience.css`). */
+.opened-light img {
+  position: absolute;
+  left: -1vw;
+  top: -1vh;
+  width: 14vw;
+  height: 14vh;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(1.6vw) saturate(1.7);
+  scale: 8;
+  transform-origin: 0 0;
+}
+/* On a light ground a dark page would only grey it: its colours are lifted first. */
+:root:not(.dark) .opened-light[data-dim] img {
+  filter: blur(1.6vw) brightness(2.2) saturate(2.6);
+}
+.opened-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.opened-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  padding: 1rem;
+  pointer-events: none;
+}
+.opened-bar .opened-act {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+.opened-bar .opened-act svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.opened-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 0.25rem 1rem 2.5rem;
+}
+.opened-frame {
+  width: min(100%, (100dvh - 13rem) * var(--wide));
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-modal);
+  view-transition-name: reference;
+}
+.opened-frame img {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  transform-origin: 0 0;
+  transition: transform var(--duration-spring) var(--ease-spring);
+}
+.opened-said {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.opened-site {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.opened-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: var(--radius-control);
+  color: var(--foreground);
+  font-weight: 500;
+  outline: none;
+}
+.opened-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.opened-link svg {
+  width: 1rem;
+  height: 1rem;
+}
+.opened-keep {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-inline: -0.5rem;
+}
+.opened-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border-radius: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+  text-align: start;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+button.opened-line[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.opened-part {
+  flex: none;
+  width: 4.5rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background-repeat: no-repeat;
+}
+.opened-colour {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+  outline: none;
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+.opened-colour:active {
+  scale: var(--scale-press);
+}
+.opened-recipe summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  outline: none;
+  cursor: default;
+  list-style: none;
+}
+.opened-recipe summary::-webkit-details-marker {
+  display: none;
+}
+.opened-recipe summary svg {
+  width: 1rem;
+  height: 1rem;
+  transition: rotate var(--duration-fast) var(--ease-out);
+}
+.opened-recipe[open] summary svg {
+  rotate: 90deg;
+}
+.opened-recipe p {
+  margin-top: 0.75rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.opened-alike {
+  padding: 1rem 1rem 2.5rem;
+}
+.opened-alike .shelf {
+  --shelf-edge: 1rem;
+}
+.opened-alike h2 {
+  padding-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+/* Over the sheet that comes in with it. */
+::view-transition-group(reference) {
+  z-index: 1;
+  animation-duration: var(--duration-spring);
+  animation-timing-function: var(--ease-spring);
+}
+::view-transition-old(reference),
+::view-transition-new(reference) {
+  height: 100%;
+  object-fit: cover;
+}
+@media (width < 48rem) {
+  .seek .home-search input {
+    padding-inline: 3rem 1rem;
+    font-size: 1.0625rem;
+  }
+  .seek-row {
+    margin-inline: calc(-1 * var(--spacing-page));
+    padding-inline: var(--spacing-page);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .seek-row > .seek-types {
+    flex: none;
+    overflow: visible;
+    mask-image: none;
+  }
+  .seek-types > .seek-type:last-child {
+    margin-inline-end: 0;
+  }
+  .whole-picture {
+    border-radius: 1rem;
+  }
+}
+@media (width >= 48rem) {
+  .seek {
+    gap: 1.5rem;
+    padding-block: 3rem 0.5rem;
+  }
+  .seek-title {
+    font-size: 3.5rem;
+  }
+  .opened-bar {
+    padding: 1.25rem 1.5rem;
+  }
+  .opened-alike {
+    padding: 1.5rem clamp(2rem, 5vw, 6rem) 4rem;
+  }
+  .opened-alike .shelf {
+    --shelf-edge: clamp(2rem, 5vw, 6rem);
+  }
+}
+@media (width >= 64rem) {
+  .opened-main {
+    flex-direction: row;
+    gap: clamp(2.5rem, 4vw, 5rem);
+    align-items: center;
+    padding: 0 clamp(2rem, 5vw, 6rem) 2.5rem;
+  }
+  .opened-frame {
+    flex: none;
+    width: min(100% - 26rem, (100dvh - 10rem) * var(--wide));
+  }
+  /* A phone's screen stands in the middle with what is said of it, not at the window's edge. */
+  .opened-main[data-held] {
+    justify-content: center;
+  }
+  .opened-main[data-held] > .opened-frame {
+    margin: 0;
+  }
+  .opened-said {
+    flex: 1;
+    max-width: 24rem;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .opened-light {
+    display: none;
+  }
+}

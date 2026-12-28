@@ -68,9 +68,22 @@ const IMAGE = /^assets\/(.+\.(?:png|jpe?g|webp|gif))$/i;
 /** Each card's height for its width, by its place: two columns that never line up. */
 const TALL = [1.1, 1.2, 1.3, 1, 0.96, 1.12] as const;
 const tallAt = (index: number) => TALL[index % TALL.length] ?? 1;
+/** A phone's screen keeps its shape, from its top, cut before it takes a column alone. */
+const PHONE_TALL = 1.75;
+/** An app's screen is read across: cut to its middle, a table or a chart says nothing. */
+const APP_TALL = 0.72;
+const isTall = ({ width, height }: LibraryCardDTO) => height > width;
+
+function tallOf(one: WallPicture, index: number): number {
+  if (one.kind !== "reference") return tallAt(index);
+  if (isTall(one.card)) return PHONE_TALL;
+  return one.card.types[0] === "landing" ? tallAt(index) : APP_TALL;
+}
 
 /** What a card shows of a page wider than it: what is best kept of it, in the middle. */
-function middleOf({ keep }: LibraryCardDTO): string {
+function middleOf(card: LibraryCardDTO): string {
+  if (isTall(card)) return "50% 0%";
+  const { keep } = card;
   const area = keep.flatMap((one) => ("area" in one ? [one.area] : []))[0];
   return area ? `${Math.round(area.x + area.w / 2)}% 50%` : "50% 50%";
 }
@@ -309,7 +322,7 @@ function Columns({
   // The second starts lower.
   const columns: [ReturnType<typeof empty>, ReturnType<typeof empty>] = [empty(0), empty(0.25)];
   for (const [index, one] of pictures.entries()) {
-    const tall = tallAt(index);
+    const tall = tallOf(one, index);
     const column = columns[0].height <= columns[1].height ? columns[0] : columns[1];
     column.pictures.push({ one, tall });
     column.height += tall;
@@ -455,12 +468,15 @@ function Opened({
         {/* biome-ignore lint/performance/noImgElement: drawn at its sizes already, which the optimiser would only store again. */}
         <img
           src={pictures.medium}
-          srcSet={`${pictures.medium} 640w, ${pictures.large} 1200w`}
+          srcSet={`${pictures.medium} 640w, ${pictures.large} ${width}w`}
           sizes="24rem"
           alt={card.title}
           width={width}
           height={height}
-          className="h-auto w-full shrink-0 rounded-surface bg-secondary"
+          className={cn(
+            "h-auto shrink-0 rounded-surface bg-secondary",
+            isTall(card) ? "mx-auto w-2/3" : "w-full",
+          )}
         />
         <ul className="flex flex-col gap-2">
           {card.keep.map((one) => (

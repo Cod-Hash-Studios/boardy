@@ -1,4 +1,4 @@
-import type { LibraryCardDTO } from "@app/types/modules/library/dto";
+import type { LibraryCardDTO, LibraryReferenceDTO } from "@app/types/modules/library/dto";
 import { LIBRARY_LIMITS } from "@app/types/modules/library/limits";
 import { call, type MadeIn } from "../../api-client";
 import type { LibrarySought } from "./keys";
@@ -22,6 +22,11 @@ export async function searchLibrary(
     },
     options,
   );
+  return data;
+}
+
+export async function readReference(id: string, options: MadeIn): Promise<LibraryReferenceDTO> {
+  const { data } = await call("GET /api/v1/library/{id}", { params: { id }, query: {} }, options);
   return data;
 }
 

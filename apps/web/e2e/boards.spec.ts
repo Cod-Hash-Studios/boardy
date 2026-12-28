@@ -393,13 +393,15 @@ test("a board's page reaches no host but ours, web push configured", async ({
   account,
   canvas,
 }) => {
+  const boardId = await seedBoard(page, account.organization?.id ?? "");
+  // From here: the home it was made from shows the library's pictures, which have an origin of their own.
+  await page.goto("about:blank");
   const hosts = new Set<string>();
   page.on("request", (request) => {
     const url = new URL(request.url());
     if (url.protocol === "http:" || url.protocol === "https:" || url.protocol.startsWith("ws"))
       hosts.add(url.origin);
   });
-  const boardId = await seedBoard(page, account.organization?.id ?? "");
   const opened = await page.goto(`/boards/${boardId}`);
   // Web push is configured: the policy names Firebase's hosts, which the board must still never reach.
   expect(opened?.headers()["content-security-policy"]).toContain(

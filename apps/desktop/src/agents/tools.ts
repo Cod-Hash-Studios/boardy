@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
+import { SERVER } from "@app/agents/arguments";
 import { LOCAL_TOOL_NAME, type LocalTool } from "@app/types/modules/agents/local";
 import { z } from "zod";
 import { FORMER_PRODUCT } from "../addresses";
-import { SERVER } from "./arguments";
 
 /**
  * The tools the person gave their own agent, the MCP servers declared in it (docs/desktop.md,

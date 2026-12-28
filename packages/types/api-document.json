@@ -91,9 +91,10 @@
             "properties": { "origin": { "type": "string" } },
             "required": ["origin"],
             "additionalProperties": false
-          }
+          },
+          "hostedAgent": { "type": "boolean" }
         },
-        "required": ["auth", "mobile", "push", "storage", "screens"],
+        "required": ["auth", "mobile", "push", "storage", "screens", "hostedAgent"],
         "additionalProperties": false
       },
       "UserProfileDTO": {
@@ -7137,6 +7138,178 @@
         ],
         "additionalProperties": false
       },
+      "HostedAgentDTO": {
+        "type": "object",
+        "properties": {
+          "state": { "type": "string", "enum": ["ready", "signed-out"] },
+          "plan": { "type": ["string", "null"] }
+        },
+        "required": ["state", "plan"],
+        "additionalProperties": false
+      },
+      "HostedSignInDTO": {
+        "type": "object",
+        "properties": { "address": { "type": "string", "format": "uri" } },
+        "required": ["address"],
+        "additionalProperties": false
+      },
+      "HostedRunAnswerDTO": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": { "ok": { "type": "boolean", "const": true } },
+            "required": ["ok"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": { "type": "boolean", "const": false },
+              "fault": {
+                "type": "string",
+                "enum": ["refused", "busy", "missing", "signed-out", "limit", "offline", "unknown"]
+              }
+            },
+            "required": ["ok", "fault"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "HostedRunDTO": {
+        "type": "object",
+        "properties": {
+          "boardId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "agent": {
+            "type": "string",
+            "enum": ["claude-code", "codex", "anthropic-key", "openai-key"]
+          },
+          "running": { "type": "boolean" },
+          "waiting": { "type": "boolean", "const": true },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "moments": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "asked" },
+                    "words": { "type": "string" }
+                  },
+                  "required": ["kind", "words"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "did" },
+                    "tool": { "type": "string" },
+                    "screens": { "type": "array", "items": { "type": "string" } }
+                  },
+                  "required": ["kind", "tool", "screens"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "used" },
+                    "tool": { "type": "string" }
+                  },
+                  "required": ["kind", "tool"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "said" },
+                    "text": { "type": "string" }
+                  },
+                  "required": ["kind", "text"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "wondered" },
+                    "understood": { "type": "string" },
+                    "questions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "ask": { "type": "string" },
+                          "answers": { "type": "array", "items": { "type": "string" } }
+                        },
+                        "required": ["ask", "answers"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["kind", "understood", "questions"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "ended" },
+                    "fault": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "refused",
+                            "busy",
+                            "missing",
+                            "signed-out",
+                            "limit",
+                            "offline",
+                            "unknown",
+                            "stopped"
+                          ]
+                        },
+                        { "type": "null" }
+                      ]
+                    }
+                  },
+                  "required": ["kind", "fault"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": ["boardId", "agent", "running", "startedAt", "moments"],
+        "additionalProperties": false
+      },
+      "HostedRunEventDTO": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "const": "run" },
+              "run": {
+                "anyOf": [{ "$ref": "#/components/schemas/HostedRunDTO" }, { "type": "null" }]
+              }
+            },
+            "required": ["type", "run"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": { "type": { "type": "string", "const": "heartbeat" } },
+            "required": ["type"],
+            "additionalProperties": false
+          }
+        ]
+      },
       "DesignGroupDTO": {
         "type": "object",
         "properties": {
@@ -8128,7 +8301,10 @@
               "THREAD_NOT_HANDED_TO_YOU",
               "VERSION_NOT_FOUND",
               "START_NOT_FOUND",
-              "START_INVITED"
+              "START_INVITED",
+              "HOSTED_AGENT_OFF",
+              "HOSTED_CODE_INCOMPLETE",
+              "HOSTED_CODE_REFUSED"
             ]
           },
           "issues": { "type": "array", "items": { "$ref": "#/components/schemas/ApiIssue" } }
@@ -27227,6 +27403,722 @@
             "in": "query",
             "name": "embed",
             "schema": { "type": "string", "enum": ["0", "1", "true", "false"] }
+          }
+        ]
+      }
+    },
+    "/api/v1/hosted-agent": {
+      "get": {
+        "operationId": "getApiV1HostedAgent",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/HostedAgentDTO" } },
+                  "required": ["data"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "401": {
+            "headers": {
+              "WWW-Authenticate": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "426": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "503": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        },
+        "tags": ["hosted"]
+      },
+      "delete": {
+        "operationId": "deleteApiV1HostedAgent",
+        "responses": {
+          "204": { "headers": { "X-Request-Id": { "schema": { "type": "string" } } } },
+          "400": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "401": {
+            "headers": {
+              "WWW-Authenticate": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "426": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "RateLimit-Policy": { "schema": { "type": "string" } },
+              "RateLimit": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "503": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        },
+        "tags": ["hosted"]
+      }
+    },
+    "/api/v1/hosted-agent/sign-in": {
+      "post": {
+        "operationId": "postApiV1HostedAgentSignIn",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/HostedSignInDTO" } },
+                  "required": ["data"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "401": {
+            "headers": {
+              "WWW-Authenticate": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "426": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "RateLimit-Policy": { "schema": { "type": "string" } },
+              "RateLimit": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "503": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        },
+        "tags": ["hosted"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "way": { "type": "string", "enum": ["plan", "console", "sso"] } },
+                "required": ["way"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hosted-agent/sign-in/code": {
+      "post": {
+        "operationId": "postApiV1HostedAgentSignInCode",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/HostedAgentDTO" } },
+                  "required": ["data"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "401": {
+            "headers": {
+              "WWW-Authenticate": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "426": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "RateLimit-Policy": { "schema": { "type": "string" } },
+              "RateLimit": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "503": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        },
+        "tags": ["hosted"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "^\\S+$"
+                  }
+                },
+                "required": ["code"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hosted-agent/runs": {
+      "post": {
+        "operationId": "postApiV1HostedAgentRuns",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "data": { "$ref": "#/components/schemas/HostedRunAnswerDTO" } },
+                  "required": ["data"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "401": {
+            "headers": {
+              "WWW-Authenticate": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "426": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "RateLimit-Policy": { "schema": { "type": "string" } },
+              "RateLimit": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "503": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        },
+        "tags": ["hosted"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "organizationId": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "boardId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "words": { "type": "string", "minLength": 1, "maxLength": 8000 },
+                  "links": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": { "type": "string", "format": "uri" }
+                  },
+                  "brief": { "type": "boolean" }
+                },
+                "required": ["organizationId", "boardId", "words", "links"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hosted-agent/runs/{id}": {
+      "delete": {
+        "operationId": "deleteApiV1HostedAgentRunsById",
+        "responses": {
+          "204": { "headers": { "X-Request-Id": { "schema": { "type": "string" } } } },
+          "400": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "401": {
+            "headers": {
+              "WWW-Authenticate": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "426": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "RateLimit-Policy": { "schema": { "type": "string" } },
+              "RateLimit": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "503": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        },
+        "tags": ["hosted"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/api/v1/boards/{id}/hosted-run": {
+      "post": {
+        "operationId": "postApiV1BoardsByIdHostedRun",
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": { "$ref": "#/components/schemas/HostedRunEventDTO" }
+              }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "401": {
+            "headers": {
+              "WWW-Authenticate": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "413": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "415": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "426": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "RateLimit-Policy": { "schema": { "type": "string" } },
+              "RateLimit": { "schema": { "type": "string" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            },
+            "headers": { "X-Request-Id": { "schema": { "type": "string" } } }
+          },
+          "503": {
+            "headers": {
+              "Retry-After": { "schema": { "type": "integer" } },
+              "X-Request-Id": { "schema": { "type": "string" } }
+            },
+            "content": {
+              "application/problem+json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        },
+        "tags": ["hosted"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "required": true
           }
         ]
       }

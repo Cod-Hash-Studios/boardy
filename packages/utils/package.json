@@ -25,6 +25,7 @@
     "./minute-window": "./src/minute-window.ts",
     "./outbound": "./src/outbound.ts",
     "./permissions": "./src/permissions.ts",
+    "./public-address": "./src/public-address.ts",
     "./redact": "./src/redact.ts",
     "./request-id": "./src/request-id.ts",
     "./request-tally": "./src/request-tally.ts",

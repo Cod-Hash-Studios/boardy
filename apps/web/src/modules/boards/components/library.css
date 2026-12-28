@@ -84,6 +84,8 @@
   height: 100%;
   border-radius: var(--radius-surface);
   background: var(--secondary);
+  /* A white screen stands out of a white panel. */
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
   /* A finger scrolls the list up and down; sideways, it takes the picture. */
   touch-action: pan-y;

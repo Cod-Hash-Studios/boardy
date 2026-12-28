@@ -45,6 +45,7 @@ export function BriefStep({
   run,
   fault: refused,
   drawing,
+  hosted,
   onDraw,
 }: {
   words: string;
@@ -57,6 +58,7 @@ export function BriefStep({
   /** Why the drawing did not start. */
   fault: LocalRunFault | null;
   drawing: boolean;
+  hosted: boolean;
   /** Draws, with what was answered. */
   onDraw: (answered: string) => void;
 }) {
@@ -99,11 +101,13 @@ export function BriefStep({
               </h1>
             ) : fault ? null : (
               <h1 className="talk-said talk-reading outline-none" tabIndex={-1}>
-                {site
-                  ? t("readingSite", { site, count })
-                  : count > 0
-                    ? t("readingReferences", { count })
-                    : t("reading")}
+                {run?.waiting
+                  ? t("waiting")
+                  : site
+                    ? t("readingSite", { site, count })
+                    : count > 0
+                      ? t("readingReferences", { count })
+                      : t("reading")}
               </h1>
             )}
             {questions.map(({ ask, answers }) => (
@@ -128,7 +132,7 @@ export function BriefStep({
         </div>
         {fault && (
           <p role="alert" className="max-w-md type-body text-destructive-text">
-            {tAgent(`faults.${fault}`)}
+            {tAgent(hosted && fault === "signed-out" ? "hosted.signedOutFault" : `faults.${fault}`)}
           </p>
         )}
       </section>

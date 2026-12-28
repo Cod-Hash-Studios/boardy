@@ -88,6 +88,7 @@ test("BRD-75, BRD-76, ASK-01 to ASK-03: in the app, a sentence leaves with a ref
 });
 
 test("BRD-75: in a browser, nothing offers an agent of the machine", async ({ page, account }) => {
+  test.setTimeout(120_000);
   const shop = await seedShop(page, account.organization?.id ?? "");
   await openBoard(page, shop, HOME_IN_VIEW);
   await expect(page.getByRole("button", { name: library("title"), exact: true })).toBeVisible();

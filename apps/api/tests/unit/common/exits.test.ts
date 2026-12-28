@@ -68,6 +68,10 @@ export const EXITS: Record<string, Exit> = {
   "pg-boss": { none: "our own database" },
   posthog: { typed: "an event of ANALYTICS_EVENTS, its properties declared, the internal id" },
   resend: { typed: "an email: its recipient's address and its words" },
+  runner: {
+    typed:
+      "what a person asks their own hosted agent, the pages they pasted, the one-time code of its sign-in and its link's token for a turn, under a fingerprint of their id",
+  },
   "site-icon": {
     typed:
       "the address of a site a person typed for its icon, or of a file a screen names on another site, asked for the renderer: a public name, nothing of the person's beyond that address",

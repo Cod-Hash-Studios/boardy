@@ -12,6 +12,7 @@ import {
 import type { StartDTO } from "@app/types/modules/start/dto";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import type { LibraryPicture } from "@/components/references/picture";
 import { Start } from "@/modules/start/components/start";
 import type { System } from "@/modules/start/lib/system";
@@ -117,11 +118,13 @@ afterEach(() => {
 function render({
   start = START,
   inApp = true,
+  hostedMark = null,
   system = "mac",
   library = [CHAIR],
 }: {
   start?: StartDTO;
   inApp?: boolean;
+  hostedMark?: ReactNode;
   system?: System;
   library?: LibraryPicture[];
 } = {}) {
@@ -135,6 +138,7 @@ function render({
     <Start
       start={start}
       inApp={inApp}
+      hostedMark={hostedMark}
       system={system}
       library={library}
       fieldMarks={null}

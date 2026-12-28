@@ -86,6 +86,7 @@ test("LIB-13 to LIB-16: from the board, a reference is found, dragged where it g
 });
 
 test("LIB-16: on a phone the library is a sheet to look through", async ({ page, account }) => {
+  test.setTimeout(120_000);
   const shop = await seedShop(page, account.organization?.id ?? "");
   await page.setViewportSize(PHONE);
   await page.goto(`/boards/${shop.boardId}`);

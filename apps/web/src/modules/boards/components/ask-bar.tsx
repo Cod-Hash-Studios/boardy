@@ -275,7 +275,8 @@ function Said({
   const used = run && now ? usedOf(run) : null;
   const title = now?.screen ? titleOf(now.screen) : undefined;
   let said: string | null = null;
-  if (wrong) said = t(`faults.${wrong}`);
+  if (wrong)
+    said = t(wrong === "signed-out" && bridgeOf()?.hosted ? "unplugged" : `faults.${wrong}`);
   else if (end) said = end.fault === "stopped" ? t("stopped") : (end.said ?? t("done"));
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-full mb-4 flex justify-center">
@@ -292,11 +293,13 @@ function Said({
               <Spinner aria-hidden className="size-4" />
             </span>
             <span className="min-w-0 truncate type-body-strong">
-              {used
-                ? t("doing.using", { tool: used })
-                : title && now.doing !== "reading"
-                  ? t(`doingOn.${now.doing}`, { screen: title })
-                  : t(`doing.${now.doing}`)}
+              {run.waiting
+                ? t("waiting")
+                : used
+                  ? t("doing.using", { tool: used })
+                  : title && now.doing !== "reading"
+                    ? t(`doingOn.${now.doing}`, { screen: title })
+                    : t(`doing.${now.doing}`)}
             </span>
             <Button variant="ghost" size="sm" className="rounded-full" onClick={onStop}>
               {t("stop")}

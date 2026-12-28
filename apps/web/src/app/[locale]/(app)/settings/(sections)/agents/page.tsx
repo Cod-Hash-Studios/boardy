@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { prefetchInOrganization } from "@/lib/api/prefetch";
 import { Prefetched } from "@/lib/api/prefetched";
 import { AgentLinks } from "@/modules/agents/components/agent-links";
+import { HostedAgent } from "@/modules/hosted/components/hosted-agent";
 
 export async function generateMetadata({
   params,
@@ -30,7 +31,10 @@ export default async function AgentsSettingsPage() {
     <Prefetched state={state}>
       <Page width="wide">
         <PageHeader title={t("agents")} description={tAgents("description")} />
-        <AgentLinks />
+        <div className="flex flex-col gap-(--spacing-section)">
+          <HostedAgent />
+          <AgentLinks />
+        </div>
       </Page>
     </Prefetched>
   );

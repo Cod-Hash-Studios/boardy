@@ -128,9 +128,9 @@ test("MEM-09, MEM-12: a link into another of my organizations opens, whichever t
   await expect(page).toHaveURL(new RegExp(`/projects/${beta.projectId}$`));
   await expectIn(page, beta, acme);
 
-  // The session was never moved: a bare address opens where it was, on its recent boards (BRD-49).
+  // The session was never moved: a bare address opens where it was, on its recent boards (STA-28).
   await page.goto(paths.en.dashboard);
-  await expect(page).toHaveURL(new RegExp(`/recents\\?.*${acme.organizationId}$`));
+  await expect(page).toHaveURL(new RegExp(`/dashboard\\?.*${acme.organizationId}$`));
   await expect(boardCard(page, acme.board)).toBeVisible();
 });
 
@@ -185,7 +185,7 @@ test("MEM-10, MEM-11: two tabs on two organizations read, write, follow live and
   // A switch, from a project the other organization does not have: its home, in this tab alone.
   await acmeTab.bringToFront();
   await switchTo(acmeTab, beta.organization);
-  await expect(acmeTab).toHaveURL(new RegExp(`/recents\\?.*${beta.organizationId}$`));
+  await expect(acmeTab).toHaveURL(new RegExp(`/dashboard\\?.*${beta.organizationId}$`));
   await expectIn(acmeTab, beta, acme);
   await acmeTab.goBack();
   await expect(acmeTab).toHaveURL(new RegExp(`/projects/${acme.projectId}$`));
@@ -343,7 +343,7 @@ test("MEM-14: removed from an organization, the tab that shows it says so and go
     timeout: 45_000,
   });
   // Of one organization again, whose addresses name none: only what the page shows says which.
-  await expect(memberTab).toHaveURL(/\/recents$/);
+  await expect(memberTab).toHaveURL(/\/dashboard$/);
   await expectIn(memberTab, own, beta);
   await expectIn(ownTab, own, beta);
   const closed = await memberTab.goto(`/projects/${beta.projectId}`);

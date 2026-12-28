@@ -7,6 +7,7 @@ import {
   eraseInvitationsTo,
   leaveEveryOrganization,
 } from "../organizations";
+import { accountErasedHook } from "./account-erased";
 import { enqueueAnalyticsErasure } from "./analytics-erasure";
 import { deleteOrganizationsAs } from "./organization-deletion";
 import { refuseLosingLastAdmin } from "./platform-admins";
@@ -51,6 +52,7 @@ export async function eraseAccount(
     await deleteUserRow(user.id, tx);
     // Enqueued in this transaction, so PostHog's erasure is retried until it succeeds.
     await enqueueAnalyticsErasure(user.id, tx);
+    await accountErasedHook.get()(user.id, tx);
     afterCommit(() => {
       if (scrubbed > 0) log.info("audit entries scrubbed", { userId: user.id, entries: scrubbed });
     });

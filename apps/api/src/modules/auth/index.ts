@@ -1,4 +1,5 @@
 /** The routes are in `./routes.ts`, mounted by `app.ts` alone. */
+export { accountErasedHook } from "./account-erased";
 export {
   AGENT_BUDGET,
   type AgentDoor,

@@ -47,6 +47,8 @@ export const publicConfigSchema = z
     storage: z.object({ readOrigin: z.string().nullable() }),
     /** The screens' own origin, which the web frames and hears a screen's links from (PRO-02). */
     screens: z.object({ origin: z.string() }),
+    /** Whether a person may plug an agent in from the browser. An older API omits it. */
+    hostedAgent: z.boolean(),
   })
   .meta({ id: "PublicConfigDTO" });
 export type PublicConfigDTO = z.infer<typeof publicConfigSchema>;

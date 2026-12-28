@@ -40,7 +40,7 @@ test("first sign-in leads through the onboarding to an organization of one's own
   // STA-01, STA-02: the organization is named after the person, themselves after their address.
   await finishOnboarding(page);
   await expect(
-    page.getByRole("heading", { level: 1, name: t("en", "boards.recents.title") }),
+    page.getByRole("heading", { level: 1, name: t("en", "start.arrival.title") }),
   ).toBeVisible();
   await expect(page.getByText("First's studio", { exact: false }).first()).toBeVisible();
   // The organization at the top of the sidebar, as the home's artboard draws it, one alone included.
@@ -55,7 +55,7 @@ test("first sign-in leads through the onboarding to an organization of one's own
 
   // AUTH-15: signed in, the sign-in page is not a place to stay on.
   await page.goto(paths.en.login);
-  await expect(page).toHaveURL(/\/recents(\?|$)/);
+  await expect(page).toHaveURL(/\/dashboard(\?|$)/);
   // The account's old address opens the profile in the settings: where `next` led is where it ends.
   await page.goto(`${paths.en.login}?next=${encodeURIComponent(paths.en.account)}`);
   await expect(page).toHaveURL(new RegExp(`${paths.en.profile}$`));
@@ -90,14 +90,14 @@ test("a first sign-in through a dead invitation link lands on the dashboard once
   });
   await finishOnboarding(page);
   await expect(
-    page.getByRole("heading", { level: 1, name: t("en", "boards.recents.title") }),
+    page.getByRole("heading", { level: 1, name: t("en", "start.arrival.title") }),
   ).toBeVisible();
   const settled = onboardings.length;
   // The organization's name comes with a read of the page's own: a loop asks for the onboarding
   // again in the meantime.
   await expect(page.getByText("Dead's studio", { exact: false }).first()).toBeVisible();
   expect(onboardings.length).toBe(settled);
-  await expect(page).toHaveURL(/\/recents(\?|$)/);
+  await expect(page).toHaveURL(/\/dashboard(\?|$)/);
 });
 
 function watchSignIns(page: Page): string[] {

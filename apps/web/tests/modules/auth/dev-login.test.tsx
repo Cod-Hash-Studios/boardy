@@ -41,6 +41,7 @@ function config(testCode: string | null): PublicConfigDTO {
     },
     push: { web: null },
     storage: { readOrigin: null },
+    hostedAgent: false,
     screens: { origin: "http://screens.test" },
   };
 }

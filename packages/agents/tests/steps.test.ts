@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { claudeReader, codexFault, readCodex, screensOf } from "../src/agents/steps";
+import { claudeReader, codexFault, readCodex, screensOf } from "../src/steps";
 
 /** Lines of Claude Code 2.1.358 and of codex-cli 0.180.0, shortened to the fields that are read. */
 const readAll = (reader: (line: string) => unknown[], lines: readonly unknown[]) =>

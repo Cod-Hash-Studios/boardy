@@ -7,6 +7,7 @@ import { ARCHIVES_SCHEDULED_JOBS } from "../modules/archives/jobs";
 import { AUTH_QUEUED_JOBS } from "../modules/auth/jobs";
 import { BROADCASTS_SCHEDULED_JOBS } from "../modules/broadcasts/jobs";
 import { COMMENTS_QUEUED_JOBS } from "../modules/comments/jobs";
+import { HOSTED_QUEUED_JOBS } from "../modules/hosted/jobs";
 import { NOTIFICATIONS_QUEUED_JOBS, NOTIFICATIONS_WAKE_JOBS } from "../modules/notifications/jobs";
 import { ORGANIZATIONS_SCHEDULED_JOBS } from "../modules/organizations/jobs";
 import { PROPOSALS_QUEUED_JOBS } from "../modules/proposals/jobs";
@@ -52,6 +53,7 @@ export function onDemandJobs(): QueuedJob<OnDemandJobName>[] {
     ...AI_QUEUED_JOBS,
     ...AUTH_QUEUED_JOBS,
     ...COMMENTS_QUEUED_JOBS,
+    ...HOSTED_QUEUED_JOBS,
     ...NOTIFICATIONS_QUEUED_JOBS,
     ...PROPOSALS_QUEUED_JOBS,
     ...SCREENS_QUEUED_JOBS,

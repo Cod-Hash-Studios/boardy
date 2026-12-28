@@ -15,6 +15,8 @@ import type boards from "../modules/boards/messages/en.json";
 import type broadcasts from "../modules/broadcasts/messages/en.json";
 import type comments from "../modules/comments/messages/en.json";
 import type design from "../modules/design/messages/en.json";
+import type hosted from "../modules/hosted/messages/en.json";
+import type library from "../modules/library/messages/en.json";
 import type notifications from "../modules/notifications/messages/en.json";
 import type organizations from "../modules/organizations/messages/en.json";
 import type projects from "../modules/projects/messages/en.json";
@@ -52,6 +54,8 @@ export type AppMessages = PlatformMessages & {
   broadcasts: typeof broadcasts;
   comments: typeof comments;
   design: typeof design;
+  hosted: typeof hosted;
+  library: typeof library;
   notifications: typeof notifications;
   organizations: typeof organizations;
   projects: typeof projects;

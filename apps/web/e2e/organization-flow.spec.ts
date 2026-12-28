@@ -61,10 +61,11 @@ test("two people through an organization's whole life: invited, joined, managed,
 
   // Seen and accepted in the app, the organization then active and a switcher to move between both.
   await acceptOnDashboard(memberPage, acme);
-  await expect(memberPage.getByRole("main").getByText(acme).first()).toBeVisible();
-  await memberPage
-    .getByRole("button", { name: new RegExp(t("en", "organizations.switcher.label")) })
-    .click();
+  const switcher = memberPage.getByRole("button", {
+    name: new RegExp(t("en", "organizations.switcher.label")),
+  });
+  await expect(switcher).toContainText(acme);
+  await switcher.click();
   await expect(memberPage.getByRole("menuitemradio")).toHaveCount(2);
   await memberPage.keyboard.press("Escape");
 
@@ -103,9 +104,9 @@ test("two people through an organization's whole life: invited, joined, managed,
   await confirm(memberPage, t("en", "organizations.members.leave"));
   await expect(memberPage).toHaveURL(new RegExp(`${paths.en.dashboard}$`));
   await expect(
-    memberPage.getByRole("heading", { level: 1, name: t("en", "dashboard.title") }),
+    memberPage.getByRole("heading", { level: 1, name: t("en", "start.arrival.title") }),
   ).toBeVisible();
-  await expect(memberPage.getByRole("main").getByText(acme)).toHaveCount(0);
+  await expect(switcher).not.toContainText(acme);
 
   await page.getByRole("link", { name: t("en", "common.settings.sections.organization") }).click();
   const deleteDialog = async (name: string) => {
@@ -130,5 +131,7 @@ test("two people through an organization's whole life: invited, joined, managed,
 
   await deleteDialog(second);
   await expect(page).toHaveURL(new RegExp(`${paths.en.dashboard}$`));
-  await expect(page.getByRole("main").getByText(acme).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: new RegExp(t("en", "organizations.switcher.label")) }),
+  ).toContainText(acme);
 });

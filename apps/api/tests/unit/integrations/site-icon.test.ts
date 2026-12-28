@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
+import { isPublicAddress } from "@app/utils/public-address";
 import fc from "fast-check";
 import {
   iconLinksOf,
-  isPublicAddress,
   publicFile,
   type SiteDoor,
   siteHostOf,

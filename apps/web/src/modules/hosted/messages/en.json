@@ -1,0 +1,24 @@
+{
+  "again": "Open it again",
+  "agent": "Claude Code",
+  "code": "Paste the code",
+  "console": "API usage",
+  "errors": {
+    "HOSTED_AGENT_OFF": "No agent can be plugged in here.",
+    "HOSTED_CODE_INCOMPLETE": "Part of the code is missing. Copy all of it.",
+    "HOSTED_CODE_REFUSED": "That code was not accepted. Open Anthropic again for a new one."
+  },
+  "open": "Open Anthropic",
+  "or": "Or with",
+  "out": "Not plugged in",
+  "plug": "Plug it in",
+  "plugged": "Plugged in",
+  "pluggedPlan": "Plugged in, with your {plan} plan",
+  "sso": "SSO",
+  "title": "Your agent, in the browser",
+  "unplug": {
+    "action": "Unplug",
+    "description": "It signs out, and what we keep of it is deleted.",
+    "title": "Unplug Claude Code?"
+  }
+}

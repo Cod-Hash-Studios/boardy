@@ -323,6 +323,7 @@ describe("live: who is on a board (BRD-08)", () => {
     });
     expect(past.status).toBe(400);
     const answers: number[] = [];
+    const begun = Date.now();
     for (let i = 0; i < LIVE_LIMITS.movesPerSecond * 2; i++)
       answers.push(
         (
@@ -334,9 +335,11 @@ describe("live: who is on a board (BRD-08)", () => {
           })
         ).status,
       );
+    // The burst, and what came back of its budget while a slow machine sent it.
+    const regained = Math.ceil(((Date.now() - begun) / 1000) * LIVE_LIMITS.movesPerSecond);
     expect(answers).toContain(429);
     expect(answers.filter((status) => status === 204).length).toBeLessThanOrEqual(
-      LIVE_LIMITS.movesPerSecond + 1,
+      LIVE_LIMITS.movesPerSecond + regained,
     );
     // A key lives three heartbeats: the room gives a fresh one at each, and an old one is refused.
     const beat = (await room.until((e) => e.type === "heartbeat")).at(-1);

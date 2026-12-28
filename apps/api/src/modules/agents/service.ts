@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { AgentLinkDTO, CreatedAgentLinkDTO } from "@app/types/modules/agents/dto";
 import { NEW_LINK_CAPABILITIES } from "@app/types/modules/agents/enums";
 import type { CreateAgentLinkInput, UpdateAgentLinkInput } from "@app/types/modules/agents/inputs";
@@ -207,8 +207,8 @@ export async function listAgentLinks(caller: Caller): Promise<AgentLinkDTO[]> {
 export async function createAgentLink(
   caller: Caller,
   input: CreateAgentLinkInput,
-  /** The link's token when its maker derives it (a connector's, from its code); a new one else. */
-  secret = newSecret(),
+  /** Its token when its maker derives it (a connector's, from its code), and the id it derives it from. */
+  { secret = newSecret(), id: chosen = randomUUID() }: { secret?: string; id?: string } = {},
 ): Promise<CreatedAgentLinkDTO> {
   refuseImpersonation(caller);
   const { grant } = caller;
@@ -228,6 +228,7 @@ export async function createAgentLink(
     const made = await insertLink(
       grant,
       {
+        id: chosen,
         userId: caller.user.id,
         memberId,
         kind: input.kind,

@@ -10,6 +10,7 @@ import { BOARDS_ROUTES } from "./modules/boards/routes";
 import { BROADCASTS_ROUTES } from "./modules/broadcasts/routes";
 import { COMMENTS_ROUTES } from "./modules/comments/routes";
 import { DESIGN_ROUTES } from "./modules/design/routes";
+import { HOSTED_ROUTES } from "./modules/hosted/routes";
 import { LIBRARY_ROUTES } from "./modules/library/routes";
 import { LIVE_ROUTES } from "./modules/live/routes";
 import { NOTIFICATIONS_ROUTES } from "./modules/notifications/routes";
@@ -49,6 +50,7 @@ const ROUTE_PARTS = {
   proposals: PROPOSALS_ROUTES,
   start: START_ROUTES,
   library: LIBRARY_ROUTES,
+  hosted: HOSTED_ROUTES,
 } as const;
 
 /**

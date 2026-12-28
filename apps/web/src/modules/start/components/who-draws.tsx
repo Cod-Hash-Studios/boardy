@@ -23,12 +23,15 @@ export function WhoDraws({
   chosen,
   onChoose,
   marks,
+  hosted = false,
   signIn,
 }: {
   agents: readonly LocalAgent[];
   chosen: LocalAgentId | null;
   onChoose?: (id: LocalAgentId) => void;
   marks: Marks;
+  /** It runs on a machine of ours: nothing says it is on theirs. */
+  hosted?: boolean;
   /** The command that signs a program in, to copy (STA-18). */
   signIn?: Readonly<Partial<Record<LocalAgentId, ReactNode>>>;
 }) {
@@ -45,12 +48,12 @@ export function WhoDraws({
               <span className="who-name">{t(`names.${id}`)}</span>
               <span className="text-muted-foreground">
                 {state !== "ready"
-                  ? t("signedOut")
+                  ? t(hosted ? "hosted.signedOut" : "signedOut")
                   : !isProgram(id)
                     ? t("withKey")
                     : plan
-                      ? t("withPlan", { plan: headed(plan) })
-                      : t("onMac")}
+                      ? t(hosted ? "hosted.withPlan" : "withPlan", { plan: headed(plan) })
+                      : t(hosted ? "hosted.ready" : "onMac")}
               </span>
             </span>
           </>

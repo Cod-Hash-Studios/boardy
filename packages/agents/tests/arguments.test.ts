@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { claudeArguments, codexArguments, hostsOf } from "../src/agents/arguments";
-import { wordsFor } from "../src/agents/instructions";
+import { claudeArguments, codexArguments, hostsOf } from "../src/arguments";
+import { wordsFor } from "../src/instructions";
 
 const connector = "https://boardy.design/api/mcp";
 const boardId = "0b0e8c1e-6d0a-4a57-9f0f-3a3b6f1f0c11";

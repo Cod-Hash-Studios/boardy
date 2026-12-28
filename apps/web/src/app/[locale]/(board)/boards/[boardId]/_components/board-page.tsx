@@ -1,8 +1,10 @@
 "use client";
 
 import { may } from "@app/utils/permissions";
+import { Sparkle } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { loadable } from "@/lib/loadable";
+import { useBridge } from "@/lib/local-agents";
 import { AgentMark } from "@/modules/agents/components/agent-mark";
 import { BoardEditor } from "@/modules/boards/components/board-editor";
 import { useActiveOrganization, useMyRole } from "@/modules/organizations/hooks";
@@ -62,6 +64,9 @@ const PlayFrame = loadable(() =>
 
 const MARKS = { claude: <AgentMark name="claude" />, openai: <AgentMark name="openai" /> };
 
+/** Its maker's mark names no feature of ours: ours stands for the agent we host. */
+const HOSTED_MARKS = { ...MARKS, claude: <Sparkle className="fill-current" /> };
+
 /** The share sheet and the left panel's tabs, loaded once the board is drawn. */
 const SOON = [ShareDialog, PublicLink, Publications, ComponentsTab, TokensTab];
 
@@ -83,6 +88,7 @@ export function BoardPage({
   const role = useMyRole();
   // A member's menu names the organization over its boards; a guest's, and a role still loading, none.
   const named = role && role !== "guest" ? organization.data?.name : undefined;
+  const isHosted = useBridge()?.hosted !== undefined;
   const router = useRouter();
   const { boardId } = props;
   const params = { boardId };
@@ -91,7 +97,7 @@ export function BoardPage({
       {...props}
       project={project}
       soon={SOON}
-      agentMarks={MARKS}
+      agentMarks={isHosted ? HOSTED_MARKS : MARKS}
       organization={named ? { name: named } : null}
       logo={(each) => <ProjectLogo logo={each.logo} name={each.name} className="size-6" />}
       layer={(surface) => <BoardComments surface={surface} />}

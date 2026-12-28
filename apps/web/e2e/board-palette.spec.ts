@@ -129,8 +129,9 @@ test("BRD-63: a word typed in the palette goes to a screen, a section, a page or
   await expect(page).toHaveURL(new RegExp(`page=${seeded.pageId}`));
   await expect(canvas.screenNamed("Panier")).toBeAttached();
 
-  // Another board, the palette opened from the menu.
+  // Another board, the palette opened from the menu's preferences.
   await page.getByRole("button", { name: label("board.menu") }).click();
+  await page.getByRole("button", { name: label("menu.preferences") }).click();
   await page.getByRole("button", { name: label("palette.title") }).click();
   await expect(field).toBeFocused();
   await field.fill("vitrine");

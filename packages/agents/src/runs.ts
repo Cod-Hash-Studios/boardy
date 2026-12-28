@@ -6,36 +6,35 @@ import {
   type LocalRunMoment,
   readBrief,
 } from "@app/types/modules/agents/local";
-import type { KeySession } from "./keys";
 import type { Step } from "./steps";
 
-/** What a run is given: the conversation it goes on with, and where it says each step. */
-export interface Held {
-  readonly session: KeySession | null;
+/** What a run is given: the conversation it goes on with, and where it says each step. `S` names it. */
+export interface Held<S = string> {
+  readonly session: S | null;
   /** Its agent was told how to draw already, in this session: a brief alone does not. */
   readonly told: boolean;
-  step(step: Exclude<Step, { kind: "session" }> | { kind: "session"; id: KeySession }): void;
+  step(step: Exclude<Step, { kind: "session" }> | { kind: "session"; id: S }): void;
   /** Aborted by the person, or as the app quits. */
   readonly signal: AbortSignal;
 }
 
 /** Starts an agent, and answers why it could not; `null` once it draws. */
-export type Start = (held: Held) => Promise<LocalRunFault | null>;
+export type Start<S = string> = (held: Held<S>) => Promise<LocalRunFault | null>;
 
-interface Conversation {
+interface Conversation<S> {
   run: LocalRun;
   readonly organizationId: string;
-  session: KeySession | null;
+  session: S | null;
   told: boolean;
 }
 
 /** A page is sent the whole run at each change: a long conversation loses its oldest. */
 const MOMENTS_MAX = 400;
 
-/** The conversations held on each board, one drawing at a time on each, until the app quits. */
-export class Runs {
+/** The conversations held on each board, one drawing at a time on each, until what holds them quits. */
+export class Runs<S = string> {
   readonly #changed: (run: LocalRun) => void;
-  readonly #conversations = new Map<string, Conversation>();
+  readonly #conversations = new Map<string, Conversation<S>>();
   readonly #underWay = new Map<string, AbortController>();
 
   constructor(changed: (run: LocalRun) => void) {
@@ -46,14 +45,14 @@ export class Runs {
     return this.#conversations.get(boardId)?.run ?? null;
   }
 
-  async run(input: LocalRunInput, start: Start): Promise<LocalRunAnswer> {
+  async run(input: LocalRunInput, start: Start<S>): Promise<LocalRunAnswer> {
     const { boardId, agent, organizationId, words, brief = false } = input;
     if (this.#underWay.has(boardId)) return { ok: false, fault: "busy" };
     const stop = new AbortController();
     this.#underWay.set(boardId, stop);
     const held = this.#conversations.get(boardId);
     const again = held?.run.agent === agent && held.organizationId === organizationId;
-    const conversation: Conversation = {
+    const conversation: Conversation<S> = {
       organizationId,
       session: again ? held.session : null,
       told: again && held.told,
@@ -66,8 +65,9 @@ export class Runs {
       },
     };
     const add = (moment: LocalRunMoment, running = true) => {
+      const { waiting: _, ...run } = conversation.run;
       conversation.run = {
-        ...conversation.run,
+        ...run,
         running,
         moments: [...conversation.run.moments, moment].slice(-MOMENTS_MAX),
       };
@@ -84,11 +84,15 @@ export class Runs {
       add({ kind: "ended", fault }, false);
     };
     stop.signal.addEventListener("abort", () => end("stopped"));
-    const step: Held["step"] = (said) => {
+    const step: Held<S>["step"] = (said) => {
       if (said.kind === "session") conversation.session = said.id;
       else if (!conversation.run.running) return;
       else if (said.kind === "ended") end(said.fault);
-      else if (said.kind === "strayed") {
+      else if (said.kind === "queued") {
+        const { waiting: _, ...run } = conversation.run;
+        conversation.run = said.waits ? { ...run, waiting: true as const } : run;
+        if (this.#conversations.get(boardId) === conversation) this.#changed(conversation.run);
+      } else if (said.kind === "strayed") {
         end("unknown");
         stop.abort();
       } else {
@@ -114,6 +118,11 @@ export class Runs {
 
   stop(boardId: string): void {
     this.#underWay.get(boardId)?.abort();
+  }
+
+  /** Those that draw, or wait to. */
+  get underWay(): number {
+    return this.#underWay.size;
   }
 
   /** Every run stopped and every conversation forgotten: the person signed out, or the app quits. */

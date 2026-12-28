@@ -1,7 +1,7 @@
+import { hostsOf, SERVER } from "@app/agents/arguments";
+import { type Step, said, screensOf } from "@app/agents/steps";
 import type { LocalKeyId, LocalRunFault } from "@app/types/modules/agents/local";
 import { z } from "zod";
-import { hostsOf, SERVER } from "./arguments";
-import { type Step, said, screensOf } from "./steps";
 
 /**
  * A drawing paid by the person's own key. The provider talks to the connector itself, so there is

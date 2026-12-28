@@ -1,0 +1,9 @@
+{
+  "version": "2.1.358",
+  "sums": {
+    "darwin-arm64": "82c0947e258f28cc8531d6d37fb367f06f2731c9bc06368a54038250c34b8d89",
+    "darwin-x64": "eecc86ad5372e942031159798bd6a37d2652a57fc750fabde95469ee72310870",
+    "linux-arm64": "8e28298e689f84b8fbe66f09ecf9acade601a50383a2bf4631bb33dd1c21c401",
+    "linux-x64": "b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5"
+  }
+}

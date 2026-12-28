@@ -177,13 +177,13 @@
   "nav": {
     "account": "Account",
     "admin": "Administration",
-    "adminHint": "People and figures",
     "backToApp": "Back to the app",
     "dashboard": "Home",
     "groups": {
       "admin": "Administration"
     },
     "label": "Main navigation",
+    "library": "Library",
     "recents": "Recents",
     "settings": "Settings"
   },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import type { Step } from "@app/agents/steps";
 import {
   anthropicRequest,
   drawWithKey,
@@ -8,7 +9,6 @@ import {
   keyFault,
   openaiRequest,
 } from "../src/agents/keys";
-import type { Step } from "../src/agents/steps";
 
 const run: KeyRun = {
   key: "sk-person",

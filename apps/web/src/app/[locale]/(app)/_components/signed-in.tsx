@@ -6,6 +6,7 @@ import { seedMeProfile } from "@app/data/modules/users/queries";
 import { hasLocale } from "next-intl";
 import type { ReactNode } from "react";
 import { AnalyticsIdentity } from "@/components/analytics-identity";
+import { HostedAgents } from "@/components/hosted-agents";
 import { OrganizationScope } from "@/components/organization-scope";
 import { ProtectedZone } from "@/components/protected-zone";
 import { ShownOrganizationProvider } from "@/components/shown-organization";
@@ -16,7 +17,7 @@ import { prefetch } from "@/lib/api/prefetch";
 import { Prefetched } from "@/lib/api/prefetched";
 import { getNamedOrganization, getServerOrganization } from "@/lib/auth/organization";
 import { getRequestPathname, getServerLanding, getServerSession } from "@/lib/auth/session";
-import { webPushKeys } from "@/lib/push/config";
+import { hostsAgents, webPushKeys } from "@/lib/push/config";
 import { OrganizationAddress } from "@/modules/organizations/components/organization-address";
 import { ResumeOrganization } from "@/modules/organizations/components/resume-organization";
 import {
@@ -84,7 +85,7 @@ export async function SignedIn({
   // The guard's profile seeds the cache with no second round trip.
   // The organization list feeds the sidebar's `OrgSwitcher` on every route; the one shown gives the
   // sidebar the person's role, so what they may make is drawn once, with the page.
-  const [state, pushKeys] = await Promise.all([
+  const [state, pushKeys, hosted] = await Promise.all([
     prefetch(async (queryClient, options) => {
       seedMeProfile(queryClient, user);
       await Promise.all([
@@ -99,6 +100,7 @@ export async function SignedIn({
       ]);
     }),
     webPushKeys(),
+    hostsAgents(),
   ]);
 
   return (
@@ -111,6 +113,7 @@ export async function SignedIn({
             <AnalyticsIdentity />
             <StoreHydration />
             <FullOrganization />
+            {hosted && <HostedAgents />}
             {pushKeys && <PushRefresh keys={pushKeys} userId={user.id} />}
             {frame(organizationId ? children : <ResumeOrganization />)}
           </OrganizationAddress>

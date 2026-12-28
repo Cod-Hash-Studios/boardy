@@ -36,6 +36,7 @@ mount("GET /api/v1/config", {
     // Bun presigns path-style, so a signed URL's origin is the endpoint's.
     storage: { readOrigin: env.storage ? new URL(env.storage.endpoint).origin : null },
     screens: { origin: new URL(env.SCREENS_ORIGIN).origin },
+    hostedAgent: env.runner !== null,
   }),
 });
 

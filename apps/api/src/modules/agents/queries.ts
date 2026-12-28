@@ -238,6 +238,30 @@ export async function countLiveLinks(grant: Grant, userId: string, tx: Executor)
   return row.held;
 }
 
+/** A person's live links under a membership they still hold, held for a change: their ids and prints. */
+export async function lockOwnPrints(
+  grant: Grant,
+  userId: string,
+  tx: Executor,
+): Promise<{ id: string; secretHash: string }[]> {
+  return locked(
+    agentLinks,
+    tx
+      .select({ id: agentLinks.id, secretHash: agentLinks.secretHash })
+      .from(agentLinks)
+      .where(
+        scoped(
+          agentLinks,
+          grant,
+          eq(agentLinks.userId, userId),
+          isNotNull(agentLinks.memberId),
+          isNull(agentLinks.revokedAt),
+        ),
+      )
+      .orderBy(agentLinks.id),
+  );
+}
+
 /** The person's current membership of the organization, which the link is bound to. */
 export async function currentMemberId(
   grant: Grant,
@@ -257,6 +281,7 @@ export async function currentMemberId(
 export async function insertLink(
   grant: Grant,
   values: {
+    id: string;
     userId: string;
     memberId: string;
     kind: AgentLinkKind;

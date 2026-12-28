@@ -154,6 +154,7 @@
       "includes": [
         "apps/api/src/common/logger.ts",
         "apps/api/src/config/env.ts",
+        "apps/runner/src/log.ts",
         "apps/web/src/lib/observability.ts",
         "apps/mobile/src/lib/observability.ts"
       ],

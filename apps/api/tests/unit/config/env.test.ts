@@ -238,6 +238,16 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...prod, AI_WEBHOOK_SECRET: secret })).toThrow(/AI_WEBHOOK_SECRET/);
   });
 
+  it("hosts agents once the runner's address and its token are both set", () => {
+    const token = "runner-token-of-the-tests-0123456789";
+    expect(parseEnv(dev).runner).toBeNull();
+    expect(
+      parseEnv({ ...dev, RUNNER_URL: "http://runner:3004/", RUNNER_TOKEN: token }).runner,
+    ).toEqual({ url: "http://runner:3004", token });
+    for (const alone of [{ RUNNER_URL: "http://runner:3004" }, { RUNNER_TOKEN: token }])
+      expect(() => parseEnv({ ...dev, ...alone })).toThrow("RUNNER_URL and RUNNER_TOKEN");
+  });
+
   it("holds a secret we mint to the production bar", () => {
     const weak = "a-webhook-secret-of-thirty-two-chars-or-more";
     const names = secretNames("minted");
@@ -247,13 +257,16 @@ describe("parseEnv", () => {
       "AI_WEBHOOK_SECRET",
       "NOTIFICATIONS_UNSUBSCRIBE_SECRET",
       "SCREENS_SIGNING_SECRET",
+      "RUNNER_TOKEN",
     ]);
     for (const name of names) {
-      expect(parseEnv({ ...dev, [name]: weak })[name]).toBe(weak);
-      expect(() => parseEnv({ ...prod, [name]: weak })).toThrow(
+      // Set with its address, or not at all.
+      const beside = name === "RUNNER_TOKEN" ? { RUNNER_URL: "http://runner:3004" } : {};
+      expect(parseEnv({ ...dev, ...beside, [name]: weak })[name]).toBe(weak);
+      expect(() => parseEnv({ ...prod, ...beside, [name]: weak })).toThrow(
         new RegExp(`${name} must be 64\\+ random chars`),
       );
-      expect(parseEnv({ ...prod, [name]: STRONG_SECRET })[name]).toBe(STRONG_SECRET);
+      expect(parseEnv({ ...prod, ...beside, [name]: STRONG_SECRET })[name]).toBe(STRONG_SECRET);
     }
     // Unset, each boots with its route or feature off, never weakly guarded.
     for (const name of names) expect(parseEnv(prod)[name]).toBeUndefined();

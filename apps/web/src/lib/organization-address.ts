@@ -5,6 +5,7 @@ import type { AppPathname } from "@/i18n/routing";
 export const ORGANIZATION_PAGES = [
   "/dashboard",
   "/recents",
+  "/library",
   "/notifications",
   "/settings",
   "/admin",

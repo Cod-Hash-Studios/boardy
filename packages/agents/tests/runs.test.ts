@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { type LocalRun, localRunSchema } from "@app/types/modules/agents/local";
-import { type Held, Runs, type Start } from "../src/agents/runs";
+import { type Held, Runs, type Start } from "../src/runs";
 
 const input = {
   agent: "claude-code" as const,
@@ -171,4 +171,20 @@ it("what a page asks is read whole, or refused", () => {
     { command: "ls" },
   ])
     expect(localRunSchema.safeParse({ ...input, ...wrong }).success).toBe(false);
+});
+
+describe("a run that waits for its place", () => {
+  it("says so until it begins, and stops where it stands", async () => {
+    const { all, held, start } = runs();
+    await all.run(input, start);
+    held[0]?.step({ kind: "queued", waits: true });
+    expect(all.of(input.boardId)).toMatchObject({ running: true, waiting: true });
+    held[0]?.step({ kind: "queued", waits: false });
+    expect(all.of(input.boardId)?.waiting).toBeUndefined();
+    held[0]?.step({ kind: "queued", waits: true });
+    all.stop(input.boardId);
+    expect(all.of(input.boardId)?.waiting).toBeUndefined();
+    expect(all.of(input.boardId)?.moments.at(-1)).toEqual({ kind: "ended", fault: "stopped" });
+    expect(all.underWay).toBe(0);
+  });
 });

@@ -58,6 +58,9 @@ flowchart LR
   worker --> resend
   worker --> fcm
   worker --> ai
+  api -->|private network| runner[Runner<br/>optional]
+  runner -->|the person's own plan| anthropic[Anthropic]
+  runner -->|the connector| edge
 ```
 
 | Container | Role | Runs as |
@@ -65,6 +68,7 @@ flowchart LR
 | Web app | Pages, and the proxy through which the browser reaches the API ([0014](decisions/0014-no-cross-origin-browser.md)) | `apps/web`, the Next.js standalone server on Node.js |
 | Desktop app | A shell around the web app's pages, holding none of their code ([`desktop.md`](desktop.md)) | `apps/desktop`, Electron, on a person's computer |
 | API | Every business rule, as modules; migrates the database at boot | `apps/api`, a Bun bundle |
+| Runner | A person's own Claude Code, plugged in from the browser: a folder a person, a program a turn, no database ([0043](decisions/0043-a-person-s-own-claude-code-runs-on-a-machine-of-ours.md)). Optional | `apps/runner`, a Bun bundle beside the published program |
 | Worker | Every scheduled job, from a queue in the database ([0004](decisions/0004-postgres-job-queue.md)) | the API's image, another command |
 | Database | Every row, and the job queue | PostgreSQL |
 
@@ -105,6 +109,7 @@ updates its row in the same commit. A product module's kind is `product`.
 | `agents` | product | Agent links: their secret, their capabilities and what each is opened on, and the door that turns a link's bearer into its person's caller (`routing`'s `AGENT_DOOR`): the connector and the synced folder, through which an agent reads the outline and does every operation open to it | `access`, `audit`, `auth`, `boards`, `comments`, `projects`, `routing` |
 | `start` | product | Where a new person's first board has got to: their words, what they picked to start from, the step they left it at, and its end. Begun, it makes their organization, a project and its board of their words | `access`, `auth`, `boards`, `projects`, `routing` |
 | `library` | product | The library of references, ours and the same for all: real sites and apps kept in a folder shipped with the API, the nearest to a sentence, a kind, a type of screen, a device or a colour, and each one's recipe | — |
+| `hosted` | product | The agent a person plugs in from the browser: its sign-in, its turns and their stream, each the caller's own, through the runner; its folder erased with the account | `agents`, `auth`, `boards`, `organizations`, `rate-limit` |
 
 <!-- A product module's row: | `billing` | product | … | `auth` |. -->
 

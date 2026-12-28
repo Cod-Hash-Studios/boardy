@@ -16,6 +16,7 @@
     "package": "bun install --frozen-lockfile --cwd packaging && bun run --cwd packaging audit && bun build.ts && bun --no-env-file package.ts"
   },
   "dependencies": {
+    "@app/agents": "workspace:*",
     "@app/types": "workspace:*",
     "@app/utils": "workspace:*",
     "electron-updater": "6.8.12",

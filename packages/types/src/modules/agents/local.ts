@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { HostedWay } from "../hosted/enums";
 
 /**
  * The agents the desktop app runs on the person's own machine, and what it answers a page about
@@ -138,6 +139,8 @@ export interface LocalRun {
   readonly boardId: string;
   readonly agent: LocalAgentId;
   readonly running: boolean;
+  /** Asked, and not begun: others draw first on the machine it shares. */
+  readonly waiting?: true;
   readonly startedAt: string;
   readonly moments: readonly LocalRunMoment[];
 }
@@ -145,8 +148,18 @@ export interface LocalRun {
 export type LocalRunAnswer =
   { readonly ok: true } | { readonly ok: false; readonly fault: LocalRunFault };
 
+/** How a person signs a hosted agent in, on its provider's page, and out (docs/features/hosted/). */
+export interface HostedPlug {
+  /** The provider's address, whose page gives a code. */
+  begin(way: HostedWay): Promise<string>;
+  code(code: string): Promise<void>;
+  out(): Promise<void>;
+}
+
 /** What the app gives a page of the product, and nothing else of the machine. */
 export interface LocalAgentsBridge {
+  /** Its agent runs on a machine of ours, not the person's, who plugs it in from a page. */
+  readonly hosted?: HostedPlug;
   agents(): Promise<readonly LocalAgent[]>;
   keepKey(input: LocalKeyInput): Promise<boolean>;
   /** The tools the person gave this program; absent in an app made before them. */

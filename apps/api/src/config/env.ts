@@ -9,6 +9,7 @@ import { LOOPBACK_HOSTS } from "../db/ssl";
 import { AI_ENV } from "../modules/ai/env";
 import { AUDIT_ENV } from "../modules/audit/env";
 import { AUTH_ENV } from "../modules/auth/env";
+import { HOSTED_ENV } from "../modules/hosted/env";
 import { NOTIFICATIONS_ENV } from "../modules/notifications/env";
 import { SCREENS_ENV } from "../modules/screens/env";
 import { STATS_ENV } from "../modules/stats/env";
@@ -157,6 +158,7 @@ export const schema = z.object(
     storage: STORAGE_ENV,
     notifications: NOTIFICATIONS_ENV,
     screens: SCREENS_ENV,
+    hosted: HOSTED_ENV,
   }),
 );
 
@@ -320,6 +322,9 @@ export function parseEnv(source: Record<string, string | undefined>) {
         region: parsed.STORAGE_REGION,
       }
     : null;
+  const runner = allOrNone(parsed, ["RUNNER_URL", "RUNNER_TOKEN"], problems)
+    ? { url: new URL(parsed.RUNNER_URL).origin, token: parsed.RUNNER_TOKEN }
+    : null;
   if (isProduction && !loopbackOnly) {
     if (storage && !storage.endpoint.startsWith("https://"))
       problems.push(`STORAGE_ENDPOINT must be https in production (got "${storage.endpoint}").`);
@@ -352,6 +357,8 @@ export function parseEnv(source: Record<string, string | undefined>) {
     appleWeb,
     githubEnabled,
     storage,
+    /** The service that runs a person's own agent, or `null`: none is hosted here. */
+    runner,
     mobileMinimums,
     /** FCM's service account, or `null` when push is off. */
     fcm,

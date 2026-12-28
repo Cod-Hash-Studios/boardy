@@ -145,7 +145,11 @@ export function Attached({
   return (
     <ul className="attached" aria-label={t("attached")}>
       {picked.map((one) => (
-        <li key={one.id} className={one.kind === "link" ? "attached-link" : "attached-picture"}>
+        <li
+          key={one.id}
+          data-attached={one.id}
+          className={one.kind === "link" ? "attached-link" : "attached-picture"}
+        >
           {one.kind === "link" ? (
             <span className="truncate">{one.title}</span>
           ) : (

@@ -21,6 +21,7 @@ let cached: {
   keys: WebPushKeys | null;
   storeOrigin: string | null;
   screensOrigin: string | null;
+  hostsAgents: boolean;
   until: number;
 } | null = null;
 let inFlight: Promise<WebPushKeys | null> | null = null;
@@ -28,6 +29,7 @@ let inFlight: Promise<WebPushKeys | null> | null = null;
 const pushSchema = publicConfigSchema.pick({ push: true });
 const storageSchema = publicConfigSchema.pick({ storage: true });
 const screensSchema = publicConfigSchema.pick({ screens: true });
+const hostedSchema = publicConfigSchema.pick({ hostedAgent: true });
 
 async function read(): Promise<WebPushKeys | null> {
   try {
@@ -45,7 +47,9 @@ async function read(): Promise<WebPushKeys | null> {
     // An API older than the screens' origin sends none, and the CSP then frames our origin alone.
     const screens = screensSchema.safeParse(body.data);
     const screensOrigin = screens.success ? screens.data.screens.origin : null;
-    cached = { keys, storeOrigin, screensOrigin, until: Date.now() + FRESH_MS };
+    // An API older than the hosted agent sends none, and the web then shows nothing of it.
+    const hostsAgents = hostedSchema.safeParse(body.data).data?.hostedAgent ?? false;
+    cached = { keys, storeOrigin, screensOrigin, hostsAgents, until: Date.now() + FRESH_MS };
     return keys;
   } catch (error) {
     reportError("the web could not read whether push is configured", error);
@@ -54,6 +58,7 @@ async function read(): Promise<WebPushKeys | null> {
       keys,
       storeOrigin: cached?.storeOrigin ?? null,
       screensOrigin: cached?.screensOrigin ?? null,
+      hostsAgents: cached?.hostsAgents ?? false,
       until: Date.now() + RETRY_MS,
     };
     return keys;
@@ -79,6 +84,12 @@ export async function storeReadOrigin(): Promise<string | null> {
 export async function screensOrigin(): Promise<string | null> {
   await webPushKeys();
   return cached?.screensOrigin ?? null;
+}
+
+/** Whether a person may plug an agent in from the browser, read in the same answer. */
+export async function hostsAgents(): Promise<boolean> {
+  await webPushKeys();
+  return cached?.hostsAgents ?? false;
 }
 
 function readAgain(): Promise<WebPushKeys | null> {

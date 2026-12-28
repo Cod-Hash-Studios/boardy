@@ -5,10 +5,11 @@ import { openWaitingShares, targetsHook } from "./modules/access";
 import { fillAgentsHooks } from "./modules/agents/hooks";
 import { type AiRunSettler, type AiRunTaskName, aiRunSettlers, checkAiPolicy } from "./modules/ai";
 import { archivableHook, archiveSubscribersHook } from "./modules/archives";
-import { invitationAcceptedHook, refusingDoor } from "./modules/auth";
+import { accountErasedHook, invitationAcceptedHook, refusingDoor } from "./modules/auth";
 import { fillBoardsHooks } from "./modules/boards/hooks";
 import { broadcastSegmentsHook } from "./modules/broadcasts";
 import { fillBroadcastsHooks } from "./modules/broadcasts/hooks";
+import { fillHostedHooks } from "./modules/hosted/hooks";
 import { fillLiveHooks } from "./modules/live/hooks";
 import { checkPush } from "./modules/notifications";
 import { fillProjectsHooks } from "./modules/projects/hooks";
@@ -60,6 +61,8 @@ export function registerModuleHooks(): void {
     byPublicLink: async () => null,
   });
   invitationAcceptedHook.set(openWaitingShares);
+  // What is kept of a person elsewhere: `hosted` erases the folder of their agent.
+  accountErasedHook.set(async () => {});
   // What the archives hold: `projects`, `boards` and `screens` own the kinds and their followers,
   // each from its own `hooks.ts` below.
   archivableHook.set({});
@@ -77,6 +80,7 @@ export function registerModuleHooks(): void {
   fillLiveHooks();
   fillAgentsHooks();
   fillProposalsHooks();
+  fillHostedHooks();
   fillConnectorHooks();
   const missing = unfilledHooks();
   if (missing.length > 0) {

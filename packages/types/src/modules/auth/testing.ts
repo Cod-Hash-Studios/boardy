@@ -19,6 +19,7 @@ export function aConfig(overrides: Partial<PublicConfigDTO> = {}): PublicConfigD
     push: { web: null },
     storage: { readOrigin: null },
     screens: { origin: "http://localhost:3003" },
+    hostedAgent: false,
     ...overrides,
   };
 }

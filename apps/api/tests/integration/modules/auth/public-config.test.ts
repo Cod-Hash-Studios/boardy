@@ -43,6 +43,8 @@ describe("GET /api/v1/config", () => {
       storage: { readOrigin: null },
       // The screens' own origin, its local default.
       screens: { origin: "http://localhost:3003" },
+      // .env.test names no runner: the web shows nothing of a hosted agent.
+      hostedAgent: false,
     });
   });
 

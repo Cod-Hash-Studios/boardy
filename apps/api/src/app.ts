@@ -36,6 +36,7 @@ import { boardsRoutes } from "./modules/boards/routes";
 import { broadcastsRoutes } from "./modules/broadcasts/routes";
 import { commentsRoutes } from "./modules/comments/routes";
 import { designRoutes } from "./modules/design/routes";
+import { hostedRoutes } from "./modules/hosted/routes";
 import { libraryRoutes } from "./modules/library/routes";
 import { liveRoutes } from "./modules/live/routes";
 import { notificationRoutes } from "./modules/notifications/routes";
@@ -346,6 +347,7 @@ export function createApp(options: CreateAppOptions = {}) {
   app.route("/", proposalsRoutes);
   app.route("/", startRoutes);
   app.route("/", libraryRoutes);
+  app.route("/", hostedRoutes);
   app.route("/", designRoutes);
   // Each module's routes, one line per module: app.route("/", <module>Routes);
 

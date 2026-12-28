@@ -7,49 +7,83 @@ import {
   type LocalAgentsBridge,
   type LocalRun,
 } from "@app/types/modules/agents/local";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
-/** What the desktop app gives this page; `null` in a browser, and in an app made before it. */
+/** The one a server of ours gives in a browser, where it hosts agents (`HostedAgents`). */
+let hosted: LocalAgentsBridge | null = null;
+const listeners = new Set<() => void>();
+
+/** Which agents there are, or who is signed in, may have changed: whoever shows them looks again. */
+export function agentsChanged(): void {
+  for (const listener of listeners) listener();
+}
+
+export function offerHosted(bridge: LocalAgentsBridge | null): void {
+  hosted = bridge;
+  agentsChanged();
+}
+
+function onAgentsChanged(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** What the desktop app gives this page, or a server of ours in a browser; `null` for neither. */
 export function bridgeOf(): LocalAgentsBridge | null {
   if (typeof window === "undefined") return null;
-  return (Reflect.get(window, LOCAL_AGENTS_BRIDGE) as LocalAgentsBridge | undefined) ?? null;
+  return (Reflect.get(window, LOCAL_AGENTS_BRIDGE) as LocalAgentsBridge | undefined) ?? hosted;
 }
+
+/** The same, for a component drawn before it came. */
+export const useBridge = (): LocalAgentsBridge | null =>
+  useSyncExternalStore(onAgentsChanged, bridgeOf, () => null);
 
 /** Whose agent it is, by which its mark is drawn and its light coloured. */
 export type AgentMaker = "claude" | "openai";
 export const makerOf = (id: LocalAgentId): AgentMaker =>
   id === "claude-code" || id === "anthropic-key" ? "claude" : "openai";
 
-/** The agents of this machine that may draw now, looked for again as the window is back in front. */
+/** Calls `look` now, as the window is back in front, and as the agents change. */
+export function lookAgain(look: () => void): () => void {
+  look();
+  window.addEventListener("focus", look);
+  const leave = onAgentsChanged(look);
+  return () => {
+    window.removeEventListener("focus", look);
+    leave();
+  };
+}
+
+/** The agents that may draw now, looked for again as the window is back in front. */
 export function useReadyAgents(): readonly LocalAgent[] {
   const [agents, setAgents] = useState<readonly LocalAgent[]>([]);
+  const bridge = useBridge();
   useEffect(() => {
-    const bridge = bridgeOf();
     if (!bridge) return;
     let left = false;
-    const look = () =>
-      void bridge.agents().then(
-        (found) => {
-          if (!left) setAgents(found.filter(({ state }) => state === "ready"));
-        },
-        // Not looked at this time: those found before stay.
-        () => {},
-      );
-    look();
-    window.addEventListener("focus", look);
+    const stop = lookAgain(
+      () =>
+        void bridge.agents().then(
+          (found) => {
+            if (!left) setAgents(found.filter(({ state }) => state === "ready"));
+          },
+          // Not looked at this time: those found before stay.
+          () => {},
+        ),
+    );
     return () => {
       left = true;
-      window.removeEventListener("focus", look);
+      stop();
     };
-  }, []);
+  }, [bridge]);
   return agents;
 }
 
-/** What the agent of this machine does on a board, whichever page asked it. */
+/** What the person's agent does on a board, whichever page asked it. */
 export function useLocalRun(boardId: string): LocalRun | null {
   const [run, setRun] = useState<LocalRun | null>(null);
+  const bridge = useBridge();
   useEffect(() => {
-    const bridge = bridgeOf();
     if (!bridge) return;
     let told = false;
     const stop = bridge.onRun((next) => {
@@ -68,6 +102,6 @@ export function useLocalRun(boardId: string): LocalRun | null {
       told = true;
       stop();
     };
-  }, [boardId]);
+  }, [bridge, boardId]);
   return run;
 }

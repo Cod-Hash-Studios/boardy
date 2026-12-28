@@ -41,6 +41,23 @@
 .dark .ambience > div {
   filter: blur(1.1vw) saturate(2.4);
 }
+/* Colours alone: each as light as the page it lights. */
+.ambience > div > span {
+  flex: 1 1 0;
+  background: oklch(from var(--light) 0.86 min(c, 0.15) h);
+}
+.dark .ambience > div > span {
+  background: oklch(from var(--light) 0.56 min(c, 0.15) h);
+}
+.ambience[data-glow] > div {
+  filter: blur(1.5vw);
+}
+:root[data-preset="glass"].dark .ambience[data-glow] {
+  opacity: 0.3;
+}
+:root[data-preset="glass"] .ambience[data-glow] {
+  opacity: 0.42;
+}
 @keyframes ambience-in {
   from {
     opacity: 0;
