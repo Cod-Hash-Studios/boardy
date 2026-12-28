@@ -11,8 +11,8 @@ const t = messageOf();
 const POMELO = "00000000-0000-4000-8000-000000000001";
 const INVITATION = "00000000-0000-4000-8000-0000000000a1";
 
-const MAKER: OnboardingDTO = {
-  form: "maker",
+const ALONE: OnboardingDTO = {
+  form: "name",
   email: "nathaniel@test.dev",
   name: "",
   share: null,
@@ -34,32 +34,23 @@ function render(onboarding: OnboardingDTO, landing: LandingDTO) {
 
 const field = (label: string) => screen.findByLabelText(label);
 
-it("ONB-01: a maker names themself and a first organization, written in one change", async () => {
-  const { calls, loaded } = render(MAKER, { kind: "organization", id: POMELO });
-  expect(
-    await screen.findByRole("heading", { name: t("auth.onboarding.maker.title") }),
-  ).not.toBeNull();
-  await userEvent.type(await field(t("auth.onboarding.name")), "Nathaniel");
-  await userEvent.type(await field(t("auth.onboarding.maker.organization")), "Cod'Hash");
-  await userEvent.click(screen.getByRole("button", { name: t("auth.onboarding.maker.submit") }));
-  await waitFor(() => expect(loaded).toEqual(["/fr/dashboard"]));
-  const posted = calls.filter((call) => call.route === "POST /api/v1/onboarding");
-  expect(posted.map((call) => call.body)).toEqual([
-    { name: "Nathaniel", organizationName: "Cod'Hash" },
-  ]);
+it("STA-01: who was invited nowhere is sent to the page that asks what they make", async () => {
+  const { calls, loaded } = render({ ...ALONE, form: "maker" }, { kind: "nothing-open", id: null });
+  await waitFor(() => expect(loaded).toEqual(["/welcome"]));
+  expect(screen.queryByLabelText(t("auth.onboarding.name"))).toBeNull();
+  expect(calls.some((call) => call.route === "POST /api/v1/onboarding")).toBe(false);
 });
 
 it("ONB-02: a name under 2 characters is refused under its field, and nothing is sent", async () => {
-  const { calls } = render(MAKER, { kind: "organization", id: POMELO });
+  const { calls } = render(ALONE, { kind: "organization", id: POMELO });
   await userEvent.type(await field(t("auth.onboarding.name")), "N");
-  await userEvent.type(await field(t("auth.onboarding.maker.organization")), "Cod'Hash");
-  await userEvent.click(screen.getByRole("button", { name: t("auth.onboarding.maker.submit") }));
+  await userEvent.click(screen.getByRole("button", { name: t("auth.onboarding.alone.submit") }));
   expect(await screen.findByText(t("auth.onboarding.nameLength"))).not.toBeNull();
   expect(calls.some((call) => call.route === "POST /api/v1/onboarding")).toBe(false);
 });
 
 it("ONB-04: the provider's name fills the field, which the person may change", async () => {
-  render({ ...MAKER, name: "Nathaniel Gordon" }, { kind: "organization", id: POMELO });
+  render({ ...ALONE, name: "Nathaniel Gordon" }, { kind: "organization", id: POMELO });
   const name = (await field(t("auth.onboarding.name"))) as HTMLInputElement;
   expect(name.value).toBe("Nathaniel Gordon");
 });
@@ -67,7 +58,7 @@ it("ONB-04: the provider's name fills the field, which the person may change", a
 it("ONB-03: a guest is told who shared what and what they may do, and asked their name alone", async () => {
   const { calls, loaded } = render(
     {
-      ...MAKER,
+      ...ALONE,
       form: "share",
       share: {
         by: "Nathaniel",
@@ -82,8 +73,7 @@ it("ONB-03: a guest is told who shared what and what they may do, and asked thei
       name: t("auth.onboarding.share.title", { by: "Nathaniel", kind: "project", name: "Pomelo" }),
     }),
   ).not.toBeNull();
-  expect(screen.getByText(/Tu peux le regarder et le commenter\./)).not.toBeNull();
-  expect(screen.queryByLabelText(t("auth.onboarding.maker.organization"))).toBeNull();
+  expect(screen.getByText(/You can view and comment on it\./)).not.toBeNull();
   await userEvent.type(await field(t("auth.onboarding.name")), "Camille");
   await userEvent.click(
     screen.getByRole("button", { name: t("auth.onboarding.share.submit", { name: "Pomelo" }) }),
@@ -96,7 +86,7 @@ it("ONB-03: a guest is told who shared what and what they may do, and asked thei
 it("ONB-06: an invitation names its organization, and its button opens the invitation's page", async () => {
   const { loaded } = render(
     {
-      ...MAKER,
+      ...ALONE,
       form: "invitation",
       invitation: { id: INVITATION, by: "Nathaniel", organization: "Cod'Hash" },
     },
@@ -106,13 +96,13 @@ it("ONB-06: an invitation names its organization, and its button opens the invit
   await userEvent.click(
     screen.getByRole("button", { name: t("auth.onboarding.invitation.submit") }),
   );
-  await waitFor(() => expect(loaded).toEqual([`/fr/invitations/${INVITATION}`]));
+  await waitFor(() => expect(loaded).toEqual([`/invitations/${INVITATION}`]));
 });
 
 it("ONB-08: a share withdrawn before the name is sent leads to the page that says nothing is open", async () => {
   const { loaded } = render(
     {
-      ...MAKER,
+      ...ALONE,
       form: "share",
       share: {
         by: "Nathaniel",
@@ -128,11 +118,11 @@ it("ONB-08: a share withdrawn before the name is sent leads to the page that say
       name: t("auth.onboarding.share.submit", { name: "Maquettes app" }),
     }),
   );
-  await waitFor(() => expect(loaded).toEqual(["/fr/rien-d-ouvert"]));
+  await waitFor(() => expect(loaded).toEqual(["/nothing-open"]));
 });
 
 it("ONB-07: names the address signed in with, beside a way out", async () => {
-  render(MAKER, { kind: "organization", id: POMELO });
+  render(ALONE, { kind: "organization", id: POMELO });
   expect(
     await screen.findByText(t("auth.onboarding.signedInAs", { email: "nathaniel@test.dev" }), {
       exact: false,

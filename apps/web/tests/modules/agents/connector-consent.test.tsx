@@ -56,7 +56,7 @@ function open(
     <ShownOrganizationProvider organizationId={ORGANIZATION_A}>
       <ConnectAgent request={asked} leave={leave} />
     </ShownOrganizationProvider>,
-    { queryClient, pathname: "/fr/oauth/authorize" },
+    { queryClient, pathname: "/oauth/authorize" },
   );
 }
 

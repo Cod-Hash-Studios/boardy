@@ -1,41 +1,36 @@
 import { describe, expect, it } from "bun:test";
-import { DEFAULT_LOCALE } from "@app/types";
+import { DEFAULT_LOCALE, type Locale } from "@app/types";
 import { requestLocale } from "../../../src/common/locale";
 
-const from = (headers: Record<string, string>) => requestLocale(new Headers(headers), "fr");
+/** No locale of the product: with one language, the fallback is told apart from a source that answers it. */
+const FALLBACK = "fallback" as Locale;
+
+const from = (headers: Record<string, string>) => requestLocale(new Headers(headers), FALLBACK);
 
 describe("requestLocale", () => {
   it("answers the fallback when the request names no supported locale", () => {
-    expect(requestLocale(undefined, "fr")).toBe("fr");
+    expect(requestLocale(undefined, FALLBACK)).toBe(FALLBACK);
     expect(requestLocale(new Headers(), "en")).toBe("en");
-    expect(from({ "accept-language": "" })).toBe("fr");
-    expect(from({ "accept-language": "de-DE,de;q=0.9" })).toBe("fr");
-    expect(from({ "accept-language": "*" })).toBe("fr");
+    expect(from({ "accept-language": "" })).toBe(FALLBACK);
+    expect(from({ "accept-language": "de-DE,de;q=0.9" })).toBe(FALLBACK);
+    expect(from({ "accept-language": "*" })).toBe(FALLBACK);
   });
 
-  it("matches a supported language, ignoring the region", () => {
+  it("matches a supported language, ignoring the region and what comes before it", () => {
     expect(from({ "accept-language": "en-US,en;q=0.9" })).toBe("en");
-    expect(requestLocale(new Headers({ "accept-language": "fr-CH" }), "en")).toBe("fr");
+    expect(from({ "accept-language": "de, en;q=0.7, it;q=0.6" })).toBe("en");
+    expect(from({ "accept-language": "de, en;q=0" })).toBe(FALLBACK);
   });
 
-  it("honours quality ordering", () => {
-    expect(from({ "accept-language": "en;q=0.5, fr;q=0.8" })).toBe("fr");
-    expect(from({ "accept-language": "de, en;q=0.7, fr;q=0.6" })).toBe("en");
-  });
-
-  it("prefers the locale of the page the request came from", () => {
+  it("reads the page the request came from, then the locale cookie", () => {
     expect(
-      from({ referer: "https://app.example/en/login?next=%2Ffr", "accept-language": "fr" }),
+      from({ referer: "https://app.example/en/login?next=%2Fde", "accept-language": "de" }),
     ).toBe("en");
-    expect(from({ referer: "https://app.example/en", cookie: "NEXT_LOCALE=fr" })).toBe("en");
-  });
-
-  it("reads the locale cookie when the page names no locale", () => {
     expect(
       from({
         referer: "https://accounts.google.com/",
         cookie: "a=1; NEXT_LOCALE=en; better-auth.session_token=x.y",
-        "accept-language": "fr",
+        "accept-language": "de",
       }),
     ).toBe("en");
   });
@@ -48,24 +43,27 @@ describe("requestLocale", () => {
         "accept-language": "en",
       }),
     ).toBe("en");
-    expect(from({ referer: "https://app.example/dashboard" })).toBe("fr");
+    expect(from({ referer: "https://app.example/dashboard" })).toBe(FALLBACK);
+  });
+
+  it("takes French for no locale of the product: its page, its cookie and its browser", () => {
+    expect(
+      from({
+        referer: "https://app.example/fr/connexion",
+        cookie: "NEXT_LOCALE=fr",
+        "accept-language": "fr-FR,fr;q=0.9",
+      }),
+    ).toBe(FALLBACK);
   });
 
   it("reads a page of ours with no prefix as the default locale's, whatever the browser asks", () => {
     const ours = (headers: Record<string, string>) =>
-      requestLocale(new Headers(headers), "fr", "https://app.example");
+      requestLocale(new Headers(headers), FALLBACK, "https://app.example");
     // The default locale's pages carry no prefix: `/login` is read in it.
-    expect(ours({ referer: "https://app.example/login", "accept-language": "fr" })).toBe(
+    expect(ours({ referer: "https://app.example/login", "accept-language": "de" })).toBe(
       DEFAULT_LOCALE,
     );
-    expect(ours({ referer: "https://app.example/", cookie: "NEXT_LOCALE=fr" })).toBe(
-      DEFAULT_LOCALE,
-    );
-    // A prefix still wins, and another site's page says nothing of ours.
-    expect(ours({ referer: "https://app.example/fr/connexion" })).toBe("fr");
-    expect(ours({ referer: "https://accounts.google.com/signin", cookie: "NEXT_LOCALE=en" })).toBe(
-      "en",
-    );
-    expect(ours({ referer: "https://app.example.evil.test/login" })).toBe("fr");
+    // Another site's page says nothing of ours.
+    expect(ours({ referer: "https://app.example.evil.test/login" })).toBe(FALLBACK);
   });
 });

@@ -19,6 +19,7 @@
     "sent": {
       "again": "Send it to the app again",
       "description": "You can close this page. If the app does not open, send it the sign-in again.",
+      "left": "You can close this tab.",
       "title": "Carry on in the app"
     },
     "submit": "Open the app",
@@ -68,26 +69,23 @@
     "userNotFound": "No account for this email",
     "verifyEmail": "Confirm your address first: sign in with the code sent by email, then open the invitation again."
   },
+  "keptTitle": "First, a place to keep it.",
   "nothingOpen": {
     "description": "What was shared with you was withdrawn. You can make your own organization, or ask for it to be shared again.",
     "signOut": "Sign out",
     "title": "Nothing is open to you any more"
   },
   "onboarding": {
+    "alone": {
+      "submit": "Continue",
+      "title": "Welcome to Boardy"
+    },
     "invitation": {
       "submit": "See the invitation",
       "subtitle": "Tell us your name: the others will see it beside what you do.",
       "title": "{by} invites you into {organization}"
     },
     "loadError": "The page could not load.",
-    "maker": {
-      "organization": "Your organization",
-      "organizationHint": "Your folders and boards live there. You can make others later.",
-      "organizationPlaceholder": "Your studio, your agency, your team",
-      "submit": "Continue",
-      "subtitle": "Two things before your first boards.",
-      "title": "Welcome to Boardy"
-    },
     "name": "Your name",
     "nameLength": "Between 2 and 100 characters.",
     "namePlaceholder": "First Last",
@@ -99,14 +97,12 @@
     },
     "signedInAs": "Signed in as {email}"
   },
-  "or": "or",
   "resend": "Resend code",
   "resendIn": "Resend in {seconds}s",
   "sendCode": "Get the code",
   "sending": "Sending…",
   "starting": "Opening the app…",
-  "subtitle": "We email you a code. No password to remember.",
-  "terms": "By continuing, you create your account if you have none yet.",
+  "subtitle": "We email you a code. New here? It makes your account.",
   "title": "Get into your boards",
   "verifyCode": "Enter",
   "verifying": "Verifying…",

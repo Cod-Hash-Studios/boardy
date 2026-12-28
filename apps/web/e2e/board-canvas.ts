@@ -23,7 +23,7 @@ export class BoardCanvas {
   /** Opens a board, and returns once it is drawn. */
   async open(boardId: string, query: Record<string, string> = {}): Promise<void> {
     const asked = new URLSearchParams(query).toString();
-    await this.page.goto(`/fr/tableaux/${boardId}${asked && `?${asked}`}`);
+    await this.page.goto(`/boards/${boardId}${asked && `?${asked}`}`);
     await this.shown();
   }
 

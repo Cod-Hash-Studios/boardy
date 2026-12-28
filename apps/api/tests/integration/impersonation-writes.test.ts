@@ -45,6 +45,10 @@ const REQUESTS: Record<string, () => Promise<{ status: number; json: unknown }>>
       { name: "Renamed", organizationName: "Other" },
       withAuth(MUTATION),
     ),
+  "POST /api/v1/start": () =>
+    POST(app, "/api/v1/start", { words: "A bakery", name: "Renamed" }, withAuth(MUTATION)),
+  "PATCH /api/v1/start": () => PATCH(app, "/api/v1/start", { step: "app" }, withAuth(MUTATION)),
+  "DELETE /api/v1/start": () => DELETE(app, "/api/v1/start", withAuth(MUTATION)),
   // SHR-13: an operator acting as someone never asks a board's team to let them in.
   "POST /api/v1/edit-requests": () =>
     POST(app, "/api/v1/edit-requests", { token: "t".repeat(32) }, withAuth(MUTATION)),

@@ -13,9 +13,9 @@ import {
 } from "./helpers";
 
 test("anonymous visitors are sent to login with the requested path", async ({ page }) => {
-  const response = await page.goto(paths.fr.account);
+  const response = await page.goto(paths.en.account);
   expect(response?.ok()).toBe(true);
-  await expect(page).toHaveURL(/\/fr\/connexion\?next=%2Ffr%2Fcompte$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
 });
 
 test("unauthenticated /api/v1/me through the web origin is a JSON 401 with no-store", async ({
@@ -35,30 +35,30 @@ test("first sign-in leads through the onboarding to an organization of one's own
   const email = `${unique("first")}@example.com`;
   trackAccount(email);
 
-  await page.goto(paths.fr.login);
-  await signInWithOtp(page, "fr", email);
-  // ONB-01: a name and a first organization, written by "Continuer".
-  await finishOnboarding(page, "Nathaniel", "Atelier Nord");
+  await page.goto(paths.en.login);
+  await signInWithOtp(page, "en", email);
+  // STA-01, STA-02: the organization is named after the person, themselves after their address.
+  await finishOnboarding(page);
   await expect(
-    page.getByRole("heading", { level: 1, name: t("fr", "dashboard.title") }),
+    page.getByRole("heading", { level: 1, name: t("en", "boards.recents.title") }),
   ).toBeVisible();
-  await expect(page.getByText("Atelier Nord", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("First's studio", { exact: false }).first()).toBeVisible();
   // The organization at the top of the sidebar, as the home's artboard draws it, one alone included.
   await expect(
     page.getByRole("button", {
-      name: new RegExp(`^Atelier Nord.*${t("fr", "organizations.switcher.label")}`),
+      name: new RegExp(`^First's studio.*${t("en", "organizations.switcher.label")}`),
     }),
   ).toBeVisible();
-  // Audited here: every account lands on this screen first.
+  // Audited here: every account comes back to this screen.
   await expectAccessible(page);
   expect(await userExists(email)).toBe(true);
 
   // AUTH-15: signed in, the sign-in page is not a place to stay on.
-  await page.goto(paths.fr.login);
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.dashboard}$`));
+  await page.goto(paths.en.login);
+  await expect(page).toHaveURL(/\/recents(\?|$)/);
   // The account's old address opens the profile in the settings: where `next` led is where it ends.
-  await page.goto(`${paths.fr.login}?next=${encodeURIComponent(paths.fr.account)}`);
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.profile}$`));
+  await page.goto(`${paths.en.login}?next=${encodeURIComponent(paths.en.account)}`);
+  await expect(page).toHaveURL(new RegExp(`${paths.en.profile}$`));
 });
 
 test("a first sign-in through a dead invitation link lands on the dashboard once onboarded, and stays", async ({
@@ -71,33 +71,33 @@ test("a first sign-in through a dead invitation link lands on the dashboard once
   // forth between the two until a reload.
   const email = `${unique("dead-link")}@example.com`;
   trackAccount(email);
-  await page.goto("/fr/invitations/00000000-0000-4000-8000-000000000000");
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.login}\\?`));
-  await signInWithOtp(page, "fr", email);
+  await page.goto("/invitations/00000000-0000-4000-8000-000000000000");
+  await expect(page).toHaveURL(new RegExp(`${paths.en.login}\\?`));
+  await signInWithOtp(page, "en", email);
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: t("fr", "organizations.invitationPage.invalidTitle"),
+      name: t("en", "organizations.invitationPage.invalidTitle"),
     }),
   ).toBeVisible();
   await page
-    .getByRole("link", { name: t("fr", "organizations.invitationPage.backToDashboard") })
+    .getByRole("link", { name: t("en", "organizations.invitationPage.backToDashboard") })
     .click();
   const onboardings: string[] = [];
   page.on("request", (request) => {
-    if (new URL(request.url()).pathname.endsWith(paths.fr.onboarding))
+    if (new URL(request.url()).pathname.endsWith(paths.en.onboarding))
       onboardings.push(request.url());
   });
-  await finishOnboarding(page, "Jérôme", "Atelier Sud");
+  await finishOnboarding(page);
   await expect(
-    page.getByRole("heading", { level: 1, name: t("fr", "dashboard.title") }),
+    page.getByRole("heading", { level: 1, name: t("en", "boards.recents.title") }),
   ).toBeVisible();
   const settled = onboardings.length;
   // The organization's name comes with a read of the page's own: a loop asks for the onboarding
   // again in the meantime.
-  await expect(page.getByText("Atelier Sud", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Dead's studio", { exact: false }).first()).toBeVisible();
   expect(onboardings.length).toBe(settled);
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.dashboard}$`));
+  await expect(page).toHaveURL(/\/recents(\?|$)/);
 });
 
 function watchSignIns(page: Page): string[] {
@@ -113,13 +113,13 @@ test("a pasted code signs in with nothing pressed", async ({ page, unique, track
   trackAccount(email);
   const signIns = watchSignIns(page);
 
-  await page.goto(paths.fr.login);
-  const code = await reachCodeStep(page, "fr", email);
+  await page.goto(paths.en.login);
+  const code = await reachCodeStep(page, "en", email);
   await code.focus();
   // A paste from an email that spaces its digits: the space is dropped, not the last digit.
   await page.keyboard.insertText(`${TEST_OTP.slice(0, 3)} ${TEST_OTP.slice(3)}`);
 
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.onboarding}$`));
+  await expect(page).toHaveURL(new RegExp(`${paths.en.onboarding}$`));
   expect(signIns).toHaveLength(1);
 });
 
@@ -130,25 +130,25 @@ test("the send checks the address on click, the code fills six slots, and resend
 }) => {
   const email = `${unique("slots")}@example.com`;
   trackAccount(email);
-  await page.goto(paths.fr.login);
-  const send = page.getByRole("button", { name: t("fr", "auth.sendCode") });
+  await page.goto(paths.en.login);
+  const send = page.getByRole("button", { name: t("en", "auth.sendCode") });
   await expect(send).not.toHaveAttribute("aria-disabled");
-  await page.getByLabel(t("fr", "auth.emailLabel")).fill("person@");
+  await page.getByLabel(t("en", "auth.emailLabel")).fill("person@");
   await send.click();
-  await expect(page.getByLabel(t("fr", "auth.emailLabel"))).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel(t("en", "auth.emailLabel"))).toHaveAttribute("aria-invalid", "true");
 
-  const code = await reachCodeStep(page, "fr", email);
+  const code = await reachCodeStep(page, "en", email);
   const slots = page.locator("[data-slot=code-slots] > span");
   await expect(slots).toHaveCount(TEST_OTP.length);
   await expect(
-    page.getByRole("button", { name: new RegExp(t("fr", "auth.resendIn").split("{")[0] ?? "") }),
+    page.getByRole("button", { name: new RegExp(t("en", "auth.resendIn").split("{")[0] ?? "") }),
   ).toHaveAttribute("aria-disabled", "true");
   await code.pressSequentially(TEST_OTP.slice(0, 2));
   await expect(slots.nth(0)).toHaveText(TEST_OTP.charAt(0));
   await expect(slots.nth(2)).toHaveAttribute("data-active", "true");
   await expectAccessible(page);
   await code.pressSequentially(TEST_OTP.slice(2));
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.onboarding}$`));
+  await expect(page).toHaveURL(new RegExp(`${paths.en.onboarding}$`));
 });
 
 test("the code's last typed digit signs in with nothing pressed", async ({
@@ -160,14 +160,14 @@ test("the code's last typed digit signs in with nothing pressed", async ({
   trackAccount(email);
   const signIns = watchSignIns(page);
 
-  await page.goto(paths.fr.login);
-  const code = await reachCodeStep(page, "fr", email);
+  await page.goto(paths.en.login);
+  const code = await reachCodeStep(page, "en", email);
   await code.pressSequentially(TEST_OTP.slice(0, -1));
   await expect(code).toHaveValue(TEST_OTP.slice(0, -1));
   expect(signIns).toHaveLength(0);
   await code.pressSequentially(TEST_OTP.slice(-1));
 
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.onboarding}$`));
+  await expect(page).toHaveURL(new RegExp(`${paths.en.onboarding}$`));
   expect(signIns).toHaveLength(1);
 });
 
@@ -176,12 +176,12 @@ test("the session survives a reload and the profile carries role and organizatio
   signUp,
 }) => {
   const admin = await signUp({ name: "Owner Tester", admin: true });
-  await page.goto(paths.fr.dashboard);
+  await page.goto(paths.en.dashboard);
   await page.reload();
   // Scoped to the account menu's button, for the same reason as above.
   await expect(
     page.getByRole("button", {
-      name: new RegExp(`^Owner Tester .*, ${t("fr", "common.nav.account")}$`),
+      name: new RegExp(`^Owner Tester .*, ${t("en", "common.nav.account")}$`),
     }),
   ).toBeVisible();
   const me = await page.request.get("/api/v1/me");
@@ -196,7 +196,7 @@ test("the session cookie is production's: secure, prefixed __Secure-, out of a s
   account: _account,
 }) => {
   // Chromium keeps secure cookies on http://localhost, a secure context.
-  await page.goto(paths.fr.dashboard);
+  await page.goto(paths.en.dashboard);
   const session = (await page.context().cookies()).find((cookie) =>
     cookie.name.endsWith(".session_token"),
   );
@@ -214,7 +214,7 @@ test("one page load is one request id, from the browser to the API and back", as
 }) => {
   // `src/proxy.ts` mints the id, `lib/api/server.ts` forwards it and the API
   // keeps it. Nothing else detects a break in this chain.
-  const page1 = await page.goto(paths.fr.dashboard);
+  const page1 = await page.goto(paths.en.dashboard);
   const pageId = page1?.headers()["x-request-id"];
   expect(pageId).toMatch(/^[0-9a-f-]{36}$/);
   // Read from the served HTML: live, the meta may already hold the id of the
@@ -224,7 +224,7 @@ test("one page load is one request id, from the browser to the API and back", as
 
   // A caller's id is kept, so an edge or a load test can own the trace.
   const mine = "e2e-correlation-1";
-  const supplied = await page.request.get(paths.fr.dashboard, {
+  const supplied = await page.request.get(paths.en.dashboard, {
     headers: { "x-request-id": mine },
   });
   expect(supplied.headers()["x-request-id"]).toBe(mine);
@@ -235,10 +235,10 @@ test("one page load is one request id, from the browser to the API and back", as
 });
 
 test("sign-out ends the session", async ({ page, account: _account }) => {
-  await page.goto(paths.fr.dashboard);
-  await page.getByRole("button", { name: t("fr", "common.nav.account") }).click();
-  await page.getByRole("menuitem", { name: t("fr", "common.signOut") }).click();
-  await expect(page).toHaveURL(/\/fr$/);
+  await page.goto(paths.en.dashboard);
+  await page.getByRole("button", { name: t("en", "common.nav.account") }).click();
+  await page.getByRole("menuitem", { name: t("en", "common.signOut") }).click();
+  await expect(page).toHaveURL(/\/$/);
   expect((await page.request.get("/api/v1/me")).status()).toBe(401);
 });
 
@@ -264,21 +264,21 @@ test("account deletion requires the emailed confirmation link", async ({
   });
   expect(accepted.status()).toBe(200);
 
-  await page.goto(paths.fr.profile);
-  await page.getByRole("button", { name: t("fr", "account.deleteAccount") }).click();
-  await page.getByRole("button", { name: t("fr", "account.deleteConfirm") }).click();
-  await expect(page.getByText(t("fr", "account.deleteEmailSent"))).toBeVisible();
+  await page.goto(paths.en.profile);
+  await page.getByRole("button", { name: t("en", "account.deleteAccount") }).click();
+  await page.getByRole("button", { name: t("en", "account.deleteConfirm") }).click();
+  await expect(page.getByText(t("en", "account.deleteEmailSent"))).toBeVisible();
   expect(await userExists(member.email)).toBe(true);
 
   const token = await readDeleteAccountToken(member.userId);
-  const callbackURL = encodeURIComponent(`${paths.fr.login}?flash=deleted`);
+  const callbackURL = encodeURIComponent(`${paths.en.login}?flash=deleted`);
   // The flash is then removed from the address so a reload does not show it again.
   const landed = await page.goto(
     `/api/auth/delete-user/callback?token=${token}&callbackURL=${callbackURL}`,
   );
-  expect(landed?.url()).toMatch(/\/fr\/connexion\?flash=deleted$/);
-  await expect(page.getByText(t("fr", "common.flash.accountDeleted"))).toBeVisible();
-  await expect(page).toHaveURL(/\/fr\/connexion$/);
+  expect(landed?.url()).toMatch(/\/login\?flash=deleted$/);
+  await expect(page.getByText(t("en", "common.flash.accountDeleted"))).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
   expect(await userExists(member.email)).toBe(false);
 
   // The entry survives as the organization's history, but its actor label is
@@ -292,7 +292,7 @@ test("account deletion requires the emailed confirmation link", async ({
 
 test("pages ship a nonce Content Security Policy and refuse to be framed", async ({ page }) => {
   // `fixtures.ts` fails any test on a reported violation. This asserts the headers.
-  const landing = await page.goto(paths.fr.home);
+  const landing = await page.goto(paths.en.home);
   expect(landing?.headers()["content-security-policy"]).toMatch(
     /script-src 'self' 'nonce-[^']+' 'strict-dynamic'/,
   );
@@ -305,7 +305,7 @@ test("no cache keeps a page, nothing on the way may rewrite it, and it leaves co
   page,
 }) => {
   // A proxy that rewrites a page breaks its hydration: React then draws it a second time.
-  for (const path of [paths.fr.home, paths.fr.login]) {
+  for (const path of [paths.en.home, paths.en.login]) {
     const headers = (await page.goto(path))?.headers() ?? {};
     expect([headers["cache-control"], headers["content-encoding"]]).toEqual([
       "private, no-cache, no-store, max-age=0, must-revalidate, No-Transform",

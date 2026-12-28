@@ -3,7 +3,16 @@ import identity from "@app/types/identity" with { type: "json" };
 import { DESKTOP_SCHEME } from "@app/types/modules/auth/desktop-links";
 import { app, BaseWindow, Menu, screen } from "electron";
 import { homeOf } from "./addresses";
-import { boundCache, emptyAtSignOut, emptyCache, settleCache } from "./cache";
+import { Agents } from "./agents/agents";
+import { offerAgents, tellPages } from "./agents/bridge";
+import {
+  alsoForget,
+  beforeSignOut,
+  boundCache,
+  emptyAtSignOut,
+  emptyCache,
+  settleCache,
+} from "./cache";
 import { DATA_FOLDER, ORIGIN, QUIET } from "./config";
 import { Glass } from "./glass";
 import { documentsSession, hardenApp, openInSystem, refusePermissions } from "./hardening";
@@ -42,6 +51,8 @@ const windows: AppWindow[] = [];
 const signIn = new SignIn();
 const updates = new Updates();
 const glass = new Glass();
+const agents = new Agents(app.getPath("userData"), tellPages);
+alsoForget(() => agents.forget());
 let signInStage: SignInStage = "sign-in";
 let quitting = false;
 /** The quit under way leads to the next version. */
@@ -85,6 +96,7 @@ const host: Host = {
   },
   glass: () => glass.on,
   signInStage: () => signInStage,
+  offer: (page, window) => offerAgents(page, window, agents),
   actions: () => actions.entries(),
   act: (id, window) => actions.run(id, window),
 };
@@ -200,6 +212,8 @@ else {
     // A window that waited for its pages stopped the quit: it starts again, once the disk is settled.
     void settled.then(() => (restarting ? updates.install() : app.quit()));
   });
+  // Past every page that may keep the person.
+  app.on("will-quit", () => agents.quit());
   app.on("activate", () => {
     if (BaseWindow.getAllWindows().length === 0) void restore();
   });
@@ -208,6 +222,7 @@ else {
     if (app.isPackaged) app.setAsDefaultProtocolClient(DESKTOP_SCHEME);
     refusePermissions(documentsSession());
     emptyAtSignOut();
+    beforeSignOut(() => agents.withdraw());
     void settleCache();
     serveShell();
     Menu.setApplicationMenu(actions.menu());

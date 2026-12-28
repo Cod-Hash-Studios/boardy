@@ -14,7 +14,7 @@ export function within(mine: Access): readonly Access[] {
   return SHARE_ACCESS.slice(0, SHARE_ACCESS.indexOf(mine) + 1);
 }
 
-/** A guest under "Qui a accès", and for who may change it, its menu (SHR-05). */
+/** A guest under "Who has access", and for who may change it, its menu (SHR-05). */
 export function GuestRow({
   share,
   mine,

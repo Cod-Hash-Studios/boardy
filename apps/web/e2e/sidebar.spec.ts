@@ -7,11 +7,11 @@ test("the sidebar folds to its rail, whose control stays in view and unfolds it"
   page,
   account: _account,
 }) => {
-  await page.goto(paths.fr.dashboard);
+  await page.goto(paths.en.dashboard);
   const sidebar = page.locator("[data-slot=sidebar][data-state]");
-  const nav = page.getByRole("navigation", { name: t("fr", "common.nav.label") });
+  const nav = page.getByRole("navigation", { name: t("en", "common.nav.label") });
   await expect(sidebar).toHaveAttribute("data-state", "expanded");
-  await expect(nav.getByText(t("fr", "projects.list"))).toBeVisible();
+  await expect(nav.getByText(t("en", "projects.list"))).toBeVisible();
   const open = await sidebar.locator("[data-slot=sidebar-container]").boundingBox();
   // `ui/sidebar.tsx`: 17.5rem open, its icons' 3.75rem and the panel's two margins folded.
   expect(Math.round(open?.width ?? 0)).toBe(280);
@@ -22,13 +22,13 @@ test("the sidebar folds to its rail, whose control stays in view and unfolds it"
   expect(Math.round(rail?.width ?? 0)).toBe(84);
   // Folded, a destination still names itself, in its tooltip.
   // The tooltip's module loads as the rail folds: the pointer comes again once it has.
-  const create = nav.getByRole("button", { name: t("fr", "projects.newProject") });
+  const create = nav.getByRole("button", { name: t("en", "projects.newProject") });
   await expect(async () => {
     await page.mouse.move(800, 400);
     await create.hover();
     // Base UI's tooltip names its trigger and carries no role of its own.
     await expect(page.locator("[data-slot=tooltip-content]")).toHaveText(
-      t("fr", "projects.newProject"),
+      t("en", "projects.newProject"),
       {
         timeout: 1000,
       },
@@ -50,7 +50,7 @@ test("the keyboard folds it and unfolds it, Ctrl or Cmd and B", async ({
   page,
   account: _account,
 }) => {
-  await page.goto(paths.fr.dashboard);
+  await page.goto(paths.en.dashboard);
   const sidebar = page.locator("[data-slot=sidebar][data-state]");
   await page.keyboard.press("ControlOrMeta+b");
   await expect(sidebar).toHaveAttribute("data-state", "collapsed");

@@ -167,8 +167,10 @@ export class ScreenMarks {
   }
 }
 
-/** A ring that says who wrote, not a decoration: it leaves with the mark. */
+/** A ring in a glow that says who wrote, not a decoration: it leaves with the mark. */
 function paintMark({ box, over }: Around, on: boolean): void {
   box.dataset.written = on ? "agent" : "";
-  over.style.boxShadow = on ? "0 0 0 calc(2px * var(--inv, 1)) var(--info)" : "";
+  over.style.boxShadow = on
+    ? "0 0 0 calc(2px * var(--inv, 1)) var(--info), 0 0 calc(32px * var(--inv, 1)) var(--info)"
+    : "";
 }

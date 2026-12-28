@@ -38,7 +38,7 @@ export interface ShareSheet {
 
 /**
  * What `boards` brings to the project's home: its grid, and for the header its search, before
- * "Partager", and its creation, the page's first action, after; `scope` wraps them all in what
+ * "Share", and its creation, the page's first action, after; `scope` wraps them all in what
  * they share.
  */
 export interface BoardsParts {
@@ -107,7 +107,7 @@ function Home({ project, memberRole: role, share, boards }: HomeProps & { projec
             {canEdit ? (
               <ProjectName project={project} />
             ) : (
-              <h1 className="line-clamp-2 type-display text-balance">{project.name}</h1>
+              <h1 className="line-clamp-2 home-title text-balance">{project.name}</h1>
             )}
             <p className="type-body text-muted-foreground">{t("figures", project.figures)}</p>
           </div>
@@ -183,7 +183,7 @@ function ProjectName({ project }: { project: ProjectDTO }) {
 
   if (draft === null)
     return (
-      <h1 className="flex min-w-0 type-display">
+      <h1 className="flex min-w-0 home-title">
         <Tooltip>
           <TooltipTrigger
             render={
@@ -216,7 +216,7 @@ function ProjectName({ project }: { project: ProjectDTO }) {
         if (event.key === "Escape") givenUp.current = true;
         if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
       }}
-      className="-mx-2 h-auto px-2 type-display md:type-display"
+      className="-mx-2 h-auto px-2 home-title md:home-title"
     />
   );
 }

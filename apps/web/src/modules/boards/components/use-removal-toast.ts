@@ -9,7 +9,7 @@ import type { BoardControls } from "../canvas/board-controls";
 export const REMOVAL_TOAST = "board-image-removed";
 
 /**
- * The removal's toast (BRD-28): « Image supprimée » with an « Annuler » that
+ * The removal's toast (BRD-28): “Image deleted” with an “Undo” that
  * undoes that removal's entry of the page's history, even after other gestures, judged object by
  * object as ⌘Z would. It ends when the history says the entry can no longer be undone by it; a skip
  * is said by the history alone, so one skip makes one sentence.

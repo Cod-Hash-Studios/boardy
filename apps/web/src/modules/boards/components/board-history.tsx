@@ -9,7 +9,7 @@ import { isMac, shortcutOf } from "../engine/keys";
 import type { PageSteps } from "./element-steps";
 
 /**
- * « Annuler » and « Rétablir » in the board's bar (BRD-27): greyed while their stack is empty, their
+ * “Undo” and “Redo” in the board's bar (BRD-27): greyed while their stack is empty, their
  * shortcut as the platform writes it in their tooltip and `aria-keyshortcuts`. Loaded after the
  * board, as the exports are, so the kit's tooltip stays off its first load.
  */

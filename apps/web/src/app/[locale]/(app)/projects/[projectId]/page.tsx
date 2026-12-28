@@ -8,6 +8,9 @@ import { prefetchInPlace } from "@/lib/api/prefetch";
 import { Prefetched } from "@/lib/api/prefetched";
 import { ProjectPage as Home } from "./_components/project-page";
 
+/** Kept by the browser this long: opened again, it shows at once, and its reads renew themselves. */
+export const unstable_dynamicStaleTime = 300;
+
 export async function generateMetadata({
   params,
 }: {

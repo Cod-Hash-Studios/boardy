@@ -5,7 +5,7 @@ import {
   useCancelBroadcast,
   useTestBroadcast,
 } from "@app/data/modules/broadcasts/hooks";
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "@app/types";
+import { DEFAULT_LOCALE } from "@app/types";
 import type {
   BroadcastCountDTO,
   BroadcastDTO,
@@ -19,7 +19,6 @@ import { Page } from "@/components/page";
 import { PageHeader } from "@/components/page-header";
 import { QueryState } from "@/components/query-state";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useFormatter } from "@/hooks/use-formatter";
 import { useOutcome } from "@/hooks/use-outcome";
@@ -73,7 +72,7 @@ function Sections({ broadcast }: { broadcast: BroadcastDTO }) {
         <TargetSummary broadcast={broadcast} />
       </Section>
       <Section title={t("preview")}>
-        <Previews broadcast={broadcast} />
+        <Preview id={broadcast.id} />
       </Section>
       <Section title={t("test")} description={t("testDescription")}>
         <TestSend broadcast={broadcast} />
@@ -140,40 +139,9 @@ function TargetSummary({ broadcast }: { broadcast: BroadcastDTO }) {
   );
 }
 
-function Previews({ broadcast }: { broadcast: BroadcastDTO }) {
+function Preview({ id }: { id: string }) {
   const t = useTranslations("broadcasts.detail");
-  const tl = useTranslations("common.locale");
-  const written = LOCALES.filter((locale) => broadcast.copy[locale] !== undefined);
-  const [locale, setLocale] = useState<Locale>(written[0] ?? DEFAULT_LOCALE);
-  return (
-    <div className="flex flex-col gap-(--spacing-stack)">
-      {written.length > 1 ? (
-        <ToggleGroup
-          type="single"
-          variant="segment"
-          className="w-fit"
-          aria-label={t("previewLocale")}
-          value={locale}
-          onValueChange={(value) => {
-            const chosen = written.find((option) => option === value);
-            if (chosen) setLocale(chosen);
-          }}
-        >
-          {written.map((option) => (
-            <ToggleGroupItem key={option} value={option}>
-              {tl(option)}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      ) : null}
-      <Preview id={broadcast.id} locale={locale} />
-    </div>
-  );
-}
-
-function Preview({ id, locale }: { id: string; locale: Locale }) {
-  const t = useTranslations("broadcasts.detail");
-  const preview = useBroadcastPreview(id, locale);
+  const preview = useBroadcastPreview(id, DEFAULT_LOCALE);
   return (
     <QueryState query={preview} skeleton="h-96 w-full" error={t("previewError")}>
       {(data) => (

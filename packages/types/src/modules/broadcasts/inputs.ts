@@ -91,7 +91,7 @@ export const scheduleBroadcastSchema = z.strictObject({
 });
 export type ScheduleBroadcastInput = z.infer<typeof scheduleBroadcastSchema>;
 
-/** For example `locales=fr,en`. */
+/** For example `platforms=ios,web`. */
 const listInQuery = (value: unknown) =>
   typeof value === "string" && value.length > 0 ? value.split(",") : undefined;
 

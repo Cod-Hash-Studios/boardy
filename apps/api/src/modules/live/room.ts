@@ -5,6 +5,7 @@ import type {
   LivePerson,
   LivePoint,
   LiveView,
+  LiveWritten,
 } from "@app/types/modules/live/dto";
 import type { LiveContext } from "@app/types/modules/live/inputs";
 import { SECOND } from "@app/utils/time";
@@ -49,6 +50,8 @@ export interface Connection {
   /** The hub's connection it listens on. */
   readonly listener: Listener;
   pageId: string | null;
+  /** The screen its tab plays, as its last move said (BRD-73). */
+  plays?: string | undefined;
   push(event: LiveEvent): void;
   end(): void;
 }
@@ -64,11 +67,14 @@ interface Move {
   follows?: string | null;
   /** What its person selected, with the move that changed it. */
   selection?: string[];
+  /** The screen the tab plays (BRD-73). */
+  plays?: string;
 }
 
 interface Present {
   person: LivePerson;
   pageId: string | null;
+  plays?: string | undefined;
 }
 
 /** A file of the board's synced folder written or deleted. */
@@ -76,6 +82,7 @@ interface FileChanged {
   subject: LiveChangedSubject;
   path: string;
   sha256: string | null;
+  written?: LiveWritten | undefined;
 }
 
 /** One item of a notify: a move, a presence, a leaving, a call for presences, a file changed. */
@@ -262,10 +269,10 @@ export class Rooms {
   /**
    * BRD-41: someone reading the board by its public link, told to those on it as a tab's presence
    * is, and as left once they say so. No room is held for them: unheard for three heartbeats, each
-   * tab lets them go by itself.
+   * tab lets them go by itself. Who plays its prototype is told with the screen before them (BRD-73).
    */
-  visitor(boardId: string, person: LivePerson, leaving: boolean): void {
-    this.gather(boardId, leaving ? ["l", person.connection] : ["p", { person, pageId: null }]);
+  visitor(boardId: string, present: Present, leaving: boolean): void {
+    this.gather(boardId, leaving ? ["l", present.person.connection] : ["p", present]);
   }
 
   /** A visitor's cursor (BRD-08), told as a tab's move is: no room holds the visitor's tab. */
@@ -326,7 +333,7 @@ export class Rooms {
     if (connection.agentLinkId !== null) return;
     this.gather(connection.boardId, [
       "p",
-      { person: connection.person, pageId: connection.pageId },
+      { person: connection.person, pageId: connection.pageId, plays: connection.plays },
     ]);
   }
 
@@ -452,10 +459,13 @@ export class Rooms {
     const others = (connection: string) => [...room].filter((c) => c.id !== connection);
     for (const [kind, item] of items) {
       if (kind === "p")
-        for (const c of others(item.person.connection))
-          c.push({ type: "present", person: item.person, pageId: item.pageId });
+        for (const c of others(item.person.connection)) c.push({ type: "present", ...item });
       else if (kind === "m") {
-        for (const c of room) if (c.id === item.connection) c.pageId = item.pageId;
+        for (const c of room)
+          if (c.id === item.connection) {
+            c.pageId = item.pageId;
+            c.plays = item.plays;
+          }
         for (const c of others(item.connection)) c.push({ type: "moved", ...item });
       } else if (kind === "l")
         for (const c of others(item)) c.push({ type: "left", connection: item });

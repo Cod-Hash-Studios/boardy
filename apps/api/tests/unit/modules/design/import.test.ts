@@ -122,7 +122,7 @@ describe("DSG-24: a Tailwind 4 theme", () => {
   });
 
   it("knows the project's tokens by the names its own export gives them", () => {
-    const { css } = kitOf("plain", "fr");
+    const { css } = kitOf("plain", "en");
     const theme = themeCss(css, tokensOf(css));
     const same = brought(css, theme);
     expect([same.css, same.added, same.changed, same.ignored]).toEqual([undefined, [], [], []]);
@@ -229,7 +229,7 @@ describe("DSG-24: tokens as JSON", () => {
   });
 
   it("takes back the project's own JSON, its themes included", () => {
-    const { css } = kitOf("paper", "fr");
+    const { css } = kitOf("paper", "en");
     const json = tokensJson(tokensOf(css));
     expect(brought(css, json).css).toBeUndefined();
     expect(worthIn(brought("", json).css)).toEqual(worthIn(css));

@@ -25,7 +25,7 @@ beforeEach(() => {
   }))
     root.setProperty(name, value);
   // Something of the app behind the detail, as after a tap in the list.
-  window.history.pushState({}, "", "/fr/elements/1");
+  window.history.pushState({}, "", "/elements/1");
 });
 
 function view() {

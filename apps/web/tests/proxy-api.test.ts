@@ -199,7 +199,7 @@ describe("proxyToApi", () => {
       });
       return new Response(null, {
         status: 302,
-        headers: { location: "https://app.example.com/fr/dashboard", "set-cookie": "s=1; Path=/" },
+        headers: { location: "https://app.example.com/dashboard", "set-cookie": "s=1; Path=/" },
       });
     });
 
@@ -223,7 +223,7 @@ describe("proxyToApi", () => {
     expect(init.redirect).toBe("manual");
     expect(init.duplex).toBe("half");
     expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("https://app.example.com/fr/dashboard");
+    expect(response.headers.get("location")).toBe("https://app.example.com/dashboard");
     expect(response.headers.getSetCookie()).toEqual(["s=1; Path=/"]);
   });
 

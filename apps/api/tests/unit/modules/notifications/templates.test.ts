@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import type { Locale } from "@app/types";
+import { LOCALES } from "@app/types";
 import { createElement } from "react";
 import { render } from "react-email";
 import { emailCopy } from "../../../../src/modules/notifications/copy";
@@ -14,7 +14,6 @@ import {
  * its wrapper `<td>`, whatever the message's language.
  */
 
-const LOCALES: Locale[] = ["fr", "en"];
 const INVITATION = {
   appName: "Acme",
   url: "https://app.example.test/invitation/tok_123",
@@ -38,14 +37,14 @@ describe("transactional email rendering", () => {
 
   it("delivers the code and the application name", async () => {
     const html = await render(
-      createElement(OtpEmail, { otp: "482913", type: "sign-in", locale: "fr", appName: "Acme" }),
+      createElement(OtpEmail, { otp: "482913", type: "sign-in", locale: "en", appName: "Acme" }),
     );
     expect(html).toContain("482913");
     expect(html).toContain("Acme");
   });
 
   it("delivers the invitation link as an anchor and as readable text", async () => {
-    const html = await render(createElement(InvitationEmail, { locale: "fr", ...INVITATION }));
+    const html = await render(createElement(InvitationEmail, { locale: "en", ...INVITATION }));
     // The anchor for a client that renders it, the plain text for one that strips links.
     expect(html).toContain(`href="${INVITATION.url}"`);
     expect(html.split(INVITATION.url).length - 1).toBeGreaterThanOrEqual(2);

@@ -65,14 +65,14 @@ it("shows a toast's one action, which acts and takes the toast down", async () =
   renderWithProviders(<div />);
   let undone = 0;
   act(() => {
-    toast.info("Image supprimée", { action: { label: "Annuler", onClick: () => undone++ } });
+    toast.info("Image deleted", { action: { label: "Annuler", onClick: () => undone++ } });
   });
   const region = await screen.findByRole("region", { name: t("common.ui.notifications") });
-  const shown = await within(region).findByText("Image supprimée");
+  const shown = await within(region).findByText("Image deleted");
   const entry = shown.closest("[data-slot=toast]") as HTMLElement;
   await userEvent.click(within(entry).getByRole("button", { name: "Annuler" }));
   expect(undone).toBe(1);
-  await waitFor(() => expect(within(region).queryByText("Image supprimée")).toBeNull());
+  await waitFor(() => expect(within(region).queryByText("Image deleted")).toBeNull());
 });
 
 it("keeps a failure whose form has left until it is dismissed", async () => {

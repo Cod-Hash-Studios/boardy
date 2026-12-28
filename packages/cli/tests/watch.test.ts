@@ -225,7 +225,7 @@ describe("the watch and the send", () => {
     await sync?.settled();
     expect(await read("variables.css")).toBe(both);
     expect(await exists(".boardy/conflits")).toBe(false);
-    expect(lines.join("\n")).toContain("les deux changements y sont");
+    expect(lines.join("\n")).toContain("both changes are in it");
     // The next write is made from what the board holds now.
     await write("variables.css", both.replace("8px", "12px"));
     await until(() => fake.variables?.includes("12px") === true, "the next write");
@@ -240,7 +240,7 @@ describe("the watch and the send", () => {
     const copy = `.boardy/conflits/parts/nav.html.${sha("<nav>Mien</nav>").slice(0, 12)}.html`;
     expect(await read(copy)).toBe("<nav>Mien</nav>");
     expect(await read("PLAN.md")).toContain(copy);
-    expect(await read("PLAN.md")).not.toContain("n'est pas parti");
+    expect(await read("PLAN.md")).not.toContain("was not sent");
     expect(fake.parts.get("nav.html")).toBe("<nav>Leur</nav>");
   });
 
@@ -313,7 +313,7 @@ describe("the watch and the send", () => {
       async () => (await read("PLAN.md")).includes("assets/photo.png"),
       "the asset listed",
     );
-    expect(await read("PLAN.md")).toContain("`assets/photo.png` (300 Ko)");
+    expect(await read("PLAN.md")).toContain("`assets/photo.png` (300 KB)");
   });
 
   test("a refused name is said once in PLAN.md and never sent", async () => {
@@ -337,7 +337,7 @@ describe("the watch and the send", () => {
     expect(await read("PLAN.md")).not.toContain("at most 2 MB");
   });
 
-  test("a file too large or of a refused type is said in French, its bound named", async () => {
+  test("a file too large or of a refused type is said with what to do, its bound named", async () => {
     await link();
     const asset = (name: string) => `/api/v1/projects/${fake.projectId}/assets/${name}`;
     fake.plant(asset("lourde.png"), {
@@ -359,13 +359,13 @@ describe("the watch and the send", () => {
     for (const name of ["lourde.png", "enorme.png", "setup.png"])
       await write(join("assets", name), name);
     await until(
-      () => lines.filter((line) => line.includes("n'est pas parti")).length === 3,
+      () => lines.filter((line) => line.includes("was not sent")).length === 3,
       "three refusals",
     );
     const said = lines.join("\n");
-    expect(said).toContain("assets/lourde.png n'est pas parti : il dépasse 10 Mo");
-    expect(said).toContain("assets/enorme.png n'est pas parti : il dépasse 10 Mo");
-    expect(said).toContain("assets/setup.png n'est pas parti : son contenu n'est pas");
+    expect(said).toContain("assets/lourde.png was not sent: it is over 10 MB");
+    expect(said).toContain("assets/enorme.png was not sent: it is over 10 MB");
+    expect(said).toContain("assets/setup.png was not sent: its content is not");
     expect(said).not.toMatch(/larger than|Request rejected|none of the types/);
   });
 
@@ -378,8 +378,8 @@ describe("the watch and the send", () => {
     });
     await write("profil.html", "<p>x</p>");
     const message = await linked.done;
-    expect(message).toContain("L'organisation est pleine");
-    expect(message).not.toContain("réglages");
+    expect(message).toContain("The organization is full");
+    expect(message).not.toContain("settings");
     expect(message).not.toContain("The organization holds");
   });
 
@@ -391,12 +391,12 @@ describe("the watch and the send", () => {
     fake.plant(path, { status: 404, detail: "Not found" });
     await write("variables.css", ":root { --brand: blue; }");
     await until(
-      async () => (await read("PLAN.md")).includes("variables.css` n'est pas parti"),
+      async () => (await read("PLAN.md")).includes("variables.css` was not sent"),
       "the refusal",
     );
     const plan = await read("PLAN.md");
-    expect(plan).toContain("appartiennent au projet");
-    expect(plan).toContain("lien ouvert sur le projet");
+    expect(plan).toContain("belong to the project");
+    expect(plan).toContain("link opened on the project");
   });
 
   test("a file refused for the link's scope is sent again, unchanged, once the room is joined again", async () => {
@@ -408,16 +408,13 @@ describe("the watch and the send", () => {
     });
     await write("assets/photo.png", "PNG3");
     await until(
-      async () => (await read("PLAN.md")).includes("assets/photo.png` n'est pas parti"),
+      async () => (await read("PLAN.md")).includes("assets/photo.png` was not sent"),
       "the refusal",
     );
     // The person opens the link on the project: the next join finds the file accepted.
     fake.cut();
     await until(() => fake.assets.get("photo.png")?.toString() === "PNG3", "the file sent again");
-    await until(
-      async () => !(await read("PLAN.md")).includes("n'est pas parti"),
-      "the refusal gone",
-    );
+    await until(async () => !(await read("PLAN.md")).includes("was not sent"), "the refusal gone");
   });
 
   test("a file refused for another reason is not sent again at a join", async () => {
@@ -560,7 +557,7 @@ describe("the pull", () => {
     expect(await readdir(join(dir, ".boardy")).then((names) => names.includes("conflits"))).toBe(
       false,
     );
-    expect(lines.some((line) => line.includes("a été changé sur le tableau"))).toBe(false);
+    expect(lines.some((line) => line.includes("was changed on the board"))).toBe(false);
   });
 
   test("after a cut, the room is joined again and every hash compared", async () => {
@@ -577,7 +574,7 @@ describe("the pull", () => {
   test("ACCESS_ENDED stops it with a sentence, the folder kept", async () => {
     const linked = await link();
     fake.emit({ type: "ended", reason: "ACCESS_ENDED" });
-    expect(await linked.done).toContain("Tu n'as plus accès à ce tableau");
+    expect(await linked.done).toContain("You no longer have access to this board");
     expect(await exists("home.html")).toBe(true);
   });
 
@@ -585,7 +582,7 @@ describe("the pull", () => {
     const linked = await link();
     fake.revoked = true;
     await write("profil.html", "<p>x</p>");
-    expect(await linked.done).toContain("Ce lien a été retiré");
+    expect(await linked.done).toContain("This link was removed");
     expect(await readFile(store.file, "utf8")).not.toContain(SECRET);
   });
 });
@@ -623,7 +620,7 @@ describe("a board or a folder that lies", () => {
     await mkdir(elsewhere);
     await handed({});
     await symlink(elsewhere, join(dir, "assets"));
-    expect(await (await opened()).done).toContain("hors du dossier relié");
+    expect(await (await opened()).done).toContain("outside the linked folder");
     expect(await readdir(elsewhere)).toEqual([]);
   });
 
@@ -665,8 +662,8 @@ describe("voir", () => {
       async () => {},
     );
     expect(code).toBe(0);
-    // What the drawing could not show whole, said in French, with what to change.
-    expect(out.join("\n")).toContain("Attention : un bloc a la hauteur de l'écran");
+    // What the drawing could not show whole, said with what to change.
+    expect(out.join("\n")).toContain("Warning: a block has the viewport's height");
     // Kept under the name of what the board says it is: a lossless WebP.
     expect(await read(".boardy/look/home.html.petite.webp")).toBe("IMAGE");
     expect(out.join("\n")).toContain(".boardy/look/home.html.petite.webp");

@@ -66,12 +66,12 @@ describe("refusedPaths", () => {
 
   it("names each body field a refusal points at, a nested one by its steps joined with dots, in order and once", () => {
     const error = refusal([
-      { in: "body", pointer: "/copy/fr/title" },
+      { in: "body", pointer: "/copy/en/title" },
       { in: "body", pointer: "/title" },
       { in: "body", pointer: "/title" },
       { in: "body", pointer: "/target/userId" },
     ]);
-    expect(refusedPaths(error)).toEqual(["copy.fr.title", "title", "target.userId"]);
+    expect(refusedPaths(error)).toEqual(["copy.en.title", "title", "target.userId"]);
   });
 
   it("decodes a step's escapes, as the pointer writes them", () => {

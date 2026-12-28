@@ -36,6 +36,15 @@ describe("fitView", () => {
     expect((top.y + bottom.y) / 2).toBeCloseTo(roomY, 3);
   });
 
+  it("PRO-27: fits it beside what covers the canvas at its right", () => {
+    const box = { x: 0, y: 0, w: 4_000, h: 500 };
+    const view = fitView(box, VIEW, 600);
+    const left = toView(view, box);
+    const right = toView(view, { x: box.x + box.w, y: box.y });
+    expect(left.x).toBeCloseTo(FIT_INSET.left, 3);
+    expect(right.x).toBeCloseTo(VIEW.width - 600 - FIT_INSET.right, 3);
+  });
+
   it("never enlarges a small content past its own size", () => {
     const view = fitView({ x: 0, y: 0, w: 300, h: 200 }, VIEW);
     expect(view.zoom).toBe(1);

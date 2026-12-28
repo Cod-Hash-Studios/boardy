@@ -148,7 +148,7 @@ export async function sendOtpEmail(
 }
 
 /**
- * Resolved, not concatenated, so a trailing slash on the origin cannot produce `//fr/…`. The
+ * Resolved, not concatenated, so a trailing slash on the origin cannot produce `//invitations/…`. The
  * default locale's page carries no prefix, as the web's routing writes it.
  */
 export function invitationUrl(publicUrl: string, locale: Locale, invitationId: string): string {

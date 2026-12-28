@@ -15,12 +15,12 @@ test("BRD-41: a board made public from its share sheet is read by a visitor with
   await canvas.open(board.id);
 
   // Private until its link is made, from the share sheet.
-  await page.getByRole("button", { name: t("fr", "boards.board.share"), exact: true }).click();
-  const made = page.getByRole("switch", { name: t("fr", "boards.board.publicLink.switch") });
+  await page.getByRole("button", { name: t("en", "boards.board.share"), exact: true }).click();
+  const made = page.getByRole("switch", { name: t("en", "boards.board.publicLink.switch") });
   await expect(made).not.toBeChecked();
   await made.click();
   await expect(
-    page.getByRole("button", { name: t("fr", "boards.board.publicLink.copy") }),
+    page.getByRole("button", { name: t("en", "boards.board.publicLink.copy") }),
   ).toBeVisible();
   const tokenOf = async () =>
     (
@@ -35,10 +35,10 @@ test("BRD-41: a board made public from its share sheet is read by a visitor with
   const visitor = await (await newContext()).newPage();
   const said = visitor.waitForResponse((answer) => answer.url().includes("/public/board/presence"));
   const looked = new BoardCanvas(visitor);
-  const shown = await visitor.goto(`/fr/partage/${token}`);
+  const shown = await visitor.goto(`/shared/${token}`);
   expect(shown?.status()).toBe(200);
   await expect(visitor.getByRole("heading", { name: "Parcours d'achat" })).toBeVisible();
-  await expect(visitor.getByText(t("fr", "boards.shared.readOnly"))).toBeVisible();
+  await expect(visitor.getByText(t("en", "boards.shared.readOnly"))).toBeVisible();
   await looked.shown();
   await expect(visitor.getByRole("toolbar")).toHaveCount(0);
   expect((await visitor.request.get(`/api/v1/boards/${board.id}`)).status()).toBe(401);
@@ -47,7 +47,7 @@ test("BRD-41: a board made public from its share sheet is read by a visitor with
   expect((await said).status()).toBe(204);
   await expect(
     page
-      .getByRole("list", { name: t("fr", "boards.board.presence.label"), includeHidden: true })
+      .getByRole("list", { name: t("en", "boards.board.presence.label"), includeHidden: true })
       .locator("[role=img]"),
   ).toBeAttached({ timeout: 15_000 });
   await expectScreenInBothThemes(visitor);
@@ -55,6 +55,6 @@ test("BRD-41: a board made public from its share sheet is read by a visitor with
   // Taken back, the address opens nothing.
   await made.click();
   await expect.poll(tokenOf, { timeout: 10_000 }).toBeNull();
-  const gone = await visitor.goto(`/fr/partage/${token}`);
+  const gone = await visitor.goto(`/shared/${token}`);
   expect(gone?.status()).toBe(404);
 });

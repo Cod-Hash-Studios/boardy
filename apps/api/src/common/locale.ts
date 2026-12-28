@@ -30,7 +30,7 @@ function supported(value: string | undefined): Locale | null {
   return LOCALES.find((locale) => locale === value) ?? null;
 }
 
-/** `https://app.example/fr/connexion` → `fr`; our own `https://app.example/login` → the default. */
+/** A page under a locale's prefix is that locale's; our own `https://app.example/login`, the default's. */
 function pageLocale(referer: string | null | undefined, ownOrigin?: string): Locale | null {
   if (!referer) return null;
   try {

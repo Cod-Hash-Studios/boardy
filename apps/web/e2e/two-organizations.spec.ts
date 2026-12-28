@@ -57,7 +57,7 @@ async function inBoth(
   trackAccount: (email: string, organizationId?: string) => void,
 ) {
   const account = await signUp({ name: "Nathaniel", organization: "Acme" });
-  await page.goto(paths.fr.dashboard);
+  await page.goto(paths.en.dashboard);
   const other = await auth(page, "create", {
     name: "Beta",
     slug: `beta-${crypto.randomUUID().slice(0, 8)}`,
@@ -70,7 +70,7 @@ async function inBoth(
 }
 
 const switcher = (page: Page) =>
-  page.getByRole("button", { name: new RegExp(t("fr", "organizations.switcher.label")) });
+  page.getByRole("button", { name: new RegExp(t("en", "organizations.switcher.label")) });
 /** The tab is in `place`'s organization: its sidebar names it, and lists its projects alone. */
 async function expectIn(page: Page, place: Place, other: Place) {
   await expect(switcher(page)).toContainText(place.organization);
@@ -96,7 +96,7 @@ test("MEM-09, MEM-12: a link into another of my organizations opens, whichever t
   const { acme, beta } = await inBoth(page, signUp, trackAccount);
   const screenId = await writeScreen(page, beta.organizationId, beta, SCREEN);
   const at = (page: "" | "/play" | "/dev" | "/components" | "/survey") =>
-    localizedPath("fr", `/boards/[boardId]${page}`, { boardId: beta.boardId });
+    localizedPath("en", `/boards/[boardId]${page}`, { boardId: beta.boardId });
   const board = at("");
 
   for (const [address, shown] of [
@@ -107,7 +107,7 @@ test("MEM-09, MEM-12: a link into another of my organizations opens, whichever t
     [at("/dev"), page.getByText("Accueil").first()],
     [at("/components"), page.getByRole("heading").first()],
     [at("/survey"), page.getByRole("heading").first()],
-    [`/fr/projets/${beta.projectId}`, boardCard(page, beta.board)],
+    [`/projects/${beta.projectId}`, boardCard(page, beta.board)],
   ] as const) {
     const answer = await page.goto(address);
     expect(answer?.status(), address).toBe(200);
@@ -119,18 +119,18 @@ test("MEM-09, MEM-12: a link into another of my organizations opens, whichever t
 
   // MEM-12: out of the board, its own organization's home, not the one the session holds.
   await page.goto(board);
-  await page.getByRole("button", { name: t("fr", "boards.menu.open") }).click();
+  await page.getByRole("button", { name: t("en", "boards.menu.open") }).click();
   await page
     .getByRole("button", {
-      name: t("fr", "boards.menu.back").replace("{project}", `Dossier ${beta.organization}`),
+      name: t("en", "boards.menu.back").replace("{project}", `Dossier ${beta.organization}`),
     })
     .click();
-  await expect(page).toHaveURL(new RegExp(`/fr/projets/${beta.projectId}$`));
+  await expect(page).toHaveURL(new RegExp(`/projects/${beta.projectId}$`));
   await expectIn(page, beta, acme);
 
   // The session was never moved: a bare address opens where it was, on its recent boards (BRD-49).
-  await page.goto(paths.fr.dashboard);
-  await expect(page).toHaveURL(new RegExp(`/fr/recents\\?.*${acme.organizationId}$`));
+  await page.goto(paths.en.dashboard);
+  await expect(page).toHaveURL(new RegExp(`/recents\\?.*${acme.organizationId}$`));
   await expect(boardCard(page, acme.board)).toBeVisible();
 });
 
@@ -142,8 +142,8 @@ test("MEM-10, MEM-11: two tabs on two organizations read, write, follow live and
   test.slow();
   const { acme, beta } = await inBoth(acmeTab, signUp, trackAccount);
   const betaTab = await acmeTab.context().newPage();
-  await acmeTab.goto(`/fr/projets/${acme.projectId}`);
-  await betaTab.goto(`/fr/projets/${beta.projectId}`);
+  await acmeTab.goto(`/projects/${acme.projectId}`);
+  await betaTab.goto(`/projects/${beta.projectId}`);
   await expectIn(acmeTab, acme, beta);
   await expectIn(betaTab, beta, acme);
 
@@ -153,11 +153,11 @@ test("MEM-10, MEM-11: two tabs on two organizations read, write, follow live and
     [betaTab, "Fait dans Beta"],
   ] as const) {
     const home = tab.url();
-    await tab.getByRole("button", { name: t("fr", "boards.grid.newBoard") }).click();
+    await tab.getByRole("button", { name: t("en", "boards.grid.newBoard") }).click();
     const field = tab.getByRole("dialog").getByRole("textbox");
     await field.fill(name);
     await field.press("Enter");
-    await expect(tab).toHaveURL(/\/fr\/tableaux\//);
+    await expect(tab).toHaveURL(/\/boards\//);
     await tab.goto(home);
     await expect(boardCard(tab, name)).toBeVisible();
   }
@@ -175,7 +175,7 @@ test("MEM-10, MEM-11: two tabs on two organizations read, write, follow live and
   }
 
   // A page that names no project keeps its tab's organization through a reload.
-  await betaTab.getByRole("link", { name: t("fr", "boards.recents.title") }).click();
+  await betaTab.getByRole("link", { name: t("en", "boards.recents.title") }).click();
   await expect(betaTab).toHaveURL(new RegExp(`${beta.organizationId}$`));
   for (const tab of [acmeTab, betaTab]) await tab.reload();
   await expectIn(acmeTab, acme, beta);
@@ -185,10 +185,10 @@ test("MEM-10, MEM-11: two tabs on two organizations read, write, follow live and
   // A switch, from a project the other organization does not have: its home, in this tab alone.
   await acmeTab.bringToFront();
   await switchTo(acmeTab, beta.organization);
-  await expect(acmeTab).toHaveURL(new RegExp(`/fr/recents\\?.*${beta.organizationId}$`));
+  await expect(acmeTab).toHaveURL(new RegExp(`/recents\\?.*${beta.organizationId}$`));
   await expectIn(acmeTab, beta, acme);
   await acmeTab.goBack();
-  await expect(acmeTab).toHaveURL(new RegExp(`/fr/projets/${acme.projectId}$`));
+  await expect(acmeTab).toHaveURL(new RegExp(`/projects/${acme.projectId}$`));
   await expectIn(acmeTab, acme, beta);
   await expect(boardCard(acmeTab, "Venu dans Acme")).toBeVisible();
   await acmeTab.goForward();
@@ -203,7 +203,7 @@ test("MEM-10, MEM-11: two tabs on two organizations read, write, follow live and
   await acmeTab.reload();
   await expectIn(acmeTab, beta, acme);
   for (const tab of [acmeTab, betaTab])
-    await expect(tab.getByText(t("fr", "common.errors.NO_ACTIVE_ORGANIZATION"))).toHaveCount(0);
+    await expect(tab.getByText(t("en", "common.errors.NO_ACTIVE_ORGANIZATION"))).toHaveCount(0);
 });
 
 test("BRD-47, MEM-09: a board copied to the other organization opens from its confirmation", async ({
@@ -212,21 +212,21 @@ test("BRD-47, MEM-09: a board copied to the other organization opens from its co
   trackAccount,
 }) => {
   const { acme, beta } = await inBoth(page, signUp, trackAccount);
-  await page.goto(`/fr/projets/${acme.projectId}`);
+  await page.goto(`/projects/${acme.projectId}`);
   await page
     .getByRole("button", {
-      name: t("fr", "boards.grid.actions").replace("{name}", acme.board),
+      name: t("en", "boards.grid.actions").replace("{name}", acme.board),
     })
     .click();
-  await page.getByRole("menuitem", { name: t("fr", "boards.grid.duplicate") }).click();
+  await page.getByRole("menuitem", { name: t("en", "boards.grid.duplicate") }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel(t("fr", "boards.grid.copy.name")).fill("Copie chez Beta");
+  await dialog.getByLabel(t("en", "boards.grid.copy.name")).fill("Copie chez Beta");
   await dialog.getByRole("combobox").click();
   await page.getByRole("option", { name: `Dossier ${beta.organization}` }).click();
-  await dialog.getByRole("button", { name: t("fr", "boards.grid.copy.submit") }).click();
-  await page.getByRole("button", { name: t("fr", "boards.grid.copy.open") }).click();
+  await dialog.getByRole("button", { name: t("en", "boards.grid.copy.submit") }).click();
+  await page.getByRole("button", { name: t("en", "boards.grid.copy.open") }).click();
 
-  await expect(page).toHaveURL(/\/fr\/tableaux\//);
+  await expect(page).toHaveURL(/\/boards\//);
   await expect(page.getByText("Copie chez Beta").first()).toBeVisible({ timeout: 15_000 });
   // Read and written in its own: a page added there is kept.
   await page.reload();
@@ -239,12 +239,12 @@ test("MEM-11: Back to a page of a board, from a board of the other organization,
   trackAccount,
 }) => {
   const { acme, beta } = await inBoth(page, signUp, trackAccount);
-  await page.goto(localizedPath("fr", "/boards/[boardId]/components", { boardId: beta.boardId }));
+  await page.goto(localizedPath("en", "/boards/[boardId]/components", { boardId: beta.boardId }));
   await page.getByRole("main").getByRole("link").first().click();
-  await page.getByRole("button", { name: t("fr", "boards.menu.open") }).click();
+  await page.getByRole("button", { name: t("en", "boards.menu.open") }).click();
   await page
     .getByRole("button", {
-      name: t("fr", "boards.menu.back").replace("{project}", `Dossier ${beta.organization}`),
+      name: t("en", "boards.menu.back").replace("{project}", `Dossier ${beta.organization}`),
     })
     .click();
   await expectIn(page, beta, acme);
@@ -252,7 +252,7 @@ test("MEM-11: Back to a page of a board, from a board of the other organization,
   await expectIn(page, acme, beta);
   await boardCard(page, acme.board).click();
   await expect(page).toHaveURL(new RegExp(acme.boardId));
-  await expect(page.getByRole("button", { name: t("fr", "boards.menu.open") })).toBeVisible();
+  await expect(page.getByRole("button", { name: t("en", "boards.menu.open") })).toBeVisible();
 
   // From a board to another's page, their shared layout stays as it was served, in the first's
   // organization: only the page reached can say its own.
@@ -262,7 +262,7 @@ test("MEM-11: Back to a page of a board, from a board of the other organization,
       named.add(request.headers()["x-organization-id"]);
   });
   await page.evaluate(() => window.history.go(-4));
-  await expect(page).toHaveURL(new RegExp(`${beta.boardId}/composants`));
+  await expect(page).toHaveURL(new RegExp(`${beta.boardId}/components`));
   await expect.poll(() => [...named]).toEqual([beta.organizationId]);
 });
 
@@ -280,9 +280,9 @@ test("MEM-13: a board of an organization I am not in reads as one that does not 
 
   const said: string[] = [];
   for (const boardId of [beta.boardId, crypto.randomUUID()]) {
-    const answer = await strangerPage.goto(`/fr/tableaux/${boardId}`);
+    const answer = await strangerPage.goto(`/boards/${boardId}`);
     expect(answer?.status()).toBe(404);
-    await expect(title).toHaveText(t("fr", "common.closedLink.board"));
+    await expect(title).toHaveText(t("en", "common.closedLink.board"));
     // The account signed in, which may be the wrong one of two, and the way to their own boards.
     await expect(strangerPage.getByRole("main").getByText(julian.email)).toBeVisible();
     said.push((await strangerPage.getByRole("main").textContent()) ?? "");
@@ -290,17 +290,17 @@ test("MEM-13: a board of an organization I am not in reads as one that does not 
   expect(said[0]).toBe(said[1]);
   await expectScreenInBothThemes(strangerPage, {
     reach: async () => {
-      await strangerPage.goto(`/fr/projets/${beta.projectId}`);
-      await expect(title).toHaveText(t("fr", "common.closedLink.project"));
+      await strangerPage.goto(`/projects/${beta.projectId}`);
+      await expect(title).toHaveText(t("en", "common.closedLink.project"));
     },
   });
   // An address that is no page at all names the account too.
-  await strangerPage.goto("/fr/nulle-part");
-  await expect(title).toHaveText(t("fr", "common.notFoundTitle"));
+  await strangerPage.goto("/nulle-part");
+  await expect(title).toHaveText(t("en", "common.notFoundTitle"));
   await expect(strangerPage.getByRole("main").getByText(julian.email)).toBeVisible();
   await strangerPage.goBack();
-  await strangerPage.getByRole("link", { name: t("fr", "common.closedLink.boards") }).click();
-  await expect(strangerPage).toHaveURL(new RegExp(`${paths.fr.dashboard}`));
+  await strangerPage.getByRole("link", { name: t("en", "common.closedLink.boards") }).click();
+  await expect(strangerPage).toHaveURL(new RegExp(`${paths.en.dashboard}`));
 });
 
 test("MEM-14: removed from an organization, the tab that shows it says so and goes home, the other untouched", async ({
@@ -314,7 +314,7 @@ test("MEM-14: removed from an organization, the tab that shows it says so and go
   const memberContext = await newContext();
   const memberTab = await memberContext.newPage();
   const member = await signUp({ name: "Maya", organization: "Chez Maya" }, memberContext);
-  await memberTab.goto(paths.fr.dashboard);
+  await memberTab.goto(paths.en.dashboard);
   const own = await furnish(memberTab, member.organization?.id ?? "", "Chez Maya");
   await auth(page, "invite-member", {
     email: member.email,
@@ -330,8 +330,8 @@ test("MEM-14: removed from an organization, the tab that shows it says so and go
     access: "edit",
   });
   const ownTab = await memberContext.newPage();
-  await ownTab.goto(`/fr/projets/${own.projectId}`);
-  await memberTab.goto(`/fr/projets/${beta.projectId}`);
+  await ownTab.goto(`/projects/${own.projectId}`);
+  await memberTab.goto(`/projects/${beta.projectId}`);
   await expectIn(memberTab, beta, own);
 
   await auth(page, "remove-member", {
@@ -339,13 +339,13 @@ test("MEM-14: removed from an organization, the tab that shows it says so and go
     organizationId: beta.organizationId,
   });
 
-  await expect(memberTab.getByText(t("fr", "common.errors.NO_ACTIVE_ORGANIZATION"))).toBeVisible({
+  await expect(memberTab.getByText(t("en", "common.errors.NO_ACTIVE_ORGANIZATION"))).toBeVisible({
     timeout: 45_000,
   });
   // Of one organization again, whose addresses name none: only what the page shows says which.
-  await expect(memberTab).toHaveURL(/\/fr\/recents$/);
+  await expect(memberTab).toHaveURL(/\/recents$/);
   await expectIn(memberTab, own, beta);
   await expectIn(ownTab, own, beta);
-  const closed = await memberTab.goto(`/fr/projets/${beta.projectId}`);
+  const closed = await memberTab.goto(`/projects/${beta.projectId}`);
   expect(closed?.status()).toBe(404);
 });

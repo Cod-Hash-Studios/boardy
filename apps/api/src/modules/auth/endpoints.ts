@@ -100,7 +100,7 @@ export const OPEN_AUTH_PATHS: Record<string, string> = {
     "the page the desktop app sends its person to: agreeing to open a session there (`./desktop-sign-in.ts`)",
   "/desktop/token": "the desktop app: exchanging the code its browser handed it, for a session",
   "/update-user":
-    "the header's language switcher: the language alone (the `before` hook refuses a name, which `PATCH /api/v1/me` changes)",
+    "the person's language alone, which no screen offers while the product speaks one (the `before` hook refuses a name, which `PATCH /api/v1/me` changes)",
   "/change-email": "the account: changing the address",
   "/verify-email": "the account: the two links an address change mails",
   "/delete-user": "the account: asking for its deletion",

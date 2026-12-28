@@ -41,9 +41,9 @@ import type { SecretStore } from "./secret.ts";
  */
 
 export const REVOKED =
-  "Ce lien a été retiré : boardy s'arrête et oublie son secret. Le dossier reste tel quel ; crée un nouveau lien dans les réglages pour reprendre.";
+  "This link was removed: boardy stops and forgets its secret. The folder stays as it is; create a new link in the settings to go on.";
 export const ACCESS_ENDED =
-  "Tu n'as plus accès à ce tableau : boardy s'arrête. Le dossier reste tel quel.";
+  "You no longer have access to this board: boardy stops. The folder stays as it is.";
 
 const sha = (data: string | Uint8Array) => createHash("sha256").update(data).digest("hex");
 
@@ -78,7 +78,7 @@ export async function relier(options: RelierOptions): Promise<Sync> {
   const known = await openFolder(options.dir);
   if (known && (known.boardId !== options.board || known.origin !== options.origin))
     throw new CliError(
-      "Ce dossier est déjà relié à un autre tableau : choisis un dossier vide pour celui-ci.",
+      "This folder is already linked to another board: choose an empty folder for this one.",
     );
   const release = await takeLock(options.dir);
   try {
@@ -99,7 +99,7 @@ export async function relier(options: RelierOptions): Promise<Sync> {
     const sync = new Sync(options, api, state, release);
     if (!(await sync.start(outline))) return sync;
     options.print(
-      `Dossier relié à « ${outline.name} » : ${outline.screens.length} écran${outline.screens.length > 1 ? "s" : ""}. Laisse cette commande tourner ; Ctrl-C pour arrêter.`,
+      `Folder linked to “${outline.name}”: ${outline.screens.length} screen${outline.screens.length === 1 ? "" : "s"}. Leave this command running; Ctrl-C to stop.`,
     );
     return sync;
   } catch (error) {
@@ -114,7 +114,7 @@ async function readOutline(api: Api, board: string): Promise<BoardOutlineDTO> {
   } catch (error) {
     if (error instanceof ApiRefusal && error.status === 404)
       throw new CliError(
-        "Ce tableau est introuvable, ou ce lien ne l'ouvre pas : vérifie l'adresse et ce que le lien peut voir dans les réglages.",
+        "This board is not found, or this link does not open it: check the address, and what the link can see in the settings.",
       );
     throw error;
   }
@@ -229,7 +229,7 @@ export class Sync {
     this.stopComparing();
     for (const timer of this.debounces.values()) clearTimeout(timer);
     this.debounces.clear();
-    this.queue.stop(new CliError(message || "Arrêté."));
+    this.queue.stop(new CliError(message || "Stopped."));
     await Promise.allSettled([...this.running]);
     await this.saving;
     await this.release();
@@ -256,10 +256,10 @@ export class Sync {
     if (error instanceof ApiRefusal && error.status === 403) return void this.end(forbidden(error));
     if (error instanceof CliError) return void this.end(error.message);
     if (error instanceof UnansweredError || error instanceof ApiRefusal) {
-      this.options.print(`Une lecture a échoué (${error.message}) : elle sera reprise.`);
+      this.options.print(`A read failed (${error.message}): it will be tried again.`);
       return;
     }
-    void this.end(`boardy s'arrête sur une erreur inattendue : ${String(error)}`);
+    void this.end(`boardy stops on an unexpected error: ${String(error)}`);
   }
 
   private async revoked(error: ApiRefusal): Promise<void> {
@@ -268,7 +268,7 @@ export class Sync {
     await this.end(
       error.code === "AGENT_LINK_REVOKED"
         ? REVOKED
-        : "Le tableau refuse ce lien : boardy s'arrête. Crée un nouveau lien dans les réglages.",
+        : "The board refuses this link: boardy stops. Create a new link in the settings.",
     );
   }
 
@@ -437,13 +437,13 @@ export class Sync {
         kind: "refused",
         scope: true,
         reason:
-          "`variables.css` et `assets/` appartiennent au projet, et ce lien n'ouvre que des tableaux. Demande à la personne un lien ouvert sur le projet.",
+          "`variables.css` and `assets/` belong to the project, and this link opens boards alone. Ask the person for a link opened on the project.",
       };
     if (error.status === 404)
       return {
         kind: "refused",
         scope: true,
-        reason: "hors de ce que le lien ouvre (le tableau ou le projet n'est pas dans sa portée).",
+        reason: "outside what the link opens (the board or the project is not in its reach).",
       };
     return { kind: "refused", reason: refusalOf(error, kind) };
   }
@@ -451,7 +451,7 @@ export class Sync {
   private async refuse(entry: Entry, reason: string, scope: boolean): Promise<void> {
     this.refused.set(entry.path, { sha256: entry.sha256, reason, scope });
     await this.save();
-    this.options.print(`${entry.path} n'est pas parti : ${reason}`);
+    this.options.print(`${entry.path} was not sent: ${reason}`);
   }
 
   // The pull.
@@ -466,7 +466,7 @@ export class Sync {
         onEvent: (event) => this.heard(event),
         onCut: () => {
           this.stopComparing();
-          this.options.print("La connexion au tableau est coupée : nouvelle tentative.");
+          this.options.print("The connection to the board is cut: trying again.");
         },
       });
       if (result === "ended") await this.end(ACCESS_ENDED);
@@ -624,7 +624,7 @@ export class Sync {
         await writeAtomic(this.dir, path, both);
         await this.holds(kind, path, theirs);
         this.options.print(
-          `${path} a changé sur le tableau en même temps qu'ici, à un autre endroit : les deux changements y sont.`,
+          `${path} changed on the board at the same time as here, in another place: both changes are in it.`,
         );
         return this.changedHere(path);
       }
@@ -671,14 +671,14 @@ export class Sync {
     await writeAtomic(this.dir, copy, bytes);
     this.conflicts.push({ copy, path });
     this.options.print(
-      `${path} a été changé sur le tableau pendant que tu le modifiais : sa version gagne, la tienne est dans ${copy}.`,
+      `${path} was changed on the board while you were changing it: its version wins, yours is in ${copy}.`,
     );
   }
 
   private fetch(kind: FileKind, path: string, url: string | null): Promise<Buffer | null> {
     return this.reading(() => {
       // Its turn came after the stop: nothing is known of the file, which is not to say it is gone.
-      if (this.stopped) throw new CliError("Arrêté.");
+      if (this.stopped) throw new CliError("Stopped.");
       return this.readFile(kind, path, url);
     });
   }
@@ -756,26 +756,26 @@ function classifiedKind(path: string): FileKind {
 
 /** The API's bounds (`SCREEN_LIMITS`), copied since Node loads none of `@app/types`. */
 const SIZE_LIMITS: Record<FileKind, string> = {
-  screen: "2 Mo",
-  part: "512 Ko",
-  variables: "256 Ko",
-  asset: "10 Mo",
+  screen: "2 MB",
+  part: "512 KB",
+  variables: "256 KB",
+  asset: "10 MB",
 };
 
 /**
- * Why the API refused a file, in French: its detail is English, and a body past the route's
+ * Why the API refused a file, and what to do: its detail names the request alone, and a body past the route's
  * ceiling answers `PAYLOAD_TOO_LARGE` with no bound named.
  */
 function refusalOf(error: ApiRefusal, kind: FileKind): string {
   if (error.code === "FILE_TOO_LARGE" || error.code === "PAYLOAD_TOO_LARGE")
-    return `il dépasse ${SIZE_LIMITS[kind]} : réduis-le, puis enregistre-le de nouveau.`;
+    return `it is over ${SIZE_LIMITS[kind]}: make it smaller, then save it again.`;
   if (error.code === "FILE_TYPE_REFUSED")
-    return "son contenu n'est pas celui que son extension annonce : remplace-le par un vrai fichier de ce type, ou corrige son extension.";
+    return "its content is not what its extension says: replace it with a real file of that type, or correct its extension.";
   return error.message;
 }
 
 function forbidden(error: ApiRefusal): string {
   if (error.code === "ORGANIZATION_BOUNDS_REACHED")
-    return "L'organisation est pleine : la bêta s'arrête à 5 000 écrans et 5 Go de fichiers. Ouvre Boardy, qui dit comment avoir plus de place, puis relance boardy.";
-  return `Le tableau refuse cet envoi (${error.message}) : vérifie ce que le lien peut faire dans les réglages, puis relance boardy.`;
+    return "The organization is full: the beta stops at 5,000 screens and 5 GB of files. Open Boardy, which says how to get more room, then run boardy again.";
+  return `The board refuses this file (${error.message}): check what the link can do in the settings, then run boardy again.`;
 }

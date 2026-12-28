@@ -66,14 +66,15 @@ it("says a wrong code on the code field, empties it and puts the cursor back", a
 
 it("sends the code once as its last digit is typed, and not before", async () => {
   const signIns = answerSignIn(signedIn);
-  const { router } = renderWithProviders(<AuthForm providers={[]} next={null} />);
+  const loaded: string[] = [];
+  renderWithProviders(<AuthForm providers={[]} next={null} load={(path) => loaded.push(path)} />);
   const code = await reachCodeStage();
 
   await userEvent.type(code, WHOLE.slice(0, -1));
   expect(signIns).toHaveLength(0);
   await userEvent.type(code, WHOLE.slice(-1));
 
-  await waitFor(() => expect(router).toEqual([{ method: "push", href: "/fr/dashboard" }]));
+  await waitFor(() => expect(loaded).toEqual(["/dashboard"]));
   expect(signIns.map((request) => request.body)).toEqual([
     { email: "person@example.test", otp: WHOLE },
   ]);
@@ -81,13 +82,14 @@ it("sends the code once as its last digit is typed, and not before", async () =>
 
 it("sends a pasted code once, with no press", async () => {
   const signIns = answerSignIn(signedIn);
-  const { router } = renderWithProviders(<AuthForm providers={[]} next={null} />);
+  const loaded: string[] = [];
+  renderWithProviders(<AuthForm providers={[]} next={null} load={(path) => loaded.push(path)} />);
   const code = await reachCodeStage();
 
   await userEvent.click(code);
   await userEvent.paste(WHOLE);
 
-  await waitFor(() => expect(router).toHaveLength(1));
+  await waitFor(() => expect(loaded).toHaveLength(1));
   expect(signIns).toHaveLength(1);
 });
 
@@ -97,13 +99,16 @@ it("sends a code pasted with a space or a dash as its digits alone", async () =>
     `${WHOLE.slice(0, 3)}-${WHOLE.slice(3)}`,
   ]) {
     const signIns = answerSignIn(signedIn);
-    const { router, unmount } = renderWithProviders(<AuthForm providers={[]} next={null} />);
+    const loaded: string[] = [];
+    const { unmount } = renderWithProviders(
+      <AuthForm providers={[]} next={null} load={(path) => loaded.push(path)} />,
+    );
     const code = await reachCodeStage();
 
     await userEvent.click(code);
     await userEvent.paste(pasted);
 
-    await waitFor(() => expect(router).toHaveLength(1));
+    await waitFor(() => expect(loaded).toHaveLength(1));
     expect(signIns.map((request) => request.body)).toEqual([
       { email: "person@example.test", otp: WHOLE },
     ]);
@@ -264,9 +269,10 @@ it("keeps the send active from the start, and a click on a partial address says 
 
 it("covers the screen with the start-up screen once signed in, while the app loads", async () => {
   answerSignIn(signedIn);
-  const { router } = renderWithProviders(<AuthForm providers={[]} next={null} />);
+  const loaded: string[] = [];
+  renderWithProviders(<AuthForm providers={[]} next={null} load={(path) => loaded.push(path)} />);
   await userEvent.type(await reachCodeStage(), WHOLE);
-  await waitFor(() => expect(router.some(({ method }) => method === "push")).toBe(true));
+  await waitFor(() => expect(loaded).toHaveLength(1));
   expect(screen.getByRole("status").textContent).toContain(t("auth.starting"));
   expect(
     document.querySelector("[data-slot=startup-screen] [data-slot=loading-track]"),

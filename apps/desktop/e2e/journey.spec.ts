@@ -63,12 +63,14 @@ test("a person signs in by their browser, opens documents, and finds them again"
   await expect(home.locator("h1")).toHaveText(/dashboard$/);
   expect(
     await home.evaluate(async () => ({
-      reach: ["boardy", "require", "process", "module"].filter((name) => name in window),
+      reach: ["boardyDesktop", "boardy", "require", "process", "module"].filter(
+        (name) => name in window,
+      ),
       cookie: document.cookie,
       camera: (await navigator.permissions.query({ name: "camera" as PermissionName })).state,
       place: (await navigator.permissions.query({ name: "geolocation" })).state,
     })),
-  ).toEqual({ reach: [], cookie: "", camera: "denied", place: "denied" });
+  ).toEqual({ reach: ["boardyDesktop"], cookie: "", camera: "denied", place: "denied" });
   // The site's policy, which refuses the page's inline script, holds.
   expect(await home.title()).toMatch(/dashboard · Boardy$/);
 

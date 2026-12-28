@@ -27,10 +27,68 @@
     }
   },
   "board": {
+    "agentAway": {
+      "follow": "Follow",
+      "text": "An agent is working out of view."
+    },
     "agentMark": "written by the agent",
     "arrived": {
       "show": "Show the new screens",
       "text": "{count, plural, one {A new screen arrived out of view.} other {# new screens arrived out of view.}}"
+    },
+    "ask": {
+      "doing": {
+        "arranging": "Laying out the board",
+        "checking": "Looking it over",
+        "drawing": "Drawing",
+        "reading": "Reading the board",
+        "references": "Looking at references",
+        "using": "Using {tool}"
+      },
+      "doingOn": {
+        "arranging": "Placing {screen}",
+        "checking": "Checking {screen}",
+        "drawing": "Drawing {screen}",
+        "references": "Looking at references"
+      },
+      "done": "Done.",
+      "faults": {
+        "busy": "It is drawing on this board already.",
+        "limit": "Your plan has reached its limit for now. Pick another agent, or come back later.",
+        "missing": "It is no longer on this Mac.",
+        "offline": "No connection. Check your network, then send it again.",
+        "refused": "You said no in the app's window. Send it again to allow it.",
+        "signed-out": "It is signed out. Sign in from a terminal, then send it again.",
+        "unknown": "It did not finish. Send it again, or pick another agent."
+      },
+      "names": {
+        "anthropic-key": "Anthropic",
+        "claude-code": "Claude Code",
+        "codex": "Codex",
+        "openai-key": "OpenAI"
+      },
+      "next": "Write what comes next",
+      "open": "Ask {agent}",
+      "placeholder": "What should change?",
+      "plus": {
+        "addLink": "Add {site}",
+        "address": "Paste an address",
+        "image": "Image",
+        "link": "Link",
+        "open": "Add to your sentence",
+        "reference": "Reference",
+        "search": "Add anything",
+        "signedOut": "Sign in to it from {agent} first.",
+        "tools": "Your tools"
+      },
+      "read": "Close",
+      "send": "Send",
+      "stop": "Stop",
+      "stopped": "Stopped.",
+      "title": "Ask your agent",
+      "wait": "Send once it is done",
+      "who": "Drawn by {agent}",
+      "words": "What to ask"
     },
     "canvasLabel": "Board page {name}",
     "code": "See the code",
@@ -176,6 +234,8 @@
       "led": "{name} follows you: you lead.",
       "left": "{name} left the board.",
       "start": "Follow {name}",
+      "startPlaying": "{name} is playing “{screen}”. Follow them",
+      "startPlayingElsewhere": "{name} is playing the prototype. Follow them",
       "stop": "Stop following {name}"
     },
     "gone": {
@@ -253,6 +313,29 @@
       "description": "Your last change is not saved: leaving the page loses it.",
       "title": "Leave without saving?"
     },
+    "library": {
+      "addOwn": "Add an image",
+      "back": "Back to the library",
+      "close": "Close the library",
+      "device": {
+        "computer": "Desktop",
+        "phone": "Mobile"
+      },
+      "drawnFor": "Drawn for",
+      "error": "The library could not be read.",
+      "families": "Show",
+      "family": {
+        "all": "All",
+        "board": "For this board",
+        "own": "Yours"
+      },
+      "none": "Nothing here yet.",
+      "noneOwn": "Images of this project show here.",
+      "search": "Search the library",
+      "take": "Put on the board",
+      "title": "Library",
+      "types": "What the screen is for"
+    },
     "loadError": "The board could not load.",
     "menu": "The board's menu",
     "newPage": "New page",
@@ -281,7 +364,7 @@
     "pageTab": {
       "archive": "Delete page",
       "archiveDescription": "It goes to the archives with what it holds, for 30 days.",
-      "archiveTitle": "Delete the page « {name} »?",
+      "archiveTitle": "Delete the page “{name}”?",
       "menu": "Options of the page {name}",
       "name": "Page name",
       "rename": "Rename"
@@ -341,11 +424,11 @@
     "sent": {
       "cut": "Cut. Paste it where you like, on this page or another of the board.",
       "cutGone": "What you cut is no longer on its page: cut it again.",
-      "done": "Moved to the page « {page} »",
+      "done": "Moved to the page “{page}”",
       "open": "Open the page",
       "tooMany": "{max} items at most at once: move them in several goes.",
       "toPage": "Move to page…",
-      "toPageNamed": "Move to the page « {page} »"
+      "toPageNamed": "Move to the page “{page}”"
     },
     "setAside": {
       "one": "{count, plural, one {Your change to {subject} was set aside} other {Your # changes to {subject} were set aside}}: someone else touched it meanwhile.",
@@ -473,7 +556,7 @@
     "undoRemoval": "Undo",
     "undoSkipped": {
       "changed": "Undo skipped: {subject} changed since your gesture.",
-      "gone": "Undo skipped: {subject} {gender, select, other {was deleted}} since.",
+      "gone": "Undo skipped: {subject} was deleted since.",
       "many": "{count, plural, one {# undo skipped} other {# undos skipped}}: these items changed since your gesture.",
       "sent": "Undo skipped: what you moved to another page changed since."
     },
@@ -630,6 +713,7 @@
   },
   "menu": {
     "actions": "The board's actions",
+    "agents": "Move to what agents write",
     "appearance": "Appearance",
     "back": "Back to {project}",
     "background": {
@@ -649,6 +733,7 @@
     "boards": "Boards",
     "boardsOf": "Boards · {organization}",
     "cursors": "Others' cursors",
+    "folders": "Folders",
     "ground": {
       "dots": "Dots",
       "grid": "Grid",
@@ -663,18 +748,14 @@
     "noneFound": "No board matches.",
     "noneFoundIn": "No board matches in {organization}.",
     "open": "The board's menu",
+    "preferences": "Preferences",
+    "recent": "Recent",
     "search": "Search for a board",
     "searchError": "The search did not go through.",
     "settings": "Board settings",
     "shortcuts": "Shortcuts",
     "signOut": "Sign out",
     "theme": "Theme"
-  },
-  "minimap": {
-    "empty": "Nothing on this page yet.",
-    "inView": "{count, plural, =0 {No screen in view} one {One screen in view} other {# screens in view}}",
-    "label": "The whole page. The arrows move the view.",
-    "title": "Minimap"
   },
   "palette": {
     "boardsError": "The other boards could not be searched.",
@@ -697,6 +778,22 @@
   "play": {
     "asDrawn": "As drawn",
     "back": "Leave",
+    "beside": {
+      "close": "Close the prototype",
+      "journey": "Journey: {name}",
+      "open": "Beside the board",
+      "resize": "Width of the prototype",
+      "title": "Prototype"
+    },
+    "choices": {
+      "label": "Prototypes of this page",
+      "on": "{more, plural, =0 {{name} is on it} other {{name} and # more are on it}}",
+      "page": "This page",
+      "remarks": "{count, plural, one {# open comment} other {# open comments}}",
+      "screens": "{count, plural, one {# screen} other {# screens}}",
+      "selected": "With the screen you selected",
+      "start": "Where the prototype starts"
+    },
     "closeOver": "Close {title}",
     "comment": "Comment",
     "compare": "Side by side",
@@ -747,6 +844,7 @@
     },
     "more": "More",
     "next": "Next screen",
+    "open": "Play",
     "previous": "Previous screen",
     "run": "Full screen",
     "screens": {
@@ -766,6 +864,12 @@
     "title": "Prototype · {board}",
     "turned": "On its side",
     "unfold": "Show the controls",
+    "versions": {
+      "choose": "Version: {name}",
+      "label": "Versions",
+      "now": "Now",
+      "nowHint": "On the board"
+    },
     "where": "{title} · {index} of {count}",
     "whereIn": "{journey} · {title} · {index} of {count}"
   },
@@ -815,17 +919,14 @@
     "title": "Published prototypes"
   },
   "recents": {
-    "description": "The boards changed last, across every folder.",
+    "elsewhere": "Also found",
     "empty": "Your folders’ boards will show here, the last changed first.",
     "emptyTitle": "No board yet",
-    "groups": {
-      "month": "This month",
-      "older": "Earlier",
-      "today": "Today",
-      "week": "This week",
-      "yesterday": "Yesterday"
-    },
+    "folder": "Folder",
     "loadError": "The recent boards could not be loaded.",
+    "noneFound": "No board or folder holds “{q}”.",
+    "noneFoundTitle": "Nothing found",
+    "search": "Search boards and folders",
     "title": "Recents"
   },
   "settings": {
@@ -861,7 +962,9 @@
   "shortcuts": {
     "click": "click",
     "fit": "See everything",
+    "library": "Library",
     "palette": "Command palette",
+    "play": "Play",
     "redo": "Redo",
     "remove": "Delete the selection",
     "title": "Shortcuts",

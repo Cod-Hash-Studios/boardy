@@ -285,7 +285,7 @@ async function cardsOf(
   const byProject = new Map<string, BoardRow[]>();
   for (const row of listed)
     byProject.set(row.projectId, [...(byProject.get(row.projectId) ?? []), row]);
-  const [pages, screens, peoples, drawn] = await Promise.all([
+  const [pages, screens, peoples, drawn, covers] = await Promise.all([
     livePagesOf(grant, ids),
     boardFiguresHook.get().screens(grant, ids),
     Promise.all(
@@ -298,6 +298,7 @@ async function cardsOf(
       ),
     ),
     boardFiguresHook.get().previews(grant, listed),
+    boardFiguresHook.get().covers(grant, listed),
   ]);
   const people = new Map(peoples.flatMap((counts) => [...counts]));
   const previews = await previewsOf(grant, pages);
@@ -313,6 +314,7 @@ async function cardsOf(
     myAccess: accesses.get(row.id) as Access,
     preview: previews.get(row.id) ?? { w: 0, h: 0, nodes: [] },
     previewUrl: drawn.get(row.id) ?? null,
+    covers: covers.get(row.id) ?? [],
     revision: row.revision,
   }));
 }

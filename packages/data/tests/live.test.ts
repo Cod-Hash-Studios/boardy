@@ -207,4 +207,51 @@ describe("a board's room, as a tab holds it (BRD-08)", () => {
     expect(room.ended).toBe("ACCESS_ENDED");
     expect(opens).toHaveLength(2);
   });
+
+  it("BRD-73: tells the screen it plays with each move, again after a cut, and keeps the one each of the others plays", async () => {
+    const { room, sent, opens } = scripted();
+    const left = new AbortController();
+    const [HOME, CART] = [1, 2].map((n) => `00000000-0000-4000-8000-00000000000${n}`) as [
+      string,
+      string,
+    ];
+    room.play(PAGE, HOME);
+    void room.run(left.signal);
+    await tick();
+    opens[0]?.push(joined());
+    await tick();
+    expect(sent).toMatchObject([{ pageId: PAGE, cursor: null, drag: null, plays: HOME }]);
+    // Joined again, it is another tab to the others: they are told anew.
+    opens[0]?.end();
+    await tick();
+    opens[1]?.push(joined(2));
+    await new Promise((resolve) => setTimeout(resolve, 70));
+    expect(sent).toHaveLength(2);
+    expect(sent[1]?.plays).toBe(HOME);
+
+    opens[1]?.push({
+      ...present("a", "u-julian", "Julian"),
+      pageId: PAGE,
+      plays: HOME,
+    } as LiveEvent);
+    await tick();
+    expect(room.people()[0]).toMatchObject({ pageId: PAGE, plays: HOME });
+    const told: (string | null)[] = [];
+    room.subscribe(() => told.push(room.people()[0]?.plays ?? null));
+    opens[1]?.push({
+      type: "moved",
+      connection: "a",
+      pageId: PAGE,
+      cursor: null,
+      drag: null,
+      plays: CART,
+    });
+    // A presence that names none, sent before the move was heard, takes nothing back.
+    opens[1]?.push(present("a", "u-julian", "Julian"));
+    await tick();
+    // The bar names the screen: its change is one of the roster.
+    expect(told).toEqual([CART]);
+    expect(room.people()[0]?.plays).toBe(CART);
+    left.abort();
+  });
 });

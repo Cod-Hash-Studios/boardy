@@ -796,7 +796,7 @@ describe("the server's answer to an undo", () => {
   });
 });
 
-describe("BRD-28: an image removed, and its « Annuler »", () => {
+describe("BRD-28: an image removed, and its “Undo”", () => {
   it("writes the image back under its id, with its file, as it was", async () => {
     const b = board();
     const before = b.node(IMAGE);

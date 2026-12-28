@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -12,6 +12,9 @@ export async function startSite() {
   let session = 0;
   const challenges = new Map<string, string>();
   const refreshes: (string | undefined)[] = [];
+  /** The agents' links, by their id: the organization and the secret of each. */
+  const links = new Map<string, { organization: string; secret: string; body: unknown }>();
+  let linksMade = 0;
   let exchanges = 0;
   let down = false;
   let held: Promise<void> | undefined;
@@ -40,6 +43,32 @@ export async function startSite() {
         },
       );
     }
+    if (pathname === "/api/mcp") {
+      const secret = request.headers.authorization?.replace("Bearer ", "");
+      const holds = [...links.values()].some((link) => link.secret === secret);
+      // The link's own right alone: the session's cookie never comes with it.
+      return json(holds && !request.headers.cookie ? 200 : 401, {
+        jsonrpc: "2.0",
+        id: 1,
+        result: {},
+      });
+    }
+    if (pathname.startsWith("/api/v1/agent-links")) {
+      const organization = request.headers["x-organization-id"]?.toString();
+      const ours = request.headers.origin === `http://${request.headers.host}`;
+      if (!signedIn || !organization || !ours) return json(401, {});
+      if (request.method === "DELETE") {
+        links.delete(pathname.split("/").at(-1) ?? "");
+        return response.writeHead(204).end();
+      }
+      if (!request.headers["idempotency-key"]) return json(400, {});
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const id = randomUUID();
+      const secret = `cb_made-${++linksMade}`;
+      links.set(id, { organization, secret, body: JSON.parse(Buffer.concat(chunks).toString()) });
+      return json(201, { data: { id, secret } });
+    }
     if (pathname === "/api/v1/notifications") {
       refreshes.push(request.headers["x-session-refresh"]?.toString());
       await held;
@@ -59,7 +88,7 @@ export async function startSite() {
       return response
         .writeHead(200, { "content-type": "image/webp", "cache-control": "private, max-age=3600" })
         .end(SEEN.repeat(1000));
-    const login = pathname === "/login" || pathname === "/fr/connexion";
+    const login = pathname === "/login";
     const redirect = (location: string) => response.writeHead(302, { location }).end();
     // A link shared with anyone, and the page the web app shows once signed out.
     const open = login || pathname === "/" || pathname === "/shared";
@@ -83,6 +112,7 @@ export async function startSite() {
     /** The session ended elsewhere: the app's cookie is there still, and worth nothing. */
     revoke: () => session++,
     refreshes,
+    links,
     /** Whether it answers nothing, as with no network. */
     fall: (now: boolean) => {
       down = now;

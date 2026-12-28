@@ -112,7 +112,8 @@ export const enc = encodeURIComponent;
 export const boardAt = (board: string) => `/api/v1/boards/${board}`;
 export const round = (value: number) => Math.round(value);
 
-export const board = z.uuid().describe("Its id, as `outline` lists it.");
+/** By its id. `outline` says where ids are read, once for the many tools that take one. */
+export const board = z.uuid();
 
 /** A page or a section as an agent names it (`./names.ts`). */
 export const nameOrId = z.string().min(1).max(200);

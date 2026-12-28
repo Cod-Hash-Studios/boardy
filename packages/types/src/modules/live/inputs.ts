@@ -29,18 +29,23 @@ export const liveMovesSchema = z.object({
    * so two people never lead each other (BRD-44).
    */
   follows: z.uuid().nullable().optional(),
+  /** The screen before the person, from a tab that plays the prototype (BRD-73). */
+  plays: z.uuid().optional(),
 });
 export type LiveMovesInput = z.infer<typeof liveMovesSchema>;
 
 /**
  * Who reads a board by its public link says they are there (BRD-41), every
- * `LIVE_LIMITS.visitEveryMs`, and once more as they leave. `visitor` names their tab, made by
+ * `LIVE_LIMITS.visitEveryMs`, and once more as they leave. Who plays its prototype, by that link or
+ * by a published prototype's address, names the screen before them too, as it changes (BRD-73): one
+ * the token does not show is told to no one. `visitor` names their tab, made by
  * their browser: letters and digits alone, so it is never a tab's own name in the room.
  */
 export const publicPresenceSchema = z.object({
   token: z.string().min(BOARD_LIMITS.publicTokenMin).max(BOARD_LIMITS.publicTokenMax),
   visitor: z.string().regex(/^[A-Za-z0-9]{16,40}$/),
   leaving: z.boolean().optional(),
+  plays: z.uuid().optional(),
 });
 export type PublicPresenceInput = z.infer<typeof publicPresenceSchema>;
 

@@ -3,7 +3,7 @@ status: building
 prefix: PRO
 cells:
   "BOARD · Prototype · Main":
-    scenarios: [PRO-01, PRO-02, PRO-03, PRO-04, PRO-05, PRO-06, PRO-07, PRO-08, PRO-09, PRO-10, PRO-11, PRO-12, PRO-13, PRO-14, PRO-15, PRO-16, PRO-17, PRO-18, PRO-19, PRO-20, PRO-21, PRO-22, PRO-23]
+    scenarios: [PRO-01, PRO-02, PRO-03, PRO-04, PRO-05, PRO-06, PRO-07, PRO-08, PRO-09, PRO-10, PRO-11, PRO-12, PRO-13, PRO-14, PRO-15, PRO-16, PRO-17, PRO-18, PRO-19, PRO-20, PRO-21, PRO-22, PRO-23, PRO-24, PRO-25, PRO-26, PRO-27, PRO-28, PRO-29]
 ---
 
 # The prototype
@@ -21,9 +21,10 @@ anyone who holds its address (BRD-71).
 
 ## Rules and scenarios
 
-- **PRO-01** Given a board, when they choose the play button, then the
+- **PRO-01** Given a board, when they play it, then the
   selected screen, else the one its page starts at (PRO-12), fills the window
-  on a dark ground.
+  on a ground light or
+  dark as the rest of the interface, lit by the screen's own colours.
 - **PRO-02** Given a link in the screen's HTML to another screen, when they
   click it, then that screen shows. It takes their press in that very screen: one
   whose script presses its own link leads nowhere, or two of them would turn
@@ -35,38 +36,39 @@ anyone who holds its address (BRD-71).
   most; a computer's is as tall as the room lets it be, 1,000 at most. A longer
   page scrolls in that window. On a phone, neither bar hides what it lays at its
   head or its foot.
-- **PRO-05** Given "Commenter", then the comments open on that screen; a
-  person who may only look has no "Commenter".
-- **PRO-06** Given "Quitter", then the board opens again where it was.
+- **PRO-05** Given "Comment", then the remarks on that screen open over it
+  (PRO-28), or on a phone the board does, on that screen; a person who may only
+  look has no "Comment".
+- **PRO-06** Given "Leave", then the board opens again where it was.
 
-- **PRO-07** Given "Plein écran", then the screen takes the whole window, as
+- **PRO-07** Given "Full screen", then the screen takes the whole window, as
   a site in its own tab: it scrolls itself, and what it lays by the window's
   height or by its scroll behaves as once online. One drawn for a phone or a
   tablet, in a wider window, keeps the size it was drawn at, in the middle: its
   page would stand at the left edge, or be stretched. It may take the pointer, fill
   the display and start its sound, and nothing more
   (`docs/decisions/0032-a-screen-is-held-by-its-mode-and-speaks-over-one-checked-port.md`).
-  The controls fold to one button as they go into the page; "Quitter
-  le plein écran" ends it. The address says it (`?as=window`).
+  The controls fold to one button as they go into the page; "Leave
+  full screen" ends it. The address says it (`?as=window`).
 
 - **PRO-08** Given the list of sizes, when they choose a phone, the tablet or
   the computer, then the screen runs as in PRO-07 with that device's display for
-  window, drawn whole however small the room; "À l'horizontale" turns a phone
+  window, drawn whole however small the room; "On its side" turns a phone
   or the tablet. The address says it (`?as=iphone-16&turned=1`).
-- **PRO-09** Given "Copier le lien", then the address copied opens the same
+- **PRO-09** Given "Copy the link", then the address copied opens the same
   screen, shown the same way, for the people who have access to the board: it
   names the screen shown even where the player's own address left it out. From
-  a board's public link, "Lancer" plays it for anyone, at an address of that
-  link: it shows what the link already shows, has no "Commenter", and opens
+  a board's public link, "Play" plays it for anyone, at an address of that
+  link: it shows what the link already shows, has no "Comment", and opens
   nothing once the link is taken back.
 
-- **PRO-10** Given "Côte à côte", then the same screen shows in a phone, the
+- **PRO-10** Given "Side by side", then the same screen shows in a phone, the
   tablet and the computer at once, at one scale, each laid for its own window;
   a link followed in one opens the next screen in the three. On a phone they
   stand one under the other. They are held as in the prototype, not run: none
   takes the pointer or starts its sound.
 
-- **PRO-11** Given "Carte des liens", then the page's screens show as their links
+- **PRO-11** Given "Map of links", then the page's screens show as their links
   lead: from the start, each a step to the right of the first screen that opens
   it, with an arrow for each link, one line with two heads where each opens the
   other. What the start does not reach begins below; a screen with no link is
@@ -77,7 +79,7 @@ anyone who holds its address (BRD-71).
   for who may edit (BRD-66). The address says it (`?map=1`), a public link's too.
   It opens on the screen being played; on a page of more than sixty, on that
   screen's journey (PRO-22) alone, another or the whole page a choice away.
-- **PRO-12** Given a person who may edit, when they choose "Commencer ici" on
+- **PRO-12** Given a person who may edit, when they choose "Start here" on
   a card of the map, then the prototype starts at that screen for everyone who
   opens it without naming one, in the place of the start before it: one a page
   at most, the page's first until one is chosen. A screen moved to another page
@@ -111,7 +113,7 @@ anyone who holds its address (BRD-71).
   under it; any other link of it leads there. The page under it is out of
   reach, and heard no more, while it lasts: the keyboard, if it was there, goes
   into the one laid over and back as it leaves. The address says it
-  (`?over=<screen>&side=bottom`), and "Commenter" is on it.
+  (`?over=<screen>&side=bottom`), and "Comment" is on it.
 - **PRO-16** Given a screen that shares a value (`boardy.state.set("cart",
   …)`), when another screen of the prototype is opened, laid over it or played
   beside it, then that one reads the same value, and is told each time it
@@ -132,7 +134,7 @@ anyone who holds its address (BRD-71).
   to are loaded ahead: a press shows the next at once. A page loaded ahead starts
   its entrance and its sound as it is shown, and changes nothing the screens
   share before. The browser's way back leads to the screen before.
-- **PRO-19** Given "Mobile" or "Ordinateur", then the screen shows in that
+- **PRO-19** Given "Mobile" or "Computer", then the screen shows in that
   device; when the page holds the same screen drawn for it, by its file's name
   (`orders.html`, `orders-mobile.html`, `orders-390.html`), then that one takes
   its place, and a link leads to the one drawn for what it is played on. One
@@ -145,7 +147,7 @@ anyone who holds its address (BRD-71).
 - **PRO-21** Given a published prototype's address (BRD-70), then its screens
   play from the first one chosen, on the format chosen: a phone, a computer, or
   the one of the person's own device. It has no way back to a board, no
-  "Commenter", and a link to a screen it does not show leads nowhere.
+  "Comment", and a link to a screen it does not show leads nowhere.
 - **PRO-22** Given a page whose screens are arranged in sections, then each
   section that holds screens is a path of the prototype, named as the section,
   with the name of what holds it; its screens go in the board's order, and the
@@ -157,6 +159,50 @@ anyone who holds its address (BRD-71).
   or changes the page's own (`#empty`, `#base`), with nothing loaded again. The
   address says it (`?when=empty`). A state the screen does not hold is the one it
   is laid in.
+- **PRO-24** Given anyone who plays a prototype, then those on its board see that they do, and
+  which screen (BRD-73): a member by name, a visitor as one.
+- **PRO-25** Given a prototype's address that says nothing of how to show it, a board's, its public
+  link's or a published one's alike, then it suits what opens it: on a phone, however it is held,
+  each screen has the whole window, beginning by the one drawn for a phone; on a computer, a phone's
+  screen shows in its phone (PRO-08) and a computer's in the whole window (PRO-07). An address that
+  names a phone's display opens whole on a phone too. So one address is given for all, with no `as`;
+  the player writes one in its own only once the person chose another view. A computer's screen
+  opened from among the player's tools, or whose whole window is left, stays among them.
+- **PRO-26** Given a board, when they choose "Play", then a panel grows from it with every
+  prototype of the page open, a journey each (PRO-22), by the picture of the screen it begins at:
+  its name, who plays it now (BRD-73), else its open comments, else how many screens it has. The one
+  "Play" opens comes first, large and chosen from the start, and says why: the screen selected is in
+  it, or the prototype starts there, as an agent or a person chose (PRO-12). The others stand in two
+  rows beside it, then under as one scrolls. A page drawn for a computer and for a hand offers one or
+  the other, and each journey once: a hand's screen goes with the journey of the one it is the twin
+  of (PRO-19), wherever the page keeps it, and those with no twin stay a journey of their own. A press
+  chooses another, the next plays it; "Beside the board" (PRO-27), "Full screen" and "Copy the link"
+  act on the one chosen. A page of one journey opens the same panel. ⇧Space plays at once, with
+  nothing to choose. On a phone it is a sheet.
+- **PRO-27** Given a window 1024 pixels wide or more, when they play a prototype beside its board,
+  then it plays at the right in a pane of glass, the board going on behind, and the board stays,
+  worked on as before: what it shows is fitted in the width left. Each screen it opens is marked on
+  the board in the person's colour, and the view goes to it as it goes to what an agent writes
+  (BRD-74): any gesture stops it, it stays where it is for 8 seconds after a hand on the board, and it
+  jumps for who asked for less movement. A screen pressed on the board shows in it. It is wider for a
+  computer's screen than for a hand's; its edge sets the width of each, by the pointer or the arrows,
+  kept on that computer; the board keeps 580 pixels. It names its journey and changes it, among those
+  drawn for what it plays on, turns from a computer to a phone (PRO-19), goes to the whole window
+  (PRO-07) and closes, the board on the last screen played. The address says it (`?beside=1`), as it
+  says the rest; opened in a narrower window, it is the player alone. It is what "Play" does first
+  where there is room.
+- **PRO-28** Given a board's prototype and who may comment, when they choose "Comment" or press C,
+  then the remarks on the screen played show, each a point on its page and a bubble beside the device,
+  linked to it, or under it where there is no room; a press on the page writes one there (CMT-16)
+  and the page scrolls under it. One out of the window is counted, a press away. The last three
+  resolved are still there, with the version their screen last changed in between the remark and its
+  end, when the history keeps one (HIS-09); else "Done", and nothing more. "Comment" again or Escape
+  gives the page back its presses. Neither a public link's player nor a published one's has any of it
+  (PRO-09, PRO-21).
+- **PRO-29** Given "Versions", then a film under the device shows the screen through the last five
+  versions that changed it or were given a name, and as it is now; beside the board, a menu names
+  them. One chosen is played as it was (HIS-09), its links going on in that version, with the remarks
+  that were open then, to be read alone. The address says it (`?version=`).
 
 ## Refusals
 

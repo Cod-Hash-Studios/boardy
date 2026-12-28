@@ -112,8 +112,7 @@ export function PlayMap(props: PlayMapProps) {
               <SelectTrigger aria-label={t("screens.journeys")} className="min-w-0 max-w-72">
                 <SelectValue>{labelOf(chosen)}</SelectValue>
               </SelectTrigger>
-              {/* Drawn at the document's root, out of the player's dark ground. */}
-              <SelectContent className="dark text-foreground">
+              <SelectContent>
                 {[null, ...journeys.keys()].map((index) => (
                   <SelectItem key={index} value={index}>
                     {labelOf(index)}

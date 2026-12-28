@@ -13,7 +13,7 @@ import {
   wanted,
 } from "./toast-queue";
 
-/** One action that takes the toast down once pressed, such as « Annuler » after a removal. */
+/** One action that takes the toast down once pressed, such as “Undo” after a removal. */
 export type ToastAction = { label: React.ReactNode; onClick: () => void };
 
 type Options = {

@@ -29,19 +29,20 @@ boards in the project shared.
   mark and a colour), then the project is made and its home opens.
 - **PRJ-03** Given a project, when they click its logo, or a linked agent
   changes it, then the logo changes for everyone on the project.
-- **PRJ-04** Given a project, when they choose "Nouveau tableau", then a
+- **PRJ-04** Given a project, when they choose "New board", then a
   board is made in it and opens, empty, on its first page; a project with
   no board says so and offers the same.
-- **PRJ-05** Given "Chercher un tableau", when they type, then the boards of
-  the project whose name holds the words remain; none, the page says so.
+- **PRJ-05** Given "Search a board", when they type, then the boards of
+  the project whose name holds the words remain, at once; none, the page says so.
   They are listed the last changed first, one just made at the head.
 - **PRJ-06** Given a `viewer` or a `commenter`, when the home opens, then
-  there is no "Nouveau projet" and no "Nouveau tableau".
+  there is no "Nouveau projet" and no "New board".
 - **PRJ-07** Given a guest, when the home opens, then only the projects and
   boards shared with them are listed, with no way to create or share.
 - **PRJ-08** Given a board's card, when they choose it, then the board
-  opens; each card shows its pages, screens, last change and who works on
-  it. Its picture is the board's first page as the browser of someone who
+  opens; each card shows the three screens last written on it, a computer's
+  across the card and a phone's beside it, how many it holds and its last
+  change. With no screen drawn, its picture is the board's first page as the browser of someone who
   edits it last drew it, captured as they work and as they leave, never a
   drawing made to look like it; a board that changed with no one on it (an
   agent's writes) shows the page drawn from its layout, in the board's own

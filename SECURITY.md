@@ -12,7 +12,7 @@ as soon as you hold a proof.
 
 ## What is supported
 
-The version online at board.codhash.com, the `main` branch, and the last
+The version online at boardy.design, the `main` branch, and the last
 version of the desktop app.
 
 ## What a flaw is here

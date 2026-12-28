@@ -21,8 +21,6 @@
     "desktopApp": "Desktop app",
     "desktopLinks": "Open links in the app",
     "desktopLinksHelp": "A board or a project opened in this browser opens in the {app} app.",
-    "language": "Language",
-    "languageHelp": "The language of the interface and of the emails you receive.",
     "preset": "Theme",
     "presetHelp": "The interface's colours, shapes and density.",
     "replayWelcome": "Play the welcome again",

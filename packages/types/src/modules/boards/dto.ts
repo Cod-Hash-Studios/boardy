@@ -463,6 +463,13 @@ export const boardCardSchema = z
     }),
     /** Its preview drawn from its first page and its screens' images, signed; `null` while none (PRJ-08). */
     previewUrl: z.string().nullable(),
+    /**
+     * The screens it was last written in, `BOARD_LIMITS.covers` at most, each its image, signed, and
+     * its size (PRJ-08). Absent from an API of before it.
+     */
+    covers: z
+      .array(z.object({ url: z.string(), w: z.number().positive(), h: z.number().positive() }))
+      .optional(),
     revision: z.int().positive(),
   })
   .meta({ id: "BoardCardDTO" });

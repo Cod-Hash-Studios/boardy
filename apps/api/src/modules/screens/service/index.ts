@@ -24,7 +24,7 @@ export {
   tokenOf,
 } from "./common";
 export { readComponents, readUsedPart } from "./components";
-export { boardPreviews, boardScreens, PAGE_CONTENT } from "./content";
+export { boardCovers, boardPreviews, boardScreens, PAGE_CONTENT } from "./content";
 export { copyBoard, copyDestinations } from "./copies";
 export {
   /** @public `comments`' door to the element a thread is about, through the module's. */
@@ -79,5 +79,6 @@ export {
   sheetOf,
   textsOf,
 } from "./sources";
+export { prototypeThen, screensThen } from "./then";
 export { uploadAddress } from "./uploads";
 export { sendBoardVideoPart, startBoardVideo } from "./videos";

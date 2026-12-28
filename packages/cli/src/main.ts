@@ -12,19 +12,19 @@ import { faultOf, warningOf } from "./plan.ts";
 import { askSecret, configDir, originOf, SecretStore, type Terminal } from "./secret.ts";
 import { relier } from "./sync.ts";
 
-/** `boardy relier <board> [dossier]` and `boardy voir <écran>`. */
+/** `boardy relier <board> [folder]` and `boardy voir <screen>`. */
 
-const USAGE = `boardy relie un dossier à un tableau Boardy : ton agent y écrit ses écrans.
+const USAGE = `boardy links a folder to a Boardy board: your agent writes its screens there.
 
-  ${COMMAND} relier <tableau> [dossier] --api <adresse>
-      Relie le dossier (. par défaut, vide ou déjà relié) au tableau et le garde à jour.
-      Le secret du lien est demandé sans s'afficher, ou lu dans BOARDY_LIEN.
+  ${COMMAND} relier <board> [folder] --api <address>
+      Links the folder (. by default, empty or already linked) to the board and keeps it up to date.
+      The link's secret is asked for without being shown, or read from BOARDY_LIEN.
 
-  ${COMMAND} voir <écran.html> [--taille petite|grande] [--dossier <dossier>]
-      Écrit l'image de l'écran dans .boardy/look/ pour que l'agent la regarde.`;
+  ${COMMAND} voir <screen.html> [--taille petite|grande] [--dossier <folder>]
+      Writes the screen's image (petite: small, grande: large) in .boardy/look/ for the agent to look at.`;
 
 const SECRET_IN_ARGUMENTS =
-  "Le secret ne se passe jamais en argument : il resterait dans l'historique du shell. Colle-le quand boardy le demande, ou passe-le par BOARDY_LIEN.";
+  "The secret is never passed as an argument: it would stay in the shell's history. Paste it when boardy asks for it, or pass it in BOARDY_LIEN.";
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
@@ -56,7 +56,7 @@ export async function run(
       const board = UUID.exec(rest[0])?.[0];
       if (!board)
         throw new CliError(
-          `« ${rest[0]} » ne désigne pas un tableau : copie la commande depuis les réglages du tableau.`,
+          `“${rest[0]}” does not name a board: copy the command from the board's settings.`,
         );
       const dir = resolve(rest[1] ?? ".");
       const known = await readState(dir);
@@ -79,7 +79,7 @@ export async function run(
     if (command === "voir" && rest[0]) {
       const size = parsed.values.taille ?? "petite";
       if (size !== "petite" && size !== "grande")
-        throw new CliError("La taille est petite (640 px de large) ou grande (1 280 px).");
+        throw new CliError("The size is petite (640 px wide) or grande (1,280 px).");
       await look(resolve(parsed.values.dossier ?? "."), rest[0], size, env, terminal, store, print);
       return 0;
     }
@@ -100,8 +100,8 @@ async function knownOrigin(state: State | null, store: SecretStore): Promise<str
   if (origin && (await store.knows(origin))) return origin;
   throw new CliError(
     origin
-      ? `Ce dossier dit être relié à ${origin}, où aucun lien n'a été ouvert depuis cette machine. Si c'est bien ton Boardy, relance ${COMMAND} relier <tableau> avec --api ${origin}.`
-      : "Indique l'adresse de Boardy : --api https://… (elle est dans la commande des réglages).",
+      ? `This folder says it is linked to ${origin}, where no link was opened from this machine. If that is your Boardy, run ${COMMAND} relier <board> again with --api ${origin}.`
+      : "Give Boardy's address: --api https://… (it is in the command the settings show).",
   );
 }
 
@@ -129,11 +129,10 @@ async function look(
   print: (line: string) => void,
 ): Promise<void> {
   const state = await readState(dir);
-  if (!state)
-    throw new CliError(`Ce dossier n'est pas relié : lance d'abord ${COMMAND} relier <tableau>.`);
+  if (!state) throw new CliError(`This folder is not linked: run ${COMMAND} relier <board> first.`);
   const classified = classify(path);
   if (!("kind" in classified) || classified.kind !== "screen")
-    throw new CliError(`« ${path} » n'est pas un écran : donne son nom, comme accueil.html.`);
+    throw new CliError(`“${path}” is not a screen: give its name, like home.html.`);
   const origin = await knownOrigin(state, store);
   const secret =
     (env.BOARDY_LIEN === undefined ? await store.read(origin, state.link) : null) ??
@@ -149,31 +148,31 @@ async function look(
     }
   } catch (error) {
     if (error instanceof ApiRefusal && error.status === 404)
-      throw new CliError(`Pas d'écran « ${path} » sur ce tableau : vérifie son nom dans PLAN.md.`);
+      throw new CliError(`No screen “${path}” on this board: check its name in PLAN.md.`);
     throw error;
   }
   if (!image.url)
-    throw new CliError("L'image de cet écran n'est pas encore dessinée : réessaie dans un moment.");
+    throw new CliError("This screen's image is not drawn yet: try again in a moment.");
   // Named by what the board says it is: a lossless WebP, or a PNG for an image not yet encoded again.
   const target = `${LOOK_DIR}/${path}.${size}.${image.mediaType === "image/png" ? "png" : "webp"}`;
   await writeAtomic(dir, target, await api.download(image.url));
-  print(`Image écrite : ${target}. Ouvre-la pour voir l'écran.`);
+  print(`Image written: ${target}. Open it to see the screen.`);
   // What the board could not draw whole: a page bound to its viewport, or past its height.
-  for (const warning of image.warnings) print(`Attention : ${warningOf(warning)}`);
-  for (const fault of image.faults) print(`À corriger : ${faultOf(fault)}`);
+  for (const warning of image.warnings) print(`Warning: ${warningOf(warning)}`);
+  for (const fault of image.faults) print(`To correct: ${faultOf(fault)}`);
 }
 
 function sentenceOf(error: unknown): string {
   if (error instanceof CliError) return error.message;
   if (error instanceof UnansweredError)
-    return "Boardy ne répond pas : vérifie l'adresse donnée à --api et ta connexion.";
+    return "Boardy does not answer: check the address given to --api and your connection.";
   if (error instanceof ApiRefusal) {
     if (error.status === 401)
-      return "Ce lien est refusé (retiré, ou secret mal copié) : crée un nouveau lien dans les réglages.";
-    if (error.status === 403) return `Le tableau refuse : ${error.message}`;
-    return `Le tableau a répondu ${error.status} : ${error.message}`;
+      return "This link is refused (removed, or its secret badly copied): create a new link in the settings.";
+    if (error.status === 403) return `The board refuses: ${error.message}`;
+    return `The board answered ${error.status}: ${error.message}`;
   }
-  return `Erreur inattendue : ${String(error)}`;
+  return `Unexpected error: ${String(error)}`;
 }
 
 if (import.meta.main) {

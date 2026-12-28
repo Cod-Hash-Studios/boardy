@@ -20,7 +20,7 @@ import { useValidationMessages } from "@/lib/validation";
 type Values = { name: string };
 
 /**
- * The board's settings (`BOARD · Menu`, « Réglages du tableau »): its name, and its deletion to the
+ * The board's settings (`BOARD · Menu`, “Board settings”): its name, and its deletion to the
  * archives, for who may edit it. A row form: a colleague's rename meanwhile is a conflict to
  * settle. Deleted, the editor leaves for the project's home.
  */

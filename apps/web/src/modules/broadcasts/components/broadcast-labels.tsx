@@ -21,20 +21,11 @@ export function BroadcastStatusBadge({ status }: { status: BroadcastStatus }) {
 
 export function useTargetLabel() {
   const t = useTranslations("broadcasts.target");
-  const tl = useTranslations("common.locale");
-  return (
-    target: Pick<BroadcastTarget, "kind" | "organizationId" | "userId" | "segment" | "locales">,
-  ) => {
-    const subject =
-      target.kind === "everyone"
-        ? t("everyone")
-        : target.kind === "organization"
-          ? t("organization", { id: target.organizationId ?? t("gone") })
-          : target.kind === "person"
-            ? t("person", { id: target.userId ?? t("gone") })
-            : t("segment", { segment: target.segment ?? "" });
-    return target.locales.length > 0
-      ? t("inLocales", { subject, locales: target.locales.map((locale) => tl(locale)).join(", ") })
-      : subject;
+  return (target: Pick<BroadcastTarget, "kind" | "organizationId" | "userId" | "segment">) => {
+    if (target.kind === "everyone") return t("everyone");
+    if (target.kind === "organization")
+      return t("organization", { id: target.organizationId ?? t("gone") });
+    if (target.kind === "person") return t("person", { id: target.userId ?? t("gone") });
+    return t("segment", { segment: target.segment ?? "" });
   };
 }

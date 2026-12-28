@@ -10,7 +10,7 @@ import type { ElementStep, PageSteps, TakeBack } from "./element-steps";
 import type { ElementPick } from "./layer-rows";
 import type { useElementPick } from "./use-element-pick";
 
-/** One sentence at a time: the newest change's, whose « Annuler » takes it back. */
+/** One sentence at a time: the newest change's, whose “Undo” takes it back. */
 const ELEMENT_TOAST = "board-element";
 
 export type Landing = ReturnType<typeof useElementPick>["landing"];

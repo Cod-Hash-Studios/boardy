@@ -3,7 +3,7 @@ status: building
 prefix: BRD
 cells:
   "BOARD · Editor · Main":
-    scenarios: [BRD-01, BRD-02, BRD-03, BRD-04, BRD-05, BRD-06, BRD-07, BRD-08, BRD-09, BRD-10, BRD-21, BRD-22, BRD-23, BRD-24, BRD-25, BRD-26, BRD-27, BRD-28, BRD-29, BRD-30, BRD-31, BRD-32, BRD-33, BRD-34, BRD-35, BRD-36, BRD-37, BRD-38, BRD-39, BRD-40, BRD-41, BRD-42, BRD-43, BRD-44, BRD-45, BRD-49, BRD-46, BRD-47, BRD-48, BRD-50, BRD-51, BRD-52, BRD-53, BRD-54, BRD-55, BRD-56, BRD-57, BRD-58, BRD-59, BRD-60, BRD-61, BRD-62, BRD-63, BRD-64, BRD-65, BRD-66, BRD-67, BRD-68, BRD-69, BRD-70, BRD-71, BRD-72]
+    scenarios: [BRD-01, BRD-02, BRD-03, BRD-04, BRD-05, BRD-06, BRD-07, BRD-08, BRD-09, BRD-10, BRD-21, BRD-22, BRD-23, BRD-24, BRD-25, BRD-26, BRD-27, BRD-28, BRD-29, BRD-30, BRD-31, BRD-32, BRD-33, BRD-34, BRD-35, BRD-36, BRD-37, BRD-38, BRD-39, BRD-40, BRD-41, BRD-42, BRD-43, BRD-44, BRD-45, BRD-49, BRD-46, BRD-47, BRD-48, BRD-50, BRD-51, BRD-52, BRD-53, BRD-54, BRD-55, BRD-56, BRD-57, BRD-58, BRD-59, BRD-60, BRD-61, BRD-62, BRD-63, BRD-65, BRD-66, BRD-67, BRD-68, BRD-69, BRD-70, BRD-71, BRD-72, BRD-73, BRD-74, BRD-75, BRD-76]
 ---
 
 # The board
@@ -86,7 +86,7 @@ written by an agent alone (Screens).
     all are placed together where they fell, in rows with a gap between, one step
     to undo. A person's writes of a minute spent (120), the rest waits for the next
     one. A file refused leaves the others placed, and is counted with its reason.
-    A drawing in SVG, a file or its source pasted (Figma's « Copy as SVG »), is
+    A drawing in SVG, a file or its source pasted (Figma's "Copy as SVG"), is
     placed as the picture this browser makes of it: no SVG is sent nor kept.
   - **A video** is placed as an image is: chosen with the bar's image button,
     dropped or pasted, an MP4, a WebM or a QuickTime file of 200 MB at most.
@@ -143,25 +143,25 @@ written by an agent alone (Screens).
   plays, and nobody arranges. A computer's window as narrow as 640 px, which a
   page zoomed to 200 % is, keeps the whole board.
 - **BRD-10** Given any change by hand, then it is saved within 2 seconds
-  ("Enregistré · 14:02"); a save that fails says so and keeps the change on
+  ("Saved · 14:02"); a save that fails says so and keeps the change on
   the screen until it goes through. The tab closed or reloaded sends what
   waits at once, and the browser asks first only when something would be lost
   still. However much waits, it leaves in requests the server takes.
 - **BRD-21** Given a gesture by hand in this tab — a move, a resize, a
   creation, a deletion, a rename of a zone or a section, a change of zone or
-  section, an image removed — when they press ⌘Z or choose « Annuler », then it is undone: the
+  section, an image removed — when they press ⌘Z or choose "Undo", then it is undone: the
   page is as it was just before it, saved, and seen so by every person on the
   board. A deleted zone or section comes back with what it held; a deleted
   object or image under its own id, its image whole.
 - **BRD-22** Given a gesture undone, when they press ⇧⌘Z or choose
-  « Rétablir », then it is done again; given a new gesture after an undo,
+  "Redo", then it is done again; given a new gesture after an undo,
   then nothing is left to redo.
 - **BRD-23** Given a gesture of theirs on the stack, and another person, or
   an agent, who changed since what it touched (moved what they moved,
   renamed what they renamed, deleted what they made, filled the zone they
   drew), when they undo, then what the other changed is left as it is once
   this tab has heard it, the rest of the gesture is undone, and a sentence near the bar says so:
-  « Modifié depuis : laissé tel quel. » Nothing else
+  "Undo skipped: … changed since." Nothing else
   breaks, and their next ⌘Z goes on to the gesture before. A change not yet
   heard here is judged as the undo is saved, and stays too (BRD-29).
 - **BRD-24** Given the others' gestures and the agents' writes, then no
@@ -176,16 +176,16 @@ written by an agent alone (Screens).
   undoes and Ctrl+Y or Ctrl+Shift+Z redoes. Given the cursor in a text
   field — a name being typed, a note, a comment, a search — then these keys
   belong to the field and the board's steps are untouched.
-- **BRD-27** Given the board's bar, then « Annuler » and « Rétablir » sit in
+- **BRD-27** Given the board's bar, then "Undo" and "Redo" sit in
   it as two buttons, each with its shortcut in its tooltip, greyed while it
   has nothing to do. A
   `viewer`, a `commenter` and a phone have neither, and no key does
   anything.
-- **BRD-28** Given an image removed, then « Image supprimée » says so with
-  its « Annuler », which undoes that removal even after other gestures,
+- **BRD-28** Given an image removed, then "Image deleted" says so with
+  its "Undo", which undoes that removal even after other gestures,
   exactly as ⌘Z would have; once a day has passed since the removal, the
-  image may not come back, and the board then says « Cette image peut ne
-  plus revenir. » instead of placing it.
+  image may not come back, and the board then says "This
+  image may not come back." instead of placing it.
 
 ### Changes set aside
 
@@ -199,15 +199,15 @@ sentence says how many.
   restore included, is set
   aside and theirs stays; the rest of mine is saved; the page is read again
   and drawn as it now is; and the board says, where an undo's skip and an
-  image's removal are said, « 3 modifications mises
-  de côté : quelqu'un les avait changées entre-temps. », the number being
+  image's removal are said, "3 changes set
+  aside on 3 screens: someone else touched them meanwhile.", the number being
   the things set aside. The sentence stays until my next gesture. Nothing
   of mine is dropped without being counted there.
 - **BRD-30** Given two people moving the same screen within the same
   seconds, each from a page that did not yet show the other's move, then
   the move saved first stays, the second is set aside, and its tab shows
-  the screen where the first put it with « 1 modification mise de côté :
-  quelqu'un l'avait changée entre-temps. » Given the second person's tab
+  the screen where the first put it with "Your change to … was set
+  aside: someone else touched it meanwhile." Given the second person's tab
   had already shown the first move when they made theirs, then theirs is
   saved: what one has seen, one may change.
 - **BRD-31** Given another person deleted a zone, a section, an object or a
@@ -241,16 +241,16 @@ sentence says how many.
   the arrow keys move.
 - **BRD-36** Given screens that arrive on the open board while none of them
   is in view (an agent writes them, or a page read late brings them), then
-  « Voir les nouveaux écrans » is offered, which fits the view on them; the
+  "Show the new screens" is offered, which fits the view on them; the
   offer ends once one of them is in view.
 - **BRD-42** Given a board with no background of its own, then its canvas
   wears the theme each person reads the product in, light or dark: its page,
   its ink, its zones' tints follow it, and change with it at once. What has a
   colour of its own, a zone, a section or an object someone coloured, keeps
-  it in either theme. When who may edit it picks a « Couleur de fond » in the
+  it in either theme. When who may edit it picks a "Background colour" in the
   menu — one of a few, any other picked or typed — then the board's pages
   are drawn on that background for everyone, its public link included, in
-  any theme, until « Revenir au fond du thème » gives the theme's back; what
+  any theme, until "Back to the theme's background" gives the theme's back; what
   has no colour of its own (a line in the board's ink, a section's panel, a
   title) takes the ink that reads on the background, dark on a pale one,
   light on a dark one. A text with no colour of its own over a shape filled
@@ -258,7 +258,7 @@ sentence says how many.
   contrasts most with the fill, the same in both themes; a colour chosen for
   the text is kept as it is.
 - **BRD-47** Given a board's card, when who may read the board chooses
-  « Dupliquer… » in its menu, names the copy and picks a project they may
+  "Duplicate…" in its menu, names the copy and picks a project they may
   create a board in, of this organization or of another they belong to, then
   the board is copied whole there: its pages, its sections and objects, its
   screens and parts with their files, the images placed on it, each arrow
@@ -275,7 +275,7 @@ sentence says how many.
   empty section. Its files are copied by the
   store, whatever their size, never read through the API. The copy counts in
   its organization's bounds, judged before a file is copied. Once made, its
-  confirmation offers « Ouvrir », which opens it in the organization it went
+  confirmation offers "Open", which opens it in the organization it went
   to. What an
   organization places on its boards (a file, a video begun, a board copied)
   is bounded too: 5 GB in half an hour (429), so several copies asked at
@@ -295,7 +295,7 @@ sentence says how many.
   its first pictures are drawn, two and a half seconds at most; the page
   then shows whole, never screens coming in one by one.
 - **BRD-41** Given a board, then it is private: only who was given access
-  opens it. When who may share it turns « Lien public » on in its share
+  opens it. When who may share it turns "Public link" on in its share
   sheet, then anyone holding the address reads the board, signed out: its
   name, its pages and what each holds, on a computer the canvas with the hand
   alone, on a phone the reading list; nothing is changed, and nothing of the
@@ -359,8 +359,8 @@ sentence says how many.
 - **BRD-37** Given zones, sections or drawn objects selected by who arranges,
   when they choose a colour in the bar — one of the chart's, or any other typed or
   picked — then each wears it everywhere the page is shown: a zone's and a
-  section's tint and title, a shape's, an arrow's and a text's ink. « Couleur
-  par défaut » gives the page's own back, a zone's tint by its id, the theme's
+  section's tint and title, a shape's, an arrow's and a text's ink. "Default
+  colour" gives the page's own back, a zone's tint by its id, the theme's
   ink for an object. It is one change of the page: undone and redone, and set
   aside as a rename is when another changed the look meanwhile. An image and
   a screen have no colour: their look is their file and their page.
@@ -372,24 +372,27 @@ sentence says how many.
 - **BRD-44** Given another person on the board, when they choose that person's avatar, then their
   own view shows what that person's shows, as it moves and whole whatever the two windows' shapes,
   the board lit all around in the person's colour and a pill naming them. The person changing page
-  takes them along. A wheel or a press on the canvas, Escape, the avatar again or « Arrêter » gives
-  the view back; the person leaving the board ends it, and says so. Two people never lead each
+  takes them along. A wheel or a press on the canvas, Escape, the avatar again or "Stop" gives
+  the view back; the person leaving the board ends it eight seconds later, and says so: back before that,
+  their page loaded again or their network cut, they are followed on. Two people never lead each
   other: when the person followed starts following back, the first follow ends, said so, and the
   one who was followed leads.
-- **BRD-45** Given the board's menu, then its boards are a member's organization's, named over
-  them (« Tableaux · Cod'Hash »), by project, each project folding its boards. Words in « Chercher
-  un tableau » search, in one request once the typing pauses, every board of the organization the
-  person may open, whatever its project and an accent read as its letter, found under their
-  projects in place of the tree; none found says so, naming the organization. Who belongs to
-  another organization finds « Changer d'organisation », which leaves for the dashboard, where the
-  organization is switched: never from the board, which is the organization's own. On a phone the
-  burger takes the back chevron's place, the way back the menu's first entry, and the menu holds
-  what needs no canvas: the boards and their search, the theme, the board's settings, the account.
-- **BRD-49** Given « Récents » in the sidebar, above the projects, then the
+- **BRD-45** Given the board's menu, then it holds a search, the four boards last changed but the one
+  open, each by a picture of its own and its folder's name, and the organization's folders, each
+  folding its boards; at its foot the person and two buttons. Words in "Search for a board" search,
+  in one request once the typing pauses, every board of the organization the person may open,
+  whatever its folder and an accent read as its letter, found under their folders in place of the
+  rest, "Boards · Cod'Hash" over them; none found says so, naming the organization. "Preferences"
+  turns the same panel to what is seldom changed: the theme, the board's background, its ground,
+  the cursors, the loops and the agents' camera, then the actions, the shortcuts and the way out.
+  On a phone it holds what needs no canvas.
+- **BRD-49** Given "Recents" in the sidebar, above the projects, then the
   organization's boards the person may open are shown as their cards, the
   last changed first, whatever their project, each naming its project,
   twenty-four at most, as Figma's recent files; a board archived or one
-  the person may not open is never among them. The organization's home, where
+  the person may not open is never among them. A search over them keeps, as
+  it is typed, the cards whose board or project holds the words, then names
+  the projects and the other boards that do; Cmd or Ctrl and K go to it. The organization's home, where
   the app opens, is this page; while no project has a board, its first
   project's.
 - **BRD-50** Given a live screen on the board and a person who may change
@@ -477,7 +480,7 @@ sentence says how many.
   commenting on it, renaming it.
 - **BRD-54** Given a screen, then what it holds is read as a person reads
   it (`GET /api/v1/boards/{id}/screens/{path}/tree`): each element by what it
-  is and says ("Bouton · Demander une démo"), never by its tag; a wrapper that
+  is and says ("Button · Ask for a demo"), never by its tag; a wrapper that
   adds nothing skipped; three blocks or more that follow one another alike
   under one line. What a script makes, and what a part holds, is not there.
 - **BRD-55** Given a board open on a computer, then its layers open at the
@@ -568,17 +571,7 @@ sentence says how many.
   screen's page among them. The keys open it wherever the keyboard is on the
   board, but in a page in use, which keeps its own, and on the words of a text
   selected, which they link (BRD-52). It offers a reader what a reader may do. The
-  desktop app's own « Aller à » keeps ⌘P.
-- **BRD-64** Given a board, when the minimap is asked for, beside the zoom or in
-  the palette, then the whole page shows in small under its button, on the
-  board's own ground: its zones and sections in their colours, its screens and
-  what is drawn in ink, and the part in view framed, wherever the view went.
-  Pressed elsewhere, the map brings the view there; the view is grabbed and
-  dragged, and the board follows at once, its zoom kept. The arrows move it by a
-  tenth of itself, with Shift by the whole of it, and how many screens are then
-  in view is said. What anyone changes shows as it changes. Escape or a press
-  outside closes it, and nothing of it is left on the page. A page with nothing
-  on it says so. Whoever may look at the board has it.
+  desktop app's own "Go to…" keeps ⌘P.
 - **BRD-65** Given a stylus and the Pencil tool, when a line is drawn, then it is
   wider where it was pressed harder, and the page keeps how hard at each of its
   points: moved, resized, widened, copied or undone, even in a tab opened before
@@ -600,7 +593,7 @@ sentence says how many.
   told which, by their words, in the board's outline, beside the links to a
   screen the board does not hold, which the map of the prototype marks (PRO-11).
   Written again without it, a screen is marked no more once drawn. What is made on purpose is not said: a text ended
-  by « … » or kept to a number of lines, a row that goes on past its frame, a
+  by "…" or kept to a number of lines, a row that goes on past its frame, a
   page that keeps itself from scrolling sideways, a faint word behind another, a
   link in its sentence, one the keyboard alone shows. Whoever may not edit the
   board, a visitor of its public link among them, is told nothing of it.
@@ -631,7 +624,7 @@ sentence says how many.
   publishes the open page or one of its sections, under a name, with a first
   screen and a format if they choose, then that prototype has an address of its
   own. Opened with a section selected, it proposes that one; each is told by what
-  holds it (« App › Accueil »). A board publishes up to 50, listed there with what each shows; its name,
+  holds it ("App › Home"). A board publishes up to 50, listed there with what each shows; its name,
   its first screen and its format change, its address and what it shows never do.
   Each act is in the audit log.
 - **BRD-71** Given a published prototype's address, then whoever holds it plays
@@ -654,7 +647,7 @@ sentence says how many.
   (PRO-12). Up to 1,000 things named at once, whatever
   they hold; refused whole, and said, when the page they go to would pass what
   one holds, when a section would sit too deep there, or when one of them has
-  gone. From the board: "Déplacer vers la page…" of the menu that opens on a
+  gone. From the board: "Move to page…" of the menu that opens on a
   right click, and of the palette, puts them on the other page where they were
   on this one; ⌘X with a screen in the selection takes nothing away, and ⌘V on
   another page of the board brings it all at the pointer, in the section under
@@ -662,6 +655,39 @@ sentence says how many.
   the prototype's start too, in the order of the other steps (BRD-61), unless
   someone placed one of them since: it then stays, and the person is told. An
   agent sends them with `move` (`../agents/agent-links.md`).
+- **BRD-73** Given someone who plays the board's prototype, a member, or a visitor
+  by its public link (BRD-41) or by a published prototype's address (BRD-71), then those on the
+  board see them in the bar: a mark of play on their avatar, which names the screen before them,
+  and a mark in their colour on that screen, which follows them from one to the next. Choosing the
+  avatar goes to that screen and follows them (BRD-44). A person who has the board open too is told
+  by the tab that plays. A visitor has no name; the first three who play have an avatar each, the
+  others are counted with those who read. They leave as they leave the page. A visitor hears nothing
+  of anyone; a link names no screen but those it shows, and is not told of one it does not; nothing
+  of it is stored.
+- **BRD-74** Given an agent that writes a screen of the page open, then the view goes to it, with
+  room around: a soft start, its momentum, a long landing, stepping back on the way when it is far,
+  in 0.9 to 1.4 seconds. Of a page too long to be read whole, it goes to the element that holds all
+  that changed, once the page says where it stands: at once, or from the screen whole when its page
+  was not laid yet. Writes close together are one look that holds them all, looked at three
+  seconds before the next; more than twelve at once are a change of the page, which moves nothing.
+  A screen well in view already moves nothing either: its ring and its glow say it (BRD-07). Any
+  gesture of the person's, a press, a wheel, a pinch, a key, stops the view where it is and keeps
+  it theirs for thirty seconds; so does something selected, words being typed, a drawing tool in
+  hand, a screen used in place or someone followed (BRD-44). What is written out of view meanwhile
+  is offered once, by a pill that says so and "Follow", or by the sentence of the screens that
+  arrive (BRD-36), and leaves by itself after twelve seconds; followed, the view goes there, then on
+  with the agent. With less movement asked of the system, nothing moves. "Move to what agents
+  write", in the board's menu, turns it off, in this browser.
+- **BRD-75** Given the desktop app, an agent of this machine that is ready (STA-17) and a person who
+  arranges the board, then the bar shows its mark, which opens a field in the bar's place: the
+  sentence, whose agent draws, where another one ready may be chosen, and the arrow. Sent, it is the
+  run the start asks for (`../../decisions/0041-a-page-asks-the-app-for-the-agents-of-the-machine.md`),
+  on this board. Escape gives the bar back, and what was typed is found again. In a browser, or with
+  no agent ready, nothing offers it.
+- **BRD-76** Given that agent drawing, asked here or by the start, then one line over the field says
+  what it does and to which screen, with "Stop"; a soft light of its maker's colour stands around the
+  screen it wrote last, never blinking, and goes out at the end. Nothing is sent meanwhile: what is
+  typed waits. At the end the line holds its last words, or why it stopped, until it is closed.
 
 ## Refusals
 
@@ -711,6 +737,18 @@ Every rule above is built. What proves each:
   A person whose access ends leaves the room at its next heartbeat, within 10
   seconds, and the key their tab posted moves with lapses within 30: until then
   they may still see cursors and drags, never a row's content.
+- BRD-74, the view that goes to what an agent writes: its way
+  (`packages/canvas/src/tools/flight.ts`, `flightTo()`, from a view to another and stopped at any
+  time, `packages/canvas/tests/tools/flight.test.ts`), when it goes
+  (`apps/web/tests/modules/boards/canvas/agent-camera.test.ts`), and end to end
+  (`apps/web/e2e/board-arrived.spec.ts`). The element changed is told by the
+  board's room as the write commits (`apps/api/src/modules/screens/changed.ts`,
+  `changed.test.ts`), never stored.
+- BRD-73, who plays the prototype is on the board
+  (`apps/api/tests/integration/modules/live.test.ts`: a member's screen, a visitor's, and what a
+  token does not show; `packages/data/tests/live.test.ts`,
+  `apps/web/tests/modules/boards/play-presence.test.tsx`), end to end from two windows
+  (`apps/web/e2e/live.spec.ts`).
 - BRD-21 to BRD-28, local undo and redo: the history and what it skips
   (`apps/web/tests/modules/boards/engine/history.test.ts`), its bar and its keys
   (`boards.test.tsx`, `engine/keys.test.ts`), an image's removal
@@ -745,7 +783,7 @@ Every rule above is built. What proves each:
   words pasted, a link given to them and opened (`apps/web/e2e/canvas.spec.ts`).
 - The canvas (decision 0037) for who arranges, who may only look, a public link and a version
   looked at; drawn and edited with no graphics card (`apps/web/e2e/canvas.spec.ts`); said in its
-  place, with « Réessayer », when it cannot open
+  place, with "Retry", when it cannot open
   (`tests/modules/boards/canvas/editing-canvas.test.tsx`).
 - BRD-42, the words drawn, the ink that reads on the shape under
   them, and one order for sections, screens and objects
@@ -776,9 +814,6 @@ Every rule above is built. What proves each:
   the keys pressed in a screen's page (`tests/modules/boards/page-script.test.ts`,
   `tests/modules/boards/canvas/screen-hands.test.ts`), and end to end each kind of answer, from the
   board, a field, a page and the menu (`apps/web/e2e/board-palette.spec.ts`).
-- BRD-64, the page and the view both whole on the map wherever the view went, a press, a drag and
-  the arrows (`tests/modules/boards/canvas/minimap.test.ts`), and end to end from its button to
-  Escape, an empty page among them (`apps/web/e2e/board-minimap.spec.ts`).
 - BRD-65, a line's pressure: as wide as pressed, thinned with its points and the same once let go
   (`packages/canvas/tests/freehand/`), kept and refused by the page, and by a tab that does not know
   it (`boards.test.ts`), carried between the page and the API (`api-page-store.test.ts`); the
@@ -807,6 +842,8 @@ Every rule above is built. What proves each:
   (`board-context-menu.test.tsx`, `canvas/clipboard.test.ts`), their undo, refused or not
   (`use-sent-things.test.tsx`, `element-steps.test.ts`), and end to end, there and back twice
   (`apps/web/e2e/board-gestures.spec.ts`).
+- BRD-75 and BRD-76, the agent of this machine asked on the board
+  (`apps/web/tests/modules/boards/ask-bar.test.tsx`; `apps/web/e2e/ask.spec.ts`).
 - BRD-70 and BRD-71, the published prototypes
   (`apps/api/tests/integration/modules/publications.test.ts`; `boards.isolation.ts`,
   `boards.concurrency.ts`), their part of the share window
@@ -827,7 +864,7 @@ Every rule above is built. What proves each:
 - BRD-38, a zone selected by a click on its ground (`apps/web/e2e/board-draw.spec.ts`).
 - BRD-37, a colour of its own (`boards.test.ts` for the write and its refusal;
   `engine/history.test.ts` undone and redone; `apps/web/e2e/board-draw.spec.ts`
-  chosen from the bar, kept by the page, given back by « Annuler »).
+  chosen from the bar, kept by the page, given back by "Undo").
 
 ## Open questions
 

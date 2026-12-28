@@ -10,9 +10,9 @@ import {
 import type { QueryClient } from "@tanstack/react-query";
 
 /**
- * Fixed to French, not `DEFAULT_LOCALE`, so tests' French literals hold when a fork changes its default.
+ * Fixed to English, not `DEFAULT_LOCALE`, so tests' English literals hold when a fork changes its default.
  */
-export const TEST_LOCALE: Locale = "fr";
+export const TEST_LOCALE: Locale = "en";
 
 /** Keeps the app's retry policy without the delay, which cost each unanswered read a second. */
 export function testQueryClient(): QueryClient {

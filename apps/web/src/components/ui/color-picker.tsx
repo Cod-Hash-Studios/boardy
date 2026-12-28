@@ -147,7 +147,7 @@ function ColorPicker({
   /** `#rrggbb`, or `null` while none is chosen. */
   value: string | null;
   onValueChange: (hex: string) => void;
-  /** The group's name: "Couleur du projet". */
+  /** The group's name: "Project colour". */
   label: string;
   /** The colours offered in place of the sixteen: a page's backgrounds, pale ones and dark ones. */
   swatches?: readonly Swatch[];
@@ -214,17 +214,17 @@ function ColorPanel({
   /** `#rrggbb`, or `null` while none is chosen. */
   value: string | null;
   onValueChange: (hex: string) => void;
-  /** The group's name: "Remplissage". */
+  /** The group's name: "Fill". */
   label: string;
   /** The project's own colours. */
   project: readonly Swatch[];
   /** The CSS colour worn while none is chosen; without it the field shows none. */
   unset?: string | undefined;
-  /** What the field says while none is chosen: "Aucun remplissage". */
+  /** What the field says while none is chosen: "No fill". */
   empty: string;
   /** Takes the colour chosen back; none while there is none to take. */
   onReset?: (() => void) | undefined;
-  /** What that says: "Couleur par défaut". */
+  /** What that says: "Default colour". */
   reset: string;
 }) {
   const t = useTranslations("common.color");

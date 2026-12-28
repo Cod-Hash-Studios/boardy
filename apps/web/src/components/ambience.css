@@ -1,0 +1,53 @@
+/*
+ * A page's light (`ambience.tsx`): its pictures drawn small, blurred at that size, then enlarged, so
+ * their softness costs a stamp's worth of pixels and not a window's.
+ */
+.ambience {
+  display: none;
+}
+:root[data-preset="glass"] .ambience {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.3;
+  mask-image: linear-gradient(black, transparent 72%);
+  animation: ambience-in 600ms var(--ease-out) backwards;
+}
+:root[data-preset="glass"].dark .ambience {
+  opacity: 0.46;
+}
+.ambience > div {
+  position: absolute;
+  left: -1vw;
+  top: -2vh;
+  display: flex;
+  width: 14vw;
+  height: 10vh;
+  /* On a light ground a dark page would leave a smudge: its colours are lifted first. */
+  filter: blur(1.1vw) brightness(1.7) saturate(2.6);
+  scale: 8;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.ambience img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.dark .ambience > div {
+  filter: blur(1.1vw) saturate(2.4);
+}
+@keyframes ambience-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-preset="glass"] .ambience {
+    display: none;
+  }
+}

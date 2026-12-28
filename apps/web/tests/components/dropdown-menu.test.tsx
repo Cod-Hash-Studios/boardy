@@ -26,7 +26,7 @@ it("runs an entry's onSelect by a click or Enter, and closes the menu", async ()
   await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
 });
 
-it("closes the menu once a radio entry is chosen, as a theme or a language is", async () => {
+it("closes the menu once a radio entry is chosen, as a theme is", async () => {
   let value = "light";
   render(
     <DropdownMenu>

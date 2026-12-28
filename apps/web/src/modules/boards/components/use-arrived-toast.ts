@@ -8,7 +8,7 @@ export const ARRIVED_TOAST = "board-arrived";
 
 /**
  * Screens a read brought while none of them is in view (an agent wrote them, the board was left
- * empty and opened again): one sentence offers « Voir les nouveaux écrans », which fits the view on
+ * empty and opened again): one sentence offers “Show the new screens”, which fits the view on
  * them. It stays until they are in view, by that action or by the person's own camera.
  */
 export function useArrivedToast(fit: (ids: ReadonlySet<string>) => void) {

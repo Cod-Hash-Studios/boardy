@@ -20,6 +20,9 @@ import { UseControl, type UseLabels } from "./use-control";
 import { type LiveView, ViewMotion } from "./view-motion";
 import { WheelRoll } from "./wheel-roll";
 
+/** How long a page has to say where one of its elements stands. */
+const LOCATED_MS = 700;
+
 /** What the canvas over the pages is told: it opens where they show (decision 0034). */
 export interface CanvasOver {
   /** The pages that can be seen, each time they change: until then it draws their stills. */
@@ -1130,6 +1133,11 @@ export class LiveLayer {
    * element was pressed in, or picked in from that panel, until pressed away from.
    */
   outline(id: string, said: Outlined): void {
+    const sought = this.#locating;
+    if (sought?.id === id && said.sha256 === sought.sha256 && said.at.hover === sought.at) {
+      sought.found(said.hover);
+      return;
+    }
     const isAimed = (this.#glanced === id && this.#editing) || this.#aimedIn === id;
     const isPicked = this.#picked === id || (this.#editingIn === id && this.#keeping === undefined);
     this.#outlines.show(id, said, { isAimed, isPicked });
@@ -1189,6 +1197,35 @@ export class LiveLayer {
     if (at === null || !page) return;
     this.#aimedIn = id;
     this.#tell(page, { type: "hover", sha256, at });
+  }
+
+  /** The element of a page asked where it stands, and who waits for it. */
+  #locating: {
+    id: string;
+    sha256: string;
+    at: number;
+    found: (frame: Rect | null) => void;
+  } | null = null;
+
+  /**
+   * Where an element of a screen's file stands in its page, in the page's pixels; `null` where the
+   * page is not there, shows another version of the file, or does not show the element.
+   */
+  locate(id: string, sha256: string, at: number): Promise<Rect | null> {
+    const page = this.#listening(id);
+    if (!page || this.#aimedIn || this.#glanced === id) return Promise.resolve(null);
+    this.#locating?.found(null);
+    return new Promise((resolve) => {
+      const found = (frame: Rect | null) => {
+        clearTimeout(late);
+        this.#locating = null;
+        this.#tell(this.#listening(id), { type: "hover", sha256, at: null });
+        resolve(frame);
+      };
+      const late = setTimeout(() => found(null), LOCATED_MS);
+      this.#locating = { id, sha256, at, found };
+      this.#tell(page, { type: "hover", sha256, at });
+    });
   }
 
   /** Values laid on elements of a screen's page without being written; with `null`, taken off. */

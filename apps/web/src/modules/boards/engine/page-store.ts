@@ -54,6 +54,8 @@ export interface ScreenPlace extends Rect, Held {
   drawing?: string | null;
   /** Its last write was an agent's: marked as such for a moment when it arrives (BRD-07). */
   byAgent: boolean;
+  /** When its file was last written, an ISO instant; absent where no write is awaited. */
+  writtenAt?: string;
   /** What its last drawing could not show whole: marked beside its name. */
   drawnWarnings?: readonly DrawnWarning[];
   /**

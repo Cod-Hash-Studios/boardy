@@ -87,7 +87,7 @@ it("HIS-01: the versions are listed under their day: today, yesterday, then each
   ).toEqual([expect.stringContaining("Ce matin")]);
   const yesterday = screen.getByRole("region", { name: t("boards.board.versions.days.yesterday") });
   // An older day's version says its hour, the day being named above it.
-  expect(within(yesterday).getByRole("button").textContent).toContain("16:30");
-  const older = screen.getByRole("region", { name: "vendredi 27 novembre" });
+  expect(within(yesterday).getByRole("button").textContent).toContain("4:30 PM");
+  const older = screen.getByRole("region", { name: "Friday, November 27" });
   expect(within(older).getAllByRole("button")).toHaveLength(2);
 });

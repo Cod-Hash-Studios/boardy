@@ -17,7 +17,7 @@ export default function robots(): MetadataRoute.Robots {
   const disallow = new Set<string>(["/api/"]);
   for (const [canonical, localized] of Object.entries(routing.pathnames)) {
     if (PUBLIC.includes(canonical as AppPathname)) continue;
-    // One rule per locale, never `/*/admin`, which would also close `/fr/blog/admin-tips`; the
+    // One rule per locale, never `/*/admin`, which would also close `/en/blog/admin-tips`; the
     // default locale's pages carry no prefix, so its rule is the path itself.
     for (const locale of LOCALES) {
       const form = typeof localized === "string" ? localized : localized[locale];
@@ -25,7 +25,7 @@ export default function robots(): MetadataRoute.Robots {
     }
   }
 
-  // `/fr/factures` already covers `/fr/factures/`, so the longer rule is dropped.
+  // `/invoices` already covers `/invoices/`, so the longer rule is dropped.
   const rules = [...disallow]
     .filter((path) => !(path.endsWith("/") && disallow.has(path.slice(0, -1))))
     .sort();

@@ -2,7 +2,7 @@
   "name": "boardy",
   "version": "0.0.0",
   "private": true,
-  "description": "Relie un dossier à un board Boardy : un agent y écrit ses écrans.",
+  "description": "Links a folder to a Boardy board: an agent writes its screens there.",
   "type": "module",
   "bin": {
     "boardy": "./src/main.ts"

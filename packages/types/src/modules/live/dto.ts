@@ -46,6 +46,17 @@ export const LIVE_CHANGED_SUBJECTS = ["screen", "part", "variables", "asset"] as
 export type LiveChangedSubject = (typeof LIVE_CHANGED_SUBJECTS)[number];
 
 /**
+ * A screen an agent wrote (BRD-74): its file as stored, and the element of it that holds all that
+ * changed, by its place in that file; `null` for the page itself.
+ */
+export const liveWrittenSchema = z.object({
+  screenId: z.uuid(),
+  sha256: z.string(),
+  at: z.int().nonnegative().nullable(),
+});
+export type LiveWritten = z.infer<typeof liveWrittenSchema>;
+
+/**
  * A board's room, as one tab hears it. `joined` first, with the key its moves are posted with;
  * then the others' `present`, `moved` and `left`, never its own; a `heartbeat` that says the
  * room still holds it; `changed` when a file of its synced folder is written. An agent link's room
@@ -67,6 +78,8 @@ export const liveEventSchema = z
       type: z.literal("present"),
       person: livePersonSchema,
       pageId: z.uuid().nullable(),
+      /** The screen they have before them in the prototype (BRD-73); absent for who has the board open. */
+      plays: z.uuid().optional(),
     }),
     z.object({
       type: z.literal("moved"),
@@ -80,6 +93,8 @@ export const liveEventSchema = z
       follows: z.string().nullable().optional(),
       /** What its person selected, when it changed: drawn in their colour on the page (BRD-08). */
       selection: z.array(z.string()).max(LIVE_LIMITS.selectionShown).optional(),
+      /** The screen its tab plays (BRD-73), with each move of a tab that plays the prototype. */
+      plays: z.uuid().optional(),
     }),
     z.object({ type: z.literal("left"), connection: z.string() }),
     /** The room still holds the tab, and gives it the key its next moves are posted with. */
@@ -94,6 +109,7 @@ export const liveEventSchema = z
       subject: z.enum(LIVE_CHANGED_SUBJECTS),
       path: z.string(),
       sha256: z.string().nullable(),
+      written: liveWrittenSchema.optional(),
     }),
     z.object({ type: z.literal("ended"), reason: z.enum(LIVE_END_REASONS) }),
   ])

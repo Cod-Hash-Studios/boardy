@@ -1,0 +1,1 @@
+export { libraryPicture } from "./service";

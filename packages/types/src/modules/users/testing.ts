@@ -17,7 +17,7 @@ export function aProfile(overrides: Partial<UserProfileDTO> = {}): UserProfileDT
     image: null,
     emailVerified: true,
     role: "user",
-    locale: "fr",
+    locale: "en",
     activeOrganizationId: ORGANIZATION_A,
     createdAt: "2026-01-01T00:00:00.000Z",
     revision: 1,

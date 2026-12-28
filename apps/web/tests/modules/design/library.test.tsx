@@ -102,7 +102,7 @@ it("DSG-22: takes the components chosen on another board, those it has already l
   expect(take(1).getAttribute("aria-disabled")).toBeNull();
   await user.click(within(dialog).getByRole("button", { name: l("all") }));
   await user.click(take(2));
-  await screen.findByText(/2 composants ajoutés\. 1 jeton ajouté\./);
+  await screen.findByText(/2 components added\. 1 token added\./);
   expect(written()).toEqual([{ from: APP, components: [{ name: "carte" }, { name: "champ" }] }]);
   await waitFor(() => expect(screen.queryAllByRole("dialog")).toHaveLength(0));
 });

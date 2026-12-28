@@ -6,6 +6,7 @@ import { isPlatformAdmin } from "@app/utils/roles";
 import { ArrowLeft, ChevronRight, Clock, Settings, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { AheadLink } from "@/components/ahead-link";
 import { Logo } from "@/components/logo";
 import { TRANSITION } from "@/components/route-transition";
 import {
@@ -124,14 +125,15 @@ export function AppSidebar() {
                       isActive={currentness(pathname, "/recents") !== undefined}
                       tooltip={folded ? t("common.nav.recents") : undefined}
                     >
-                      <Link
+                      <AheadLink
+                        soon
                         href="/recents"
                         aria-current={currentness(pathname, "/recents")}
                         transitionTypes={[...TRANSITION.tab]}
                       >
                         <Clock />
                         <span>{t("common.nav.recents")}</span>
-                      </Link>
+                      </AheadLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>

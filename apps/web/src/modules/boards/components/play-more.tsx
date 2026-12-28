@@ -37,8 +37,7 @@ export function PlayMore({
           <Ellipsis aria-hidden className="size-5" />
         </DropdownMenuTrigger>
       </Hint>
-      {/* The menu is drawn at the document's root, out of the player's dark ground. */}
-      <DropdownMenuContent align="end" className="dark text-foreground">
+      <DropdownMenuContent align="end">
         {onMap ? (
           <DropdownMenuItem onSelect={onMap}>
             <Waypoints aria-hidden />

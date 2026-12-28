@@ -28,18 +28,14 @@
     "channelsRequired": "Choose at least one channel.",
     "create": "Save the draft",
     "created": "The announcement is saved as a draft.",
-    "defaultLocale": "Required: everyone whose language has no words of its own reads these.",
     "delivery": "Delivery",
     "idInvalid": "Paste a full id, such as 0f6c…-….",
     "kind": "Who receives it",
     "link": "Link",
-    "linkDescription": "A page of the product, without its language, such as /dashboard. Empty, it opens the notifications.",
+    "linkDescription": "A page of the product, such as /dashboard. Empty, it opens the notifications.",
     "linkInvalid": "Write a path of the product that starts with /.",
-    "locales": "Languages",
-    "localesDescription": "Only the people who use one of these languages. None chosen: every language.",
     "noSegment": "The product defines no segment yet.",
     "organizationId": "Organization id",
-    "otherLocale": "Optional: leave both fields empty to send the default language's words.",
     "platforms": "Platforms",
     "platformsDescription": "Only the people with a device on one of these platforms: a person with no device on a chosen platform is not reached. None chosen: every platform.",
     "save": "Save the changes",
@@ -49,7 +45,8 @@
     "submitting": "Saving…",
     "target": "Recipients",
     "title": "Title",
-    "userId": "Person id"
+    "userId": "Person id",
+    "words": "Words"
   },
   "countReason": {
     "address_stopped": "Skipped: the email provider reported the address undeliverable.",
@@ -85,7 +82,6 @@
     "noLink": "opens the notifications",
     "preview": "Preview",
     "previewError": "The preview could not be loaded.",
-    "previewLocale": "Language of the preview",
     "push": "Push",
     "recipients": "{count, plural, =0 {No recipient written yet} one {{shown} recipient written} other {{shown} recipients written}}",
     "send": "Sending",
@@ -168,7 +164,6 @@
   "target": {
     "everyone": "Everyone",
     "gone": "deleted",
-    "inLocales": "{subject}, in {locales}",
     "organization": "The members of organization {id}",
     "person": "Person {id}",
     "segment": "Segment {segment}"

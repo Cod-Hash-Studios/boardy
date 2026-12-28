@@ -2,10 +2,12 @@ import { LOCALES } from "@app/types";
 import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { serverEnv } from "./config/env";
+import { publicEnv } from "./config/env.public";
 import { HTTPS_ONLY } from "./config/security-headers";
 import { localizedPath } from "./i18n/paths";
 import { routing } from "./i18n/routing";
 import { buildCsp, generateNonce } from "./lib/csp";
+import { movedTo } from "./lib/former-origin";
 import { isMacApp } from "./lib/mac-app";
 import { servesMetrics } from "./lib/metrics";
 import { servesStats } from "./lib/monitor-stats";
@@ -30,6 +32,11 @@ export default async function proxy(request: NextRequest) {
   // Any other gets a page 404, so none learns the route exists.
   if (servesMetrics(request, serverEnv()) || servesStats(request, serverEnv()))
     return NextResponse.next();
+  const moved = movedTo(request, {
+    appUrl: publicEnv.appUrl,
+    former: serverEnv().FORMER_APP_ORIGINS ?? [],
+  });
+  if (moved) return NextResponse.redirect(moved, 308);
   const isDev = process.env.NODE_ENV === "development";
   const nonce = generateNonce();
   const csp = buildCsp({
@@ -69,5 +76,5 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: /api is proxied by app/api/[...path]/route.ts, assets are served as-is.
-  matcher: ["/", "/(fr|en)/:path*", "/((?!api|_next|_vercel|.*\\..*).*)"],
+  matcher: ["/", "/en/:path*", "/((?!api|_next|_vercel|.*\\..*).*)"],
 };

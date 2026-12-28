@@ -12,15 +12,16 @@ await Bun.build({
   target: "node",
   external: ["electron"],
 });
-await Bun.build({
-  entrypoints: [src("shell/preload.ts")],
-  outdir: dist("shell"),
-  target: "node",
-  // A sandboxed preload is no module.
-  format: "cjs",
-  naming: "[name].cjs",
-  external: ["electron"],
-});
+for (const place of ["shell", "pages"])
+  await Bun.build({
+    entrypoints: [src(`${place}/preload.ts`)],
+    outdir: dist(place),
+    target: "node",
+    // A sandboxed preload is no module.
+    format: "cjs",
+    naming: "[name].cjs",
+    external: ["electron"],
+  });
 await Bun.build({ entrypoints: [src("shell/shell.ts")], outdir: dist("shell"), target: "browser" });
 for (const name of ["shell/index.html", "shell/shell.css"]) await cp(src(name), dist(name));
 await cp(join(import.meta.dir, "../../packages/tooling/cursors.css"), dist("shell/cursors.css"));

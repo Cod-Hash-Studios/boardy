@@ -1,4 +1,10 @@
-import type { RestoredDTO, VersionDetailDTO, VersionDTO } from "@app/types/modules/versions/dto";
+import type { BoardPlayDTO } from "@app/types/modules/boards/dto";
+import type {
+  RestoredDTO,
+  ScreenVersionDTO,
+  VersionDetailDTO,
+  VersionDTO,
+} from "@app/types/modules/versions/dto";
 import type { DeliverInput } from "@app/types/modules/versions/inputs";
 import { type ApiRequestOptions, call, type MadeIn, writeOptions } from "../../api-client";
 
@@ -21,6 +27,33 @@ export async function getVersion(
   const { data } = await call(
     "GET /api/v1/versions/{id}",
     { params: { id }, query: pageId ? { page: pageId } : {} },
+    options,
+  );
+  return data;
+}
+
+/** A page of a version played as it was (HIS-09). */
+export async function playVersion(
+  id: string,
+  pageId: string,
+  options: MadeIn,
+): Promise<BoardPlayDTO> {
+  const { data } = await call(
+    "GET /api/v1/versions/{id}/play",
+    { params: { id }, query: { page: pageId } },
+    options,
+  );
+  return data;
+}
+
+/** A screen as each version of its board held it, the newest first (HIS-09). */
+export async function screenVersions(
+  screenId: string,
+  options: MadeIn,
+): Promise<ScreenVersionDTO[]> {
+  const { data } = await call(
+    "GET /api/v1/screens/{id}/versions",
+    { params: { id: screenId } },
     options,
   );
   return data;

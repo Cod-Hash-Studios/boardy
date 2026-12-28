@@ -1,4 +1,35 @@
 {
+  "agents": {
+    "link": "{agent} on {machine}",
+    "machine": {
+      "mac": "this Mac",
+      "other": "this computer"
+    },
+    "names": {
+      "anthropic-key": "Anthropic key",
+      "claude-code": "Claude Code",
+      "codex": "Codex",
+      "openai-key": "OpenAI key"
+    },
+    "start": {
+      "go": "Start",
+      "key": {
+        "detail": "Its provider bills you for each drawing. It can only draw on your boards.",
+        "message": "Boardy will draw with your {agent}."
+      },
+      "program": {
+        "detail": "It can only draw on your boards.",
+        "message": "Boardy will start {agent} on {machine}, with your plan."
+      },
+      "refuse": "Cancel"
+    },
+    "tool": {
+      "detail": "It will act there with your account, without asking each time. Turn {tool} off in the + of the board when you no longer need it.",
+      "go": "Allow",
+      "message": "Let {agent} use {tool} for your boards?",
+      "refuse": "Cancel"
+    }
+  },
   "menu": {
     "about": "About Boardy",
     "back": "Back",

@@ -2,7 +2,7 @@ import { app, type Session, session, shell, type WebContents } from "electron";
 import { DOCUMENTS, ORIGIN } from "./config";
 import { destinationOf, mayFrameLoad, mayUse, switchesOf } from "./guards";
 
-/** What every page is opened with. A page of the product gets no preload (decision 0032). */
+/** What every page is opened with. */
 export const PAGE = {
   sandbox: true,
   contextIsolation: true,

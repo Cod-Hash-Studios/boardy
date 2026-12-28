@@ -51,7 +51,6 @@ import { useValidationMessages } from "@/lib/validation";
 /**
  * Creates or changes a platform announcement.
  * The default locale's words are required, another's optional but whole.
- * Every locale gets a section, not a tab, because a refused submit focuses a field a closed tab would hide.
  */
 type Words = { title: string; body: string };
 type Values = {
@@ -65,8 +64,6 @@ type Values = {
   locales: Locale[];
   platforms: DevicePlatform[];
 };
-
-const OTHER_LOCALES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 
 const emptyCopy = () =>
   Object.fromEntries(LOCALES.map((locale) => [locale, { title: "", body: "" }])) as Record<
@@ -106,7 +103,7 @@ const valuesOf = (broadcast: BroadcastDTO): Values => ({
 /** The API's refused field paths mapped to the form's fields, in the form's order. */
 const FIELDS: RefusedFields<Values> = {
   ...Object.fromEntries(
-    [DEFAULT_LOCALE, ...OTHER_LOCALES].flatMap((locale) =>
+    LOCALES.flatMap((locale) =>
       (["title", "body"] as const).map((part) => [
         `copy.${locale}.${part}`,
         `copy.${locale}.${part}`,
@@ -274,17 +271,11 @@ function EditComposer({ broadcast }: { broadcast: BroadcastDTO }) {
 
 function ComposerFields({ form, submit }: { form: UseFormReturn<Values>; submit: string }) {
   const t = useTranslations("broadcasts.composer");
-  const tl = useTranslations("common.locale");
   return (
     <>
-      <Section title={tl(DEFAULT_LOCALE)} description={t("defaultLocale")}>
+      <Section title={t("words")}>
         <LocaleFields form={form} locale={DEFAULT_LOCALE} />
       </Section>
-      {OTHER_LOCALES.map((locale) => (
-        <Section key={locale} title={tl(locale)} description={t("otherLocale")}>
-          <LocaleFields form={form} locale={locale} />
-        </Section>
-      ))}
       <Section title={t("delivery")}>
         <FormField
           control={form.control}
@@ -363,7 +354,6 @@ function LocaleFields({ form, locale }: { form: UseFormReturn<Values>; locale: L
 
 function TargetFields({ form }: { form: UseFormReturn<Values> }) {
   const t = useTranslations("broadcasts");
-  const tl = useTranslations("common.locale");
   const kind = useWatch({ control: form.control, name: "kind" });
   const segments = useBroadcastSegments();
   return (
@@ -428,32 +418,6 @@ function TargetFields({ form }: { form: UseFormReturn<Values> }) {
       ) : null}
       <FormField
         control={form.control}
-        name="locales"
-        label={t("composer.locales")}
-        description={t("composer.localesDescription")}
-      >
-        {(field, props) => (
-          <ToggleGroup
-            type="multiple"
-            variant="outline"
-            className="flex-wrap"
-            ref={props.ref}
-            id={props.id}
-            aria-labelledby={labelIdOf(props.id)}
-            aria-describedby={props["aria-describedby"]}
-            value={field.value}
-            onValueChange={(value) => field.onChange(value)}
-          >
-            {LOCALES.map((locale) => (
-              <ToggleGroupItem key={locale} value={locale}>
-                {tl(locale)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        )}
-      </FormField>
-      <FormField
-        control={form.control}
         name="platforms"
         label={t("composer.platforms")}
         description={t("composer.platformsDescription")}
@@ -486,7 +450,6 @@ function TargetFields({ form }: { form: UseFormReturn<Values> }) {
 /** The live audience count, fetched once the target names its subject. */
 function Audience({ form }: { form: UseFormReturn<Values> }) {
   const t = useTranslations("broadcasts.audience");
-  const tl = useTranslations("common.locale");
   const tp = useTranslations("broadcasts.platform");
   const format = useFormatter();
   const [kind, organizationId, userId, segment, locales, platforms] = useWatch({
@@ -511,13 +474,6 @@ function Audience({ form }: { form: UseFormReturn<Values> }) {
                   ? t("atLeast", { count: data.total, shown: format.number(data.total) })
                   : t("count", { count: data.total, shown: format.number(data.total) })}
               </span>
-              {data.byLocale.length > 0 ? (
-                <span className="type-caption text-muted-foreground">
-                  {data.byLocale
-                    .map(({ locale, count }) => `${tl(locale)} ${format.number(count)}`)
-                    .join(" · ")}
-                </span>
-              ) : null}
               {data.byPlatform.length > 0 ? (
                 <span className="type-caption text-muted-foreground">
                   {data.byPlatform

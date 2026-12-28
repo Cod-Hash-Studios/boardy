@@ -64,7 +64,7 @@ test("a board's live pages, one that arrives, a screen moved, kept and undone", 
   const seeded = await seedScreens(page, account.organization?.id ?? "");
   const writes = writesOf(page);
 
-  await page.goto(`/fr/tableaux/${seeded.boardId}`);
+  await page.goto(`/boards/${seeded.boardId}`);
   const board = page.getByRole("application");
   const home = board.locator('iframe[title="Accueil"]');
   await expect(home).toHaveAttribute("sandbox", "allow-scripts", { timeout: 30_000 });
@@ -116,7 +116,7 @@ test("a board's live pages, one that arrives, a screen moved, kept and undone", 
   await expect.poll(() => writes.length).toBe(2);
   await page.keyboard.press("ControlOrMeta+Shift+z");
   await expect.poll(left).toBe(moved);
-  await expect(page.getByText(t("fr", "boards.board.loadError"))).toBeHidden();
+  await expect(page.getByText(t("en", "boards.board.loadError"))).toBeHidden();
 });
 
 test("who may only look moves the view, and writes nothing", async ({
@@ -136,7 +136,7 @@ test("who may only look moves the view, and writes nothing", async ({
     email: viewer.email,
     access: "view",
   });
-  await looking.goto("/fr/dashboard");
+  await looking.goto("/dashboard");
   const { origin } = new URL(looking.url());
   for (const [path, data] of [
     [
@@ -150,7 +150,7 @@ test("who may only look moves the view, and writes nothing", async ({
   }
   const writes = writesOf(looking);
 
-  await looking.goto(`/fr/tableaux/${seeded.boardId}`);
+  await looking.goto(`/boards/${seeded.boardId}`);
   const board = looking.getByRole("application");
   const home = board.locator('iframe[title="Accueil"]');
   const cart = board.locator('iframe[title="Panier"]');
@@ -193,7 +193,7 @@ test("words pasted are a text, a part of it leads to a page, and a zone is renam
   test.setTimeout(120_000);
   const organizationId = account.organization?.id ?? "";
   const { board } = await newBoard(page, organizationId);
-  await page.goto(`/fr/tableaux/${board.id}`);
+  await page.goto(`/boards/${board.id}`);
   await expect(page.locator("[data-board-canvas] canvas")).toBeVisible({ timeout: 30_000 });
   const area = await page.locator("[data-board-canvas]").boundingBox();
   if (!area) throw new Error("no canvas box");
@@ -216,7 +216,7 @@ test("words pasted are a text, a part of it leads to a page, and a zone is renam
   // All its words are selected as it is written on: the link is theirs.
   await page.mouse.dblclick(x + 20, y + 12);
   await expect(page.locator("[data-board-words]")).toBeFocused();
-  const words = (key: string) => t("fr", `boards.board.words.${key}`);
+  const words = (key: string) => t("en", `boards.board.words.${key}`);
   await expect(page.getByRole("toolbar", { name: words("bar") })).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
   await page.getByRole("textbox", { name: words("address") }).fill("https://codhash.test/lire");
@@ -251,7 +251,7 @@ test("words pasted are a text, a part of it leads to a page, and a zone is renam
   expect(await read.evaluate(() => window.opener === null)).toBe(true);
   await read.close();
 
-  await page.getByRole("button", { name: t("fr", "boards.board.tools.section") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.tools.section") }).click();
   await page.mouse.move(x, y + 120);
   await page.mouse.down();
   await page.mouse.move(x + 300, y + 260, { steps: 8 });
@@ -291,10 +291,10 @@ test("with no graphics card, the board is drawn all the same, and edited there",
   await expect(canvas.screenNamed("Accueil")).toBeVisible({ timeout: 20_000 });
   // It is slow there, which is the browser's doing: said, with what to do, until it is closed.
   const slow = page.locator("[data-slot=toast]", {
-    hasText: t("fr", "boards.board.noGpu.title"),
+    hasText: t("en", "boards.board.noGpu.title"),
   });
-  await expect(slow).toContainText(t("fr", "boards.board.noGpu.description"));
-  await slow.getByRole("button", { name: t("fr", "common.ui.dismiss") }).click();
+  await expect(slow).toContainText(t("en", "boards.board.noGpu.description"));
+  await slow.getByRole("button", { name: t("en", "common.ui.dismiss") }).click();
   await expect(slow).toHaveCount(0);
 
   // A shape and the words in it are drawn each its own way: one by its line, the others from an image.
@@ -303,7 +303,7 @@ test("with no graphics card, the board is drawn all the same, and edited there",
   const [x, y] = [area.x + 80, area.y + area.height - 260];
   const line = (by: number) => canvas.inkIn({ x: x + by - 3, y: y + 20, w: 6, h: 30 });
   const words = (by: number) => canvas.inkIn({ x: x + by + 20, y: y + 20, w: 160, h: 80 });
-  await page.getByRole("button", { name: t("fr", "boards.board.tools.rectangle") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.tools.rectangle") }).click();
   await drag(page, [x, y], [x + 200, y + 120]);
   await expect.poll(() => writes.join()).toContain('"op":"create"');
   expect(await words(0)).toBe(0);

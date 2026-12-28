@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Page } from "@/components/page";
 import { PageHeader } from "@/components/page-header";
 import { SchemePicker } from "@/components/scheme-picker";
@@ -9,19 +8,15 @@ import { SettingRow, SettingsGroup } from "@/components/setting-row";
 import { buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { publicEnv } from "@/config/env.public";
-import { useOutcome } from "@/hooks/use-outcome";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useDesktopApp } from "@/stores/desktop-app";
 import { useWelcome } from "@/stores/welcome";
-import { useUpdateLocale } from "../hooks";
 import { PresetPicker } from "./preset-picker";
 
-/** How the app shows itself to the person: the scheme, the theme's preset and the language. */
+/** How the app shows itself to the person: the scheme and the theme's preset. */
 export function AccountPreferences() {
   const t = useTranslations("account.preferences");
-  const say = useOutcome();
-  const update = useUpdateLocale();
   const { opens, setOpens } = useDesktopApp();
 
   return (
@@ -34,15 +29,6 @@ export function AccountPreferences() {
           </SettingRow>
           <SettingRow id="preset" label={t("preset")} help={t("presetHelp")}>
             <PresetPicker labelledBy="preset" />
-          </SettingRow>
-        </SettingsGroup>
-        <SettingsGroup title={t("language")}>
-          <SettingRow id="language" label={t("language")} help={t("languageHelp")}>
-            <LocaleSwitcher
-              labelledBy="language"
-              // Saves the account's language for its emails. On a refusal the page keeps its language.
-              onChange={async (locale) => (await say(update.mutateAsync(locale))) !== null}
-            />
           </SettingRow>
         </SettingsGroup>
         {/* Only where the app was signed in from this browser: elsewhere there is nothing to open. */}

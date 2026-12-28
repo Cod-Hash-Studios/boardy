@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { CopyBox } from "@/components/copy-box";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
+import { connectorAddress, signedInCommands } from "../commands";
 import { AgentMark, type AgentMarkName } from "./agent-mark";
-import { CopyBox, connectorAddress } from "./copy-box";
 
 /** The agents a person links first, in the order they are offered, each under its maker's mark. */
 const CLIENTS = ["claude", "chatgpt", "cursor", "claudeCode", "codex"] as const;
@@ -20,12 +21,14 @@ const MARK_OF: Readonly<Record<Client, AgentMarkName>> = {
 
 /**
  * AGT-03, the way most people take: the product's one address, pasted into the agent they already
- * use, which then signs them in and is linked to their account. The agent chosen says, in one
- * line, where the address goes in it. No key is made here, none is kept.
+ * use, which then signs them in and is linked to their account. A program of the terminal is given its
+ * whole command; the others say, in one line, where the address goes. No key is made, none is kept.
  */
 export function ConnectAccount({ centred = false }: { centred?: boolean }) {
   const t = useTranslations("agents.connect");
   const [client, setClient] = useState<Client>("claude");
+  const commands: Partial<Record<Client, string>> = signedInCommands();
+  const command = commands[client];
   return (
     <div className={cn("flex flex-col gap-(--spacing-form)", centred && "items-center")}>
       <ToggleGroup
@@ -47,7 +50,11 @@ export function ConnectAccount({ centred = false }: { centred?: boolean }) {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <CopyBox label={t("address")} value={connectorAddress()} className="w-full" />
+      <CopyBox
+        label={t(command ? "command" : "address")}
+        value={command ?? connectorAddress()}
+        className="w-full"
+      />
       <p
         className={cn(
           "max-w-prose type-body text-muted-foreground",

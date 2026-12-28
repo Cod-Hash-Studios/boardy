@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Prefetched } from "@/lib/api/prefetched";
-import { BoardPlay } from "@/modules/boards/components/board-play";
 import { getServerBoard } from "@/modules/boards/server";
+import { PlayPage as Play } from "./_components/play-page";
 
 type Props = {
   params: Promise<{ locale: string; boardId: string }>;
@@ -30,7 +30,7 @@ export default async function PlayPage({ params, searchParams }: Props) {
   if (!board) notFound();
   return (
     <Prefetched state={state}>
-      <BoardPlay boardId={boardId} pageId={pageId} />
+      <Play boardId={boardId} pageId={pageId} />
     </Prefetched>
   );
 }

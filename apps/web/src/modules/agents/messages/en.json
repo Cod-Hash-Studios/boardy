@@ -37,11 +37,12 @@
   "connect": {
     "address": "Boardy's address",
     "clients": "Your agent",
+    "command": "The command",
     "how": {
       "chatgpt": "In ChatGPT: Settings, Connectors, create a connector, paste the address, then sign in.",
       "claude": "In Claude: Settings, Connectors, add a custom connector, paste the address, then sign in.",
-      "claudeCode": "In Claude Code: run claude mcp add --transport http boardy followed by the address, then /mcp to sign in.",
-      "codex": "In Codex: add an MCP server over HTTP with this address, then sign in.",
+      "claudeCode": "Run it in a terminal, then type /mcp in Claude Code to sign in.",
+      "codex": "Run it in a terminal: Codex opens the page that signs you in.",
       "cursor": "In Cursor: Settings, MCP, add a server over HTTP, paste the address, then sign in."
     },
     "names": {
@@ -72,10 +73,6 @@
     "tune": "Customize the access",
     "used": "This agreement was already given. If your agent is not linked, start the connection again from it."
   },
-  "copied": "Copied.",
-  "copy": "Copy",
-  "copyFailed": "Copying didn't work: select the text and copy it.",
-  "copyWhat": "Copy {what}",
   "create": {
     "capabilitiesLabel": "What it may do",
     "connectorTitle": "Link a connector",

@@ -4,6 +4,7 @@ import { SCREEN_PATH_PATTERN } from "@app/types/modules/screens/inputs";
 import { MINUTE, secondsOf } from "@app/utils/time";
 import { env } from "../../config/env";
 import { type PublishedFiles, publishedFiles } from "../boards";
+import { libraryPicture } from "../library";
 import { consumeThrottle } from "../rate-limit";
 import { type ObjectKey, type StoragePurpose, storage } from "../storage";
 import {
@@ -12,6 +13,8 @@ import {
   readClientToken,
   readExportToken,
   readPublicationToken,
+  readVersionToken,
+  type VersionAddress,
 } from "./addresses";
 import { fontFile } from "./font-mirror";
 import { galleryPage, galleryPart } from "./gallery";
@@ -37,6 +40,7 @@ import {
 } from "./queries";
 import { SHELL_HTML, SHELL_TAG } from "./shell";
 import { sniffType } from "./sniff";
+import { type VersionFiles, versionFilesHook } from "./version-files";
 
 /**
  * The screens' own origin (`SCREENS_ORIGIN`): a board's screens, parts, assets, fonts, variables
@@ -75,7 +79,7 @@ export function screenPolicy(run = false): string {
     "connect-src 'self' data: blob: https:",
     "form-action 'none'",
     "base-uri 'none'",
-    `frame-ancestors ${new URL(env.BETTER_AUTH_URL).origin}`,
+    `frame-ancestors ${env.appOrigins.join(" ")}`,
   ].join("; ");
 }
 
@@ -88,6 +92,9 @@ export const COMMON = {
   "Cross-Origin-Resource-Policy": "cross-origin",
   "Access-Control-Allow-Origin": "*",
 };
+
+/** An address that names one content for ever, for anyone. */
+const FOR_GOOD = "public, max-age=31536000, immutable";
 
 function ok(body: Uint8Array, mediaType: string, extra: Record<string, string> = {}): Served {
   return { status: 200, body, headers: { ...COMMON, "Content-Type": mediaType, ...extra } };
@@ -492,6 +499,57 @@ async function publishedFile(
   return boardFile(address, path, asked, range);
 }
 
+/** Each version's files, read once for the many one opening asks. */
+const versions = new Map<string, { until: number; files: Promise<VersionFiles | null> }>();
+
+function filesOfVersion({ organizationId, versionId }: VersionAddress) {
+  const held = versions.get(versionId);
+  if (held && held.until > Date.now()) return held.files;
+  const files = versionFilesHook.get()(grantOfAddress(organizationId), versionId);
+  versions.delete(versionId);
+  const [oldest] = versions.keys();
+  if (oldest !== undefined && versions.size >= PUBLISHED_AT_MOST) versions.delete(oldest);
+  versions.set(versionId, { until: Date.now() + PUBLISHED_MS, files });
+  files.catch(() => versions.delete(versionId));
+  return files;
+}
+
+/**
+ * A screen as a version of its board held it, its parts too, and beside it what is the project's:
+ * its sheet, its assets and its fonts, which no version keeps, as they are now.
+ */
+async function versionFile(
+  address: VersionAddress,
+  path: string,
+  asked: Asked,
+  range: string | null,
+): Promise<Served | null> {
+  const files = await filesOfVersion(address);
+  if (!files) return null;
+  const screen = files.screens.get(path);
+  if (screen) {
+    const html = text(await read(address, "screens.file", screen.fileKey));
+    const { parts: kept } = files;
+    const parts = kept
+      ? await readParts(
+          html,
+          async (paths) =>
+            paths.flatMap((one) => {
+              const part = kept.get(one);
+              return part ? [{ path: one, ...part }] : [];
+            }),
+          async (part) => text(await read(address, "screens.file", part.fileKey)),
+        )
+      : await partsShown(address, html);
+    const page = servedPage(html, parts, screen.sha256, { when: asked.when, play: asked.play });
+    return sandboxed(new TextEncoder().encode(page), "text/html; charset=utf-8", asked.run);
+  }
+  const [head] = path.split("/");
+  const isBeside =
+    path === "variables.css" || head === "assets" || head === "fonts" || head === "files";
+  return isBeside ? boardFile(address, path, asked, range) : null;
+}
+
 async function exportFile(token: string, fileName: string): Promise<Served | null> {
   const address = readExportToken(token);
   if (!address || !isUuid(address.exportId)) return null;
@@ -538,11 +596,16 @@ export async function serveScreensFile(
     const font = await fontFile([token, ...rest].join("/"));
     return font ? ok(font.bytes, font.mediaType) : null;
   }
+  // The library's pictures, ours and the same for all: each address carries its picture's digest.
+  if (kind === "library" && token && rest.length === 0) {
+    const picture = await libraryPicture(token);
+    return picture && ok(picture, "image/webp", { "Cache-Control": FOR_GOOD });
+  }
   // The shell holds no data: one address per release, kept by the browser for good.
   if (kind === "shell" && token === `${SHELL_TAG}.html` && rest.length === 0)
     return ok(new TextEncoder().encode(SHELL_HTML), "text/html; charset=utf-8", {
       "Content-Security-Policy": screenPolicy(),
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control": FOR_GOOD,
     });
   if (!token || rest.length === 0) return null;
   if (kind === "x") return exportFile(token, rest.join("/"));
@@ -563,6 +626,12 @@ export async function serveScreensFile(
     mix,
   };
   const path = rest.join("/");
+  const then = readVersionToken(token);
+  if (then) {
+    if (![then.organizationId, then.boardId, then.projectId, then.versionId].every(isUuid))
+      return null;
+    return versionFile(then, path, asked, range);
+  }
   const address = readBoardToken(token);
   if (!address) return publishedFile(token, path, asked, range);
   if (![address.organizationId, address.boardId, address.projectId].every(isUuid)) return null;

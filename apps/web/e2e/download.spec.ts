@@ -3,14 +3,14 @@ import { localizedPath } from "../src/i18n/paths";
 import { expect, test } from "./fixtures";
 import { expectScreenInBothThemes, t } from "./helpers";
 
-const PATH = localizedPath("fr", "/download");
+const PATH = localizedPath("en", "/download");
 
 test("the download page passes an accessibility audit in both themes, on a computer and a phone", async ({
   page,
 }) => {
   await page.goto(PATH);
   await expect(page).toHaveTitle(
-    t("fr", "marketing.download.meta.title").replace("{app}", IDENTITY.name),
+    t("en", "marketing.download.meta.title").replace("{app}", IDENTITY.name),
   );
   await expectScreenInBothThemes(page);
 });
@@ -23,12 +23,12 @@ for (const [system, agent, first] of [
     const page = await (await newContext({ userAgent: agent })).newPage();
     await page.goto(PATH);
     await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(
-      t("fr", `marketing.download.${first}.title`),
+      t("en", `marketing.download.${first}.title`),
     );
     // No app for Windows yet: its card leads to the board in the browser, and to no file.
     await expect(
-      page.getByRole("link", { name: t("fr", "marketing.download.browser") }),
-    ).toHaveAttribute("href", localizedPath("fr", "/dashboard"));
+      page.getByRole("link", { name: t("en", "marketing.download.browser") }),
+    ).toHaveAttribute("href", localizedPath("en", "/dashboard"));
     await expect(page.locator('a[href$=".dmg"]')).toHaveCount(2);
     await expect(page.locator('a[href$=".exe"]')).toHaveCount(0);
   });

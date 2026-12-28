@@ -1,4 +1,5 @@
 import type {
+  BoardCardDTO,
   PageDTO,
   PlayScreenDTO,
   PrototypeDTO,
@@ -6,7 +7,7 @@ import type {
 } from "@app/types/modules/boards/dto";
 import type { Facet, SkipReason } from "@app/types/modules/boards/enums";
 import type { ScreenChange } from "@app/types/modules/boards/inputs";
-import type { LiveChangedSubject } from "@app/types/modules/live/dto";
+import type { LiveChangedSubject, LiveWritten } from "@app/types/modules/live/dto";
 import { defineHook } from "../../common/hooks";
 import type { Executor, Grant, Tx } from "../../db/tenant";
 import type { AgentActor, PersonActor } from "../audit";
@@ -98,6 +99,12 @@ export interface PageContent {
       starts: boolean;
     }[]
   >;
+  /** Where a shown screen of the board lies: its page, and the zone or section that holds it. */
+  placeOf(
+    grant: Grant,
+    boardId: string,
+    screenId: string,
+  ): Promise<{ pageId: string; parentId: string | null } | null>;
   /** The screens some zones and sections hold themselves that wait in the archives by their own entry. */
   archivedIn(grant: Grant, holders: readonly string[], tx: Executor): Promise<string[]>;
   /**
@@ -167,6 +174,8 @@ export interface FolderChange {
   subject: LiveChangedSubject;
   path: string;
   sha256: string | null;
+  /** A screen an agent wrote, and what it changed of it. */
+  written?: LiveWritten;
 }
 export type FolderChanged = (grant: Grant, change: FolderChange) => void;
 
@@ -188,6 +197,12 @@ export type BoardPreviews = (
   boards: readonly { id: string; projectId: string }[],
 ) => Promise<Map<string, string>>;
 
+/** The screens each board was last written in, their images signed (PRJ-08), by board. */
+export type BoardCovers = (
+  grant: Grant,
+  boards: readonly { id: string; projectId: string }[],
+) => Promise<Map<string, NonNullable<BoardCardDTO["covers"]>>>;
+
 /**
  * Told in a write's transaction, which holds the board, before anything of what the board shows is
  * written: `versions` keeps the state a pause or an agent's pass left as a version (HIS-01, AGT-09).
@@ -207,6 +222,8 @@ export async function holdBoard(caller: Caller, id: string, tx: Tx): Promise<Boa
 }
 
 /** Declared here, filled by `screens`. */
-export const boardFiguresHook = defineHook<{ screens: BoardFigure; previews: BoardPreviews }>(
-  "boards.figures",
-);
+export const boardFiguresHook = defineHook<{
+  screens: BoardFigure;
+  previews: BoardPreviews;
+  covers: BoardCovers;
+}>("boards.figures");

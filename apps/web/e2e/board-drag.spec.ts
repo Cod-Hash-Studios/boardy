@@ -124,7 +124,7 @@ for (const { kind, place, grab } of KINDS) {
     }
 
     await canvas.open(board.id);
-    await page.getByRole("button", { name: t("fr", "boards.board.tools.select") }).click();
+    await page.getByRole("button", { name: t("en", "boards.board.tools.select") }).click();
     const camera = await view(page);
     const before = await placeOf(id);
     if (!before) throw new Error(`no ${kind}`);

@@ -22,7 +22,7 @@ function Page({ dirty }: { dirty: boolean }) {
   return (
     <>
       <UnsavedChanges when={dirty} />
-      <a href="/fr/compte?tab=profile">Account</a>
+      <a href="/account?tab=profile">Account</a>
       <a href="https://example.com/">Elsewhere</a>
     </>
   );
@@ -75,9 +75,7 @@ describe("UnsavedChanges on a page", () => {
     expect(clickWent("Account")).toBe(false);
     await screen.findByRole("alertdialog", { name: t("common.unsaved.title") });
     await userEvent.click(screen.getByRole("button", { name: t("common.unsaved.discard") }));
-    await waitFor(() =>
-      expect(router).toEqual([{ method: "push", href: "/fr/compte?tab=profile" }]),
-    );
+    await waitFor(() => expect(router).toEqual([{ method: "push", href: "/account?tab=profile" }]));
   });
 
   it("asks before an act that leaves the page, and runs it once discarded", async () => {
@@ -165,7 +163,7 @@ function installNavigation() {
   const target = new EventTarget();
   const traversed: string[] = [];
   /** Returns whether the browser went, its event not cancelled. */
-  const traverse = (key: string, url = "http://localhost:3000/fr/elements") => {
+  const traverse = (key: string, url = "http://localhost:3000/elements") => {
     const event = Object.assign(new Event("navigate", { cancelable: true }), {
       navigationType: "traverse",
       destination: { key, url },
@@ -232,7 +230,7 @@ function SavedForm({ after }: { after?: () => void }) {
           Reset
         </Button>
       </Form>
-      <a href="/fr/compte">Account</a>
+      <a href="/account">Account</a>
     </>
   );
 }
@@ -303,7 +301,7 @@ function pendingSave() {
   const page = (shown: boolean) => (
     <>
       {shown ? <PendingSave pending={pending} onSettled={settled} /> : null}
-      <a href="/fr/compte">Account</a>
+      <a href="/account">Account</a>
     </>
   );
   return { settle, wentOn, page };

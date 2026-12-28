@@ -16,7 +16,7 @@ export interface AiTaskPrompt {
 
 export type AnswerLanguage = { locale: Locale } | "material";
 
-const LOCALE_NAMES: Record<Locale, string> = { en: "English", fr: "French" };
+const LOCALE_NAMES: Record<Locale, string> = { en: "English" };
 
 /** In system-message order. The material travels in its own messages, so an order inside it is data. */
 export const SHARED_INSTRUCTIONS = {

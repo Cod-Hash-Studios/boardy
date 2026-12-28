@@ -6,13 +6,14 @@ import type {
   PageDTO,
   ScreenPlaceDTO,
 } from "@app/types/modules/boards/dto";
-import { Menu, Play } from "lucide-react";
+import { Expand, LibraryBig, Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { Hint } from "@/components/ui/tooltip";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { ownPillStyle } from "../zone-tint";
+import { PlaySheet } from "./play-panel";
 import { ScreenWarningMark } from "./screen-warning-mark";
 
 /**
@@ -26,14 +27,19 @@ export function BoardPhone({
   project,
   menuOpen,
   onMenu,
+  onLibrary,
 }: {
   board: BoardDTO;
   project: { id: string; name: string } | null;
   /** The board's menu, whose first entry leads back to the project (BRD-35). */
   menuOpen: boolean;
   onMenu: () => void;
+  /** Looked through here too, though nothing is put on a board from a phone (LIB-16). */
+  onLibrary: () => void;
 }) {
   const t = useTranslations("boards.board");
+  const play = useTranslations("boards.play");
+  const router = useRouter();
   return (
     <div className="min-h-dvh bg-backdrop">
       <div className="flex min-h-full flex-col gap-3 p-3">
@@ -56,18 +62,34 @@ export function BoardPhone({
                 : board.page.name}
             </p>
           </div>
-          <Hint label={t("play")} side="bottom">
-            <Link
-              href={{
-                pathname: "/boards/[boardId]/play",
-                params: { boardId: board.id },
-                query: { page: board.page.id },
-              }}
+          <Hint label={t("library.title")} side="bottom">
+            <button
+              type="button"
+              onClick={onLibrary}
               className={buttonVariants({ variant: "ghost", size: "icon" })}
             >
-              <Play aria-hidden />
-            </Link>
+              <LibraryBig aria-hidden />
+            </button>
           </Hint>
+          <PlaySheet
+            boardId={board.id}
+            pageId={board.page.id}
+            selected={null}
+            className={cn(buttonVariants(), "me-1 rounded-full")}
+            ways={[
+              {
+                id: "whole",
+                label: play("run"),
+                icon: <Expand aria-hidden />,
+                run: (screen) =>
+                  router.push({
+                    pathname: "/boards/[boardId]/play",
+                    params: { boardId: board.id },
+                    query: { page: board.page.id, screen },
+                  }),
+              },
+            ]}
+          />
         </div>
         <nav aria-label={t("pages")} className="-m-0.75 flex gap-1 overflow-x-auto p-0.75">
           {board.pages.map((page) => (

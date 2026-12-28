@@ -7,7 +7,7 @@ export const archiveEntrySchema = z
     kind: z.enum(ARCHIVED_KINDS),
     /** Its name when deleted. */
     label: z.string(),
-    /** Where it was, by its holder's name: "du tableau Maquettes app" (ARC-06). */
+    /** Where it was, by its holder's name: "from the board Maquettes app" (ARC-06). */
     place: z.object({ kind: z.enum(["project", "board"]), name: z.string() }).nullable(),
     /** What it held, a project's boards for one: "Projet entier, 4 tableaux". */
     holds: z.int().nonnegative().nullable(),

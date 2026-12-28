@@ -376,7 +376,10 @@ export async function broadcastCopies(
   return answered;
 }
 
-function targetOfRow(row: BroadcastRow): TargetInput {
+/** A kept target's locales are as stored: one written while a second language existed names it still. */
+type KeptTarget = Omit<TargetInput, "locales"> & { locales: readonly string[] };
+
+function targetOfRow(row: BroadcastRow): KeptTarget {
   return {
     kind: row.targetKind,
     organizationId: row.targetOrganizationId,
@@ -387,7 +390,7 @@ function targetOfRow(row: BroadcastRow): TargetInput {
   };
 }
 
-const audienceKey = (target: TargetInput): Audience => ({
+const audienceKey = (target: KeptTarget): Audience => ({
   kind: target.kind,
   organizationId: target.organizationId,
   userId: target.userId,
@@ -396,7 +399,7 @@ const audienceKey = (target: TargetInput): Audience => ({
 
 /** A segment is walked up to `scan` members, then the count is capped. */
 export async function audienceOf(
-  target: TargetInput,
+  target: KeptTarget,
   scan: number = LIMITS.broadcastAudienceScan,
 ): Promise<BroadcastAudienceDTO> {
   let byLocale: { locale: string; count: number }[];

@@ -45,5 +45,5 @@ it("deletes the organization the page shows once its name is typed, then goes to
   await userEvent.click(screen.getByRole("button", { name: t("organizations.delete.submit") }));
   await screen.findByText(t("organizations.delete.deleted", { name: "Acme" }));
   expect(sent).toEqual([{ organizationId: ORGANIZATION_A }]);
-  await waitFor(() => expect(router).toContainEqual({ method: "push", href: "/fr/dashboard" }));
+  await waitFor(() => expect(router).toContainEqual({ method: "push", href: "/dashboard" }));
 });

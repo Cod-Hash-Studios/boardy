@@ -6,6 +6,7 @@ import { type Camera, toBoard } from "../render/camera";
 import type { Interaction, SelectionBox } from "../render/interaction";
 import { Board } from "./board";
 import { Constraints } from "./constraints";
+import { type Flight, flightTo } from "./flight";
 import { HandTool } from "./hand-tool";
 import { type Outline, radians } from "./outline";
 import type {
@@ -98,6 +99,8 @@ export class Editor {
   /** The one among the tools, or one kept for the space bar and the wheel's button. */
   readonly #hand: HandTool;
   readonly #wheel = new WheelRun();
+  /** The way it goes to another view, and when its first frame was; `null` at rest. */
+  #flight: (Flight & { since: number | null }) | null = null;
   readonly #listeners = new Set<() => void>();
   readonly #stop: () => void;
   #tool: Tool;
@@ -214,7 +217,27 @@ export class Editor {
   /** Looks from elsewhere: a fit, a person followed, a tool that pans. */
   look(camera: Camera): void {
     this.#wheel.stop();
+    this.#flight = null;
     this.#goTo(camera);
+  }
+
+  /**
+   * Goes to another view as one would walk there (`flightTo()`), a frame at each `tick()`. A press, a
+   * wheel or a look stops it where it is.
+   */
+  fly(camera: Camera): void {
+    this.#hand.stop();
+    this.#wheel.stop();
+    this.#flight = { ...flightTo(this.#camera, camera, this.#size), since: null };
+    this.#changed();
+  }
+
+  get isFlying(): boolean {
+    return this.#flight !== null;
+  }
+
+  stopFlight(): void {
+    this.#flight = null;
   }
 
   #goTo(camera: Camera): void {
@@ -226,6 +249,7 @@ export class Editor {
     if (this.busy) return;
     this.#hand.stop();
     this.#wheel.stop();
+    this.#flight = null;
     const near = this.#pressed && distance(this.#pressed.view, input.view) <= SLOP;
     const quick = this.#pressed && input.time - this.#pressed.time <= DOUBLE;
     const clicks = near && quick ? (this.#pressed?.clicks ?? 0) + 1 : 1;
@@ -335,6 +359,7 @@ export class Editor {
   /** Moved and zoomed at a pace tuned by hand against Figma's (decision 0040). */
   wheel({ view, dx, dy, pinch, command, shift, glides = false }: WheelInput): void {
     this.#hand.stop();
+    this.#flight = null;
     const turn = { x: 0, y: 0, grows: 0 };
     if (pinch) turn.grows = within(Math.LN10, (-dy * Math.LN2) / PINCH_DOUBLES);
     else if (command) turn.grows = within(NOTCH, -dy) / WHEEL_GROWS;
@@ -358,13 +383,25 @@ export class Editor {
     const thrown = !speed && this.#hand.glide(passed, this);
     const rolled = this.#wheel.step(passed, this.#camera);
     if (rolled) this.#goTo(rolled);
-    this.#ticked = speed || thrown || rolled ? time : null;
+    const flies = this.#fliesOn(time);
+    this.#ticked = speed || thrown || rolled || flies ? time : null;
     if (speed && passed > 0) {
       const { x, y, zoom } = this.#camera;
       this.look({ x: x + (speed.x * passed) / zoom, y: y + (speed.y * passed) / zoom, zoom });
       this.#again();
     }
     return this.#ticked !== null;
+  }
+
+  /** A frame of the flight under way; whether there is another. */
+  #fliesOn(time: number): boolean {
+    const flight = this.#flight;
+    if (!flight) return false;
+    flight.since ??= time;
+    const share = (time - flight.since) / flight.ms;
+    if (share >= 1) this.#flight = null;
+    this.#goTo(flight.at(share));
+    return this.isFlying;
   }
 
   undo(): void {

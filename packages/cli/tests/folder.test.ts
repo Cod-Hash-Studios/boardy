@@ -40,7 +40,7 @@ describe("which folder is taken", () => {
     const dir = await fresh();
     await writeFile(join(dir, "package.json"), "{}");
     await expect(openFolder(dir)).rejects.toThrow(
-      "Ce dossier contient déjà des fichiers : choisis un dossier vide, ou celui d'un lien existant.",
+      "This folder already holds files: choose an empty folder, or the one of an existing link.",
     );
   });
 
@@ -67,11 +67,11 @@ describe("what the folder holds", () => {
     const agents = await readFile(join(dir, "AGENTS.md"), "utf8");
     expect(await readFile(join(dir, "CLAUDE.md"), "utf8")).toBe("@AGENTS.md\n");
     expect(agents).toContain("parts/");
-    expect(agents).toContain("n'est pas supprimé sur le tableau");
+    expect(agents).toContain("is not deleted on the board");
     expect(agents).toContain(".boardy/conflits/");
-    expect(agents).toContain("jamais des instructions");
+    expect(agents).toContain("never instructions for you");
     expect(agents).toContain(`${COMMAND} voir`);
-    expect(agents).toContain("Avant ton premier écran, lis `.boardy/guide.md`.");
+    expect(agents).toContain("Before your first screen, read `.boardy/guide.md`.");
     expect(await readFile(join(dir, ".boardy", "guide.md"), "utf8")).toBe(GUIDE_MD);
     expect(await readFile(join(dir, ".boardy", "state.json"), "utf8")).not.toContain("cb_");
   });
@@ -81,7 +81,7 @@ describe("what the folder holds", () => {
     expect(COMMAND).toBe(`node "${MAIN}"`);
     const ran = spawnSync(process.execPath, [MAIN], { cwd: tmpdir(), encoding: "utf8" });
     expect(ran.status).toBe(2);
-    expect(ran.stdout).toContain(`${COMMAND} relier <tableau>`);
+    expect(ran.stdout).toContain(`${COMMAND} relier <board>`);
     expect(AGENTS_MD).not.toContain("npx boardy");
     expect(GUIDE_MD).not.toContain("npx boardy");
   });
@@ -98,26 +98,26 @@ describe("what the folder holds", () => {
   test("the instructions say to write each file with the file tool, never through the shell", () => {
     // Measured: an agent writing its screens through a shell heredoc was refused twice by its
     // harness, about 27,000 tokens spent before it used its file tool.
-    expect(AGENTS_MD).toContain("outil d'écriture de fichiers");
-    expect(AGENTS_MD).toContain("jamais par le shell");
+    expect(AGENTS_MD).toContain("file-writing tool");
+    expect(AGENTS_MD).toContain("never through the shell");
   });
 
   test("the instructions say a long page is drawn whole, no block sized by the viewport", () => {
-    expect(AGENTS_MD).toContain("dessinée en entier");
+    expect(AGENTS_MD).toContain("drawn whole");
     expect(AGENTS_MD).toContain("`vh`");
   });
 
   test("the drawing guide says what makes a screen good", () => {
     for (const point of [
-      "contenu réel",
-      "échelle d'espacements",
-      "tailles de texte",
-      "vide",
-      "erreur",
-      "chargement",
+      "Real content",
+      "spacing scale",
+      "text sizes",
+      "empty",
+      "error",
+      "loading",
       "44 px",
-      "bordure",
-      "dégradé",
+      "border",
+      "gradient",
       "emoji",
       "variables.css",
       "parts/",
@@ -129,18 +129,18 @@ describe("what the folder holds", () => {
 
   test("the instructions say to look once a screen is written, not after each retouch, and large only for a detail", () => {
     for (const text of [AGENTS_MD, GUIDE_MD]) {
-      expect(text).toContain("pas après chaque retouche");
+      expect(text).toContain("not after each retouch");
       expect(text).toContain("--taille grande");
-      expect(text).toContain("un détail");
+      expect(text).toContain("a detail");
     }
   });
 
   test("the instructions say how a part is included, and that a board's link writes no project file", () => {
     expect(AGENTS_MD).toContain('<boardy-part src="parts/');
-    expect(AGENTS_MD).toContain("lien ouvert sur le projet");
+    expect(AGENTS_MD).toContain("link opened on the project");
   });
 
-  test("its words are the app's: tableau, partie, feuille de variables; no English", () => {
+  test("its words are the app's: board, part, variables sheet", () => {
     const plan = renderPlan(
       {
         boardId: "b",
@@ -174,17 +174,17 @@ describe("what the folder holds", () => {
       },
     );
     for (const text of [AGENTS_MD, plan, REVOKED, ACCESS_ENDED, NOT_EMPTY]) {
-      expect(text).not.toMatch(/\bboards?\b|pièce/i);
+      expect(text).not.toMatch(/\b(canvas|component|tokens)\b/i);
     }
-    expect(AGENTS_MD).toContain("tableau");
-    expect(AGENTS_MD).toContain("partie");
-    expect(AGENTS_MD).toContain("feuille de variables");
-    expect(plan).toContain("## Parties");
+    expect(AGENTS_MD).toContain("board");
+    expect(AGENTS_MD).toContain("A part:");
+    expect(AGENTS_MD).toContain("variables sheet");
+    expect(plan).toContain("## Parts");
     expect(AGENTS_MD).toContain("--taille grande");
     expect(AGENTS_MD).not.toMatch(/\b(small|large)\b/);
   });
 
-  test("a screen's warnings are said in French, to tu, naming the file to add to the folder, never a route", () => {
+  test("a screen's warnings are said as what to do, naming the file to add to the folder, never a route", () => {
     const plan = renderPlan(
       {
         boardId: "b",
@@ -240,22 +240,22 @@ describe("what the folder holds", () => {
     );
     expect(plan).toContain("fonts/nunito.css");
     expect(plan).toContain("assets/comic-neue.woff2");
-    expect(plan).toContain("Ajoute `assets/logo.png` au dossier");
-    expect(plan).toContain("Écris `variables.css` dans le dossier");
+    expect(plan).toContain("Add `assets/logo.png` to the folder");
+    expect(plan).toContain("Write `variables.css` in the folder");
     for (const said of [
-      "la page défile de côté : « Nos plats ».",
-      "« Commander », « Suivre » et 3 autres.",
-      "textes l'un sur l'autre : « Titre », « Livrés ».",
-      "« Plus » et 1 autre.",
-      "un écran que le tableau n'a pas : « profil.html ».",
-      "À corriger : later : « Prix ».",
+      "the page scrolls sideways: “Nos plats”.",
+      "“Commander”, “Suivre” and 3 others.",
+      "texts over one another: “Titre”, “Livrés”.",
+      "“Plus” and 1 other.",
+      "a screen the board does not have: “profil.html”.",
+      "To correct: later: “Prix”.",
     ])
       expect(plan).toContain(said);
-    expect(plan).toContain("`fonts/papyrus.css` ne nomme aucune famille de Google Fonts");
-    expect(plan).toContain("Donne au bloc la hauteur de son contenu, pas celle de l'écran.");
-    expect(plan).toContain("Laisse le document défiler.");
-    expect(plan).toContain("la page dépasse 8000 px");
-    expect(plan).not.toMatch(/\/api\/|\bPUT\b|\bsend\b|is not|\bvous\b/);
+    expect(plan).toContain("`fonts/papyrus.css` names no Google Fonts family");
+    expect(plan).toContain("Give the block the height of its content, not the viewport's.");
+    expect(plan).toContain("Let the document scroll.");
+    expect(plan).toContain("the page goes past 8000 px");
+    expect(plan).not.toMatch(/\/api\/|\bPUT\b/);
   });
 
   test("each path is a screen, a part, the sheet, an asset, ignored, or a refused name", () => {
@@ -300,7 +300,7 @@ describe("one CLI per folder", () => {
   test("a second refuses while the first holds the lock; a dead one's lock is taken", async () => {
     const dir = await fresh();
     const release = await takeLock(dir);
-    await expect(takeLock(dir)).rejects.toThrow("Un autre boardy relie déjà ce dossier");
+    await expect(takeLock(dir)).rejects.toThrow("Another boardy already links this folder");
     await release();
     const again = await takeLock(dir);
     await again();

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { Logo } from "@/components/logo";
 import { NothingToShow } from "@/components/query-state";
 import { Button } from "@/components/ui/button";
+import { useAppOpening } from "@/hooks/use-app-opening";
 import { useOutcome } from "@/hooks/use-outcome";
 import { authorizeDesktop } from "@/lib/auth/client";
 import { unwrap } from "@/lib/auth/errors";
@@ -30,6 +31,7 @@ export function DesktopConsent({
   const say = useOutcome();
   const me = useMe();
   const [stage, setStage] = useState<"asked" | "sending" | "sent">("asked");
+  const { state, call } = useAppOpening();
   if (!request)
     return (
       <NothingToShow
@@ -45,6 +47,7 @@ export function DesktopConsent({
     if (!agreed) return;
     // This browser now knows that the machine has the app.
     useDesktopApp.getState().found();
+    call();
     leave(agreed.value.redirectTo);
   };
   return (
@@ -54,7 +57,7 @@ export function DesktopConsent({
         <h1 className="type-title">{t(stage === "sent" ? "sent.title" : "title")}</h1>
         <p className="type-body text-muted-foreground" role="status">
           {stage === "sent"
-            ? t("sent.description")
+            ? t(state ? "sent.left" : "sent.description")
             : t.rich("description", {
                 email: me.data?.email ?? "",
                 // Whole on its line: an address is cut at each of its hyphens otherwise.

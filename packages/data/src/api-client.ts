@@ -155,7 +155,7 @@ export function isFinal(error: unknown): boolean {
 }
 
 /**
- * The body fields a 400 names, as dotted paths (`copy.fr.title`), so web and native forms name a field one way.
+ * The body fields a 400 names, as dotted paths (`copy.en.title`), so web and native forms name a field one way.
  * The API's messages are English, so only the place is used. When no path matches a field, the caller shows the refusal at the form's top.
  */
 export function refusedPaths(error: unknown): string[] {

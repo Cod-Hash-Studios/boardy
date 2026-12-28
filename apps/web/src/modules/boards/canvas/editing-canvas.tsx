@@ -65,6 +65,8 @@ export interface EditingCanvasProps {
   onRemovalEnded?: (entryId: string) => void;
   /** Screens a read brought, none of them in view; null once one is. */
   onArrived?: (ids: ReadonlySet<string> | null) => void;
+  /** An agent writes out of view, or no longer (BRD-74). */
+  onAgentAway?: (isAway: boolean) => void;
   onWordsSetApart?: () => void;
   /** A screen's name pressed twice (BRD-05). */
   onRenameScreen?: (screenId: string) => void;
@@ -115,6 +117,7 @@ export function EditingCanvas({
   onImagesRemoved,
   onRemovalEnded,
   onArrived,
+  onAgentAway,
   wordsLabel = "",
   nameLabels = UNNAMED,
   onWordsSetApart,
@@ -168,6 +171,7 @@ export function EditingCanvas({
   );
   const ended = useEffectEvent<Told<"onRemovalEnded">>((id) => onRemovalEnded?.(id));
   const arrived = useEffectEvent<Told<"onArrived">>((ids) => onArrived?.(ids));
+  const away = useEffectEvent<Told<"onAgentAway">>((isAway) => onAgentAway?.(isAway));
   const setApart = useEffectEvent(() => onWordsSetApart?.());
   const renamed = useEffectEvent<Told<"onRenameScreen">>((id) => onRenameScreen?.(id));
   const outlined = useEffectEvent<Told<"onElement">>((id, elements) => onElement?.(id, elements));
@@ -205,6 +209,7 @@ export function EditingCanvas({
       onImagesRemoved: removed,
       onRemovalEnded: ended,
       onArrived: arrived,
+      onAgentAway: away,
       onWords: setWords,
       onRenameScreen: renamed,
       onWordsSetApart: setApart,
@@ -257,8 +262,12 @@ export function EditingCanvas({
   const scheme = background ? (inkOn(background) === "light" ? "dark" : "light") : undefined;
   return (
     <div
-      className={cn("relative isolate size-full overflow-hidden bg-backdrop", scheme)}
-      style={background ? { backgroundColor: background } : undefined}
+      // Under what is beside the board too (PRO-27), which is glass.
+      className={cn("relative isolate h-full overflow-hidden bg-backdrop", scheme)}
+      style={{
+        width: "calc(100% + var(--board-aside, 0px))",
+        ...(background ? { backgroundColor: background } : {}),
+      }}
     >
       <div
         ref={host}

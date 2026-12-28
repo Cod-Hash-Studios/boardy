@@ -52,7 +52,7 @@ export function messageOf(
 }
 
 /**
- * Testing Library collapses a node's non-breaking spaces but not the given string, so French copy never matches.
+ * Testing Library collapses a node's non-breaking spaces but not the given string, so copy that holds one never matches.
  * Usage: `findByText(t(key), asWritten)`.
  */
 export const asWritten = { normalizer: getDefaultNormalizer({ collapseWhitespace: false }) };

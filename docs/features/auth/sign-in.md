@@ -52,12 +52,12 @@ The code has 6 digits and works 5 minutes, for 3 tries
 `LIMITS.signInCodeAttempts`).
 
 - **AUTH-01** Given a person signed out on the sign-in page, when they type
-  their address and choose "Recevoir le code", then the code page opens,
+  their address and choose "Get the code", then the code page opens,
   naming the address, and an email brings them a 6-digit code.
 - **AUTH-02** Given the sign-in page, when the address typed is not an
   address, then the field says so and no email is sent.
 - **AUTH-05** Given the code page, when they type the right code within 5
-  minutes and choose "Entrer", then they are signed in: a new account goes
+  minutes and choose "Enter", then they are signed in: a new account goes
   to the onboarding first, then where AUTH-09 to AUTH-11 lead; an account
   already made goes there at once.
 - **AUTH-06** Given the code page, when they type a wrong code, then the
@@ -65,7 +65,7 @@ The code has 6 digits and works 5 minutes, for 3 tries
 - **AUTH-07** Given a code expired, or tried 3 times, when they type it,
   then the page says it no longer works and asks for a new one; that code
   never works again.
-- **AUTH-08** Given the code page, when they choose "Renvoyer le code",
+- **AUTH-08** Given the code page, when they choose "Resend code",
   then a new code is sent to the same address and the one before stops
   working.
 
@@ -96,8 +96,8 @@ The code has 6 digits and works 5 minutes, for 3 tries
 
 ### Google or GitHub
 
-- **AUTH-03** Given the sign-in page, when they choose "Continuer avec
-  Google" or "Continuer avec GitHub" and accept on the provider's page,
+- **AUTH-03** Given the sign-in page, when they choose "Continue
+  with Google" or "Continue with GitHub" and accept on the provider's page,
   then they come back signed in, the account made on first use with the
   address and the name the provider gives, and land as AUTH-05, AUTH-09 to
   AUTH-11 and AUTH-14 say. A provider the deployment does not set (`GOOGLE_CLIENT_ID`
@@ -108,14 +108,15 @@ The code has 6 digits and works 5 minutes, for 3 tries
 
 ### The language
 
-- **AUTH-04** Given the sign-in page in French, when they choose "EN" in the language switch,
-  then the page is in English, and so are the emails that follow.
+- **AUTH-04** Given the sign-in page, then it is in English and offers no other
+  language, and so are the emails that follow; a link to its French page of
+  before leads to it, `next` kept.
 
 ## Refusals
 
 - **AUTH-12** Given one address, or one network address, that asked for
   codes past the template's throttles' bound (`rate-limit`), when it asks
-  again, either on the sign-in page or with "Renvoyer le code", then
+  again, either on the sign-in page or with "Resend code", then
   nothing is sent and the page says to try again in a few minutes.
 - Guessing a code: 3 tries per code, then a new one is needed (AUTH-07).
 
@@ -129,4 +130,4 @@ The code has 6 digits and works 5 minutes, for 3 tries
 
 ## Open questions
 
-None. (Settled 06/12/2026: the French says "tu" everywhere, Languages.)
+None. (Settled 27/12/2026: English alone, Languages.)

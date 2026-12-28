@@ -49,7 +49,7 @@ export class RealAuthClient {
     path: string,
     body?: unknown,
     extra: Record<string, string> = {},
-    method: "GET" | "POST" | "PUT" | "PATCH" = body === undefined ? "GET" : "POST",
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" = body === undefined ? "GET" : "POST",
   ): Promise<{ status: number; json: T; headers: Headers }> {
     const headers: Record<string, string> = { origin: this.origin, ...this.headers, ...extra };
     if (body !== undefined) headers["content-type"] = "application/json";

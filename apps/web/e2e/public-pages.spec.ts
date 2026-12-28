@@ -20,7 +20,6 @@ test("the home page names its canonical address and the same page in every local
     ),
   );
   expect(languages).toEqual({
-    fr: `${APP_URL}${localePrefix("fr")}`,
     en: `${APP_URL}${localePrefix("en")}`,
     "x-default": APP_URL,
   });
@@ -28,51 +27,48 @@ test("the home page names its canonical address and the same page in every local
 });
 
 test("the page that is not there says so in its title", async ({ page }) => {
-  await page.goto("/fr/cette-page-n-existe-pas");
-  await expect(page).toHaveTitle(`${t("fr", "common.notFoundTitle")} · ${IDENTITY.name}`);
+  await page.goto("/no-such-page");
+  await expect(page).toHaveTitle(`${t("en", "common.notFoundTitle")} · ${IDENTITY.name}`);
 });
 
 test("a public page carries the public messages only, and a signed-in page all of them", async ({
   page,
   account: _account,
 }) => {
-  const accountOnly = t("fr", "account.memberSince").split(" {")[0] ?? "";
+  const accountOnly = t("en", "account.memberSince").split(" {")[0] ?? "";
   const legal = await (
-    await page.request.get(localizedPath("fr", LEGAL_PAGES.legal.pathname))
+    await page.request.get(localizedPath("en", LEGAL_PAGES.legal.pathname))
   ).text();
   expect(legal).not.toContain(accountOnly);
-  const account = await (await page.request.get(paths.fr.profile)).text();
+  const account = await (await page.request.get(paths.en.profile)).text();
   expect(account).toContain(accountOnly);
 });
 
 test("the sitemap, robots.txt and llms.txt list the public pages", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).toContain(`<loc>${APP_URL}${localePrefix("fr")}</loc>`);
   expect(sitemap).toContain(`<loc>${APP_URL}${localePrefix("en")}</loc>`);
   expect(sitemap).toContain(`hreflang="x-default" href="${APP_URL}"`);
 
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain(`Sitemap: ${APP_URL}/sitemap.xml`);
-  expect(robots).toContain(`Disallow: ${localePrefix("fr")}/dashboard`);
   expect(robots).toContain(`Disallow: ${localePrefix("en")}/dashboard`);
-  expect(robots).not.toMatch(/^Disallow: \/(fr|en)$/m);
+  expect(robots).not.toMatch(/^Disallow: \/(en)?$/m);
 
   const llms = await request.get("/llms.txt");
   expect(llms.headers()["content-type"]).toContain("text/plain");
   const text = await llms.text();
-  expect(text).toContain(`(${APP_URL}${localePrefix("fr")}): `);
   expect(text).toContain(`(${APP_URL}${localePrefix("en")}): `);
 });
 
-/** A crawler keeps no cookie: each French localized public pathname answers it at once, never a redirect. */
-test("a localized public page answers a client with no cookie, with no redirect", async ({
+/** A crawler keeps no cookie: each public page answers it at once, never a redirect. */
+test("a public page answers a client with no cookie, with no redirect", async ({
   playwright,
   baseURL,
 }) => {
   for (const pathname of ["/login", "/legal", "/privacy", "/terms"] as const) {
     // A context per path: one shared would send the locale cookie the first answer set.
     const crawler = await playwright.request.newContext({ baseURL });
-    const answer = await crawler.get(localizedPath("fr", pathname), { maxRedirects: 0 });
+    const answer = await crawler.get(localizedPath("en", pathname), { maxRedirects: 0 });
     expect(answer.status(), pathname).toBe(200);
     await crawler.dispose();
   }

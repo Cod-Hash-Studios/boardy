@@ -1,10 +1,10 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { TOAST_TIMEOUT_MS } from "../src/components/ui/toast-queue";
 import { BoardCanvas } from "./board-canvas";
-import { readInvitationId, sql } from "./db";
+import { sql } from "./db";
 import { type Account, type AccountOptions, expect, test } from "./fixtures";
 import { apiWrite, newBoard, pressHistory, t, writeScreen } from "./helpers";
-import { folderOf, put } from "./seed-screens";
+import { folderOf, html, joinBoard, put } from "./seed-screens";
 
 /**
  * BRD-07, BRD-08 with two people on one board, each in a browser of their own: the other's avatar
@@ -61,23 +61,7 @@ async function twoOnABoard(
   const other: BrowserContext = await newContext();
   const julianPage = await other.newPage();
   const julian = await signUp({ name: "Julian", organization: null }, other);
-  await apiWrite(page, organizationId, "/api/v1/shares", {
-    target: { kind: "board", id: board.id },
-    email: julian.email,
-    access: "edit",
-  });
-  await julianPage.goto("/fr/dashboard");
-  const origin = new URL(julianPage.url()).origin;
-  for (const [path, data] of [
-    [
-      "/api/auth/organization/accept-invitation",
-      { invitationId: await readInvitationId(julian.email) },
-    ],
-    ["/api/auth/organization/set-active", { organizationId }],
-  ] as const) {
-    const answer = await other.request.post(path, { data, headers: { origin } });
-    expect(answer.status(), path).toBe(200);
-  }
+  await joinBoard(page, organizationId, board.id, { page: julianPage, email: julian.email });
 
   const julianCanvas = new BoardCanvas(julianPage);
   await canvas.open(board.id);
@@ -102,7 +86,7 @@ test("BRD-08, BRD-07: two people on a board see each other, a drag as it moves, 
   test.setTimeout(120_000);
   const { board, julianPage, julianCanvas } = await twoOnABoard(canvas, signUp, newContext);
   const presence = (on: Page) =>
-    on.getByRole("list", { name: t("fr", "boards.board.presence.label") });
+    on.getByRole("list", { name: t("en", "boards.board.presence.label") });
 
   // BRD-08: each sees the other's avatar in the bar, and their cursor on the page, named.
   await expect(presence(page).getByText("Julian")).toBeAttached({ timeout: 10_000 });
@@ -154,7 +138,7 @@ test("BRD-08, BRD-07: two people on a board see each other, a drag as it moves, 
   await page.mouse.move(grabRight.x, grabRight.y + 160, { steps: 12 });
   await page.mouse.up();
   // Kept on his screen, unsaved, and said so: the page's batch waits for the network.
-  await expect(page.getByText(t("fr", "boards.board.save.offline"))).toBeVisible();
+  await expect(page.getByText(t("en", "boards.board.save.offline"))).toBeVisible();
   // Selected, its edge would resize it: moved by its name.
   const back = pill(moved);
   await julianPage.mouse.move(back.x, back.y);
@@ -176,7 +160,7 @@ test("BRD-08, BRD-07: two people on a board see each other, a drag as it moves, 
       timeout: 15_000,
     })
     .toBeLessThan(8);
-  await expect(page.getByText(/^Enregistré à /)).toBeVisible();
+  await expect(page.getByText(/^Saved at /)).toBeVisible();
 });
 
 test("BRD-07: a screen written on a board is read by the tab that shows it, and has a tab on another board read nothing again", async ({
@@ -196,7 +180,7 @@ test("BRD-07: a screen written on a board is read by the tab that shows it, and 
       if (request.method() === "GET" && pathname.startsWith("/api/")) reads.push(pathname);
     });
     const stream = tab.waitForResponse("**/api/v1/realtime");
-    await tab.goto(`/fr/tableaux/${id}`);
+    await tab.goto(`/boards/${id}`);
     await stream;
     await expect
       .poll(async () => {
@@ -263,7 +247,7 @@ test("BRD-44: choosing someone's avatar shows their view as it moves, named in a
 }) => {
   test.setTimeout(120_000);
   const { julianPage } = await twoOnABoard(canvas, signUp, newContext);
-  const said = (key: string) => t("fr", `boards.board.follow.${key}`).replace("{name}", "Julian");
+  const said = (key: string) => t("en", `boards.board.follow.${key}`).replace("{name}", "Julian");
   // The zoom the bar shows, the one figure of a view both pages write.
   const zoomOf = (on: Page) => on.locator("[data-board-zoom]").innerText();
   await page.getByRole("button", { name: said("start") }).click();
@@ -334,7 +318,7 @@ test("BRD-23: what another moved since my move is left where they put it, and I 
   await expect(
     page
       .locator("[data-slot=toast]")
-      .getByText(/^Annulation ignorée\s*:\s*«\s*Parcours\s*» a changé depuis ton geste\.$/),
+      .getByText(/^Undo skipped: “Parcours” changed since your gesture\.$/),
   ).toBeVisible({ timeout: 5_000 });
   // His next move is written, and whatever the undo had sent would have been before it.
   const next = screenOf({ x: RIGHT.x + 1, y: RIGHT.y + 150 });
@@ -412,8 +396,7 @@ async function dragScreen(
   await on.keyboard.press("Escape");
 }
 
-const SET_ASIDE =
-  "Ta modification de « Accueil » est mise de côté : quelqu'un d'autre y a touché entre-temps.";
+const SET_ASIDE = "Your change to “Accueil” was set aside: someone else touched it meanwhile.";
 
 test("BRD-29, BRD-30: back from a cut, my move of a screen another moved meanwhile is set aside, and I am told", async ({
   page,
@@ -436,7 +419,7 @@ test("BRD-29, BRD-30: back from a cut, my move of a screen another moved meanwhi
   for (const one of [page, julianPage]) {
     await one.reload();
     await expect(screenBox(one, cart ?? "")).toBeVisible({ timeout: 20_000 });
-    await one.getByRole("button", { name: t("fr", "boards.board.tools.select") }).click();
+    await one.getByRole("button", { name: t("en", "boards.board.tools.select") }).click();
   }
 
   // Julian goes offline, moves « Accueil » right and, inside the right zone, « Panier » down.
@@ -519,10 +502,71 @@ test("an undo sent after a cut over another's move: set aside, the sentence", as
 
   await page.context().setOffline(false);
   await expect(
-    page.getByText(
-      "Ta modification de « Parcours » est mise de côté : quelqu'un d'autre y a touché entre-temps.",
-    ),
+    page.getByText("Your change to “Parcours” was set aside: someone else touched it meanwhile."),
   ).toBeVisible({ timeout: 15_000 });
   const [zone] = await zonesOf(board.id);
   expect([zone?.x, zone?.y]).toEqual([100, 160]);
+});
+
+test("BRD-73, PRO-24: who plays the prototype is seen on the board, a visitor too, on the screen before them, and followed there", async ({
+  page,
+  signUp,
+  newContext,
+  canvas,
+}) => {
+  test.setTimeout(120_000);
+  const { board, julianPage, organizationId, projectId } = await twoOnABoard(
+    canvas,
+    signUp,
+    newContext,
+  );
+  const agent = await folderOf(page, organizationId, projectId);
+  const write = (path: string, title: string, x: number, next: string) =>
+    put(agent, `/api/v1/boards/${board.id}/screens/${path}`, {
+      html: html(title, next),
+      title,
+      pageId: board.page.id,
+      x,
+      y: 1000,
+      w: 390,
+      h: 844,
+    });
+  const home = await write("accueil.html", "Accueil", 0, "panier.html");
+  const cart = await write("panier.html", "Panier", 6000, "accueil.html");
+  await page.reload();
+  await canvas.shown();
+  const playing = (name: string, screen: string) =>
+    page.getByRole("button", {
+      name: t("en", "boards.board.follow.startPlaying", { name, screen }),
+      exact: true,
+    });
+  const mark = (screenId: string, name: string) =>
+    page.locator(`[data-played="${screenId}"] [data-played-by="${name}"]`);
+
+  await julianPage.goto(`/boards/${board.id}/play`);
+  await expect(playing("Julian", "Accueil")).toBeVisible({ timeout: 10_000 });
+  await expect(mark(home.id, "Julian")).toBeAttached();
+
+  // Followed, he takes the board to the next screen he opens, a long way from the first.
+  await playing("Julian", "Accueil").click();
+  await expect(mark(home.id, "Julian")).toBeInViewport();
+  await julianPage.frameLocator('iframe[title="Accueil"]').locator("#next").click();
+  await expect(mark(cart.id, "Julian")).toBeInViewport({ timeout: 10_000 });
+  await expect(mark(home.id, "Julian")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  // A visitor of the public link plays: nameless, on their own screen, gone as they leave the page.
+  const link = `/api/v1/boards/${board.id}/public-link`;
+  const { token } = await apiWrite(page, organizationId, link, { enabled: true }, "PUT");
+  const visitor = await (await newContext()).newPage();
+  await visitor.goto(`/shared/${token}/play`);
+  const nameless = t("en", "boards.board.presence.visitorName");
+  await expect(playing(nameless, "Accueil")).toBeVisible({ timeout: 10_000 });
+  await expect(playing("Julian", "Panier")).toBeVisible();
+  await visitor.goto("/login");
+  await expect(playing(nameless, "Accueil")).toHaveCount(0, { timeout: 8_000 });
+
+  await julianPage.goto("/dashboard");
+  await expect(playing("Julian", "Panier")).toHaveCount(0, { timeout: 8_000 });
+  await expect(page.locator("[data-played]")).toHaveCount(0);
 });

@@ -94,15 +94,15 @@ describe("DSG-21: the kits", () => {
 
 it("shows a kit's dark half to a project that has a dark theme alone", () => {
   const halves = (dark: boolean) =>
-    kitScreens("plain", "fr", dark).map(({ html }) => html.match(/<section/g)?.length);
+    kitScreens("plain", "en", dark).map(({ html }) => html.match(/<section/g)?.length);
   expect(halves(true)).toEqual([2, 1, 2]);
   expect(halves(false)).toEqual([1, 1, 1]);
-  const text = kitScreens("plain", "fr", false).map(({ html }) => html);
-  expect(text.join("")).not.toMatch(/data-theme|clair|sombre/i);
+  const text = kitScreens("plain", "en", false).map(({ html }) => html);
+  expect(text.join("")).not.toMatch(/data-theme|>(light|dark)</i);
 });
 
 describe("what a board takes from elsewhere", () => {
-  const { css, parts } = kitOf("plain", "fr");
+  const { css, parts } = kitOf("plain", "en");
   const offered = { tokens: tokensOf(css), parts };
 
   it("writes the kit's own sheet in a project that has none", () => {
@@ -133,10 +133,10 @@ describe("what a board takes from elsewhere", () => {
   });
 
   it("leaves a part of the board's own under the same path, and names it", () => {
-    const held = new Map([["parts/bouton.html", "<button>Le mien</button>"]]);
+    const held = new Map([["parts/button.html", "<button>Le mien</button>"]]);
     const taken = bringingOf(css, held, offered);
-    expect(taken.kept).toEqual(["parts/bouton.html"]);
-    expect(taken.parts.has("parts/bouton.html")).toBe(false);
+    expect(taken.kept).toEqual(["parts/button.html"]);
+    expect(taken.parts.has("parts/button.html")).toBe(false);
     expect(taken.parts.size).toBe(5);
     expect(taken.sheet).toBeUndefined();
   });

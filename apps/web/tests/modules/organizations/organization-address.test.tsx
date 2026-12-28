@@ -32,33 +32,33 @@ function tab(ui: ReactNode, address: string, organizations = [ACME, BETA]) {
 }
 
 it("writes the organization shown into an address that names none, its own query kept", async () => {
-  tab(null, "/fr/parametres/profil?from=bookmark");
+  tab(null, "/settings/profile?from=bookmark");
   await waitFor(() => expect(window.location.search).toBe(`?from=bookmark&org=${ORGANIZATION_A}`));
 });
 
 it("takes the only one a person has out of the address, which opens in it without", async () => {
-  tab(null, `/fr/recents?from=mail&org=${ORGANIZATION_A}`, [ACME]);
+  tab(null, `/recents?from=mail&org=${ORGANIZATION_A}`, [ACME]);
   await waitFor(() => expect(window.location.search).toBe("?from=mail"));
 });
 
 it("leaves an address as it is: a project's or a board's, and any of a person of one", async () => {
-  tab(null, `/fr/projets/${PROJECT}`);
+  tab(null, `/projects/${PROJECT}`);
   await act(async () => {});
   expect(window.location.search).toBe("");
-  tab(null, "/fr/recents", [ACME]);
+  tab(null, "/recents", [ACME]);
   await act(async () => {});
   expect(window.location.search).toBe("");
 });
 
 it("writes nothing as the list changes, which would drop the move on its way, nor as a sign-out empties it", async () => {
-  const { queryClient } = tab(<Ways />, "/fr/recents", [ACME]);
+  const { queryClient } = tab(<Ways />, "/recents", [ACME]);
   act(() => void queryClient.setQueryData(organizationsKeys.list(), [ACME, BETA]));
   // The links say it from there on.
-  await waitFor(() => expect(href("Recents")).toBe(`/fr/recents?org=${ORGANIZATION_A}`));
+  await waitFor(() => expect(href("Recents")).toBe(`/recents?org=${ORGANIZATION_A}`));
   expect(window.location.search).toBe("");
   answerFetch(async () => new Response(null, { status: 401 }));
   act(() => void queryClient.resetQueries({ queryKey: organizationsKeys.list() }));
-  await waitFor(() => expect(href("Recents")).toBe("/fr/recents"));
+  await waitFor(() => expect(href("Recents")).toBe("/recents"));
   expect(window.location.search).toBe("");
 });
 
@@ -89,34 +89,31 @@ function Ways() {
 const href = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
 
 it("keeps the organization in every link and push to a page that names none, so a new tab opens in it", async () => {
-  const { router } = tab(<Ways />, `/fr/recents?org=${ORGANIZATION_A}`);
+  const { router } = tab(<Ways />, `/recents?org=${ORGANIZATION_A}`);
 
-  expect(href("Recents")).toBe(`/fr/recents?org=${ORGANIZATION_A}`);
-  expect(href("Members")).toBe(`/fr/parametres/membres?from=home&org=${ORGANIZATION_A}`);
+  expect(href("Recents")).toBe(`/recents?org=${ORGANIZATION_A}`);
+  expect(href("Members")).toBe(`/settings/members?from=home&org=${ORGANIZATION_A}`);
   // One the link names itself is kept.
-  expect(href("Other")).toBe(`/fr/dashboard?org=${ORGANIZATION_B}`);
+  expect(href("Other")).toBe(`/dashboard?org=${ORGANIZATION_B}`);
   expect(href("Login")).not.toContain("org=");
   expect(href("Board")).not.toContain("org=");
 
   await userEvent.click(screen.getByRole("button", { name: "Home" }));
   await userEvent.click(screen.getByRole("button", { name: "Project" }));
   expect(router).toEqual([
-    { method: "push", href: `/fr/dashboard?org=${ORGANIZATION_A}` },
-    { method: "replace", href: `/fr/projets/${PROJECT}` },
+    { method: "push", href: `/dashboard?org=${ORGANIZATION_A}` },
+    { method: "replace", href: `/projects/${PROJECT}` },
   ]);
 });
 
 it("names no organization in the links of a person of one", async () => {
-  const { router } = tab(<Ways />, "/fr/recents", [ACME]);
-  expect(href("Recents")).toBe("/fr/recents");
+  const { router } = tab(<Ways />, "/recents", [ACME]);
+  expect(href("Recents")).toBe("/recents");
   await userEvent.click(screen.getByRole("button", { name: "Home" }));
-  expect(router).toEqual([{ method: "push", href: "/fr/dashboard" }]);
+  expect(router).toEqual([{ method: "push", href: "/dashboard" }]);
 });
 
 it("MEM-12: a board closed to them while open leads to the home of its organization", () => {
-  tab(
-    <InOrganization id={ORGANIZATION_B}>{boardGone.shown}</InOrganization>,
-    `/fr/tableaux/${BOARD}`,
-  );
-  expect(screen.getByRole("link").getAttribute("href")).toBe(`/fr/dashboard?org=${ORGANIZATION_B}`);
+  tab(<InOrganization id={ORGANIZATION_B}>{boardGone.shown}</InOrganization>, `/boards/${BOARD}`);
+  expect(screen.getByRole("link").getAttribute("href")).toBe(`/dashboard?org=${ORGANIZATION_B}`);
 });

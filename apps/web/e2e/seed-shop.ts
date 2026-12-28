@@ -72,7 +72,7 @@ export const product = (offer: string) =>
 .choix{display:flex;flex-direction:column;justify-content:center;gap:var(--space-m)}.choix h1{font-size:60px}.prix{font-size:var(--text-sous-titre);font-weight:600}.formats{display:flex;gap:var(--space-s)}.formats span{padding:12px 20px;background:var(--papier);border-radius:var(--radius-bouton)}.choix .bouton{align-self:flex-start}`,
     `${INCLUDED}<section class="fiche"><img src="assets/sachet.webp" alt="Le sachet d'Éthiopie Yirgacheffe"><div class="choix"><p class="discret">Éthiopie, 1 900 m d'altitude</p><h1>Yirgacheffe</h1><p>Un café clair et floral, avec une fin de pêche blanche. Le meilleur choix pour une méthode douce.</p><p class="prix">14,50 €</p><div class="formats"><span>En grains</span><span>Moulu filtre</span><span>Moulu piston</span></div><a class="bouton" href="panier.html">Ajouter au panier</a>${offer}</div></section>`,
   );
-const CART = document(
+export const CART = document(
   "Panier",
   `body{padding:28px 20px;display:flex;flex-direction:column;gap:var(--space-m);min-height:844px}h1{font-size:40px}
 .ligne{display:grid;grid-template-columns:88px 1fr auto;gap:14px;align-items:center;padding:12px;background:var(--papier);border-radius:var(--radius-carte)}.ligne img{height:88px;border-radius:12px}.ligne p{font-size:var(--text-note)}
@@ -124,7 +124,7 @@ async function sendPhotos(page: Page, agent: APIRequestContext, projectId: strin
 
 /** A board with nothing on it yet, in a project of its own. */
 export async function seedEmpty(page: Page, organizationId: string) {
-  await page.goto("/fr/dashboard");
+  await page.goto("/dashboard");
   const project = await apiWrite(page, organizationId, "/api/v1/projects", {
     name: "Brûlerie Nord",
     logo: { color: "#b9470f" },
@@ -185,6 +185,87 @@ export async function seedShop(page: Page, organizationId: string) {
     .toBe(3);
   return { projectId: project.id as string, boardId, pageId, home, item, cart, agent, write };
 }
+
+/** A phone's screen of the shop, its one link leading to the next. */
+const inHand = (title: string, body: string) =>
+  document(
+    title,
+    `body{padding:28px 20px;display:flex;flex-direction:column;gap:var(--space-m);min-height:844px}h1{font-size:44px}
+img{height:300px}.carte img{height:150px}.bouton{justify-content:center;justify-self:stretch;margin-top:auto}`,
+    body,
+  );
+export const IN_HAND = {
+  "sachet.html": inHand(
+    "Le sachet",
+    `<h1>Yirgacheffe</h1><img src="assets/sachet.webp" alt=""><p class="discret">Jasmin et pêche blanche.</p><p style="font-size:28px;font-weight:700">14,50 €</p><a id="next" class="bouton" href="panier.html">Ajouter au panier</a>`,
+  ),
+  "panier.html": CART,
+  "cafes.html": inHand(
+    "Les cafés",
+    `<h1>Trois cafés</h1>${ORIGINS.slice(0, 2)
+      .map(
+        ([image, name, , price]) =>
+          `<div class="carte"><img src="assets/${image}.webp" alt=""><h3>${name}</h3><p>${price}</p></div>`,
+      )
+      .join("")}`,
+  ),
+  "suivi.html": inHand(
+    "À jeudi",
+    `<h1>À jeudi.</h1><img src="assets/kenya.webp" alt=""><p class="discret">Torréfié mardi, posté mercredi.</p><a class="bouton" href="cafes.html">Voir les cafés</a>`,
+  ),
+} as const;
+
+/** The shop on phones, in three journeys, each a section of the page (PRO-22). */
+export async function seedJourneys(page: Page, organizationId: string) {
+  const { project, boardId, pageId } = await seedEmpty(page, organizationId);
+  const at = [
+    { name: "Order the coffee", x: 0, w: 1100, holds: ["sachet.html", "panier.html"] },
+    { name: "Browse", x: 1300, w: 600, holds: ["cafes.html"] },
+    { name: "After the order", x: 2100, w: 600, holds: ["suivi.html"] },
+  ] as const;
+  const zones = at.map((one) => ({ ...one, id: crypto.randomUUID() }));
+  await apiWrite(page, organizationId, `/api/v1/pages/${pageId}/changes`, {
+    changes: zones.map(({ id, name, x, w }) => ({
+      op: "create",
+      id,
+      kind: "zone",
+      name,
+      x,
+      y: 0,
+      w,
+      h: 1050,
+    })),
+  });
+  const agent = await folderOf(page, organizationId, project.id, "Claude Code");
+  await sendPhotos(page, agent, project.id);
+  await put(agent, `/api/v1/projects/${project.id}/variables`, { css: VARIABLES });
+  const screens: Record<string, string> = {};
+  for (const { id: parentId, x, holds } of zones)
+    for (const [index, path] of holds.entries())
+      screens[path] = (
+        await put(agent, `/api/v1/boards/${boardId}/screens/${path}`, {
+          html: IN_HAND[path],
+          title: /<title>(.*?)</.exec(IN_HAND[path])?.[1],
+          pageId,
+          parentId,
+          x: x + 100 + index * 500,
+          y: 100,
+          w: 390,
+          h: 844,
+        })
+      ).id;
+  await expect
+    .poll(
+      async () => {
+        const read = await (await page.request.get(`/api/v1/boards/${boardId}`)).json();
+        const drawn: { imageUrl: string | null }[] = read.data.page.screens;
+        return drawn.filter(({ imageUrl }) => imageUrl).length;
+      },
+      { timeout: 90_000 },
+    )
+    .toBe(4);
+  return { projectId: project.id as string, boardId, pageId, screens, agent };
+}
 export type Shop = Awaited<ReturnType<typeof seedShop>>;
 
 /** The board opened with a point of its page in the middle of the window. */
@@ -202,7 +283,7 @@ export async function openBoard(
       version: 0,
     }),
   ] as const);
-  await page.goto(`/fr/tableaux/${boardId}`);
+  await page.goto(`/boards/${boardId}`);
   await expect(page.locator("iframe, canvas").first()).toBeVisible({ timeout: 30_000 });
 }
 

@@ -138,7 +138,7 @@ it("AGT-01: none linked, the account's own address comes first, recommended, the
   // real one given once a link is made.
   expect(screen.getByText(`${publicEnv.appUrl}/api/mcp`)).not.toBeNull();
   expect(screen.queryByText(/DOMAINE|boardy relier/)).toBeNull();
-  expect(screen.getAllByRole("button", { name: /^Copier/ })).toHaveLength(1);
+  expect(screen.getAllByRole("button", { name: /^Copy/ })).toHaveLength(1);
   expect(screen.getByText(t("agents.ways.folder.title"))).not.toBeNull();
   expect(screen.getByText(t("agents.ways.connector.title"))).not.toBeNull();
   expect(screen.getByRole("button", { name: t("agents.ways.folder.action") })).not.toBeNull();
@@ -348,10 +348,10 @@ it("AGT-04: a linked agent shows how it is linked, when it last acted and what i
       lastUsedAt: null,
     }),
   ]);
-  expect(await screen.findByText(/Dossier relié · actif il y a 2 minutes/)).not.toBeNull();
+  expect(await screen.findByText(/Linked folder · active 2 minutes ago/)).not.toBeNull();
   expect(screen.getByText(t("agents.linked.canEdit"))).not.toBeNull();
   expect(
-    screen.getByText(new RegExp(`Dossier relié · ${t("agents.linked.never")}`)),
+    screen.getByText(new RegExp(`Linked folder · ${t("agents.linked.never")}`)),
   ).not.toBeNull();
   expect(screen.getByText(t("agents.linked.canView"))).not.toBeNull();
   expect(
@@ -378,7 +378,7 @@ it("AGT-04: a link's scope is named as the API answers it, no project's boards r
 it("AGT-04: a row is named by what it shows, the agent's name then its line (WCAG 2.5.3)", async () => {
   render([link()]);
   const row = await screen.findByRole("button", {
-    name: /^Claude Code · MacBook de Nathaniel Dossier relié/,
+    name: /^Claude Code · MacBook de Nathaniel Linked folder/,
   });
   expect(row.getAttribute("aria-label")).toBeNull();
 });

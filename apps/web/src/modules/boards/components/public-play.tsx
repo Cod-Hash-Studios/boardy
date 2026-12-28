@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublicPresence } from "@app/data/modules/live/hooks";
 import type { PublicBoardDTO } from "@app/types/modules/boards/dto";
 import { useAddressRefresh } from "@/hooks/use-address-refresh";
 import { PlayGround, Stage } from "./play-stage";
@@ -13,6 +14,7 @@ import { playQueryOf } from "./play-view";
  */
 export function PublicPlay({ board, token }: { board: PublicBoardDTO; token: string }) {
   useAddressRefresh();
+  const presence = usePublicPresence(token);
   const { page } = board;
   return (
     <PlayGround>
@@ -28,6 +30,7 @@ export function PublicPlay({ board, token }: { board: PublicBoardDTO; token: str
         })}
         back={{ pathname: "/shared/[token]", params: { token }, query: { page: page.id } }}
         openTo="anyone"
+        presence={presence}
       />
     </PlayGround>
   );

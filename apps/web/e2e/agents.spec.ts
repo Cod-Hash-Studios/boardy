@@ -2,17 +2,17 @@ import { type APIRequestContext, type Page, request } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { expectScreenInBothThemes, paths, t } from "./helpers";
 
-const AGENTS = "/fr/parametres/agents";
+const AGENTS = "/settings/agents";
 const AGENT = "Claude Code · e2e";
 
 /** A project made from the dashboard's first-project field, and a board in it through the API. */
 async function seedBoard(page: Page, organizationId: string) {
-  await page.goto(paths.fr.dashboard);
-  const first = page.getByRole("main").getByLabel(t("fr", "projects.first.nameLabel"));
+  await page.goto(paths.en.dashboard);
+  const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");
-  await expect(page).toHaveURL(/\/fr\/projets\/[0-9a-f-]{36}/);
-  const projectId = /projets\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}/);
+  const projectId = /projects\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
   const origin = new URL(page.url()).origin;
   const made = await page.request.fetch(`/api/v1/projects/${projectId}/boards`, {
     method: "POST",
@@ -59,44 +59,44 @@ test("AGT-02, AGT-06, BRD-07: a link made in the settings, a screen its agent wr
   const seeded = await seedBoard(page, account.organization?.id ?? "");
 
   // The owner opens Réglages, Agents et MCP, from the settings' navigation.
-  await page.goto(paths.fr.profile);
+  await page.goto(paths.en.profile);
   await page
-    .getByRole("navigation", { name: t("fr", "common.settings.label") })
-    .getByRole("link", { name: t("fr", "common.settings.sections.agents") })
+    .getByRole("navigation", { name: t("en", "common.settings.label") })
+    .getByRole("link", { name: t("en", "common.settings.sections.agents") })
     .click();
   await expect(page).toHaveURL(new RegExp(`${AGENTS}$`));
   // The account's own address first, recommended.
-  await expect(page.getByRole("heading", { name: t("fr", "agents.connect.title") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: t("en", "agents.connect.title") })).toBeVisible();
 
   // AGT-02, AGT-10: a folder's link, named, opened on one board of the project.
-  await page.getByRole("button", { name: t("fr", "agents.ways.folder.action") }).click();
+  await page.getByRole("button", { name: t("en", "agents.ways.folder.action") }).click();
   // In a window of its own, opened on the whole account: narrowed here to one board.
-  const making = page.getByRole("dialog", { name: t("fr", "agents.create.title") });
-  await making.getByLabel(t("fr", "agents.create.nameLabel")).fill(AGENT);
-  await making.getByRole("button", { name: t("fr", "agents.create.reach.some") }).click();
+  const making = page.getByRole("dialog", { name: t("en", "agents.create.title") });
+  await making.getByLabel(t("en", "agents.create.nameLabel")).fill(AGENT);
+  await making.getByRole("button", { name: t("en", "agents.create.reach.some") }).click();
   await making
-    .getByRole("button", { name: t("fr", "agents.scope.showBoards").replace("{name}", "Pomelo") })
+    .getByRole("button", { name: t("en", "agents.scope.showBoards").replace("{name}", "Pomelo") })
     .click();
   await making.getByRole("checkbox", { name: "Maquettes app" }).check();
-  await making.getByRole("button", { name: t("fr", "agents.create.submit") }).click();
+  await making.getByRole("button", { name: t("en", "agents.create.submit") }).click();
 
   // The secret shown once, and the command, which names the board and never holds the secret.
   const made = page.getByRole("dialog", {
-    name: t("fr", "agents.secret.title").replace("{name}", AGENT),
+    name: t("en", "agents.secret.title").replace("{name}", AGENT),
   });
-  await expect(made.getByText(t("fr", "agents.secret.once"))).toBeVisible();
+  await expect(made.getByText(t("en", "agents.secret.once"))).toBeVisible();
   const copyOf = (label: string) =>
-    made.getByRole("button", { name: t("fr", "agents.copyWhat").replace("{what}", label) });
+    made.getByRole("button", { name: t("en", "common.copyBox.what").replace("{what}", label) });
   const secret = (
-    await copyOf(t("fr", "agents.secret.label")).locator("xpath=..").locator("code").textContent()
+    await copyOf(t("en", "agents.secret.label")).locator("xpath=..").locator("code").textContent()
   )?.trim();
   expect(secret, "the secret shown").toBeTruthy();
-  const commandBox = copyOf(t("fr", "agents.secret.command")).locator("xpath=..").locator("code");
+  const commandBox = copyOf(t("en", "agents.secret.command")).locator("xpath=..").locator("code");
   await expect(commandBox).toContainText(seeded.boardId);
   const command = (await commandBox.textContent()) ?? "";
   expect(command).toContain("relier");
   expect(command).not.toContain(secret ?? "");
-  await made.getByRole("button", { name: t("fr", "agents.secret.done") }).click();
+  await made.getByRole("button", { name: t("en", "agents.secret.done") }).click();
   await expect(made).toBeHidden();
   await expect(
     // Named by what it shows: the agent's name, then its line (WCAG 2.5.3).
@@ -104,7 +104,7 @@ test("AGT-02, AGT-06, BRD-07: a link made in the settings, a screen its agent wr
   ).toBeVisible();
 
   // The board open, the agent writes a screen with its bearer alone: marked as the agent's.
-  await page.goto(`/fr/tableaux/${seeded.boardId}`);
+  await page.goto(`/boards/${seeded.boardId}`);
   await expect(page.locator('[data-board-layer="live"]')).toBeAttached({ timeout: 20_000 });
   const agent = await agentOf(seeded.origin, secret ?? "");
   try {
@@ -118,13 +118,13 @@ test("AGT-02, AGT-06, BRD-07: a link made in the settings, a screen its agent wr
     // AGT-06: the owner removes the link from its row's menu, and confirms.
     await page.goto(AGENTS);
     await page
-      .getByRole("button", { name: t("fr", "common.table.actionsFor").replace("{name}", AGENT) })
+      .getByRole("button", { name: t("en", "common.table.actionsFor").replace("{name}", AGENT) })
       .click();
-    await page.getByRole("menuitem", { name: t("fr", "agents.remove.action") }).click();
+    await page.getByRole("menuitem", { name: t("en", "agents.remove.action") }).click();
     const asked = page.getByRole("alertdialog", {
-      name: t("fr", "agents.remove.title").replace("{name}", AGENT),
+      name: t("en", "agents.remove.title").replace("{name}", AGENT),
     });
-    await asked.getByRole("button", { name: t("fr", "agents.remove.action") }).click();
+    await asked.getByRole("button", { name: t("en", "agents.remove.action") }).click();
     await expect(page.getByRole("button", { name: new RegExp(`^${AGENT}`) })).toBeHidden();
 
     // The agent's next write is refused.
@@ -187,11 +187,11 @@ test("the page that asks a person of two organizations to agree to a connector p
     code_challenge: "c".repeat(43),
     code_challenge_method: "S256",
   });
-  await page.goto(`/fr/oauth/authorize?${ask}`);
+  await page.goto(`/oauth/authorize?${ask}`);
   await expectScreenInBothThemes(page, {
     reach: () =>
       expect(
-        page.getByRole("combobox", { name: t("fr", "organizations.choice.label") }),
+        page.getByRole("combobox", { name: t("en", "organizations.choice.label") }),
       ).toHaveText(account.organization?.name ?? ""),
   });
 });
@@ -243,17 +243,17 @@ test("AGT-03: a connector's client that holds no secret signs in through the web
       void route.fulfill({ status: 200, contentType: "text/plain", body: "ok" });
     });
   });
-  await page.goto(`/fr${ask.pathname}${ask.search}`);
+  await page.goto(`${ask.pathname}${ask.search}`);
   await expect(
     page.getByRole("heading", {
-      name: t("fr", "agents.consent.title").replace("{client}", "Claude"),
+      name: t("en", "agents.consent.title").replace("{client}", "Claude"),
     }),
   ).toBeVisible();
   await expect(
-    page.getByText(t("fr", "agents.consent.back").replace("{host}", "localhost:8090")),
+    page.getByText(t("en", "agents.consent.back").replace("{host}", "localhost:8090")),
   ).toBeVisible();
   // One press agrees: the person's whole account, no project to tick.
-  await page.getByRole("button", { name: t("fr", "agents.consent.submit") }).click();
+  await page.getByRole("button", { name: t("en", "agents.consent.submit") }).click();
   const returned = new URL(await leaving);
   expect(returned.searchParams.get("state")).toBe("state-1");
   // The code, exchanged as OAuth says, a form: the link's token, which opens the connector.
@@ -278,6 +278,6 @@ test("AGT-03: a connector's client that holds no secret signs in through the web
   ).toContain("outline");
   // The link is the person's own, listed among their agents, a connector's.
   await page.goto(AGENTS);
-  await expect(page.getByText(/Claude · connecteur/).first()).toBeVisible();
+  await expect(page.getByText(/Claude · connector/).first()).toBeVisible();
   await client.dispose();
 });

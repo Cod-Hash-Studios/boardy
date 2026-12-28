@@ -89,15 +89,15 @@ test("push turned on in this browser registers its device, and signing out delet
   const vapidKey = (await config.json()).data.push.web.vapidKey as string;
   await fakePushService(context, vapidKey);
   await context.grantPermissions(["notifications"]);
-  await page.goto(paths.fr.notificationSettings);
+  await page.goto(paths.en.notificationSettings);
 
   const toggle = page.getByRole("switch", {
-    name: t("fr", "notifications.preferences.push.label"),
+    name: t("en", "notifications.preferences.push.label"),
   });
   await expect(toggle).not.toBeChecked();
   await toggle.click();
   await expect(toggle).toBeChecked();
-  await expect(page.getByText(t("fr", "notifications.preferences.push.on"))).toBeVisible();
+  await expect(page.getByText(t("en", "notifications.preferences.push.on"))).toBeVisible();
 
   await expect
     .poll(() => readDevices(account.userId))
@@ -113,10 +113,10 @@ test("push turned on in this browser registers its device, and signing out delet
   expect(firebase.ownWorker).toBe(0);
 
   // The person's menu stands in the app, under the settings.
-  await page.goto(paths.fr.dashboard);
-  await page.getByRole("button", { name: t("fr", "common.nav.account") }).click();
-  await page.getByRole("menuitem", { name: t("fr", "common.signOut") }).click();
-  await expect(page).toHaveURL(/\/fr$/);
+  await page.goto(paths.en.dashboard);
+  await page.getByRole("button", { name: t("en", "common.nav.account") }).click();
+  await page.getByRole("menuitem", { name: t("en", "common.signOut") }).click();
+  await expect(page).toHaveURL(/\/$/);
   expect(await readDevices(account.userId)).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem("push-device"))).toBeNull();
   expect(

@@ -240,6 +240,7 @@ const board = await EditingBoard.open(host, {
   onImagesRemoved: () => {},
   onRemovalEnded: () => {},
   onArrived: () => {},
+  onAgentAway: () => {},
   onRenameScreen: () => {},
   onWords: () => {},
   onWordsSetApart: () => {},

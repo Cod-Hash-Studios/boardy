@@ -546,6 +546,8 @@ describe("the folder hears its board's files change, in its room (§6.9)", () =>
         subject: "screen",
         path: "home.html",
         sha256: written.json.data.sha256,
+        // BRD-74: what an agent wrote, for the board that shows it; a new screen is its whole page.
+        written: { screenId: written.json.data.id, sha256: written.json.data.sha256, at: null },
       });
       const deleted = await DELETE(
         app,

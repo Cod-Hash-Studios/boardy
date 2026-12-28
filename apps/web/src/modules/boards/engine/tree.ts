@@ -37,7 +37,8 @@ export function titledAbove(snapshot: PageSnapshot): Set<string> {
       above.add(holder.id);
   };
   for (const screen of snapshot.screens.values()) held(screen.parentId, screen.y);
+  // A picture counts as a screen does: the name would lie on it from afar.
   for (const node of snapshot.nodes.values())
-    if (node.kind !== "object") held(node.parentId, node.y);
+    if (node.kind !== "object" || node.object?.kind === "image") held(node.parentId, node.y);
   return above;
 }

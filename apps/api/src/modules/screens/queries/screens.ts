@@ -1,6 +1,7 @@
 import type { BoardHeld } from "@app/types/modules/boards/dto";
+import { BOARD_LIMITS } from "@app/types/modules/boards/limits";
 import type { ScreenWarningDTO } from "@app/types/modules/screens/dto";
-import { asc, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import { asc, count, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { one, oneOrNull } from "../../../db/returning";
 import { bumpRevision } from "../../../db/revision";
 import {
@@ -29,6 +30,22 @@ export async function findScreen(
       .select(SCREEN_COLUMNS)
       .from(screens)
       .where(scoped(screens, grant, eq(screens.id, id)))
+      .limit(1),
+  );
+}
+
+/** A screen the board shows, by its id. */
+export async function findShownScreen(
+  grant: Grant,
+  boardId: string,
+  id: string,
+  tx: Executor = executor(),
+): Promise<ScreenRow | null> {
+  return oneOrNull(
+    tx
+      .select(SCREEN_COLUMNS)
+      .from(screens)
+      .where(scoped(screens, grant, eq(screens.id, id), eq(screens.boardId, boardId), shown()))
       .limit(1),
   );
 }
@@ -181,6 +198,38 @@ export async function screensById(
     .select(SCREEN_COLUMNS)
     .from(screens)
     .where(scoped(screens, grant, inArray(screens.id, ids), shown()));
+}
+
+/**
+ * The drawn screens each board was last written in, `BOARD_LIMITS.covers` a board, the last first, in
+ * one statement (PRJ-08).
+ */
+export async function coversOf(grant: Grant, boardIds: readonly string[]): Promise<ScreenRow[]> {
+  if (boardIds.length === 0) return [];
+  const ranked = executor()
+    .select({
+      id: screens.id,
+      rank: sql<number>`row_number() over (partition by ${screens.boardId} order by ${screens.writtenAt} desc, ${screens.id})`.as(
+        "rank",
+      ),
+    })
+    .from(screens)
+    .where(
+      scoped(
+        screens,
+        grant,
+        inArray(screens.boardId, boardIds),
+        isNotNull(screens.imageDrawnAt),
+        shown(),
+      ),
+    )
+    .as("ranked");
+  return executor()
+    .select(SCREEN_COLUMNS)
+    .from(screens)
+    .innerJoin(ranked, eq(ranked.id, screens.id))
+    .where(scoped(screens, grant, lte(ranked.rank, BOARD_LIMITS.covers)))
+    .orderBy(asc(screens.boardId), asc(ranked.rank));
 }
 
 /** The screens each board shows, in one statement (PRJ-08). */

@@ -10,7 +10,6 @@ import { reportError } from "@/lib/observability";
  * The copy follows the locale in the address. `retry` refreshes the route, where `reset` would rerender the failed payload.
  */
 const COPY: Record<Locale, { title: string; hint: string; retry: string }> = {
-  fr: { title: "Une erreur est survenue", hint: "Référence : {digest}", retry: "Réessayer" },
   en: { title: "Something went wrong", hint: "Reference: {digest}", retry: "Retry" },
 };
 

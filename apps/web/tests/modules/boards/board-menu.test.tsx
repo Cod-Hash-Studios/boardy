@@ -76,6 +76,12 @@ function api(): ApiCall[] {
     "GET /api/v1/projects/{id}/boards": () => ({
       data: success([card(BOARD, "Maquettes app"), card(OTHER, "Site vitrine")]),
     }),
+    "GET /api/v1/recent-boards": () => ({
+      data: success([
+        { ...card(BOARD, "Maquettes app"), projectId: POMELO, projectName: "Pomelo" },
+        { ...card(ELSEWHERE, "Dossier patient"), projectId: DOVETAIL, projectName: "Dovetail" },
+      ]),
+    }),
     // What the organization's search finds: a board of a project the tree keeps folded.
     "GET /api/v1/boards": (call) => ({
       data: success(
@@ -139,17 +145,43 @@ it("BRD-36, BRD-37: another board leaves through the editor's guard, the open bo
   expect(asked).toEqual(["leave"]);
 });
 
+it("BRD-49: the boards last changed come first, the one open left out, and open as any other", async () => {
+  api();
+  const { asked, router } = menu();
+  const recent = await screen.findByRole("region", { name: t("boards.menu.recent") });
+  expect(within(recent).getAllByRole("button")).toHaveLength(1);
+  await userEvent.click(within(recent).getByRole("button", { name: /Dossier patient/ }));
+  expect(asked).toEqual(["leave"]);
+  expect(router.at(-1)?.href).toContain(ELSEWHERE);
+});
+
+it("BRD-35: what is seldom changed stands behind one press, the keyboard led there and back", async () => {
+  api();
+  menu();
+  const preferences = await screen.findByRole("button", { name: t("boards.menu.preferences") });
+  expect(screen.queryByRole("button", { name: t("boards.menu.shortcuts") })).toBeNull();
+  await userEvent.click(preferences);
+  expect(screen.getByRole("button", { name: t("boards.menu.shortcuts") })).not.toBeNull();
+  expect(screen.getByRole("button", { name: t("boards.menu.signOut") })).not.toBeNull();
+  const back = screen.getByRole("button", { name: t("boards.menu.boards") });
+  expect(document.activeElement).toBe(back);
+  await userEvent.click(back);
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: t("boards.menu.preferences") }),
+  );
+});
+
 it("BRD-45: words search every board of the organization in one request once the typing pauses, a folded project's board found and opened", async () => {
   const calls = api();
   const { asked, router } = menu();
+  await userEvent.type(screen.getByLabelText(t("boards.menu.search")), "dossier");
+  const found = await screen.findByRole("button", { name: "Dossier patient" });
   // Over the boards, the organization they are of.
   expect(
-    await screen.findByRole("heading", {
+    screen.getByRole("heading", {
       name: t("boards.menu.boardsOf", { organization: "Cod'Hash" }),
     }),
   ).not.toBeNull();
-  await userEvent.type(screen.getByLabelText(t("boards.menu.search")), "dossier");
-  const found = await screen.findByRole("button", { name: "Dossier patient" });
   // Under its project, which the tree kept folded: no project's boards were read for it.
   expect(screen.getByText("Dovetail")).not.toBeNull();
   const searches = kept(calls).filter((call) => call.route === "GET /api/v1/boards");
@@ -172,6 +204,7 @@ it("BRD-45: words search every board of the organization in one request once the
 it("BRD-45: a guest's panel names no organization over its boards", async () => {
   api();
   menu({ organization: null });
+  await userEvent.type(await screen.findByLabelText(t("boards.menu.search")), "dossier");
   expect(await screen.findByRole("heading", { name: t("boards.menu.boards") })).not.toBeNull();
 });
 
@@ -179,16 +212,18 @@ it("BRD-09: a phone's panel holds what needs no canvas: no ground, no cursors", 
   api();
   menu({ phone: true, acts: [settings([])] });
   expect(await screen.findByRole("button", { name: "Maquettes app" })).not.toBeNull();
+  expect(screen.getByRole("button", { name: t("boards.menu.settings") })).not.toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: t("boards.menu.preferences") }));
   expect(screen.queryByRole("button", { name: t("boards.menu.ground.dots") })).toBeNull();
   expect(screen.queryByRole("switch", { name: t("boards.menu.cursors") })).toBeNull();
-  expect(screen.getByRole("button", { name: t("boards.menu.settings") })).not.toBeNull();
 });
 
 it("BRD-38: the canvas's ground, one of three, and the others' cursors are kept as they are chosen", async () => {
   api();
   useBoardPreferences.getState().reset();
   menu();
-  await userEvent.click(await screen.findByRole("button", { name: t("boards.menu.ground.dots") }));
+  await userEvent.click(await screen.findByRole("button", { name: t("boards.menu.preferences") }));
+  await userEvent.click(screen.getByRole("button", { name: t("boards.menu.ground.dots") }));
   await userEvent.click(screen.getByRole("switch", { name: t("boards.menu.cursors") }));
   expect(useBoardPreferences.getState()).toMatchObject({ ground: "dots", cursors: false });
   await userEvent.click(screen.getByRole("button", { name: t("boards.menu.ground.grid") }));
@@ -201,6 +236,7 @@ it("BRD-62: the loops of the animated screens stop from the menu", async () => {
   useBoardPreferences.getState().reset();
   const name = t("boards.menu.loops");
   menu();
+  await userEvent.click(await screen.findByRole("button", { name: t("boards.menu.preferences") }));
   const loops = screen.getByRole("switch", { name });
   expect(loops.getAttribute("aria-checked")).toBe("true");
   await userEvent.click(loops);
@@ -213,7 +249,7 @@ it("BRD-40 to BRD-43: each entry closes the panel before its act, and the bar's 
   const { asked } = menu();
   await userEvent.click(await screen.findByRole("button", { name: t("boards.menu.settings") }));
   await waitFor(() => expect(asked).toEqual(["close", "settings"]));
-  expect(screen.queryByRole("button", { name: /^(Exporter|Partager)$/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^(Export|Share)$/ })).toBeNull();
 });
 
 it("BRD-42: the board is renamed against the revision read, and deleted only once confirmed", async () => {

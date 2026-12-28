@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { scratchDirectory } from "@app/testing/files";
 import { loadWindows, reachable, readWindows, type SavedWindow, saveWindows } from "../src/state";
 
-const ORIGIN = "https://board.codhash.com";
+const ORIGIN = "https://boardy.design";
 const bounds = { x: 10, y: 20, width: 1200, height: 800 };
 const window = (paths: string[], active = 0): SavedWindow => ({
   bounds,
@@ -19,7 +19,7 @@ describe("the windows found again", () => {
     const file = join(folder.path, "windows.json");
     // Two tabs, two organizations: each address names its own (decision 0039).
     const windows = [
-      window(["/fr/boards/1?page=2#a", "/dashboard?org=acme", "/dashboard?org=beta"], 1),
+      window(["/boards/1?page=2#a", "/dashboard?org=acme", "/dashboard?org=beta"], 1),
       window(["/recents"]),
     ];
     await saveWindows(file, windows);

@@ -4,14 +4,11 @@ import { localizedPath, PATHNAMES } from "@/i18n/paths";
 import { routing } from "@/i18n/routing";
 
 describe("localizedPath", () => {
-  it("prefixes every locale but the default, and takes the locale's own path where it has one", () => {
-    expect(localizedPath("fr", "/login")).toBe(`${localePrefix("fr")}/connexion`);
+  it("prefixes every locale but the default, and takes the page's own path where it has one", () => {
     expect(localizedPath("en", "/login")).toBe(`${localePrefix("en")}/login`);
-    expect(localizedPath("fr", "/dashboard")).toBe(`${localePrefix("fr")}/dashboard`);
+    expect(localizedPath("en", "/onboarding")).toBe(`${localePrefix("en")}/welcome`);
     // The default locale's home is the bare `/`.
     expect(localizedPath(DEFAULT_LOCALE, "/")).toBe("/");
-    for (const locale of LOCALES)
-      if (locale !== DEFAULT_LOCALE) expect(localizedPath(locale, "/")).toBe(`/${locale}`);
   });
 
   it("fills a dynamic segment, and refuses one left empty", () => {

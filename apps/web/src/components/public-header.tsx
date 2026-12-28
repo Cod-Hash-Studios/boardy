@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "./logo";
@@ -14,7 +13,6 @@ export function PublicHeader({ actions }: { actions?: ReactNode }) {
       >
         <Logo />
       </Link>
-      <LocaleSwitcher />
       <ThemeToggle />
       {actions}
     </header>

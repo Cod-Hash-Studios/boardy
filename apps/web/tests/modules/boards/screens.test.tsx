@@ -12,7 +12,7 @@ import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.s
 import { BoardPhone } from "@/modules/boards/components/board-phone";
 import { BoardPlay } from "@/modules/boards/components/board-play";
 import { PlayFrame } from "@/modules/boards/components/play-frame";
-import { screenNamed } from "@/modules/boards/components/play-stage";
+import { screenNamed } from "@/modules/boards/components/play-player";
 import { PlayState } from "@/modules/boards/components/play-state";
 import { AT_ONCE } from "@/modules/boards/components/play-trail";
 import {
@@ -28,7 +28,7 @@ import { History, RecordingStore } from "@/modules/boards/engine/history";
 import { MemoryPageStore } from "@/modules/boards/engine/memory-page-store";
 import { emptySnapshot, type PageStore } from "@/modules/boards/engine/page-store";
 import { useFullOrganization } from "@/stores/full-organization";
-import { type ApiAnswers, installApi, success } from "../../helpers/api";
+import { type ApiAnswers, eventStream, installApi, success } from "../../helpers/api";
 import { ORGANIZATION_A, profile, signedInCache } from "../../helpers/fixtures";
 import { pageWindow, portsRead } from "../../helpers/page-port";
 import { messageOf, renderWithProviders } from "../../helpers/render";
@@ -112,6 +112,13 @@ beforeEach(() => {
     );
 });
 
+const JOINED = {
+  type: "joined",
+  connection: "mine",
+  key: "k".repeat(43),
+  userId: "u-me",
+  heartbeatMs: 10_000,
+} as const;
 const UNLINKED: PrototypeDTO = { startId: null, links: [], broken: [], states: [] };
 
 function servePlay(access: BoardDTO["myAccess"], prototype = UNLINKED, routes: ApiAnswers = {}) {
@@ -126,6 +133,11 @@ function servePlay(access: BoardDTO["myAccess"], prototype = UNLINKED, routes: A
         flows: [],
       }),
     }),
+    // Who plays is on the board (BRD-73).
+    "POST /api/v1/boards/{id}/live": () => ({
+      stream: eventStream("POST /api/v1/boards/{id}/live", [JOINED], { open: true }),
+    }),
+    "POST /api/v1/live/moves": () => ({ data: null }),
     ...routes,
   });
 }
@@ -144,12 +156,12 @@ function play(
   return { ...drawn, api };
 }
 
-it("PRO-01: plays the page's first screen full size, sandboxed, from its own origin", async () => {
+it("PRO-01: plays the page's first screen in its phone, sandboxed, from its own origin", async () => {
   play();
   const frame = await screen.findByTitle("Accueil");
-  expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
-  expect(frame.getAttribute("src")).toBe("https://screens.test/0.html?sig=x&play=1");
-  expect(screen.getAllByText("Accueil · 1 sur 3").length).toBeGreaterThan(0);
+  expect(frame.getAttribute("sandbox")).toBe("allow-scripts allow-pointer-lock");
+  expect(frame.getAttribute("src")).toBe("https://screens.test/0.html?sig=x&play=1&run=1");
+  expect(screen.getAllByText("Accueil · 1 of 3").length).toBeGreaterThan(0);
 });
 
 it("keeps the played screen's frame while its version holds: a new address alone does not reload it", async () => {
@@ -175,28 +187,37 @@ it("keeps the played screen's frame while its version holds: a new address alone
     queryClient: client,
   });
   expect((await screen.findByTitle("Accueil")).getAttribute("src")).toBe(
-    "https://screens.test/0.html?sig=x&play=1",
+    "https://screens.test/0.html?sig=x&play=1&run=1",
   );
   // The address window turns: the same content under a new signature.
   served = { sig: "y", version: 1 };
   await act(() => client.invalidateQueries());
   expect(screen.getByTitle("Accueil").getAttribute("src")).toBe(
-    "https://screens.test/0.html?sig=x&play=1",
+    "https://screens.test/0.html?sig=x&play=1&run=1",
   );
   // The screen written again: its frame loads the new content.
   served = { sig: "z", version: 2 };
   await act(() => client.invalidateQueries());
   await waitFor(() =>
     expect(screen.getByTitle("Accueil").getAttribute("src")).toBe(
-      "https://screens.test/0.html?sig=z&play=1",
+      "https://screens.test/0.html?sig=z&play=1&run=1",
     ),
+  );
+});
+
+it("BRD-73: who plays a board is on it, with the screen before them", async () => {
+  const { api } = play({ screen: CART });
+  await screen.findByTitle("Panier");
+  const told = () => api.filter(({ route }) => route === "POST /api/v1/live/moves");
+  await waitFor(() =>
+    expect(told().at(-1)?.body).toMatchObject({ pageId: PAGE, cursor: null, plays: CART }),
   );
 });
 
 it("PRO-01: plays the screen `?screen=` names", async () => {
   play({ screen: CART });
   expect((await screen.findByTitle("Panier")).getAttribute("src")).toBe(
-    "https://screens.test/1.html?sig=x&play=1",
+    "https://screens.test/1.html?sig=x&play=1&run=1",
   );
 });
 
@@ -333,7 +354,7 @@ it("PRO-15: a link lays its screen over the one shown, which is heard no more un
 });
 
 it("PRO-15: laid over, a screen is a dialog its own page, Escape and the veil close, and whose links lead out", async () => {
-  play({ screen: HOME, over: CART, side: "bottom" }, "comment");
+  play({ screen: HOME, over: CART, side: "bottom", as: "screen" }, "comment");
   const dialog = await screen.findByRole("dialog", { name: "Panier" });
   const [under, over] = [await pageIn("Accueil"), await pageIn("Panier")];
   under.ready();
@@ -349,7 +370,7 @@ it("PRO-15: laid over, a screen is a dialog its own page, Escape and the veil cl
   await waitFor(() => expect(moved).toHaveLength(1));
   const user = userEvent.setup();
   await user.keyboard("{Escape}");
-  await user.click(screen.getByRole("button", { name: "Fermer Panier" }));
+  await user.click(screen.getByRole("button", { name: "Close Panier" }));
   over.press({ path: "accueil.html" });
   await waitFor(() => expect(moved).toHaveLength(4));
   for (const closed of moved) {
@@ -497,6 +518,86 @@ it("PRO-07: the controls fold as the person goes into the page, whenever the bro
   await waitFor(() => expect(quits()).toHaveLength(0));
 });
 
+/** The window as wide, and as short, as a query asks: `hand` for what a finger points in. */
+function onScreen(w: number, h: number, hand = false) {
+  const answers = (one: string) => {
+    const width = /width < (\d+)rem/.exec(one);
+    const height = /height < (\d+)rem/.exec(one);
+    if (width && w >= Number(width[1]) * 16) return false;
+    if (height && h >= Number(height[1]) * 16) return false;
+    return !one.includes("pointer: coarse") || hand;
+  };
+  return spyOn(window, "matchMedia").mockImplementation(
+    (query) =>
+      ({
+        matches: /rem/.test(query) && query.split(",").some(answers),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  );
+}
+
+it("PRO-25: one address opens as suits what it is opened on, whatever phone it names", async () => {
+  const wide = { ...played(1), w: 1280, h: 800 };
+  const open = async (query: PlayQuery, title: string) => {
+    const { unmount } = play({ ...query }, "view", UNLINKED, {
+      "GET /api/v1/boards/{id}/play": () => ({
+        data: success({
+          boardId: BOARD,
+          pageId: PAGE,
+          screens: [played(0), wide],
+          prototype: UNLINKED,
+          flows: [],
+        }),
+      }),
+    });
+    const frame = await screen.findByTitle(title);
+    // The whole window has the one way out of it.
+    const view = screen.queryByRole("button", { name: t("boards.play.stopRun") })
+      ? "window"
+      : frame.style.width;
+    unmount();
+    return view;
+  };
+  const computer = onScreen(1440, 900);
+  // A phone's screen in its phone, a computer's in the window.
+  expect(await open({}, "Accueil")).toBe("393px");
+  expect(await open({ screen: CART }, "Panier")).toBe("window");
+  expect(await open({ as: "window" }, "Accueil")).toBe("window");
+  expect(await open({ as: "iphone-se" }, "Accueil")).toBe("375px");
+  computer.mockRestore();
+  // On a phone, upright or on its side, nothing is drawn around a screen but the phone itself.
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+  ] as const) {
+    const phone = onScreen(w, h, true);
+    expect(await open({}, "Accueil")).toBe("window");
+    expect(await open({ as: "iphone-16", turned: "1" }, "Accueil")).toBe("window");
+    phone.mockRestore();
+  }
+});
+
+it("PRO-25: left, the whole window gives the player's tools back, with nothing said in the address", async () => {
+  const wide = [0, 1].map((n) => ({ ...played(n), w: 1280, h: 800 }));
+  play({}, "view", UNLINKED, {
+    "GET /api/v1/boards/{id}/play": () => ({
+      data: success({
+        boardId: BOARD,
+        pageId: PAGE,
+        screens: wide,
+        prototype: UNLINKED,
+        flows: [],
+      }),
+    }),
+  });
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: t("boards.play.stopRun") }));
+  expect(moved.at(-1)).not.toContain("as=");
+  expect(screen.queryByRole("button", { name: t("boards.play.stopRun") })).toBeNull();
+  expect((await screen.findByTitle("Accueil")).getAttribute("sandbox")).toBe("allow-scripts");
+});
+
 it("PRO-08: in a device, the page has the device's display for window, on its side once turned", async () => {
   play({ as: "iphone-16", turned: "1" }, "view");
   const frame = await screen.findByTitle("Accueil");
@@ -564,18 +665,19 @@ it("PRO-03: the arrows pressed in the list of sizes stay the list's", async () =
   play({ screen: CART }, "view");
   await screen.findByTitle("Panier");
   const user = userEvent.setup();
-  const [open] = screen.getAllByRole("button", { name: /^Affiché dans/ });
+  const [open] = screen.getAllByRole("button", { name: /^Shown in/ });
   await user.click(open as HTMLElement);
   await screen.findByRole("menu");
   await user.keyboard("{ArrowDown}{ArrowRight}{ArrowLeft}");
   expect(moved).toEqual([]);
 });
 
-it("PRO-07: any other word in the address plays the screen at its size, held to its scripts", async () => {
-  play({ as: "allow-same-origin" });
+it("PRO-07: asked at its size the screen is held to its scripts, and any other word is as none", async () => {
+  play({ as: "screen" });
   const frame = await screen.findByTitle("Accueil");
   expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
   expect(frame.hasAttribute("allow")).toBe(false);
+  expect(playing({ as: "allow-same-origin" }).as).toBeUndefined();
 });
 
 it("PRO-05, PRO-06: who may only look has no Commenter; Quitter goes back to the board", async () => {
@@ -634,21 +736,21 @@ it("PRO-12: plays the screen its page starts at, unless the address names anothe
 });
 
 it("PRO-11: the map says where each screen leads, sets apart those no link reaches, and opens one shown as before", async () => {
-  play({ as: "iphone-16", map: "1" }, "view", LINKED);
+  play({ as: "iphone-se", map: "1" }, "view", LINKED);
   const user = userEvent.setup();
   const linked = await screen.findByRole("list", { name: t("boards.play.map.title") });
   expect(within(linked).getAllByRole("listitem")).toHaveLength(2);
   expect(document.querySelectorAll("path[data-arrow]")).toHaveLength(1);
   const alone = screen.getByRole("list", { name: t("boards.play.map.alone") });
-  expect(within(alone).getByRole("button").getAttribute("aria-label")).toBe("Ouvrir Compte");
+  expect(within(alone).getByRole("button").getAttribute("aria-label")).toBe("Open Compte");
   // Who may only look chooses no start.
   expect(screen.queryByRole("button", { name: /^Commencer/ })).toBeNull();
   await user.click(
-    within(linked).getByRole("button", { name: "Ouvrir Panier, qui mène à Accueil" }),
+    within(linked).getByRole("button", { name: "Open Panier, which leads to Accueil" }),
   );
   const [went] = moved;
   expect(went).toContain(CART);
-  expect(went).toContain("as=iphone-16");
+  expect(went).toContain("as=iphone-se");
   expect(went).not.toContain("map=");
 });
 
@@ -691,8 +793,8 @@ it("PRO-11, PRO-22: past what a map can show, it opens on the journey being play
       .getAllByRole("button")
       .map((card) => card.getAttribute("aria-label"));
   // Its own links alone, the screen being played brought in sight.
-  expect(await cards()).toEqual(["Ouvrir Écran 40, qui mène à Écran 41", "Ouvrir Écran 41"]);
-  expect([...new Set(shown)]).toEqual(["Ouvrir Écran 41"]);
+  expect(await cards()).toEqual(["Open Écran 40, which leads to Écran 41", "Open Écran 41"]);
+  expect([...new Set(shown)]).toEqual(["Open Écran 41"]);
   const user = userEvent.setup();
   const journey = screen.getByRole("combobox", { name: t("boards.play.screens.journeys") });
   expect(journey.textContent).toBe("App › Courses");
@@ -700,7 +802,7 @@ it("PRO-11, PRO-22: past what a map can show, it opens on the journey being play
   await user.click(await screen.findByRole("option", { name: "App › Accueil" }));
   await waitFor(async () => expect(await cards()).toHaveLength(2));
   // Another journey opens on its first step.
-  await waitFor(() => expect(shown.at(-1)).toBe("Ouvrir Écran 0, qui mène à Écran 41, Écran 1"));
+  await waitFor(() => expect(shown.at(-1)).toBe("Open Écran 0, which leads to Écran 41, Écran 1"));
   await user.click(journey);
   await user.click(await screen.findByRole("option", { name: t("boards.play.map.page") }));
   await waitFor(async () => expect(await cards()).toHaveLength(4));
@@ -716,14 +818,14 @@ it("PRO-12: who may edit chooses the start on the map, against the revision read
     },
   });
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Commencer la maquette à Accueil" }));
+  await user.click(await screen.findByRole("button", { name: "Start the prototype at Accueil" }));
   await waitFor(() =>
     expect(writes).toEqual([
       { path: `/api/v1/screens/${HOME}`, body: { starts: true }, match: '"1"' },
     ]),
   );
   expect(document.activeElement?.getAttribute("aria-label")).toBe(
-    "Ouvrir Accueil, qui mène à Panier",
+    "Open Accueil, which leads to Panier",
   );
 });
 
@@ -736,9 +838,13 @@ it("BRD-66: the map marks the screen whose links lead nowhere, beside its name",
   const said = t("boards.play.map.broken", { count: 2, paths: "profil.html, aide.html" });
   const sentence = said.replace(/\s/g, " ");
   play({ map: "1" }, "edit", broken);
-  const card = await screen.findByRole("button", { name: /^Ouvrir Panier/ });
-  const marked = await screen.findAllByLabelText(sentence);
-  expect(marked.map((mark) => card.parentElement?.contains(mark))).toEqual([true]);
+  const card = await screen.findByRole("button", { name: /^Open Panier/ });
+  // Its tooltip, loaded with the first of them, takes the mark's place.
+  await waitFor(() =>
+    expect(
+      screen.getAllByLabelText(sentence).map((mark) => card.parentElement?.contains(mark)),
+    ).toEqual([true]),
+  );
 });
 
 it("PRO-13: what moves in a screen plays on its card while it is held, and on no other", async () => {
@@ -755,7 +861,7 @@ it("PRO-13: what moves in a screen plays on its card while it is held, and on no
     }),
   });
   const user = userEvent.setup();
-  const card = (title: string) => screen.findByRole("button", { name: RegExp(`^Ouvrir ${title}`) });
+  const card = (title: string) => screen.findByRole("button", { name: RegExp(`^Open ${title}`) });
   const clips = () => [...document.querySelectorAll("video")].map((one) => one.getAttribute("src"));
   await user.hover(await card("Accueil"));
   expect(clips()).toEqual([]);
@@ -773,9 +879,12 @@ it("the phone's board shows each screen's image from afar, its name in small gre
     place(0, { imageUrl: "https://store.test/a.png", imageAt: b.lastChangedAt }),
     place(1),
   ];
-  renderWithProviders(<BoardPhone board={b} project={null} menuOpen={false} onMenu={() => {}} />, {
-    queryClient: cache(),
-  });
+  renderWithProviders(
+    <BoardPhone board={b} project={null} menuOpen={false} onMenu={() => {}} onLibrary={() => {}} />,
+    {
+      queryClient: cache(),
+    },
+  );
   const name = screen.getByText("Accueil");
   expect(name.className).toContain("text-muted-foreground");
   expect(name.className).toContain("type-caption");

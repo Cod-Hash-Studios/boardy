@@ -36,6 +36,7 @@ import { boardsRoutes } from "./modules/boards/routes";
 import { broadcastsRoutes } from "./modules/broadcasts/routes";
 import { commentsRoutes } from "./modules/comments/routes";
 import { designRoutes } from "./modules/design/routes";
+import { libraryRoutes } from "./modules/library/routes";
 import { liveRoutes } from "./modules/live/routes";
 import { notificationRoutes } from "./modules/notifications/routes";
 import { organizationRoutes } from "./modules/organizations/routes";
@@ -46,6 +47,7 @@ import { realtimeRoutes } from "./modules/realtime/routes";
 import { isRawOperation } from "./modules/routing";
 import { largeBodyOf } from "./modules/screens";
 import { screensRoutes } from "./modules/screens/routes";
+import { startRoutes } from "./modules/start/routes";
 import { monitorStats, monitorWindowSchema } from "./modules/stats";
 import { statsRoutes } from "./modules/stats/routes";
 import { meRoutes } from "./modules/users/routes";
@@ -95,6 +97,8 @@ interface CreateAppOptions {
   refuseUndocumentedCodes?: boolean;
   /** Answer a success its schema refuses as a 500, for tests. */
   parseAnswers?: boolean;
+  /** The origins a browser writes from. Defaults to the environment's. */
+  appOrigins?: string[];
   /** Defaults to `MONITOR_TOKEN`. With none, `/internal/metrics` is not mounted. */
   monitorToken?: string | null;
   /** Defaults to `MONITOR_STATS_KEY`. With none, `/internal/stats` is not mounted. */
@@ -231,7 +235,7 @@ export function createApp(options: CreateAppOptions = {}) {
   // form and would refuse native clients' body-less DELETEs. DELETE, PUT and
   // PATCH without one are exempt: a browser cannot send them cross-site
   // without a preflight.
-  const csrfGuard = csrf({ origin: env.authOrigin });
+  const csrfGuard = csrf({ origin: options.appOrigins ?? env.appOrigins });
   const PREFLIGHTED = new Set(["DELETE", "PUT", "PATCH"]);
   app.use(
     "/api/*",
@@ -340,6 +344,8 @@ export function createApp(options: CreateAppOptions = {}) {
   app.route("/", commentsRoutes);
   app.route("/", versionsRoutes);
   app.route("/", proposalsRoutes);
+  app.route("/", startRoutes);
+  app.route("/", libraryRoutes);
   app.route("/", designRoutes);
   // Each module's routes, one line per module: app.route("/", <module>Routes);
 

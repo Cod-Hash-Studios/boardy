@@ -1,6 +1,7 @@
 import { idParamSchema } from "../../inputs";
 import { answers, inOrganization, type Routes } from "../../route-entries";
-import { restoredSchema, versionDetailSchema, versionSchema } from "./dto";
+import { playSchema } from "../boards/dto";
+import { restoredSchema, screenVersionSchema, versionDetailSchema, versionSchema } from "./dto";
 import { deliverSchema, nameVersionSchema, versionQuerySchema } from "./inputs";
 
 /**
@@ -17,6 +18,14 @@ export const VERSIONS_ROUTES = {
   "GET /api/v1/versions/{id}": inOrganization(answers(versionDetailSchema), {
     input: { param: idParamSchema, query: versionQuerySchema },
     agent: "read",
+  }),
+  "GET /api/v1/versions/{id}/play": inOrganization(answers(playSchema), {
+    input: { param: idParamSchema, query: versionQuerySchema },
+    agent: "never",
+  }),
+  "GET /api/v1/screens/{id}/versions": inOrganization(answers(screenVersionSchema.array()), {
+    input: { param: idParamSchema },
+    agent: "never",
   }),
   "POST /api/v1/boards/{id}/versions": inOrganization(answers(versionSchema, 201), {
     input: { param: idParamSchema, json: nameVersionSchema },

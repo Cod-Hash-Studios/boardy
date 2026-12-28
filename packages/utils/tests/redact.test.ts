@@ -261,7 +261,7 @@ describe("redactText, on a URL's query and a credential", () => {
       "postgres://app:s3cretPw@localhost:5432/app",
       "redis://:r3disPw@127.0.0.1:6379",
       "Cookie: theme=dark; sid=SESSIONSID",
-      "https://app.example.test/fr/callback#code=OAUTHCODE&state=s",
+      "https://app.example.test/callback#code=OAUTHCODE&state=s",
       "/api/v1/people?$filter=PERSONNAME",
     ]
       .map(redactText)
@@ -332,7 +332,7 @@ describe("redactVendorEvent", () => {
       { values: [token], text: `"apiKey":"${token}"` },
       { values: [token], text: `refresh-token = '${token}'` },
       { values: [token], text: `/reset?token=${token}` },
-      { values: [token], text: `https://app.example/fr/callback#access_token=${token}` },
+      { values: [token], text: `https://app.example/callback#access_token=${token}` },
       { values: [token], text: `eyJhbGciOiJIUzI1NiJ9.${token}.${token.slice(2)}` },
     ),
   );
@@ -347,13 +347,13 @@ describe("redactVendorEvent", () => {
     fc.constantFrom<Leak>(
       { values: [first, last], text: `/admin/users?search=${first}%20${last}` },
       { values: [first, last], text: `/admin/users?search=${first}+${last}` },
-      { values: [first, last], text: `/fr/admin/users?cursor=a1&search=${first}%20${last}` },
+      { values: [first, last], text: `/admin/users?cursor=a1&search=${first}%20${last}` },
       {
         values: [first, last],
         text: `https://app.example/en/admin/users?search=${first}%20${last}&limit=20`,
       },
       { values: [first, last], text: `GET /api/v1/admin/users?search=${first}+${last} failed` },
-      { values: [first, last], text: `/fr/connexion?next=%2Fadmin%2Fusers%3Fsearch%3D${first}` },
+      { values: [first, last], text: `/login?next=%2Fadmin%2Fusers%3Fsearch%3D${first}` },
       { values: [first, last], text: `search failed for ?search=${first}%20${last}` },
       { values: [first, last], text: `?search=${first}+${last}` },
       { values: [first, last], text: `(?q=${first}%20${last})` },
@@ -572,14 +572,14 @@ describe("redactText, on a link's secret in a path", () => {
     .oneof(base64url(24), base64url(32), signed)
     .filter((token) => !token.includes("cb_"));
   const written = fc.constantFrom<(token: string) => string>(
-    (token) => `https://board.example/fr/partage/${token}`,
+    (token) => `https://board.example/shared/${token}`,
     (token) => `/shared/${token}/play?page=2`,
-    (token) => `https://board.example/fr/p/${token}?screen=1`,
-    (token) => `the page /fr/avis/${token}.`,
+    (token) => `https://board.example/p/${token}?screen=1`,
+    (token) => `the page /opinion/${token}.`,
     (token) => `(https://board.example/opinion/${token})`,
-    (token) => `"url":"https:\\/\\/board.example\\/avis\\/${token}"`,
-    (token) => `back to %2Favis%2F${token}`,
-    (token) => `back to %2favis%2f${token}`,
+    (token) => `"url":"https:\\/\\/board.example\\/opinion\\/${token}"`,
+    (token) => `back to %2Fopinion%2F${token}`,
+    (token) => `back to %2fopinion%2f${token}`,
     (token) => `https://screens.example/c/${token}/assets/logo.png`,
   );
 
@@ -603,7 +603,7 @@ describe("redactText, on a link's secret in a path", () => {
   it("leaves no invitation's id, which its link alone holds", () => {
     const id = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
     for (const text of [
-      `https://board.example/fr/invitations/${id}`,
+      `https://board.example/invitations/${id}`,
       `back to %2Finvitations%2F${id}`,
       `GET /api/v1/lapsed-invitations/${id} failed`,
     ]) {
@@ -620,8 +620,8 @@ describe("redactText, on a link's secret in a path", () => {
 
   it("keeps the page's route, and what a fault is searched by", () => {
     const token = "Zx9_-".repeat(8);
-    expect(redactText(`GET /fr/partage/${token}/jouer failed`)).toBe(
-      `GET /fr/partage/${REDACTED}/jouer failed`,
+    expect(redactText(`GET /shared/${token}/play failed`)).toBe(
+      `GET /shared/${REDACTED}/play failed`,
     );
     for (const kept of [
       "/api/v1/boards/0f8fad5b-d9cb-469f-a165-70867728950e/screens",

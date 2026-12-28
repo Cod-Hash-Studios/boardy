@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { publicEnv } from "@/config/env.public";
+import { useAppOpening } from "@/hooks/use-app-opening";
 import { useOncePer } from "@/hooks/use-once-per";
 import { type Arrival, handOffOf } from "@/lib/desktop-hand-off";
 import { useDesktopApp } from "@/stores/desktop-app";
@@ -33,8 +34,8 @@ function arrivalAt(path: string | undefined): Arrival {
 
 /**
  * Hands the page a person has just opened to the desktop app, in a browser that knows it
- * (`docs/desktop.md`, "Links"), and says so. The page stays as it is beneath: nothing tells a
- * browser whether the app took it.
+ * (`docs/desktop.md`, "Links"), and says so. The tab closes once the app surely has it
+ * (`useAppOpening()`); until then the page stays as it is beneath.
  */
 export function DesktopHandOff({
   path,
@@ -50,11 +51,13 @@ export function DesktopHandOff({
   const t = useTranslations("common.desktopApp");
   const titleId = useId();
   const [handed, setHanded] = useState(false);
+  const { state, call, stay } = useAppOpening();
   // The app opens once, though `<StrictMode>` runs an effect twice.
   useOncePer("arrival", () => {
     const link = handOffOf(arrive(path));
     if (!link) return;
     setHanded(true);
+    call();
     leave(link);
   });
   if (!handed) return null;
@@ -66,15 +69,23 @@ export function DesktopHandOff({
     >
       <div className="overlay-surface pointer-events-auto flex flex-wrap items-center gap-2 rounded-surface p-2 ps-4">
         <p id={titleId} className="type-body-strong me-2">
-          {t("opened", { app: publicEnv.appName })}
+          {state ? t("closeTab") : t("opened", { app: publicEnv.appName })}
         </p>
-        <Button size="sm" variant="secondary" onClick={() => setHanded(false)}>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            stay();
+            setHanded(false);
+          }}
+        >
           {t("stay")}
         </Button>
         <Button
           size="sm"
           variant="ghost"
           onClick={() => {
+            stay();
             useDesktopApp.getState().setOpens(false);
             setHanded(false);
           }}

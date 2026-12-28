@@ -9,6 +9,7 @@ import { NOTIFICATIONS_PATHNAMES } from "../modules/notifications/pathnames";
 import { ORGANIZATIONS_PATHNAMES } from "../modules/organizations/pathnames";
 import { PROJECTS_PATHNAMES } from "../modules/projects/pathnames";
 import { PROPOSALS_PATHNAMES } from "../modules/proposals/pathnames";
+import { START_PATHNAMES } from "../modules/start/pathnames";
 import { STATS_PATHNAMES } from "../modules/stats/pathnames";
 import { USERS_PATHNAMES } from "../modules/users/pathnames";
 
@@ -25,7 +26,7 @@ export function localeCookieFor(production: boolean) {
 export const routing = defineRouting({
   locales: LOCALES,
   defaultLocale: DEFAULT_LOCALE,
-  // The default locale's pages carry no prefix (`/login`), the others theirs (`/fr/connexion`).
+  // The default locale's pages carry no prefix (`/login`), any other's its own.
   localePrefix: "as-needed",
   // The address alone says the language: `/` is the default's for every browser, never a
   // redirect by its `Accept-Language` or by a cookie (the owner's choice, 2026-12-08).
@@ -41,29 +42,29 @@ export const routing = defineRouting({
       "/dashboard": "/dashboard",
       "/admin": "/admin",
       // The settings, one surface over the app composed of the account's and the organization's parts.
-      "/settings": { fr: "/parametres", en: "/settings" },
-      "/settings/profile": { fr: "/parametres/profil", en: "/settings/profile" },
-      "/settings/preferences": { fr: "/parametres/preferences", en: "/settings/preferences" },
-      "/settings/notifications": {
-        fr: "/parametres/notifications",
-        en: "/settings/notifications",
-      },
-      "/settings/organization": { fr: "/parametres/organisation", en: "/settings/organization" },
-      "/settings/members": { fr: "/parametres/membres", en: "/settings/members" },
-      "/settings/agents": { fr: "/parametres/agents", en: "/settings/agents" },
+      "/settings": "/settings",
+      "/settings/profile": "/settings/profile",
+      "/settings/preferences": "/settings/preferences",
+      "/settings/notifications": "/settings/notifications",
+      "/settings/organization": "/settings/organization",
+      "/settings/members": "/settings/members",
+      "/settings/agents": "/settings/agents",
       // AGT-03: where a connector's client sends its person; one address, which the API names.
       "/oauth/authorize": "/oauth/authorize",
       // Where the desktop app sends its person to sign in: one address, `DESKTOP_AUTHORIZE_PAGE`.
       "/desktop/authorize": "/desktop/authorize",
-      "/settings/activity": { fr: "/parametres/activite", en: "/settings/activity" },
-      "/settings/archives": { fr: "/parametres/archives", en: "/settings/archives" },
+      // What an agent's address opens in the desktop app, else in this browser (docs/desktop.md, "Links").
+      "/open/[boardId]": "/open/[boardId]",
+      "/open/[boardId]/play": "/open/[boardId]/play",
+      "/settings/activity": "/settings/activity",
+      "/settings/archives": "/settings/archives",
       // No legal path may start like a closed route's, as robots.txt closes every path under a prefix.
-      "/legal": { fr: "/mentions-legales", en: "/legal" },
-      "/privacy": { fr: "/confidentialite", en: "/privacy" },
-      "/terms": { fr: "/conditions", en: "/terms" },
-      "/delete-account": { fr: "/suppression-du-compte", en: "/delete-account" },
+      "/legal": "/legal",
+      "/privacy": "/privacy",
+      "/terms": "/terms",
+      "/delete-account": "/delete-account",
       "/cookies": "/cookies",
-      "/download": { fr: "/telechargement", en: "/download" },
+      "/download": "/download",
       // Hands a deletion asked from the native app back to it.
       "/app/delete-account": "/app/delete-account",
       // The kit's catalogue, on a local stack alone.
@@ -74,6 +75,7 @@ export const routing = defineRouting({
     organizations: ORGANIZATIONS_PATHNAMES,
     notifications: NOTIFICATIONS_PATHNAMES,
     users: USERS_PATHNAMES,
+    start: START_PATHNAMES,
     stats: STATS_PATHNAMES,
     broadcasts: BROADCASTS_PATHNAMES,
     projects: PROJECTS_PATHNAMES,

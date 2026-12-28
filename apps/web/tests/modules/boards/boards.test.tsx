@@ -22,7 +22,7 @@ import { clearHistories, historyOf, RecordingStore } from "@/modules/boards/engi
 import { MemoryPageStore } from "@/modules/boards/engine/memory-page-store";
 import { emptySnapshot } from "@/modules/boards/engine/page-store";
 import { useBoardView } from "@/stores/board-view";
-import { installApi, success } from "../../helpers/api";
+import { installApi, kept, success } from "../../helpers/api";
 import { answerFetch } from "../../helpers/fetch";
 import { fullOrganization, ORGANIZATION_A, profile, signedInCache } from "../../helpers/fixtures";
 import { asWritten, messageOf, renderWithProviders } from "../../helpers/render";
@@ -111,7 +111,7 @@ function api(boards: BoardCardDTO[]) {
   });
 }
 
-it("PRJ-08: a card per board, its name, its pages and screens, its people, opening the board", async () => {
+it("PRJ-08: a card per board, its name, its last change, opening the board", async () => {
   asOwner();
   api([
     card("Maquettes app", BOARD, [
@@ -130,8 +130,6 @@ it("PRJ-08: a card per board, its name, its pages and screens, its people, openi
     ),
   ).toEqual([true, true]);
   expect(links[0]?.getAttribute("href")).toContain(BOARD);
-  const pages = t("boards.grid.pages", { count: 3 });
-  expect(links.map((link) => link.textContent?.includes(pages))).toEqual([true, true]);
   // The preview draws the first page as it lies, the zone in its tint; an empty board, an empty card.
   const drawn = within(grid).getByRole("img", {
     name: t("boards.grid.preview", { name: "Maquettes app" }),
@@ -158,9 +156,29 @@ it("PRJ-08: a board whose screens are not drawn yet says so, never that it is em
   expect(cover.textContent).toBe(t("boards.grid.noPreviewYet"));
 });
 
+it("PRJ-08: the screens last written stand on the card, a phone's beside a computer's", async () => {
+  asOwner();
+  const [site, app] = [
+    { url: "https://screens.test/site.webp", w: 1440, h: 900 },
+    { url: "https://screens.test/app.webp", w: 390, h: 844 },
+  ];
+  api([{ ...card("Maquettes app", BOARD, [], 2), covers: [app, site] }]);
+  renderWithProviders(<Boards canCreate />, { queryClient: cache() });
+  const cover = await screen.findByRole("img", {
+    name: t("boards.grid.preview", { name: "Maquettes app" }),
+  });
+  // The phone over the page, whichever was written last.
+  expect([...cover.querySelectorAll("img")].map((picture) => picture.src)).toEqual([
+    site.url,
+    app.url,
+  ]);
+  const said = screen.getByRole("link", { name: /Maquettes app/ }).textContent;
+  expect(said).toContain(t("boards.grid.screens", { count: 2 }));
+});
+
 it("PRJ-05: the search is read from ?q=, and none found says so", async () => {
   asOwner();
-  const calls = api([card("Maquettes app")]);
+  api([card("Maquettes app")]);
   renderWithProviders(<Boards canCreate />, {
     queryClient: cache(),
     search: "q=vitrine",
@@ -169,21 +187,24 @@ it("PRJ-05: the search is read from ?q=, and none found says so", async () => {
     await screen.findByText(t("boards.grid.noneFound", { q: "vitrine" }), asWritten),
   ).toBeTruthy();
   expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("vitrine");
-  expect(JSON.stringify(calls.at(-1)?.params)).toContain("vitrine");
 });
 
-it("PRJ-05: what is typed in the search goes to the URL once the typing settles", async () => {
+it("PRJ-05: the boards left are those typed, with nothing asked of the API, and the address follows", async () => {
   asOwner();
-  api([card("Maquettes app")]);
-  const { router } = renderWithProviders(<Boards canCreate />, {
-    queryClient: cache(),
-  });
-  await userEvent.type(await screen.findByRole("searchbox"), "maq");
-  await waitFor(() =>
-    expect(router.some((call) => call.method === "replace" && call.href?.includes("q=maq"))).toBe(
-      true,
-    ),
-  );
+  const calls = api([
+    card("Maquettes app"),
+    card("Écrans vitrine", "00000000-0000-4000-8000-0000000000b2"),
+  ]);
+  const { router } = renderWithProviders(<Boards canCreate />, { queryClient: cache() });
+  const search = await screen.findByRole("searchbox");
+  await screen.findByText("Maquettes app");
+  const asked = kept(calls).length;
+  await userEvent.type(search, "ecrans");
+  expect(screen.queryByText("Maquettes app")).toBeNull();
+  expect(screen.queryByText("Écrans vitrine")).not.toBeNull();
+  await waitFor(() => expect(window.location.search).toBe("?q=ecrans"));
+  expect(kept(calls)).toHaveLength(asked);
+  expect(router).toEqual([]);
 });
 
 it("PRJ-04: a project with no board offers its name inline, and Enter makes the board and opens it", async () => {
@@ -282,6 +303,10 @@ it("BRD-01, BRD-02: an editor's board offers its tools and Nouvelle page, and sa
       "image",
     ].map((tool) => t(`boards.board.tools.${tool}`)),
   );
+  // The library's stands beside the layers', out of the tools.
+  expect(screen.queryAllByRole("button", { name: t("boards.board.library.title") })).toHaveLength(
+    1,
+  );
   expect(screen.queryAllByRole("button", { name: t("boards.board.newPage") })).toHaveLength(1);
   expect(screen.queryAllByText(t("boards.board.emptyPage.title"))).toHaveLength(1);
   // The save state is always there, discreet, as the artboard draws it: at rest, all is saved.
@@ -367,7 +392,7 @@ it("HIS-02: what is typed in a panel and not saved is asked about before a versi
   expect(screen.queryAllByRole("toolbar", { name: t("boards.board.tools.label") })).toHaveLength(1);
 });
 
-it("BRD-27: « Annuler » and « Rétablir » sit in the bar, greyed until a gesture, the shortcut in their tooltip", async () => {
+it("BRD-27: “Undo” and “Redo” sit in the bar, greyed until a gesture, the shortcut in their tooltip", async () => {
   answersBoard();
   clearHistories();
   openEditor();
@@ -402,7 +427,7 @@ it("BRD-27: « Annuler » and « Rétablir » sit in the bar, greyed until a ges
   expect(greyed(redo)).toBe(true);
 });
 
-it("BRD-27: a viewer has neither « Annuler » nor « Rétablir »", async () => {
+it("BRD-27: a viewer has neither “Undo” nor “Redo”", async () => {
   answersBoard({ myAccess: "view" });
   openEditor();
   expect(await screen.findByText(t("boards.board.readOnly"))).toBeTruthy();
@@ -443,7 +468,7 @@ it("SHR-02: from a board, the sheet shares the board alone, or its whole project
     return new URL(await navigator.clipboard.readText()).pathname;
   };
   expect(screen.queryAllByText(t("access.share.link.board"))).toHaveLength(1);
-  expect(await link()).toBe(`/fr/tableaux/${BOARD}`);
+  expect(await link()).toBe(`/boards/${BOARD}`);
   await userEvent.click(screen.getByRole("button", { name: t("access.share.scope.project") }));
   expect(
     await screen.findByRole("heading", { name: t("access.share.title", { name: "Pomelo" }) }),
@@ -452,7 +477,7 @@ it("SHR-02: from a board, the sheet shares the board alone, or its whole project
     expect(calls.some((call) => call.route === "GET /api/v1/projects/{id}/shares")).toBe(true),
   );
   expect(screen.queryAllByText(t("access.share.link.project"))).toHaveLength(1);
-  expect(await link()).toBe(`/fr/projets/${PROJECT}`);
+  expect(await link()).toBe(`/projects/${PROJECT}`);
 });
 
 it("SHR-14: opened from a request, the sheet holds who asked, to change the board: one press shares it", async () => {
@@ -571,6 +596,7 @@ it("BRD-09: on a phone, the board is a list to read: zones in reading order, the
       project={{ id: PROJECT, name: "Pomelo" }}
       menuOpen={false}
       onMenu={() => {}}
+      onLibrary={() => {}}
     />,
   );
   // The zones, then each one's sections, in reading order.
@@ -658,7 +684,7 @@ it("the bar's zoom keeps one width at every zoom, its widest the renderer's boun
   for (const [zoom, written] of [
     [0.03, /^3\s?%$/],
     [1, /^100\s?%$/],
-    [MAX_ZOOM, /^3\s?000\s?%$/],
+    [MAX_ZOOM, /^3,000%$/],
   ] as const) {
     useBoardView.getState().setCamera(PAGE, { x: 0, y: 0, zoom });
     const shown = await editor();
@@ -670,5 +696,5 @@ it("the bar's zoom keeps one width at every zoom, its widest the renderer's boun
   useBoardView.getState().reset();
 });
 
-/** The zoom label's one width: its widest value, « 3 000 % », in the bar's small button type. */
+/** The zoom label's one width: its widest value, “3,000%”, in the bar's small button type. */
 const ZOOM_WIDTH = "w-20";

@@ -65,5 +65,16 @@
     "AGENT_LINK_NOT_YOURS": "A thread is handed to one of your own agents.",
     "THREAD_NOT_FOUND": "This thread no longer exists, or you no longer have access to it.",
     "THREAD_NOT_HANDED_TO_YOU": "Only the agent the thread is handed to can say it handled."
+  },
+  "play": {
+    "above": "{count, plural, one {# comment above} other {# comments above}}",
+    "below": "{count, plural, one {# comment below} other {# comments below}}",
+    "done": "Done",
+    "doneIn": "Done in {version}",
+    "doneWith": "Done · {version}",
+    "gone": "Deleted account",
+    "hint": "Click the screen to comment on it",
+    "place": "Comment on {screen}",
+    "read": "Comment by {author}"
   }
 }

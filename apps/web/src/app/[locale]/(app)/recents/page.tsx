@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { prefetchInOrganization } from "@/lib/api/prefetch";
 import { Prefetched } from "@/lib/api/prefetched";
-import { RecentBoards } from "@/modules/boards/components/recent-boards";
+import { Recents } from "./_components/recents";
+
+/** Kept by the browser this long: opened again, it shows at once, and its reads renew themselves. */
+export const unstable_dynamicStaleTime = 300;
 
 export async function generateMetadata({
   params,
@@ -22,7 +25,7 @@ export default async function RecentsPage() {
   );
   return (
     <Prefetched state={state}>
-      <RecentBoards />
+      <Recents />
     </Prefetched>
   );
 }

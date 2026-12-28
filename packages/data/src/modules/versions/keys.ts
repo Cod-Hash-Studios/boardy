@@ -12,4 +12,8 @@ export const versionsKeys = {
     [...scope(organizationId, boardId), "board"] as const,
   detail: (organizationId: string, boardId: string, id: string, pageId: string | null) =>
     [...scope(organizationId, boardId), "detail", id, pageId] as const,
+  play: (organizationId: string, boardId: string, id: string, pageId: string) =>
+    [...scope(organizationId, boardId), "play", id, pageId] as const,
+  ofScreen: (organizationId: string, boardId: string, screenId: string) =>
+    [...scope(organizationId, boardId), "screen", screenId] as const,
 } satisfies FeatureKeys<"versions">;

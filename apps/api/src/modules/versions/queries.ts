@@ -5,6 +5,7 @@ import { latestFirst } from "../../db/keyset";
 import { one, oneOrNull } from "../../db/returning";
 import { user } from "../../db/schema/auth";
 import { type Executor, executor, type Grant, scoped, scopedValues } from "../../db/tenant";
+import type { VersionPlace } from "../screens";
 import type { Baseline } from "./delivery";
 import { boardVersionErasures, boardVersions } from "./schema";
 import type { VersionSnapshot } from "./snapshot";
@@ -50,6 +51,26 @@ export async function versionsOfBoard(
     .where(scoped(boardVersions, grant, eq(boardVersions.boardId, boardId), alive()))
     .orderBy(...latestFirst(boardVersions.createdAt, boardVersions.id))
     .limit(VERSION_LIMITS.listed);
+}
+
+/** The same with one screen as each held it, `null` where it was not there: the whole stays unread. */
+export async function versionsOfScreen(
+  grant: Grant,
+  boardId: string,
+  screenId: string,
+  limit: number,
+  tx: Executor = executor(),
+): Promise<(VersionRow & { place: VersionPlace | null })[]> {
+  return tx
+    .select({
+      ...VERSION_COLUMNS,
+      place: sql<VersionPlace | null>`jsonb_path_query_first(${boardVersions.snapshot}, '$.screens[*] ? (@.id == $id)', jsonb_build_object('id', ${screenId}::text))`,
+    })
+    .from(boardVersions)
+    .leftJoin(user, eq(user.id, boardVersions.madeByUserId))
+    .where(scoped(boardVersions, grant, eq(boardVersions.boardId, boardId), alive()))
+    .orderBy(...latestFirst(boardVersions.createdAt, boardVersions.id))
+    .limit(limit);
 }
 
 export async function findVersion(

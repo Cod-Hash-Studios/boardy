@@ -286,7 +286,7 @@ test("PRO-07: a section moved by the scroll shows on the board, pixel for pixel,
     route.fulfill({ body: SECTION, contentType: "text/html; charset=utf-8" }),
   );
   await tab.goto(`${TAB}/`);
-  await page.goto(`/fr/tableaux/${seeded.boardId}/jouer?screen=${id}&as=window`);
+  await page.goto(`/boards/${seeded.boardId}/play?screen=${id}&as=window`);
   await expectSame(tab, page, "Atelier", [0, 500, 700, 900, 700, 900]);
 });
 
@@ -320,7 +320,7 @@ test("PRO-07: a three.js scene and its GLB model run on the board as in their ow
       : route.fulfill({ body: SCENE, contentType: "text/html; charset=utf-8" }),
   );
   await tab.goto(`${TAB}/`);
-  await page.goto(`/fr/tableaux/${seeded.boardId}/jouer?screen=${id}&as=window`);
+  await page.goto(`/boards/${seeded.boardId}/play?screen=${id}&as=window`);
   await expect(tab.locator("body")).toHaveAttribute("data-texture", "2");
   const body = page.frameLocator('iframe[title="Cube"]').locator("body");
   await expect(body).toHaveAttribute("data-texture", "2");

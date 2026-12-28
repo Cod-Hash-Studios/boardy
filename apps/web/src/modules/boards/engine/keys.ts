@@ -48,6 +48,17 @@ export function isCommandK(
   return command && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "k";
 }
 
+/** ⇧I: the library's (LIB-15), a letter of a field's while one is typed in. */
+export const isShiftI = (
+  event: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey" | "target">,
+): boolean =>
+  event.shiftKey &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.altKey &&
+  event.key.toLowerCase() === "i" &&
+  !isField(event.target);
+
 /** A shortcut as the platform writes it, for a tooltip, and as `aria-keyshortcuts` names it. */
 export function shortcutOf(chord: "undo" | "redo", mac: boolean): { label: string; aria: string } {
   if (mac)
@@ -91,7 +102,13 @@ export const ACT_SHORTCUTS = {
   lock: { mac: ["⇧", "⌘", "L"], other: ["Ctrl", "Shift", "L"] },
   remove: { mac: ["⌫"], other: ["⌫"] },
   palette: { mac: ["⌘", "K"], other: ["Ctrl", "K"] },
+  library: { mac: ["⇧", "I"], other: ["Shift", "I"] },
 } as const;
+
+/** Play's own keys: the space bar alone is the hand's. */
+export const PLAY_KEYS = { mac: ["⇧", "Space"], other: ["Shift", "Space"] } as const;
+export const isPlay = ({ key, shiftKey, metaKey, ctrlKey, altKey, repeat }: KeyboardEvent) =>
+  key === " " && shiftKey && !(metaKey || ctrlKey || altKey || repeat);
 
 /** The history's chords (`shortcutOf()`), the view's keys, the removal's and the palette's. */
 export const BOARD_SHORTCUTS = [
@@ -102,6 +119,8 @@ export const BOARD_SHORTCUTS = [
   { id: "zoomOut", keys: { mac: ["⌘", "−"], other: ["Ctrl", "−"] } },
   { id: "remove", keys: ACT_SHORTCUTS.remove },
   { id: "palette", keys: ACT_SHORTCUTS.palette },
+  { id: "library", keys: ACT_SHORTCUTS.library },
+  { id: "play", keys: PLAY_KEYS },
 ] as const;
 
 /** A shortcut's keys, by platform. */

@@ -1,3 +1,4 @@
+import { SECOND } from "@app/utils/time";
 import { app } from "electron";
 import { ORIGIN } from "./config";
 import { isSessionCookie } from "./guards";
@@ -16,13 +17,20 @@ export function boundCache(): void {
 }
 
 let emptied: Promise<void> = Promise.resolve();
+let forgetAgents: () => Promise<void> = async () => {};
+
+/** What else ends with a session: the agents' links, keys and conversations. */
+export function alsoForget(forget: () => Promise<void>): void {
+  forgetAgents = forget;
+}
 
 /** Nothing seen outlives its session. The preferences stay, as the web app leaves them. */
 export function emptyCache(): Promise<void> {
-  emptied = documentsSession()
+  const cleared = documentsSession()
     .clearData({ dataTypes: ["cache", "fileSystems", "indexedDB", "serviceWorkers"] })
     // Tried again by the next look for news, each minute while no one is signed in.
     .catch(() => {});
+  emptied = Promise.all([cleared, forgetAgents()]).then(() => {});
   return emptied;
 }
 
@@ -38,4 +46,18 @@ export function emptyAtSignOut(): void {
     // A session renewed removes the cookie it replaces.
     if (removed && cause !== "overwrite" && isSessionCookie(cookie, ORIGIN)) void emptyCache();
   });
+}
+
+/** Long enough for an answer: a sign-out never waits for more. */
+const LAST_WORDS = 3 * SECOND;
+
+/** Holds a page's sign-out while `withdraw` uses the session it ends. */
+export function beforeSignOut(withdraw: () => Promise<void>): void {
+  documentsSession().webRequest.onBeforeRequest(
+    { urls: [`${ORIGIN}/api/auth/sign-out`] },
+    (_request, go) => {
+      const late = new Promise<void>((resolve) => setTimeout(resolve, LAST_WORDS));
+      void Promise.race([withdraw().catch(() => {}), late]).then(() => go({}));
+    },
+  );
 }

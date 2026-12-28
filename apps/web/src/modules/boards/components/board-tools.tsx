@@ -19,12 +19,13 @@ import {
   Type,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Hint } from "@/components/ui/tooltip";
 import type { BoardControls, CanvasTool } from "../canvas/board-controls";
 import type { BoardAct } from "./board-acts";
+import { type BarAct, BarButton } from "./board-bar";
 import { IMAGE_EVENT } from "./board-events";
 import { IMAGE_TYPES, SVG_TYPE, VIDEO_TYPES } from "./use-place-image";
 
@@ -102,8 +103,17 @@ export function BoardTools({
   placed,
   tool,
   picker,
+  comment,
+  ask,
+  hidden,
   onPointerUp,
 }: ReturnType<typeof useBoardTools> & {
+  /** What picks a point of a screen to write on (CMT-01); none for who may not. */
+  comment: BarAct | null;
+  /** What asks the agent of this machine, by its mark (BRD-75); none without one. */
+  ask: { label: string; mark: ReactNode; run: () => void } | null;
+  /** The field stands in its place. */
+  hidden: boolean;
   /** The one in hand. */
   tool: CanvasTool;
   picker: RefObject<HTMLInputElement | null>;
@@ -115,14 +125,15 @@ export function BoardTools({
       role="toolbar"
       aria-label={t("tools.label")}
       onPointerUp={onPointerUp}
-      className="dock-bar mx-auto flex gap-1 rounded-surface board-surface p-2"
+      hidden={hidden}
+      className="dock-bar mx-auto flex gap-1 rounded-surface board-surface p-2 duration-(--duration-base) ease-out animate-in fade-in-0"
     >
       {tools.map(({ id, label, icon: Icon, keys, run }) => (
         <Hint key={id} label={label} shortcut={keys}>
           <Button
-            variant={tool === id ? "default" : "ghost"}
+            variant={tool === id && !comment?.isOn ? "default" : "ghost"}
             size="icon-sm"
-            aria-pressed={tool === id}
+            aria-pressed={tool === id && !comment?.isOn}
             aria-keyshortcuts={keys?.toLowerCase()}
             onClick={run}
           >
@@ -137,6 +148,14 @@ export function BoardTools({
           </Button>
         </Hint>
       ))}
+      {comment ? <BarButton act={comment} side="top" /> : null}
+      {ask ? (
+        <Hint label={ask.label}>
+          <Button variant="ghost" size="icon-sm" aria-expanded={hidden} onClick={ask.run}>
+            {ask.mark}
+          </Button>
+        </Hint>
+      ) : null}
       <Input
         ref={picker}
         type="file"

@@ -15,7 +15,7 @@ const CHROME =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36";
 const arrival: Arrival = {
   opens: true,
-  path: "/fr/tableaux/1?page=2#a",
+  path: "/boards/1?page=2#a",
   navigation: "navigate",
   origin: "https://board.example.com",
   referrer: "",

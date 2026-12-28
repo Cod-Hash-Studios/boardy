@@ -14,6 +14,7 @@ import { SCREENS_ENV } from "../modules/screens/env";
 import { STATS_ENV } from "../modules/stats/env";
 import { STORAGE_ENV } from "../modules/storage/env";
 import { emailRateProblem, productionEmailProblems } from "./email";
+import { csvList } from "./lists";
 import { describeMinimums, MOBILE_MINIMUM_FIELDS, mobileMinimumsOf } from "./mobile-minimums";
 import { fcmAccountOf, webPushKeysAlone, webPushOf } from "./push";
 import { isSecretOf, mintedSecret, productionSecretProblem, type SecretKind } from "./secrets";
@@ -104,6 +105,12 @@ const PLATFORM_ENV = {
   WORKER_DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(2),
   /** The web app's public origin, through which the browser reaches `/api/auth/*`. */
   BETTER_AUTH_URL: z.url(),
+  /**
+   * The origins the web app answered on before `BETTER_AUTH_URL`, by comma. A browser is sent on to
+   * the one of now (`apps/web/src/proxy.ts`); an installed app that knows only a former one goes on
+   * there, and so does an agent whose connector names it.
+   */
+  FORMER_APP_ORIGINS: csvList,
   /**
    * The CDN in front of the edge, as addresses, CIDR ranges or `cloudflare`.
    * The client address is read one hop past it in `x-forwarded-for` (decision 0026).
@@ -222,6 +229,9 @@ export function parseEnv(source: Record<string, string | undefined>) {
   const problems: string[] = [];
 
   const authOrigin = new URL(parsed.BETTER_AUTH_URL).origin;
+  for (const former of parsed.FORMER_APP_ORIGINS)
+    if (URL.parse(former)?.origin !== former || (isProduction && !former.startsWith("https://")))
+      problems.push(`FORMER_APP_ORIGINS: "${former}" is not an https origin (https://host).`);
   const googleEnabled = Boolean(parsed.GOOGLE_CLIENT_ID && parsed.GOOGLE_CLIENT_SECRET);
   const googleIdTokenEnabled = Boolean(
     parsed.GOOGLE_CLIENT_ID && (parsed.GOOGLE_IOS_CLIENT_ID || parsed.GOOGLE_ANDROID_CLIENT_ID),
@@ -330,8 +340,10 @@ export function parseEnv(source: Record<string, string | undefined>) {
     isProduction,
     /** The `env` of every log line and error event, one value so both are searched alike. */
     deployment: parsed.SENTRY_ENVIRONMENT ?? parsed.NODE_ENV,
-    /** The only origin a browser calls from, trusted by the CSRF guard and Better Auth. */
+    /** The web app's origin: every link and address the API writes. */
     authOrigin,
+    /** The origins a browser calls from, trusted by the CSRF guard, Better Auth and the screens. */
+    appOrigins: [authOrigin, ...parsed.FORMER_APP_ORIGINS],
     googleEnabled,
     /** Google sign-in by a phone's ID token: needs the web client and a native one. */
     googleIdTokenEnabled,

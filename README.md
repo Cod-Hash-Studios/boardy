@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://board.codhash.com"><img src=".github/assets/banner.webp" width="100%" alt="Boardy. Your agents design, you decide. The open source board where every screen is a real web page: phone and desktop screens laid out on a board, with the cursors of Claude Code, Codex and Lea."></a>
+  <a href="https://boardy.design"><img src=".github/assets/banner.webp" width="100%" alt="Boardy. Your agents design, you decide. The open source board where every screen is a real web page: phone and desktop screens laid out on a board, with the cursors of Claude Code, Codex and Lea."></a>
 </p>
 
 <p align="center">
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://board.codhash.com"><b>Try it online</b></a> ·
+  <a href="https://boardy.design"><b>Try it online</b></a> ·
   <a href="#run-it"><b>Run it yourself</b></a> ·
   <a href="#connect-your-agent"><b>Connect your agent</b></a> ·
   <a href="docs/README.md"><b>Docs</b></a>
@@ -97,7 +97,7 @@ from then on Boardy shows only what changed since.
 Boardy is an MCP server. In Claude Code:
 
 ```bash
-claude mcp add --transport http boardy https://board.codhash.com/api/mcp
+claude mcp add --transport http boardy https://boardy.design/api/mcp
 ```
 
 Then `/mcp` to sign in, and ask for a screen. Anywhere else, add the same address

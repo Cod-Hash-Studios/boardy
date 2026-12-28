@@ -1,5 +1,5 @@
 import { expect, it } from "bun:test";
-import { DEFAULT_LOCALE, LOCALES } from "@app/types";
+import { DEFAULT_LOCALE } from "@app/types";
 import type { BroadcastDTO } from "@app/types/modules/broadcasts/dto";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -101,7 +101,6 @@ it("refuses an announcement without the default locale's words, sending nothing"
 });
 
 it("puts the API's refusals on the nested fields they name, focusing the first in the form's order", async () => {
-  const other = LOCALES.find((locale) => locale !== DEFAULT_LOCALE);
   installApi({
     "GET /api/v1/admin/broadcast-segments": () => ({ data: { data: [] } }),
     "GET /api/v1/admin/broadcast-audience": () => ({
@@ -116,7 +115,7 @@ it("puts the API's refusals on the nested fields they name, focusing the first i
         message: "Validation failed",
         issues: [
           { in: "body", pointer: "/target/userId", message: "Unknown user" },
-          { in: "body", pointer: `/copy/${other}/title`, message: "Too long" },
+          { in: "body", pointer: `/copy/${DEFAULT_LOCALE}/title`, message: "Too long" },
         ],
       },
     }),
@@ -131,10 +130,10 @@ it("puts the API's refusals on the nested fields they name, focusing the first i
   await userEvent.type(userId, ADMIN);
   await userEvent.click(screen.getByRole("button", { name: t("broadcasts.composer.create") }));
 
-  await waitFor(() => expect(document.activeElement).toBe(titles[1] ?? null));
-  expect(titles[1]?.getAttribute("aria-invalid")).toBe("true");
+  await waitFor(() => expect(document.activeElement).toBe(titles[0] ?? null));
+  expect(titles[0].getAttribute("aria-invalid")).toBe("true");
   expect(userId.getAttribute("aria-invalid")).toBe("true");
-  expect(titles[0].getAttribute("aria-invalid")).toBe("false");
+  expect(body.getAttribute("aria-invalid")).toBe("false");
   expect(screen.getAllByText(t("common.validation.invalid"), asWritten)).toHaveLength(2);
   expect(screen.queryByText(t("common.errors.VALIDATION_ERROR"), asWritten)).toBeNull();
 });
@@ -225,7 +224,7 @@ it("schedules at the day the picker holds and the time typed, in the request's z
   );
   await userEvent.type(
     screen.getByRole("textbox", { name: t("broadcasts.schedule.on") }),
-    "05/12/2099",
+    "12/05/2099",
   );
   const time = screen.getByLabelText(t("broadcasts.schedule.time", { zone: "UTC" }));
   await userEvent.type(time, "09:30");

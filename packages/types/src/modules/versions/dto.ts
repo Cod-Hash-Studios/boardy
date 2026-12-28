@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { openEnum } from "../../open-enum";
-import { boardNodeSchema, held } from "../boards/dto";
+import { boardNodeSchema, held, playScreenSchema } from "../boards/dto";
 import { VERSION_KINDS, VERSION_SCREEN_STATES } from "./enums";
 
 /** A state the board went through (HIS-01), without what it held. */
@@ -57,6 +57,20 @@ export const versionDetailSchema = versionSchema
   })
   .meta({ id: "VersionDetailDTO" });
 export type VersionDetailDTO = z.infer<typeof versionDetailSchema>;
+
+/** A version as one screen went through it (HIS-09), to be looked at or played as it was then. */
+export const screenVersionSchema = versionSchema
+  .extend({
+    /**
+     * Whether the screen's file is another than in the version before; false where none is kept to
+     * say so. A part it shows, changed alone, is not in it.
+     */
+    changed: z.boolean(),
+    /** As it was then; its image is `null` once its file is another. `null` where it was not there. */
+    screen: playScreenSchema.nullable(),
+  })
+  .meta({ id: "ScreenVersionDTO" });
+export type ScreenVersionDTO = z.infer<typeof screenVersionSchema>;
 
 /** A restore done (HIS-04): the version that keeps what it replaced. */
 export const restoredSchema = z.object({ kept: versionSchema }).meta({ id: "RestoredDTO" });

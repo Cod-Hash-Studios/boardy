@@ -8,8 +8,8 @@ import { recordAudit } from "../audit";
 import type { Caller } from "../auth";
 import { projectTarget } from "../projects";
 import { pageContentHook } from "./content";
-import { flowsOf } from "./flows";
-import { mint, spendPublicRead } from "./public-link";
+import { type Container, flowsOf } from "./flows";
+import { boardOfPublicLink, mint, spendPublicRead } from "./public-link";
 import {
   type BoardRow,
   containersOf,
@@ -17,6 +17,7 @@ import {
   findPage,
   findPublication,
   insertPublication,
+  livePagesOf,
   lockBoard,
   type PublicationRow,
   pageNamesOf,
@@ -164,14 +165,23 @@ export async function cutPublication(caller: Caller, id: string): Promise<void> 
 
 type Published = NonNullable<Awaited<ReturnType<typeof publicationByToken>>>;
 
-/** The paths a live publication shows and their screens; `null` while its section or its project is not. */
-async function shownBy({ publication, projectId, grant }: Published) {
+/** The zones and sections of a live publication's page; `null` while its section or its project is not. */
+async function openedBy({ publication, projectId, grant }: Published) {
   const project = await projectTarget(grant, projectId);
   if (!project || project.archived) return null;
-  const { id, pageId, sectionId } = publication;
+  const { pageId, sectionId } = publication;
   const containers = visibleNodes(await containersOf(grant, [pageId]));
-  if (sectionId !== null && !containers.some((container) => container.id === sectionId))
-    return null;
+  return sectionId === null || containers.some((container) => container.id === sectionId)
+    ? containers
+    : null;
+}
+
+/** The paths a live publication shows and their screens; `null` while it opens nothing. */
+async function shownBy(found: Published) {
+  const containers = await openedBy(found);
+  if (!containers) return null;
+  const { publication, grant } = found;
+  const { id, pageId, sectionId } = publication;
   const played = await pageContentHook.get().play(grant, pageId, id);
   const flows = flowsOf(
     containers,
@@ -240,3 +250,45 @@ export async function readPublicPrototype(
     flows,
   };
 }
+
+/** A board a token opens, and the screen its holder has before them when the token shows it. */
+interface PlayedByLink {
+  boardId: string;
+  played: { pageId: string; screenId: string } | null;
+}
+
+/**
+ * BRD-73: the board whose prototype a token plays, a public link's or a published prototype's, for
+ * `live`'s word of who is there; `null` for one that opens nothing now. A screen the token does not
+ * show is left unnamed.
+ */
+export async function boardPlayedBy(
+  token: string,
+  screenId: string | undefined,
+): Promise<PlayedByLink | null> {
+  const open = await boardOfPublicLink(token);
+  if (open) {
+    const { grant, boardId } = open;
+    const at = screenId && (await pageContentHook.get().placeOf(grant, boardId, screenId));
+    if (!at) return { boardId, played: null };
+    const pages = await livePagesOf(grant, [boardId]);
+    const isShown =
+      pages.some((page) => page.id === at.pageId) &&
+      isHeldBy(visibleNodes(await containersOf(grant, [at.pageId])), at.parentId, null);
+    return { boardId, played: isShown ? { pageId: at.pageId, screenId } : null };
+  }
+  const found = await publicationByToken(token);
+  const containers = found && (await openedBy(found));
+  if (!containers) return null;
+  const { boardId, pageId, sectionId } = found.publication;
+  const at = screenId && (await pageContentHook.get().placeOf(found.grant, boardId, screenId));
+  const isShown = at && at.pageId === pageId && isHeldBy(containers, at.parentId, sectionId);
+  return { boardId, played: isShown ? { pageId, screenId } : null };
+}
+
+/** Whether a screen held by `parentId` is on a path of the page, or of the section alone. */
+const isHeldBy = (
+  containers: readonly Container[],
+  parentId: string | null,
+  sectionId: string | null,
+) => flowsOf(containers, [{ id: "", parentId }], sectionId).length > 0;

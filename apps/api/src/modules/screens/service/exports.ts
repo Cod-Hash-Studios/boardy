@@ -73,8 +73,8 @@ export function fileNameOf(text: string): string {
 }
 
 /**
- * An export's file named after what it holds: `<tableau> · <écran>.png`, `<tableau> · écrans.zip`,
- * `<tableau> · <page or section>.pdf`, `<tableau>.zip`, read when its address is answered.
+ * An export's file named after what it holds: `<board> · <screen>.png`, `<board> · screens.zip`,
+ * `<board> · <page or section>.pdf`, `<board>.zip`, read when its address is answered.
  */
 async function exportName(grant: Grant, row: ExportRow): Promise<string> {
   const board = (await findBoard(grant, row.boardId))?.name ?? "boardy";
@@ -84,7 +84,7 @@ async function exportName(grant: Grant, row: ExportRow): Promise<string> {
     what =
       request.screens.length === 1
         ? ((await findScreen(grant, request.screens[0] ?? ""))?.title ?? null)
-        : "écrans";
+        : "screens";
   else if (request.kind === "pdf")
     what =
       "page" in request

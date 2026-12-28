@@ -5,6 +5,7 @@ import type { LiveOpenDTO } from "@app/types/modules/live/dto";
 import type { ProjectRulesDTO } from "@app/types/modules/projects/dto";
 import type { BoardOutlineDTO } from "@app/types/modules/screens/dto";
 import { z } from "zod";
+import { givenTo } from "./addresses";
 import { decisionLines } from "./proposals";
 import { barred, counted, quoted, short, some, speaker } from "./said";
 import { type Api, board, boardAt, enc, ToolRefusal, text, tool } from "./tool";
@@ -285,7 +286,9 @@ export const context = tool({
         openLines(here, page),
         () => "More is selected or in view: read outline.",
       );
-    else brief.say(`${title}, not open on your person's side now.`);
+    else brief.say(`${title}, not open now.`);
+
+    brief.say(await givenTo(api.person, boardId, here?.pageId));
 
     const on = threads.filter((thread) => thread.boardId === boardId);
     remarksIn(brief, "Remarks handed to you here, not yet dealt with:", on, api.person);
@@ -329,7 +332,7 @@ export const context = tool({
     if (outline.screens.length === 0) brief.say("No screen yet.");
     else
       brief.add(
-        `Screens, ${outline.screens.length}, by page and section:`,
+        `Screens, ${outline.screens.length}, by section:`,
         screenLines(outline),
         (left) => `Screens of ${left} more places: call outline.`,
       );

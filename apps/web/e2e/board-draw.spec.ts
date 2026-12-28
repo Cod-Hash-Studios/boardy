@@ -24,7 +24,7 @@ const TOOLS = ["zone", "section", "rectangle", "ellipse", "arrow", "text", "imag
 type Tool = (typeof TOOLS)[number];
 
 const tool = (page: Page, name: string) =>
-  page.getByRole("button", { name: t("fr", `boards.board.tools.${name}`) });
+  page.getByRole("button", { name: t("en", `boards.board.tools.${name}`) });
 
 /** Types a text with its tool, from a window point: the field has the keys once it is focused. */
 async function write(canvas: BoardCanvas, at: [number, number], words: string): Promise<void> {
@@ -98,7 +98,7 @@ for (const theme of ["light", "dark"] as const) {
 
       await place(canvas, what, { x: area.x + 200, y: area.y + 200 });
       await expect.poll(() => nodeOf(board.id, what), { timeout: 15_000 }).toBeDefined();
-      await expect(page.getByText(/^Enregistré à /)).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText(/^Saved at /)).toBeVisible({ timeout: 10_000 });
 
       // Read again from the server, nothing of this tab's drawing left: it is drawn as stored.
       await page.reload();
@@ -182,7 +182,7 @@ test("BRD-39: a diamond and a plain line are drawn with their tools, and a shape
   if (!area) throw new Error("no canvas box");
   const o = { x: area.x + 200, y: area.y + 200 };
   const named = (name: string) =>
-    page.getByRole("toolbar").getByRole("button", { name: t("fr", `boards.board.tools.${name}`) });
+    page.getByRole("toolbar").getByRole("button", { name: t("en", `boards.board.tools.${name}`) });
   await named("rectangle").click();
   await drag(page, [o.x, o.y], [o.x + 200, o.y + 120]);
   await named("diamond").click();
@@ -207,13 +207,13 @@ test("BRD-39: a diamond and a plain line are drawn with their tools, and a shape
   await tool(page, "select").click();
   await page.mouse.click(o.x + 100, o.y + 60);
   await page
-    .getByRole("button", { name: t("fr", "boards.board.style.widths.4"), exact: true })
+    .getByRole("button", { name: t("en", "boards.board.style.widths.4"), exact: true })
     .click();
-  await page.getByRole("button", { name: t("fr", "boards.board.style.dashes.dashed") }).click();
-  await page.getByRole("button", { name: t("fr", "boards.board.style.fill"), exact: true }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.style.dashes.dashed") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.style.fill"), exact: true }).click();
   await page
-    .getByRole("radiogroup", { name: t("fr", "boards.board.style.fill") })
-    .getByRole("radio", { name: t("fr", "common.color.amber"), exact: true })
+    .getByRole("radiogroup", { name: t("en", "boards.board.style.fill") })
+    .getByRole("radio", { name: t("en", "common.color.amber"), exact: true })
     .click();
   const rectangle = async () =>
     (
@@ -238,7 +238,7 @@ test("BRD-39: a diamond and a plain line are drawn with their tools, and a shape
 
   // A choice made in the panel hands the keyboard back to the board: Delete removes the selection.
   await page.mouse.click(o.x + 100, o.y + 60);
-  await page.getByRole("button", { name: t("fr", "boards.board.style.dashes.dotted") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.style.dashes.dotted") }).click();
   await page.keyboard.press("Delete");
   await expect.poll(objects, { timeout: 15_000 }).toEqual(["arrow:none", "shape:diamond"]);
 });
@@ -258,9 +258,9 @@ test("BRD-39: a text typed in a blue box names no colour of its own, the box kee
   // The rectangle tool in hand, blue chosen in the bar, a box drawn: blue.
   await page
     .getByRole("toolbar")
-    .getByRole("button", { name: t("fr", "boards.board.tools.rectangle") })
+    .getByRole("button", { name: t("en", "boards.board.tools.rectangle") })
     .click();
-  await page.getByRole("radio", { name: t("fr", "common.color.blue"), exact: true }).click();
+  await page.getByRole("radio", { name: t("en", "common.color.blue"), exact: true }).click();
   await drag(page, [o.x, o.y], [o.x + 220, o.y + 140]);
   // A double press inside it types a text there.
   await page.mouse.dblclick(o.x + 110, o.y + 70);
@@ -349,7 +349,7 @@ test("BRD-39: opening a page writes nothing on it, though its texts are measured
   const { x, y, w, h } = (await nodeOf(board.id, "text")) ?? {};
   expect({ x, y, w, h }).toEqual(place);
   await expect(
-    page.getByRole("button", { name: t("fr", "boards.board.undo"), exact: true }),
+    page.getByRole("button", { name: t("en", "boards.board.undo"), exact: true }),
   ).toBeDisabled();
 });
 
@@ -384,10 +384,11 @@ test("BRD-42: a board with no background of its own wears the reader's theme, an
   expect(dark.back).not.toBe(light.back);
 
   // A dark background from the menu: the board's, kept by the page, and its inks follow it.
-  await page.getByRole("button", { name: t("fr", "boards.board.menu"), exact: true }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.menu"), exact: true }).click();
+  await page.getByRole("button", { name: t("en", "boards.menu.preferences") }).click();
   await page
-    .getByRole("radiogroup", { name: t("fr", "boards.menu.background.label") })
-    .getByRole("radio", { name: t("fr", "boards.menu.background.names.night") })
+    .getByRole("radiogroup", { name: t("en", "boards.menu.background.label") })
+    .getByRole("radio", { name: t("en", "boards.menu.background.names.night") })
     .click();
   const kept = async () =>
     (
@@ -415,7 +416,7 @@ test("BRD-03: one tool draws every container: on the bare page a section is the 
   if (!area) throw new Error("no canvas box");
   // The bar offers one container tool, never a zone's beside it.
   await expect(
-    page.getByRole("toolbar").getByRole("button", { name: t("fr", "boards.board.tools.section") }),
+    page.getByRole("toolbar").getByRole("button", { name: t("en", "boards.board.tools.section") }),
   ).toHaveCount(1);
   const placed = async () =>
     (
@@ -437,7 +438,7 @@ test("BRD-03: one tool draws every container: on the bare page a section is the 
   ];
   await expect.poll(placed, { timeout: 15_000 }).toEqual(both);
   // No refusal said near the pointer, and both still there once the page is read again.
-  await expect(page.getByText(t("fr", "boards.board.refusal.SECTION_TOO_DEEP"))).toBeHidden();
+  await expect(page.getByText(t("en", "boards.board.refusal.SECTION_TOO_DEEP"))).toBeHidden();
   await page.reload();
   await canvas.shown();
   expect(await placed()).toEqual(both);
@@ -521,12 +522,12 @@ test("a click picks the topmost thing under it: a text in a box, the box in a zo
   await expect(page.locator("[data-slot=tooltip-content]")).toBeVisible();
   expect(await canvas.selectionIn(aroundZone), "the zone still selected").toBeGreaterThan(0);
 
-  // Selected, it takes a colour of its own from the bar, which the page keeps; « Annuler » gives
+  // Selected, it takes a colour of its own from the bar, which the page keeps; “Undo” gives
   // it its tint back.
   const colourOf = async () =>
     (await sql()<{ color: string | null }[]>`select color from board_node where id = ${zone.id}`)[0]
       ?.color;
-  await page.getByRole("radio", { name: t("fr", "common.color.red"), exact: true }).click();
+  await page.getByRole("radio", { name: t("en", "common.color.red"), exact: true }).click();
   await expect.poll(colourOf, { timeout: 10_000 }).toBe("#e5484d");
   await pressHistory(page, "undo");
   await expect.poll(colourOf, { timeout: 10_000 }).toBeNull();
@@ -554,7 +555,7 @@ test("PRJ-08: a board's card shows its page as the browser of who edits it drew 
   if (!area) throw new Error("no canvas box");
   await page
     .getByRole("toolbar")
-    .getByRole("button", { name: t("fr", "boards.board.tools.rectangle") })
+    .getByRole("button", { name: t("en", "boards.board.tools.rectangle") })
     .click();
   await drag(page, [area.x + 200, area.y + 200], [area.x + 420, area.y + 340]);
   // Sent once the page has stayed as it is a few seconds.
@@ -565,9 +566,9 @@ test("PRJ-08: a board's card shows its page as the browser of who edits it drew 
       `
     )[0]?.captured ?? false;
   await expect.poll(captured, { timeout: 30_000 }).toBe(true);
-  await page.goto(`/fr/projets/${project.id}`);
+  await page.goto(`/projects/${project.id}`);
   const picture = page.getByRole("img", {
-    name: t("fr", "boards.grid.preview").replace("{name}", "Maquettes app"),
+    name: t("en", "boards.grid.preview").replace("{name}", "Maquettes app"),
   });
   await expect(picture).toBeVisible();
   // The picture itself, wider than it is tall as the rectangle is: a canvas's capture, decoded.
@@ -590,14 +591,14 @@ test("PRJ-08: the picture goes as the person leaves the board, its page not calm
   await tool(page, "rectangle").click();
   await drag(page, [area.x + 200, area.y + 200], [area.x + 420, area.y + 340]);
   const drawnAt = Date.now();
-  await page.getByRole("button", { name: t("fr", "boards.board.menu"), exact: true }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.menu"), exact: true }).click();
   const sent = page.waitForResponse(
     (answer) => answer.request().method() !== "GET" && answer.url().includes("/preview"),
   );
   await page
-    .getByRole("button", { name: t("fr", "boards.menu.back").replace("{project}", "Pomelo") })
+    .getByRole("button", { name: t("en", "boards.menu.back").replace("{project}", "Pomelo") })
     .click();
-  await page.waitForURL(`**/projets/${project.id}`);
+  await page.waitForURL(`**/projects/${project.id}`);
   expect((await sent).status()).toBeLessThan(300);
   // Before the page would have been calm (`CALM_MS`): it went because the person left.
   expect(Date.now() - drawnAt).toBeLessThan(4000);
@@ -626,7 +627,7 @@ test("BRD-52: a sticky note takes its words at once and keeps them; the board's 
   // The sticky note where the view looks, its caret already in it.
   await page
     .getByRole("toolbar")
-    .getByRole("button", { name: t("fr", "boards.board.tools.sticky") })
+    .getByRole("button", { name: t("en", "boards.board.tools.sticky") })
     .click();
   const words = canvas.words;
   await expect(words).toBeVisible();
@@ -648,7 +649,7 @@ test("BRD-52: a sticky note takes its words at once and keeps them; the board's 
   // A tag right after it lands beside it, its caret in it too, once the page drew it.
   await page
     .getByRole("toolbar")
-    .getByRole("button", { name: t("fr", "boards.board.tools.tag") })
+    .getByRole("button", { name: t("en", "boards.board.tools.tag") })
     .click();
   await expect(canvas.words).toBeFocused();
   await page.keyboard.type("Urgent");
@@ -667,16 +668,16 @@ test("BRD-52: a sticky note takes its words at once and keeps them; the board's 
   await page.mouse.click(middle.x, middle.y + 60, { button: "right" });
   const menu = page.getByRole("menu");
   await expect(
-    menu.getByRole("menuitem", { name: t("fr", "boards.board.objectMenu.front") }),
+    menu.getByRole("menuitem", { name: t("en", "boards.board.objectMenu.front") }),
   ).toBeVisible();
   // Copied as SVG, its words are still words.
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await menu.getByRole("menuitem", { name: t("fr", "boards.board.objectMenu.copySvg") }).click();
-  await expect(page.getByText(t("fr", "boards.board.objectMenu.copySvgDone"))).toBeVisible();
+  await menu.getByRole("menuitem", { name: t("en", "boards.board.objectMenu.copySvg") }).click();
+  await expect(page.getByText(t("en", "boards.board.objectMenu.copySvgDone"))).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toMatch(/^<svg .*>Idée!<\/text>.*<\/svg>$/);
   await page.mouse.click(middle.x, middle.y + 60, { button: "right" });
-  await menu.getByRole("menuitem", { name: t("fr", "boards.board.objectMenu.lock") }).click();
+  await menu.getByRole("menuitem", { name: t("en", "boards.board.objectMenu.lock") }).click();
   await expect.poll(lock).toBe("true");
   // Left, then opened again elsewhere before it has faded, it is under the pointer there.
   await page.mouse.click(middle.x, middle.y - 200, { button: "right" });
@@ -685,7 +686,7 @@ test("BRD-52: a sticky note takes its words at once and keeps them; the board's 
   // On the bare page, it frees what is locked.
   await page.mouse.click(area.x + 40, area.y + 120, { button: "right" });
   const unlock = menu.getByRole("menuitem", {
-    name: t("fr", "boards.board.objectMenu.unlockAll"),
+    name: t("en", "boards.board.objectMenu.unlockAll"),
   });
   await expect(unlock).toBeVisible();
   await expect

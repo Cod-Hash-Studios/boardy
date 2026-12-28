@@ -104,7 +104,7 @@ describe("the sign-in page's link to it", () => {
   it("leads to the dev sign-in when the API publishes a code", () => {
     renderWithProviders(<DevLoginLink config={config("123456")} />);
     const link = screen.getByRole("link", { name: t("auth.devLogin.link") });
-    expect(link.getAttribute("href")).toBe("/fr/dev-login");
+    expect(link.getAttribute("href")).toBe("/dev-login");
   });
 });
 
@@ -132,7 +132,7 @@ describe("a click on a demo person", () => {
         name: t("auth.devLogin.signInAs", { name: people.owner.name }),
       }),
     );
-    await waitFor(() => expect(router).toEqual([{ method: "push", href: "/fr/dashboard" }]));
+    await waitFor(() => expect(router).toEqual([{ method: "push", href: "/dashboard" }]));
     expect(sent.map((request) => [request.url.pathname, request.body])).toEqual([
       ["/api/auth/email-otp/send-verification-otp", { email: people.owner.email, type: "sign-in" }],
       ["/api/auth/sign-in/email-otp", { email: people.owner.email, otp: "123456" }],

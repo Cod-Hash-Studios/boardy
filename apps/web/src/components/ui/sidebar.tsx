@@ -125,7 +125,7 @@ function SidebarProvider({
           } as React.CSSProperties
         }
         className={cn(
-          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=floating]:bg-frame has-data-[variant=inset]:bg-sidebar",
+          "group/sidebar-wrapper flex min-h-svh w-full isolate has-data-[variant=floating]:bg-frame glass:has-data-[variant=floating]:bg-background has-data-[variant=inset]:bg-sidebar",
           className,
         )}
         {...props}
@@ -217,7 +217,7 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="flex size-full flex-col overflow-hidden bg-sidebar group-data-[variant=floating]:rounded-window group-data-[variant=floating]:shadow-raised"
+          className="flex size-full flex-col overflow-hidden sidebar-surface group-data-[variant=floating]:rounded-window group-data-[variant=floating]:shadow-raised"
         >
           {children}
         </div>
@@ -312,7 +312,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sidebar-inset"
       className={cn(
-        "relative flex w-full min-w-0 flex-1 flex-col bg-background md:peer-data-[variant=floating]:m-(--size-panel-margin) md:peer-data-[variant=floating]:ml-0 md:peer-data-[variant=floating]:overflow-clip md:peer-data-[variant=floating]:rounded-window md:peer-data-[variant=floating]:shadow-(--shadow-panel) md:peer-data-[variant=inset]:m-(--size-panel-margin) md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-window md:peer-data-[variant=inset]:shadow-(--shadow-panel) md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-(--size-panel-margin)",
+        "relative flex w-full min-w-0 flex-1 flex-col bg-background md:peer-data-[variant=floating]:m-(--size-panel-margin) md:peer-data-[variant=floating]:ml-0 md:peer-data-[variant=floating]:overflow-clip md:peer-data-[variant=floating]:rounded-window md:peer-data-[variant=floating]:shadow-(--shadow-panel) md:peer-data-[variant=inset]:m-(--size-panel-margin) md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-window md:peer-data-[variant=inset]:shadow-(--shadow-panel) md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-(--size-panel-margin) glass:md:peer-data-[variant=floating]:m-0 glass:md:peer-data-[variant=floating]:rounded-none glass:md:peer-data-[variant=floating]:bg-transparent glass:md:peer-data-[variant=floating]:shadow-none",
         className,
       )}
       {...props}

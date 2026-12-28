@@ -27,17 +27,64 @@ export interface LivePeerView {
   view: { x: number; y: number; w: number; h: number } | null;
   /** What its person selected on its page, as last told. */
   selection: readonly string[];
+  /** The screen before them in the prototype they play (BRD-73), wherever it lies; else `null`. */
+  plays: string | null;
+}
+
+/** An element of a screen's file, by its place in the file of that SHA-256; `null` for the page itself. */
+export interface WrittenPart {
+  screenId: string;
+  sha256: string;
+  at: number | null;
 }
 
 /** The room as the board uses it: `LiveRoom` of `@app/data/modules/live/hooks` fits it. */
 export interface LiveLink {
   onMoves(listener: (peers: ReadonlyMap<string, LivePeerView>) => void): () => void;
+  /** Each screen an agent writes, and the element that holds what it changed (BRD-74). */
+  onWritten?(listener: (written: WrittenPart) => void): () => void;
   move(pageId: string, cursor: LivePoint | null, drag: LiveDrag | null): void;
   context(
     pageId: string,
     context: { selection: string[]; view: { x: number; y: number; w: number; h: number } },
   ): void;
 }
+
+/** The screen played beside the board, in the colour of who plays it (PRO-27). */
+export class PlayedMark {
+  readonly root: HTMLDivElement;
+  #id: string | null = null;
+
+  constructor() {
+    this.root = document.createElement("div");
+    this.root.setAttribute("aria-hidden", "true");
+    this.root.hidden = true;
+  }
+
+  get id(): string | null {
+    return this.#id;
+  }
+
+  set(id: string | null, colour: string): void {
+    this.#id = id;
+    this.root.dataset.playing = id ?? "";
+    this.root.style.cssText = `position:absolute;left:0;top:0;z-index:49;pointer-events:none;border-radius:var(--radius-item);outline:3px solid ${colour};outline-offset:1px;box-shadow:0 0 40px 4px color-mix(in oklab,${colour} 45%,transparent)`;
+    if (!id) this.root.hidden = true;
+  }
+
+  draw(page: PageSnapshot, view: Camera): void {
+    const place = this.#id ? page.screens.get(this.#id) : undefined;
+    this.root.hidden = !place;
+    if (!place) return;
+    const { x, y } = toView(view, place);
+    this.root.style.transform = `translate3d(${x}px,${y}px,0)`;
+    this.root.style.width = `${place.w * view.zoom}px`;
+    this.root.style.height = `${place.h * view.zoom}px`;
+  }
+}
+
+/** A screen narrower than this in the view has its players marked with no name. */
+const NAMED_FROM_PX = 140;
 
 /** The page's place of an id: a node's or a screen's, as stored. */
 function placeOf(snapshot: PageSnapshot, id: string) {
@@ -46,13 +93,17 @@ function placeOf(snapshot: PageSnapshot, id: string) {
 
 /**
  * The others on this page over the canvas: each tab's cursor, named, and what its person selected,
- * outlined in their colour, as Figma shows who holds what.
+ * outlined in their colour, as Figma shows who holds what. Who plays the prototype is marked on the
+ * screen before them (BRD-73).
  */
 export class PresenceLayer {
   readonly root: HTMLDivElement;
   readonly #cursors = new Map<string, HTMLDivElement>();
   /** Each tab's outlines, kept from one frame to the next: the camera moves them every frame. */
   readonly #selections = new Map<string, HTMLDivElement[]>();
+  /** The players' marks, by tab, in one row for each screen played, by its id. */
+  readonly #players = new Map<string, HTMLDivElement>();
+  readonly #rows = new Map<string, HTMLDivElement>();
 
   /** What a visitor's cursor is named: a public link's reader has none of their own. */
   readonly #visitorName: string;
@@ -69,6 +120,7 @@ export class PresenceLayer {
   /** The cursors and the selections where the camera now puts them. */
   draw(peers: ReadonlyMap<string, LivePeerView>, snapshot: PageSnapshot, view: Camera): void {
     this.#outline(peers, snapshot, view);
+    this.#markPlayed(peers, snapshot, view);
     const seen = new Set<string>();
     for (const peer of peers.values()) {
       if (peer.pageId !== snapshot.pageId || !peer.cursor) continue;
@@ -117,6 +169,65 @@ export class PresenceLayer {
       }
   }
 
+  /** On the screen's top right corner, whatever the zoom: the name leaves a screen too small for it. */
+  #markPlayed(peers: ReadonlyMap<string, LivePeerView>, page: PageSnapshot, view: Camera): void {
+    const played = new Set<string>();
+    const players = new Set<string>();
+    for (const peer of peers.values()) {
+      const place = peer.plays ? page.screens.get(peer.plays) : undefined;
+      if (!place) continue;
+      played.add(place.id);
+      players.add(peer.connection);
+      const row = this.#rows.get(place.id) ?? this.#makeRow(place.id);
+      const { x, y } = toView(view, { x: place.x + place.w, y: place.y });
+      row.style.transform = `translate3d(${x}px,${y}px,0) translate(calc(-100% + 8px),-50%)`;
+      const mark = this.#players.get(peer.connection) ?? this.#makePlayer(peer);
+      const name = mark.lastElementChild as HTMLElement;
+      name.hidden = place.w * view.zoom < NAMED_FROM_PX;
+      if (mark.parentElement !== row) row.append(mark);
+    }
+    for (const [connection, mark] of this.#players)
+      if (!players.has(connection)) {
+        mark.remove();
+        this.#players.delete(connection);
+      }
+    for (const [id, row] of this.#rows)
+      if (!played.has(id)) {
+        row.remove();
+        this.#rows.delete(id);
+      }
+  }
+
+  #makeRow(screenId: string): HTMLDivElement {
+    const row = document.createElement("div");
+    row.dataset.played = screenId;
+    row.style.cssText = "position:absolute;left:0;top:0;display:flex;gap:4px";
+    this.root.prepend(row);
+    this.#rows.set(screenId, row);
+    return row;
+  }
+
+  #makePlayer(peer: LivePeerView): HTMLDivElement {
+    const mark = document.createElement("div");
+    const name = peer.name || this.#visitorName;
+    mark.dataset.playedBy = name;
+    mark.style.cssText = `display:flex;align-items:center;gap:4px;height:20px;padding:0 6px;border-radius:var(--radius-item);font:600 11px/14px var(--font-sans,system-ui);background:${hashColor(peer.userId)};color:var(--color-avatar-foreground)`;
+    const glyph = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    glyph.setAttribute("width", "8");
+    glyph.setAttribute("height", "8");
+    glyph.setAttribute("viewBox", "0 0 8 8");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M1.5 .8v6.4L7 4z");
+    path.setAttribute("fill", "currentColor");
+    glyph.append(path);
+    const label = document.createElement("span");
+    label.textContent = name;
+    label.style.whiteSpace = "nowrap";
+    mark.append(glyph, label);
+    this.#players.set(peer.connection, mark);
+    return mark;
+  }
+
   #make(peer: LivePeerView): HTMLDivElement {
     const colour = hashColor(peer.userId);
     const element = document.createElement("div");
@@ -146,5 +257,7 @@ export class PresenceLayer {
     this.root.remove();
     this.#cursors.clear();
     this.#selections.clear();
+    this.#players.clear();
+    this.#rows.clear();
   }
 }

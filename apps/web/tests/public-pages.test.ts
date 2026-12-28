@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { DEFAULT_LOCALE, LOCALES, localePrefix } from "@app/types";
+import { LOCALES, localePrefix } from "@app/types";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { publicEnv } from "@/config/env.public";
@@ -14,7 +14,6 @@ describe("a public page's addresses", () => {
     for (const locale of LOCALES)
       expect(pageUrl(HOME_PAGE, locale)).toBe(`${ORIGIN}${localePrefix(locale)}`);
     const login: PublicPage = { pathname: "/login", meta: "meta" };
-    expect(pageUrl(login, "fr")).toBe(`${ORIGIN}${localePrefix("fr")}/connexion`);
     expect(pageUrl(login, "en")).toBe(`${ORIGIN}${localePrefix("en")}/login`);
   });
 
@@ -25,14 +24,11 @@ describe("a public page's addresses", () => {
 
   it("name every locale, and x-default as the default locale's", () => {
     expect(pageLanguages(HOME_PAGE)).toEqual({
-      fr: `${ORIGIN}${localePrefix("fr")}`,
       en: `${ORIGIN}${localePrefix("en")}`,
       "x-default": ORIGIN,
     });
     const login: PublicPage = { pathname: "/login", meta: "meta" };
-    expect(pageLanguages(login)["x-default"]).toBe(
-      `${ORIGIN}${routing.pathnames["/login"][DEFAULT_LOCALE]}`,
-    );
+    expect(pageLanguages(login)["x-default"]).toBe(`${ORIGIN}${routing.pathnames["/login"]}`);
   });
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type MouseEvent, type ReactNode, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useLeaveGuard } from "@/components/unsaved-changes";
 import { loadable } from "@/lib/loadable";
 
@@ -23,8 +23,6 @@ export function useBoardLeave(): {
   leaveTyped: (go: () => void) => void;
   /** Leaves the board, both asked about. */
   leave: (go: () => void) => void;
-  /** Leaves the board by a link, which goes by itself when nothing is to be asked. */
-  leaveBy: (event: MouseEvent, go: () => void) => void;
   question: ReactNode;
 } {
   const t = useTranslations("boards.board.leave");
@@ -37,12 +35,6 @@ export function useBoardLeave(): {
     leavePage,
     leaveTyped,
     leave: (go) => leaveTyped(() => leavePage(go)),
-    leaveBy: (event, go) => {
-      // Held already for what a panel holds.
-      if (!isKept || event.defaultPrevented) return;
-      event.preventDefault();
-      setLeaving(() => go);
-    },
     question: (
       <LeaveQuestion
         open={leaving !== null}

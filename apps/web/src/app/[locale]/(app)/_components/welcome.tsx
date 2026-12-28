@@ -15,7 +15,7 @@ const CELEBRATION_MS = 3200;
 /**
  * A person's first arrival (ONB-09): a wide window over the app, which says how their own agent is
  * linked to it, the connector's address ready to copy.
- * "Plus tard" asks once before it leaves, in the window itself; "Commencer" closes it under a
+ * "Later" asks once before it leaves, in the window itself; "Start" closes it under a
  * burst of paper and one word, the app held still a few seconds. Owed once the onboarding is
  * finished, on the browser it was finished in; the preferences show it again.
  */
@@ -41,7 +41,7 @@ export function Welcome() {
     <>
       <Dialog
         open={open}
-        // Escape, or a press beside the window, is "Plus tard": it asks before it leaves.
+        // Escape, or a press beside the window, is "Later": it asks before it leaves.
         onOpenChange={(next) => {
           if (!next) setLeaving(true);
         }}

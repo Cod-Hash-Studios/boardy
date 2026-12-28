@@ -59,7 +59,7 @@ export function ShareDialog({
   onOpenChange: (open: boolean) => void;
   target: ShareTarget;
   /**
-   * From a board (SHR-02): its project, offered beside it as "Tout le projet", for who may share the
+   * From a board (SHR-02): its project, offered beside it as "The whole project", for who may share the
    * project too; absent for a guest of the board alone.
    */
   project?: ShareTarget;
@@ -75,7 +75,7 @@ export function ShareDialog({
    */
   boardExtra?: ReactNode;
   /**
-   * SHR-14: the address of who asked to change the board, filled in with "Peut modifier" as the
+   * SHR-14: the address of who asked to change the board, filled in with "Can edit" as the
    * sheet opens from their request's notification.
    */
   invite?: string;

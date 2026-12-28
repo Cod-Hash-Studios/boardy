@@ -16,6 +16,7 @@ export {
   type Caller,
   callerIn,
   callerOfLink,
+  callerOfPerson,
   reachOf,
   reachOfPerson,
   requireCaller,
@@ -35,6 +36,8 @@ export {
   finishOnboardingRow,
   onboardingStateOf,
   setSessionOrganization,
+  /** @public whether the app is where a person works, for the addresses the connector gives. */
+  usedDesktopSince,
 } from "./queries";
 export { ensureReviewAccount } from "./review-account-setup";
 export { limitInvitations } from "./throttles";

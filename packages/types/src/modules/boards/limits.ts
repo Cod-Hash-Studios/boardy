@@ -27,6 +27,8 @@ export const BOARD_LIMITS = {
   recent: 24,
   /** The zones, sections and objects a page holds, archived ones included (the beta). */
   nodesPerPage: 5000,
+  /** The screens a board's card shows (PRJ-08). */
+  covers: 3,
   /** The nodes a card's preview draws of its first page (PRJ-08). */
   previewNodes: 200,
   /** Live pages a board holds. */

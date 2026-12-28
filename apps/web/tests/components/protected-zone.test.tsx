@@ -11,7 +11,7 @@ import {
   suspendUnauthorized,
   unauthorizedHandled,
 } from "@/lib/api/client";
-import { updateUser } from "@/lib/auth/client";
+import { changeEmail } from "@/lib/auth/client";
 import { useListPreferences } from "@/stores/list-preferences";
 import { answerFetch } from "../helpers/fetch";
 import {
@@ -37,7 +37,7 @@ it("wipes what the browser holds and sends the person to login when the session 
           status: 401,
         }),
   );
-  window.history.replaceState(null, "", "/fr/admin/utilisateurs?page=2");
+  window.history.replaceState(null, "", "/admin/users?page=2");
   useListPreferences.getState().setCompact(true);
   const queryClient = signedInCache(profile());
   const { router } = renderWithProviders(<ProtectedZone />, { queryClient });
@@ -48,8 +48,8 @@ it("wipes what the browser holds and sends the person to login when the session 
   const [call] = router;
   expect(call?.method).toBe("replace");
   const target = new URL(call?.href ?? "", "http://localhost:3000");
-  expect(target.pathname).toBe("/fr/connexion");
-  expect(target.searchParams.get("next")).toBe("/fr/admin/utilisateurs?page=2");
+  expect(target.pathname).toBe("/login");
+  expect(target.searchParams.get("next")).toBe("/admin/users?page=2");
 
   await waitFor(() => expect(queryClient.getQueryData(usersKeys.profile())).toBeUndefined());
   expect(useListPreferences.getState().compact).toBe(false);
@@ -99,10 +99,14 @@ it("keeps the person signed in when Better Auth answers 401 because its database
   const queryClient = signedInCache(profile());
   const { router } = renderWithProviders(<ProtectedZone />, { queryClient });
   await waitFor(() => expect(sent).toEqual(["/api/auth/get-session"]));
-  await updateUser({ locale: "en" });
+  await changeEmail({ newEmail: "new@example.com", callbackURL: "/account" });
 
   await unauthorizedHandled();
-  expect(sent).toEqual(["/api/auth/get-session", "/api/auth/update-user", "/api/auth/get-session"]);
+  expect(sent).toEqual([
+    "/api/auth/get-session",
+    "/api/auth/change-email",
+    "/api/auth/get-session",
+  ]);
   expect(router).toHaveLength(0);
   expect(queryClient.getQueryData(usersKeys.profile())).toBeDefined();
 });
@@ -113,16 +117,16 @@ it("sends the person to login when Better Auth answers 401 and the session is go
       ? Response.json(null)
       : Response.json({ code: "UNAUTHORIZED", message: "Unauthorized" }, { status: 401 }),
   );
-  window.history.replaceState(null, "", "/fr/compte");
+  window.history.replaceState(null, "", "/account");
   const queryClient = signedInCache(profile());
   const { router } = renderWithProviders(<ProtectedZone />, { queryClient });
 
-  await updateUser({ locale: "en" });
+  await changeEmail({ newEmail: "new@example.com", callbackURL: "/account" });
 
   await waitFor(() => expect(router).toHaveLength(1));
   const target = new URL(router[0]?.href ?? "", "http://localhost:3000");
-  expect(target.pathname).toBe("/fr/connexion");
-  expect(target.searchParams.get("next")).toBe("/fr/compte");
+  expect(target.pathname).toBe("/login");
+  expect(target.searchParams.get("next")).toBe("/account");
 });
 
 it("reads the session from the browser once per page load, where a renewed cookie can land", async () => {

@@ -22,8 +22,8 @@ remove; every member sees the list.
 
 - **MEM-01** Given the page, then it shows the organization's name, its
   members with their role and when they were last seen.
-- **MEM-02** Given "Inviter quelqu'un", an address and a role — "Administre
-  l'organisation", "Peut modifier", "Peut commenter", "Peut regarder" —
+- **MEM-02** Given "Invite someone", an address and a role — "Runs
+  the organization", "Can edit", "Can comment", "Can view" —
   then an invitation is sent, valid 30 days (`LIMITS.invitationHours`),
   and listed until answered.
 - **MEM-03** Given a member, when an `owner` or an `admin` changes their
@@ -34,13 +34,12 @@ remove; every member sees the list.
   lose the role.
 - **MEM-06** Given an `editor`, a `commenter` or a `viewer`, then the page
   shows the list alone.
-- **MEM-07** Given the language switch or "Se déconnecter", then the
-  interface changes language, or the person is signed out.
+- **MEM-07** Given "Sign out", then the person is signed out.
 - **MEM-08** Given the organization's settings, when an `owner` or an
   `admin` chooses an image, then it is drawn again small in their browser
   (256 pixels a side at most, a WebP or a PNG) and becomes the
   organization's logo, shown beside its name wherever the organization is,
-  the sidebar's switcher included; "Retirer" gives its initials back. The
+  the sidebar's switcher included; "Remove" gives its initials back. The
   API reads the picture from its bytes (a PNG, a JPEG or a WebP, 40 kB and
   512 pixels a side at most) and keeps it with the organization's row, so
   nothing else is stored or signed for it. Sent against the revision read,
@@ -52,7 +51,7 @@ Several organizations, one person (decision 0039):
   prototype, its dev view, its components, its survey, or to a project of
   any organization the person is in, then it opens at once in that
   organization, whichever they used last: an address pasted, an agent's
-  link, an e-mail's, a notification's, « Ouvrir » after a copy.
+  link, an e-mail's, a notification's, "Open" after a copy.
 - **MEM-10** Given two tabs on two organizations, then each reads, writes,
   follows live and reloads in its own, and neither moves nor says anything
   when the other switches. What the person did in one lands in that one

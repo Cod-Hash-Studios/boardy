@@ -98,7 +98,7 @@ export function Why({
           onChange={(event) => onChange({ reason: event.target.value, asRule })}
         />
       </div>
-      {/* Always there: come as they write, it would stand where « Garder » was, under their press. */}
+      {/* Always there: come as they write, it would stand where “Keep” was, under their press. */}
       {mayRule ? (
         <Label className={cn("items-start gap-2 type-body", !said && "text-muted-foreground")}>
           <Checkbox

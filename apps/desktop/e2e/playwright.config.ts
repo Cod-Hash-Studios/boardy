@@ -8,4 +8,6 @@ export default defineConfig({
   timeout: 60_000,
   reporter: "list",
   outputDir: "../test-results",
+  // Each test runs a whole copy of the app: kept, a green run would leave gigabytes behind.
+  preserveOutput: "failures-only",
 });

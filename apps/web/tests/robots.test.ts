@@ -2,9 +2,8 @@ import { describe, expect, it } from "bun:test";
 import { localePrefix } from "@app/types";
 import robots from "@/app/robots";
 
-/** Each locale's prefix: none for the default's pages. */
+/** None: the default locale's pages carry no prefix. */
 const EN = localePrefix("en");
-const FR = localePrefix("fr");
 
 /** A robots.txt rule is a prefix, where `*` stands for any characters. */
 function closes(rule: string, path: string): boolean {
@@ -23,16 +22,14 @@ function closed(path: string): boolean {
 }
 
 describe("robots.txt", () => {
-  it("closes what is behind a session, in each language", () => {
+  it("closes what is behind a session", () => {
     for (const path of [
       `${EN}/dashboard`,
-      `${FR}/dashboard`,
       `${EN}/account`,
-      `${FR}/compte`,
-      `${FR}/organisation`,
+      `${EN}/organization`,
       `${EN}/invitations/3f9a`,
       `${EN}/admin/users`,
-      `${FR}/admin/utilisateurs`,
+      `${EN}/admin/notifications`,
       "/api/v1/me",
     ]) {
       expect({ path, closed: closed(path) }).toEqual({ path, closed: true });
@@ -43,11 +40,9 @@ describe("robots.txt", () => {
     // A rule for `/admin` under any first segment would also close these.
     for (const path of [
       EN || "/",
-      FR || "/",
       `${EN}/login`,
-      `${FR}/connexion`,
       `${EN}/blog/admin-tips`,
-      `${FR}/blog/dashboard-design`,
+      `${EN}/blog/dashboard-design`,
       `${EN}/pricing/account-types`,
     ]) {
       expect({ path, closed: closed(path) }).toEqual({ path, closed: false });

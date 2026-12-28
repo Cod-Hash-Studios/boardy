@@ -1,20 +1,10 @@
 "use client";
 
 import { useModuleWrite } from "@app/data/hooks/write";
-import { usersKeys } from "@app/data/modules/users/keys";
-import type { Locale } from "@app/types";
-import { changeEmail, requestAccountDeletion, updateUser } from "@/lib/auth/client";
+import { changeEmail, requestAccountDeletion } from "@/lib/auth/client";
 import { unwrap } from "@/lib/auth/errors";
 
 /** The account's writes, owned by Better Auth. */
-
-/** The language of the person's emails. The name goes through `useRenameMe()`, which carries a revision. */
-export function useUpdateLocale() {
-  return useModuleWrite({
-    mutationFn: async (locale: Locale) => unwrap(await updateUser({ locale })),
-    stale: () => [usersKeys.profile()],
-  });
-}
 
 /** Nothing in the cache changes until the person follows the emailed links. */
 export function useChangeEmail() {

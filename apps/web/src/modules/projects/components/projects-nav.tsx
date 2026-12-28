@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { AheadLink } from "@/components/ahead-link";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -14,7 +15,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { Link } from "@/i18n/navigation";
 import { ProjectLogo } from "./project-logo";
 
 /** Loaded as it first opens: the sidebar is on every page, the dialog's form on none of them. */
@@ -22,7 +22,10 @@ const ProjectDialog = dynamic(() => import("./project-dialog").then((m) => m.Pro
   ssr: false,
 });
 
-/** The sidebar's projects, each with its boards' count, and "Nouveau dossier" for who may make one. */
+/** The first folders, whose pages are asked for ahead: past them, only the one pointed at. */
+const SOON = 12;
+
+/** The sidebar's projects, each with its boards' count, and "New folder" for who may make one. */
 export function ProjectsNav({ canCreate }: { canCreate: boolean }) {
   const t = useTranslations("projects");
   const projects = useProjects();
@@ -38,7 +41,7 @@ export function ProjectsNav({ canCreate }: { canCreate: boolean }) {
     <SidebarGroup>
       <SidebarGroupLabel>{t("list")}</SidebarGroupLabel>
       <SidebarMenu>
-        {shown.map((project) => {
+        {shown.map((project, at) => {
           const current = projectId === project.id ? "page" : undefined;
           return (
             <SidebarMenuItem key={project.id}>
@@ -47,7 +50,8 @@ export function ProjectsNav({ canCreate }: { canCreate: boolean }) {
                 isActive={current !== undefined}
                 tooltip={narrow ? project.name : undefined}
               >
-                <Link
+                <AheadLink
+                  soon={at < SOON}
                   href={{ pathname: "/projects/[projectId]", params: { projectId: project.id } }}
                   aria-current={current}
                 >
@@ -58,7 +62,7 @@ export function ProjectsNav({ canCreate }: { canCreate: boolean }) {
                       {project.figures.boards}
                     </span>
                   ) : null}
-                </Link>
+                </AheadLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
           );

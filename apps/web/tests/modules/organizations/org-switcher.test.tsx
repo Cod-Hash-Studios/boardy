@@ -85,13 +85,13 @@ async function switchFrom(address: { pathname: string; search?: string }) {
 }
 
 it("moves the tab to the same page of the organization chosen", async () => {
-  expect(await switchFrom({ pathname: "/fr/recents" })).toEqual([
-    { method: "push", href: `/fr/recents?org=${ORGANIZATION_B}` },
+  expect(await switchFrom({ pathname: "/recents" })).toEqual([
+    { method: "push", href: `/recents?org=${ORGANIZATION_B}` },
   ]);
 });
 
 it("moves the tab from a project to the home of the organization chosen, which does not hold it", async () => {
-  expect(
-    await switchFrom({ pathname: "/fr/projets/33333333-3333-4333-8333-333333333333" }),
-  ).toEqual([{ method: "push", href: `/fr/dashboard?org=${ORGANIZATION_B}` }]);
+  expect(await switchFrom({ pathname: "/projects/33333333-3333-4333-8333-333333333333" })).toEqual([
+    { method: "push", href: `/dashboard?org=${ORGANIZATION_B}` },
+  ]);
 });

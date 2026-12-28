@@ -3,7 +3,7 @@ import { expect, test } from "./fixtures";
 import { apiWrite, expectAccessible, t } from "./helpers";
 import { html, put, seedScreens } from "./seed-screens";
 
-const label = (key: string) => t("fr", `boards.${key}`);
+const label = (key: string) => t("en", `boards.${key}`);
 
 test("BRD-63: a word typed in the palette goes to a screen, a section, a page or another board, or takes a tool, the keyboard wherever it was", async ({
   page,

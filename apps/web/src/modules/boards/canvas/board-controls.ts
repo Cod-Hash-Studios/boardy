@@ -1,7 +1,6 @@
 import type { StyleValues } from "@app/types/modules/screens/channel";
 import type { PageStore } from "../engine/page-store";
 import type { LiveLink } from "../engine/presence";
-import type { MinimapParts } from "./minimap";
 import type { Placed } from "./sending";
 
 type Ids = readonly string[];
@@ -79,6 +78,11 @@ export interface BoardControls {
 
   /** The view's centre, in the page's coordinates. */
   centre(): { x: number; y: number };
+  /** A point of the window in the page's coordinates. */
+  pageAt(at: { clientX: number; clientY: number }): { x: number; y: number };
+  view(): BoardView;
+  /** So many pixels of the canvas are covered at its right (PRO-27): what is shown is fitted in the rest. */
+  leaveAside(width: number): void;
   fit(ids?: ReadonlySet<string>): void;
   /** Selected, and fitted in view; none, nothing is selected any more. */
   show(ids: ReadonlySet<string>): void;
@@ -108,6 +112,18 @@ export interface BoardControls {
   connect(live: LiveLink | null): void;
   follow(userId: string | null, taken?: () => void): void;
   setCursors(on: boolean): void;
+  /** Whether the view goes to what an agent writes while the person is at nothing (BRD-74). */
+  setAgents(on: boolean): void;
+  /** The person follows the agents: to what they missed, then on, until a gesture of theirs. */
+  followAgents(): void;
+
+  /**
+   * The screen the person plays beside the board (PRO-27), marked in this colour, `null` no more. The
+   * view goes to each new one, but for a while after a hand was on the board.
+   */
+  play(screenId: string | null, colour: string): void;
+  /** A screen selected alone, or pressed by who may select nothing. */
+  onScreen(tell: (screenId: string) => void): () => void;
 
   /** Elements of a screen, by their places in that version of its file, selected in its page; none, let go. */
   pickElements(screenId: string, sha256: string, at: readonly number[]): void;
@@ -123,8 +139,6 @@ export interface BoardControls {
   screenEditing(screenId: string): void;
   screenEdited(screenId: string, sha256: string | null): void;
 
-  /** The page in small, drawn in these until the answer is called (BRD-64). */
-  openMinimap(parts: MinimapParts): () => void;
   addNote(kind: "sticky" | "tag"): void;
   /** Whether the screens' loops play (BRD-62). */
   setLoops(on: boolean): void;

@@ -1,9 +1,9 @@
-import { expect, it } from "bun:test";
+import { expect, it, jest } from "bun:test";
 import { type LivePeer, LiveRoom } from "@app/data/modules/live/hooks";
 import type { LiveEvent } from "@app/types/modules/live/dto";
 import type { LiveMovesInput } from "@app/types/modules/live/inputs";
-import { screen, waitFor } from "@testing-library/react";
-import { BoardFollow } from "@/modules/boards/components/board-follow";
+import { act, screen, waitFor } from "@testing-library/react";
+import { BoardFollow, FOLLOW_GRACE_MS } from "@/modules/boards/components/board-follow";
 import { ORGANIZATION_A, profile, signedInCache } from "../../helpers/fixtures";
 import { asWritten, messageOf, renderWithProviders } from "../../helpers/render";
 
@@ -127,5 +127,37 @@ it("BRD-44: following someone who already follows this person leads no one astra
   hears(moved(me, { x: 4, y: 2 }));
   await heard(room, (peer) => peer.cursor?.x === 4);
   expect(ended).toEqual([]);
+  leave();
+});
+
+it("BRD-44: who reloads or loses the network a moment is followed on; gone for good, the follow ends, said so", async () => {
+  const { hears, leave, ended, shown } = follow();
+  shown();
+  jest.useFakeTimers();
+  try {
+    const settle = () => act(async () => void (await new Promise(process.nextTick)));
+    hears({ type: "left", connection: "his" });
+    await settle();
+    act(() => void jest.advanceTimersByTime(FOLLOW_GRACE_MS - 1));
+    expect(ended).toEqual([]);
+    // Back, as another tab: the wait is over, however long he stays.
+    hears({
+      type: "present",
+      person: { connection: "again", userId: JULIAN, name: "Julian", image: null },
+      pageId: PAGE,
+    });
+    await settle();
+    act(() => void jest.advanceTimersByTime(FOLLOW_GRACE_MS * 2));
+    expect(ended).toEqual([]);
+    hears({ type: "left", connection: "again" });
+    await settle();
+    act(() => void jest.advanceTimersByTime(FOLLOW_GRACE_MS));
+    expect(ended).toEqual(["ended"]);
+  } finally {
+    jest.useRealTimers();
+  }
+  expect(
+    await screen.findByText(t("boards.board.follow.left", { name: "Julian" }), asWritten),
+  ).not.toBeNull();
   leave();
 });

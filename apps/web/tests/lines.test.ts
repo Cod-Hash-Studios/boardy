@@ -64,8 +64,12 @@ const NAMED_LINES: Record<string, { says: string; in: readonly string[] }> = {
     in: ["components/ui/color-picker.tsx"],
   },
   "choice-ring": {
-    says: "the proposal a client prefers, its pages ringed whole (PRP-20)",
-    in: ["modules/proposals/components/client-proposals.tsx"],
+    says: "the proposal a client prefers (PRP-20), a reference chosen and what is kept of it (STA-05)",
+    in: [
+      "components/references/keep-view.tsx",
+      "components/references/reference-wall.tsx",
+      "modules/proposals/components/client-proposals.tsx",
+    ],
   },
   "follow-halo": {
     says: "the board edged all around in the colour of the person followed (BRD-44)",
@@ -75,13 +79,13 @@ const NAMED_LINES: Record<string, { says: string; in: readonly string[] }> = {
     says: "the avatar of the person followed, ringed in their colour (BRD-44)",
     in: ["modules/boards/components/board-presence.tsx"],
   },
+  "agent-halo": {
+    says: "the screen an agent is drawing, edged in that agent's colour",
+    in: ["modules/boards/components/agent-light.tsx"],
+  },
   "element-outline": {
     says: "an element of a screen's page under the pointer or selected, and what holds it (BRD-50)",
     in: ["modules/boards/engine/element-outlines.ts"],
-  },
-  "view-outline": {
-    says: "the part of the page in view, on the minimap (BRD-64)",
-    in: ["modules/boards/components/minimap-popover.tsx"],
   },
   "table-rule": { says: "a dense table's row", in: ["components/ui/table.tsx"] },
   "tab-indicator": { says: "the chosen tab", in: ["components/ui/tabs.tsx"] },
@@ -97,8 +101,16 @@ const NAMED_LINES: Record<string, { says: string; in: readonly string[] }> = {
     says: "the light on the rim of a glass surface, in the one preset that asks for it",
     in: [],
   },
+  "sidebar-surface": {
+    says: "the app's sidebar over the page, whose glass has a rim",
+    in: ["components/ui/sidebar.tsx"],
+  },
   "board-surface": { says: "what stands over a board, whose glass has a rim", in: ["*"] },
   "panel-surface": { says: "a panel over a board, whose glass has a rim", in: ["*"] },
+  "clear-surface": {
+    says: "the prototype's pane, which the board shows through and only its rim says (PRO-27)",
+    in: ["modules/boards/components/play-beside.tsx"],
+  },
   "overlay-surface": {
     says: "the edge that carries a menu's or a popover's layering, no fill step being free",
     in: [
@@ -599,6 +611,7 @@ describe("a line is drawn only where it says something", () => {
       "swatch-ring": ["outline-width: 2px"],
       "follow-halo": ["outline-width: 3px"],
       "follow-ring": ["outline-width: 2px"],
+      "agent-halo": ["outline-width: 3px"],
       "table-rule": ["border-bottom-width: 1px"],
       "rail-line": ["width: 2px"],
       "button-outline": ["border-width: 1px"],

@@ -1,0 +1,212 @@
+/*
+ * The field an agent of this machine is asked in, on its board (`ask-bar.tsx`): the pocket of
+ * `components/references/`, of the board's own glass. And the light where it writes.
+ */
+:is(.agent-disc, .agent-light, .agent-spin) {
+  --agent: var(--foreground);
+  --agent-ink: var(--background);
+}
+:is(.agent-disc, .agent-light, .agent-spin)[data-agent="claude"] {
+  --agent: oklch(0.672 0.131 38.8);
+  --agent-ink: oklch(1 0 0);
+}
+.ask .pocket {
+  --pocket-face: transparent;
+  --pocket-ink: var(--foreground);
+  --pocket-quiet: var(--muted-foreground);
+  --pocket-rest: var(--secondary);
+  --pocket-back: var(--secondary-hover);
+  view-transition-name: none;
+}
+.ask .pocket-back {
+  display: none;
+}
+.ask .pocket-face {
+  padding: 1.25rem 0.875rem 0.875rem 1rem;
+}
+.ask .pocket-area {
+  min-height: 1.875rem;
+  max-height: 7.5rem;
+  padding-inline: 0.625rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+  letter-spacing: -0.02em;
+}
+.ask .attached {
+  margin-inline-start: 0.625rem;
+}
+.ask .pocket-tools {
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.ask .pocket .pocket-send {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.ask .pocket .pocket-send[data-ready] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+/* The mark of an agent, a disc of its maker's colour. */
+.agent-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--agent);
+  color: var(--agent-ink);
+}
+.agent-disc svg {
+  width: 58%;
+  height: 58%;
+}
+:is(.dock-bar, [role="menu"]) .agent-disc {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.agent-spin {
+  display: contents;
+}
+.agent-spin > * {
+  color: var(--agent);
+}
+.agent-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-xs);
+  opacity: 0;
+  box-shadow:
+    0 0 1.5rem 0.25rem oklch(from var(--agent) l c h / 0.45),
+    0 0 5rem 1.25rem oklch(from var(--agent) l c h / 0.28);
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.agent-light[data-on] {
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+}
+/* The plus, which turns into what closes its panel. */
+.ask .pocket .ask-add {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.ask-add svg {
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+.ask .pocket .ask-add[aria-expanded="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.ask-add[aria-expanded="true"] svg {
+  rotate: 45deg;
+}
+.plus-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 0.25rem;
+}
+.plus-tile {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  width: 100%;
+  border-radius: var(--radius-surface);
+  outline: none;
+}
+.plus-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--radius-surface);
+  background: var(--background);
+  box-shadow: var(--shadow-raised);
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+.plus-art > svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.plus-tile:active .plus-art {
+  scale: var(--scale-press);
+}
+.plus-tile[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.plus-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plus-letter {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  color: var(--color-avatar-foreground);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+/* Drawn, never read: the name under it says the tool. */
+.plus-letter::before {
+  content: attr(data-letter);
+}
+/* Turned on: said by its corner, as by `aria-pressed`. */
+.plus-tile[aria-pressed="true"] .plus-art::after {
+  position: absolute;
+  inset-block-start: -0.4375rem;
+  inset-inline-end: -0.4375rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lit) 0.46875rem, var(--popover) 0.5rem);
+  content: "";
+  --lit: var(--success);
+}
+.dark .plus-tile[aria-pressed="true"] .plus-art::after {
+  --lit: var(--success-text);
+}
+.plus-art:has(.plus-pile) {
+  background: none;
+  box-shadow: none;
+}
+.plus-pile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.plus-pile > span {
+  grid-area: 1 / 1;
+  width: 3.75rem;
+  height: 2.875rem;
+  border-radius: var(--radius-xs);
+  background: var(--secondary) center / cover;
+  box-shadow: var(--shadow-raised);
+}
+.plus-pile > span:nth-child(1) {
+  rotate: -14deg;
+  translate: -0.5rem -0.25rem;
+}
+.plus-pile > span:nth-child(2) {
+  rotate: 9deg;
+  translate: 0.5rem -0.25rem;
+}
+.plus-pile > span:nth-child(3) {
+  rotate: -2deg;
+  translate: 0 0.375rem;
+}
+/* What goes with the sentence, beside the agent that reads it: pressed, it is taken out. */

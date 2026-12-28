@@ -7,7 +7,7 @@ const NOT_THERE = "NEXT_HTTP_ERROR_FALLBACK;404";
 
 /** What the page a client's link opens comes to: shown, or by the name of what stopped it. */
 const opened = () =>
-  OpinionPage({ params: Promise.resolve({ locale: "fr", token: TOKEN }) }).then(
+  OpinionPage({ params: Promise.resolve({ locale: "en", token: TOKEN }) }).then(
     () => "shown",
     (error: Error & { digest?: string }) => error.digest ?? error.name,
   );

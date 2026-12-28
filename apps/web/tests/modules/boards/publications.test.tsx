@@ -70,12 +70,12 @@ it("BRD-70: each published prototype says what it shows and its format, and open
   });
   const [open, closed] = await screen.findAllByRole("listitem");
   if (!open || !closed) throw new Error("two rows");
-  expect(open.textContent).toContain("Parcours en entier · Téléphone");
+  expect(open.textContent).toContain("All of Parcours · Phone");
   expect(
     within(open)
       .getByRole("link", { name: t("boards.publications.open", { name: "Achat" }) })
       .getAttribute("href"),
-  ).toBe("/fr/p/a-token");
+  ).toBe("/p/a-token");
   // What it shows is in the archives: said, and no address offered that opens nothing.
   expect(closed.textContent).toContain(t("boards.publications.closed"));
   expect(within(closed).queryByRole("link")).toBeNull();

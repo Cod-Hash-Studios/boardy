@@ -41,7 +41,7 @@ it("marks a row opened, then follows its link to its route", async () => {
   await waitFor(() =>
     expect(router).toContainEqual({
       method: "push",
-      href: "/fr/invitations/33333333-3333-4333-8333-333333333333",
+      href: "/invitations/33333333-3333-4333-8333-333333333333",
     }),
   );
   expect(opened).toEqual([`/api/v1/notifications/${ROW.id}/opened`]);

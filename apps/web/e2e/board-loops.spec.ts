@@ -86,11 +86,12 @@ test("BRD-62: a screen that moves plays its loop on the board, stops while the v
   await expect.poll(() => timeOf(list.id)).toBeGreaterThan(0.2);
 
   // Stopped from the menu, by the keyboard alone, for the next visit too; then they come back.
-  const menu = page.getByRole("button", { name: t("fr", "boards.board.menu") });
-  const setting = page.getByRole("switch", { name: t("fr", "boards.menu.loops") });
+  const menu = page.getByRole("button", { name: t("en", "boards.board.menu") });
+  const setting = page.getByRole("switch", { name: t("en", "boards.menu.loops") });
   const flip = async (isOn: boolean) => {
     await menu.focus();
     await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: t("en", "boards.menu.preferences") }).press("Enter");
     await expect(setting).toBeChecked({ checked: !isOn });
     await setting.focus();
     await page.keyboard.press("Space");
@@ -120,11 +121,11 @@ test("BRD-62: a screen that moves plays its loop on the board, stops while the v
   `;
   const visitor = await (await newContext()).newPage();
   await withLoops(visitor);
-  await visitor.goto(`/fr/partage/${row?.token}`);
+  await visitor.goto(`/shared/${row?.token}`);
   const shown = visitor.locator("[data-loop]");
   await expect(shown).not.toHaveCount(0);
-  await visitor.getByRole("button", { name: t("fr", "boards.shared.loops.stop") }).press("Enter");
+  await visitor.getByRole("button", { name: t("en", "boards.shared.loops.stop") }).press("Enter");
   await expect(shown).toHaveCount(0);
-  await visitor.getByRole("button", { name: t("fr", "boards.shared.loops.play") }).press("Enter");
+  await visitor.getByRole("button", { name: t("en", "boards.shared.loops.play") }).press("Enter");
   await expect(shown).not.toHaveCount(0);
 });

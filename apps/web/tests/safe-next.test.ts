@@ -14,9 +14,9 @@ const STRIPPED_BY_THE_PARSER = [
 
 describe("safeNextPath", () => {
   it("accepts same-origin paths", () => {
-    expect(safeNextPath("/fr/dashboard")).toBe("/fr/dashboard");
+    expect(safeNextPath("/dashboard")).toBe("/dashboard");
     expect(safeNextPath("/en/invitations/abc?x=1")).toBe("/en/invitations/abc?x=1");
-    expect(safeNextPath("/fr/elements#section")).toBe("/fr/elements#section");
+    expect(safeNextPath("/elements#section")).toBe("/elements#section");
   });
 
   it("rejects anything that could leave the origin", () => {
@@ -55,8 +55,8 @@ describe("safeNextPath", () => {
 
   it("returns the parser's resolution, not the raw string", () => {
     // The caller navigates to what was validated, so the value comes back normalised.
-    expect(safeNextPath("/fr/a/../b")).toBe("/fr/b");
-    expect(safeNextPath("/fr/./elements")).toBe("/fr/elements");
+    expect(safeNextPath("/en/a/../b")).toBe("/en/b");
+    expect(safeNextPath("/en/./elements")).toBe("/en/elements");
   });
 });
 

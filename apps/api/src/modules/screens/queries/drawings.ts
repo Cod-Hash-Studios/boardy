@@ -166,7 +166,8 @@ export async function recordDrawing(
     small: ObjectKey;
     large: ObjectKey;
     thumb: ObjectKey;
-    sharp: ObjectKey | null;
+    /** `owed` when its page did not answer in time for it: asked again later (`unsharpenedScreensOfBoard`). */
+    sharp: ObjectKey | null | "owed";
     revision: number;
     w: number;
     h: number;
@@ -183,14 +184,14 @@ export async function recordDrawing(
       imageKey: drawing.small,
       imageLargeKey: drawing.large,
       imageThumbKey: drawing.thumb,
-      imageSharpKey: drawing.sharp,
+      imageSharpKey: drawing.sharp === "owed" ? null : drawing.sharp,
       imageRevision: drawing.revision,
       imageW: drawing.w,
       imageH: drawing.h,
       // One statement, one `now()`: the drawing recorded is the one stored as WebPs.
       imageDrawnAt: sql`now()`,
       imageWebpAt: sql`now()`,
-      imageSharpAt: sql`now()`,
+      imageSharpAt: drawing.sharp === "owed" ? null : sql`now()`,
       h: drawing.h,
       drawnWarnings: drawing.warnings,
       drawnFaults: drawing.faults,

@@ -3,8 +3,10 @@ import type { ProjectDTO } from "@app/types/modules/projects/dto";
 import type { ReactNode } from "react";
 import type { KeepDesign } from "@/lib/design-change";
 import type { Loads } from "@/lib/loadable";
+import type { AgentMarks } from "./ask-bar";
 import type { BoardSurface } from "./board-surface";
 import type { ComponentSettingsOf } from "./element-panel";
+import type { PlayReview } from "./play-stage";
 
 /** What the share sheet the page composes is given (`access`' `ShareDialog`). */
 export interface BoardShareSheet {
@@ -62,6 +64,8 @@ interface BoardDesign {
 
 /** What other modules draw on a board, handed to its editor by the page that composes them. */
 export interface BoardParts {
+  /** `comments`' layer over the prototype played beside the board (CMT-16). */
+  remarks?: PlayReview["comments"];
   /** The share sheet, which `access` draws (SHR-02); none for a guest, who never shares (SHR-07). */
   share: ((sheet: BoardShareSheet) => ReactNode) | null;
   /** A project's logo in the menu's tree, which `projects` draws. */
@@ -72,6 +76,8 @@ export interface BoardParts {
   proposals?: (surface: BoardSurface) => ReactNode;
   /** The board's components, and what sets the one picked. */
   design?: BoardDesign;
+  /** The marks of the agents of this machine, which `agents` draws (BRD-75). */
+  agentMarks?: AgentMarks;
   /** Those of these parts loaded once the board is drawn, before they are first opened. */
   soon?: readonly Loads[];
 }

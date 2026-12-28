@@ -89,7 +89,7 @@ const listing = (list: ProposalDTO[]): ApiAnswers => ({
   "GET /api/v1/boards/{id}/proposals": () => ({ data: success(list) }),
 });
 
-it("PRP-16: shows a proposal in its screen's place from its letter, and the screen again from « Actuel »", async () => {
+it("PRP-16: shows a proposal in its screen's place from its letter, and the screen again from “Current”", async () => {
   shown(listing([aProposal()]), { panel: false });
   const letters = await screen.findByRole("group", {
     name: t("proposals.board.letters", { screen: "Accueil" }),
@@ -361,7 +361,7 @@ it("lists what was decided and why, and lets who only views decide nothing", asy
   cleanup();
   shown(listing([decided]), { access: "view" });
   expect(await screen.findByText("Trop sombre")).not.toBeNull();
-  expect(screen.queryByText(/Camille, transmis par Claude/)).not.toBeNull();
+  expect(screen.queryByText(/Camille, passed on by Claude/)).not.toBeNull();
   expect(screen.queryByText(/écarte la A/)).not.toBeNull();
   expect(screen.queryByRole("button", reopen)).toBeNull();
 });
@@ -572,7 +572,7 @@ it("PRP-19: makes a client's link, tells its address once, and no more once that
   await user.type(await screen.findByRole("textbox", { name: t("proposals.links.client") }), "Léa");
   await user.click(screen.getByRole("button", { name: t("proposals.links.create") }));
   const address = await screen.findByRole("textbox", { name: t("proposals.links.address") });
-  expect(address.getAttribute("value")).toEndWith(`/fr/avis/${token}`);
+  expect(address.getAttribute("value")).toEndWith(`/opinion/${token}`);
   const sent = calls.find((one) => one.route === "POST /api/v1/boards/{id}/proposal-links");
   expect(sent?.body).toEqual({ name: "Léa", places: [aProposal().screenId], days: 30 });
   const takeBack = async (name: string) => {

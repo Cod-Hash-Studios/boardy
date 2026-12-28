@@ -80,6 +80,21 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...prod, TRUSTED_PROXIES: "cloudfare" })).toThrow("TRUSTED_PROXIES");
   });
 
+  it("trusts the app's origin and those it had before, each an https origin in production", () => {
+    expect(parseEnv(prod).appOrigins).toEqual([parseEnv(prod).authOrigin]);
+    const moved = parseEnv({
+      ...prod,
+      FORMER_APP_ORIGINS: "https://old.example, https://older.example",
+    });
+    expect(moved.appOrigins).toEqual([
+      moved.authOrigin,
+      "https://old.example",
+      "https://older.example",
+    ]);
+    for (const wrong of ["old.example", "https://old.example/", "http://old.example", "*"])
+      expect(() => parseEnv({ ...prod, FORMER_APP_ORIGINS: wrong })).toThrow("FORMER_APP_ORIGINS");
+  });
+
   it("refuses placeholder or short secrets in production", () => {
     expect(() => parseEnv({ ...prod, BETTER_AUTH_SECRET: dev.BETTER_AUTH_SECRET })).toThrow(
       /BETTER_AUTH_SECRET/,

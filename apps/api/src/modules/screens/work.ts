@@ -150,7 +150,12 @@ async function recordMeasured(
   grant: Grant,
   row: ScreenRow,
   drawn: Measured,
-  keys: { small: ObjectKey; large: ObjectKey; thumb: ObjectKey; sharp: ObjectKey | null },
+  keys: {
+    small: ObjectKey;
+    large: ObjectKey;
+    thumb: ObjectKey;
+    sharp: ObjectKey | null | "owed";
+  },
 ): Promise<boolean> {
   return withTransaction(async (tx) => {
     const board = await lockBoard(grant, row.boardId, tx);
@@ -265,13 +270,14 @@ async function drawOnce(grant: Grant, screenId: string, quick: boolean): Promise
         // sized by its viewport.
         thenAt: ({ height, viewportSized }) => {
           if (attemptStopping()) return [];
-          const sharp = viewportSized ? null : sharpScale(row.w, height);
           return [
             imageScale("large", row.w, height, viewportSized),
             imageScale("thumb", row.w, height),
-            ...(sharp === null ? [] : [sharp]),
           ];
         },
+        // The heaviest of the four, and the one a board does without: late, it is owed.
+        atLast: ({ height, viewportSized }) =>
+          viewportSized || attemptStopping() ? null : sharpScale(row.w, height),
       },
       { quick, spent },
     );
@@ -295,7 +301,8 @@ async function drawOnce(grant: Grant, screenId: string, quick: boolean): Promise
     throw error;
   }
   if (attemptStopping()) return null;
-  const [small, large, thumb, sharp] = drawn.images;
+  const [small, large, thumb] = drawn.images;
+  const sharp = drawn.last === "late" ? null : drawn.last;
   if (!small || !large || !thumb) throw new Error("A drawing is three images at least");
   const smallStored = await storeFile(grant, "screens.image", small, "image/webp");
   const largeStored = await storeFile(grant, "screens.image", large, "image/webp");
@@ -305,9 +312,12 @@ async function drawOnce(grant: Grant, screenId: string, quick: boolean): Promise
     small: smallStored.key,
     large: largeStored.key,
     thumb: thumbStored.key,
-    sharp: sharpStored?.key ?? null,
+    sharp: drawn.last === "late" ? "owed" : (sharpStored?.key ?? null),
   });
-  log.info("a screen was drawn", said(drawn.height));
+  log.info("a screen was drawn", {
+    ...said(drawn.height),
+    ...(drawn.last === "late" ? { sharp: "late" } : {}),
+  });
   // Recorded or not (the screen changed while drawn), its holder looks at it again.
   return row.boardId;
 }

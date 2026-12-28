@@ -3,9 +3,9 @@
 import { digits, LIMITS } from "@app/types";
 import { SECOND, secondsOf } from "@app/utils/time";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter as useNextRouter } from "next/navigation";
+import { ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Form, FormSubmit, formStateNow, useAppForm } from "@/components/form";
 import { FormField } from "@/components/form-field";
@@ -13,14 +13,17 @@ import { StartupScreen } from "@/components/startup-screen";
 import { Button } from "@/components/ui/button";
 import { CodeSlots } from "@/components/ui/code-slots";
 import { Input } from "@/components/ui/input";
+import { Hint } from "@/components/ui/tooltip";
+import { useAppLocale } from "@/hooks/use-app-locale";
 import { useOutcome } from "@/hooks/use-outcome";
-import { useRouter } from "@/i18n/navigation";
+import { getPathname } from "@/i18n/navigation";
 import { countEvent } from "@/lib/analytics/door";
 import { emailOtp, signIn } from "@/lib/auth/client";
 import { unwrap } from "@/lib/auth/errors";
 import { useValidationMessages } from "@/lib/validation";
 import type { SocialProvider } from "../social-providers";
 import { SIGN_IN_PATTERN, SocialButton } from "./social-button";
+import "./sign-in.css";
 
 type Stage = "email" | "code";
 const WITH = { google: "withGoogle", apple: "withApple", github: "withGitHub" } as const;
@@ -32,6 +35,13 @@ interface AuthFormProps {
   providers: readonly SocialProvider[];
   /** Same-origin path to return to after sign-in, already validated. */
   next: string | null;
+  /** What stands over the address, in place of the page's own title. */
+  heading?: ReactNode;
+  /**
+   * Opens the page they were going to, as a whole document: the router keeps the pages it showed, and
+   * those of who was signed in here before must not open for who signs in now. A test records it.
+   */
+  load?: (path: string) => void;
   /** AUTH-09: the address the followed email's link was sent to, resolved by the server from its token. */
   email?: string;
 }
@@ -40,12 +50,16 @@ interface AuthFormProps {
  * Sign-in and sign-up are one flow: an email receives a code, and the first use creates the account,
  * which the onboarding names next (ONB-01).
  */
-export function AuthForm({ providers, next, email: linked }: AuthFormProps) {
+export function AuthForm({
+  providers,
+  next,
+  heading,
+  email: linked,
+  load = (path) => window.location.assign(path),
+}: AuthFormProps) {
   const t = useTranslations("auth");
   const tErrors = useTranslations("auth.errors");
-  const router = useRouter();
-  // `next` is already localized, so it goes through the plain Next router, not the prefixing one.
-  const nextRouter = useNextRouter();
+  const locale = useAppLocale();
   const [stage, setStage] = useState<Stage>("email");
   // Signed in, the app shell loads behind the start-up screen until the next page replaces it.
   const [starting, setStarting] = useState(false);
@@ -145,8 +159,7 @@ export function AuthForm({ providers, next, email: linked }: AuthFormProps) {
     );
     if (!signedIn) return;
     setStarting(true);
-    if (next) nextRouter.push(next);
-    else router.push("/dashboard");
+    load(next ?? getPathname({ href: "/dashboard", locale }));
   }
 
   if (starting) return <StartupScreen label={t("starting")} />;
@@ -154,7 +167,7 @@ export function AuthForm({ providers, next, email: linked }: AuthFormProps) {
   if (stage === "code") {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="type-display">{t("codeTitle")}</h1>
+        <SignInTitle title={t("codeTitle")} />
         <Form
           form={codeForm}
           onSubmit={onCodeSubmit}
@@ -210,49 +223,52 @@ export function AuthForm({ providers, next, email: linked }: AuthFormProps) {
   }
 
   return (
-    <div className="flex flex-col gap-(--spacing-form)">
-      <header className="flex flex-col gap-2 pb-2">
-        <h1 className="type-display">{t("title")}</h1>
-        <p className="type-body text-muted-foreground">{t("subtitle")}</p>
-      </header>
-      <Form
-        form={emailForm}
-        onSubmit={onEmailSubmit}
-        guard={false}
-        className="flex flex-col gap-(--spacing-form)"
-      >
-        <FormField control={emailForm.control} name="email" label={t("emailLabel")}>
+    <div className="flex flex-col gap-4">
+      {heading ?? <SignInTitle title={t("title")} />}
+      <Form form={emailForm} onSubmit={onEmailSubmit} guard={false} className="mt-3">
+        <FormField
+          control={emailForm.control}
+          name="email"
+          label={<span className="sr-only">{t("emailLabel")}</span>}
+        >
           {(field, props) => (
-            <Input
-              {...field}
-              {...props}
-              type="email"
-              autoComplete="email"
-              placeholder={t("emailPlaceholder")}
-            />
+            <span className="sign-in-field">
+              <Input
+                {...field}
+                {...props}
+                type="email"
+                autoComplete="email"
+                placeholder={t("emailPlaceholder")}
+              />
+              {/* Active from the start: a click checks the address and says what is wrong under it. */}
+              <Hint label={t("sendCode")}>
+                <FormSubmit aria-label={t("sendCode")}>
+                  <ArrowUp aria-hidden="true" />
+                </FormSubmit>
+              </Hint>
+            </span>
           )}
         </FormField>
-        {/* Black and active from the start: a click checks the address and says what is wrong under it. */}
-        <FormSubmit className="self-stretch">
-          {emailForm.formState.isSubmitting ? t("sending") : t("sendCode")}
-        </FormSubmit>
       </Form>
       {providers.length > 0 && (
-        <>
-          <p className="text-center text-muted-foreground type-caption">{t("or")}</p>
-          <div className="flex flex-col gap-(--spacing-field)">
-            {providers.map((provider) => (
-              <SocialButton
-                key={provider}
-                provider={provider}
-                label={t(WITH[provider])}
-                errorLabel={tErrors("oauth")}
-                next={next}
-              />
-            ))}
-          </div>
-        </>
+        <div className="flex flex-wrap justify-center gap-2">
+          {providers.map((provider) => (
+            <SocialButton
+              key={provider}
+              provider={provider}
+              label={t(WITH[provider])}
+              errorLabel={tErrors("oauth")}
+              next={next}
+            />
+          ))}
+        </div>
       )}
+      <p className="type-body text-center text-balance text-muted-foreground">{t("subtitle")}</p>
     </div>
   );
+}
+
+/** The sign-in's one title, over its one field. */
+export function SignInTitle({ title }: { title: string }) {
+  return <h1 className="sign-in-title">{title}</h1>;
 }

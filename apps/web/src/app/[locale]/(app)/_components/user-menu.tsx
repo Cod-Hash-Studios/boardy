@@ -16,7 +16,6 @@ import {
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useTransition } from "react";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -36,7 +35,6 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth/client";
 import { unwrap } from "@/lib/auth/errors";
 import { getInitials, hashColor } from "@/lib/format";
-import { useUpdateLocale } from "@/modules/account/hooks";
 
 const THEMES = [
   { value: "light", icon: Sun },
@@ -47,8 +45,8 @@ const THEMES = [
 /**
  * The person at the sidebar's foot, modelled on shadcn's `NavUser`: their
  * avatar, name and email, opening on their settings, the operator area for
- * a platform admin alone (its pages keep their own check), the scheme and
- * the language, each a submenu, and the sign-out. Folded to the rail, the avatar
+ * a platform admin alone (its pages keep their own check), the scheme,
+ * a submenu, and the sign-out. Folded to the rail, the avatar
  * alone; on a phone, the sheet's foot.
  */
 export function UserMenu() {
@@ -60,7 +58,6 @@ export function UserMenu() {
   const queryClient = useQueryClient();
   const [pending, startTransition] = useTransition();
   const leave = useLeaveGuard();
-  const updateLocale = useUpdateLocale();
 
   if (!user) return null;
 
@@ -153,11 +150,6 @@ export function UserMenu() {
                 </DropdownMenuRadioGroup>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
-            <LocaleSwitcher
-              submenu
-              // Saves the account's language for its emails. On a refusal the page keeps its language.
-              onChange={async (locale) => (await say(updateLocale.mutateAsync(locale))) !== null}
-            />
             <DropdownMenuItem
               className="mt-2"
               onSelect={() => leave(handleSignOut)}

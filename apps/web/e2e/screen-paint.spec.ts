@@ -47,6 +47,8 @@ test("BRD-07: a page slow to paint leaves what stood in its place until it has, 
   };
   await expect.poll(isDrawn, { timeout: 30_000 }).toBe(true);
 
+  // Filmed from an empty page: the home shows this very screen on its board's card.
+  await page.goto("about:blank");
   // What the display shows, frame by frame: a screenshot would wait for the page held.
   const shots: string[] = [];
   const cdp = await page.context().newCDPSession(page);

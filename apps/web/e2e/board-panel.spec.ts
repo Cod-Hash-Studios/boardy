@@ -6,7 +6,7 @@ import { apiWrite, applyTheme, expectAccessible, newBoard, pressHistory, t } fro
 import { seedDesign } from "./seed-screens";
 
 const button = (page: Page, key: string) =>
-  page.getByRole("button", { name: t("fr", key), exact: true });
+  page.getByRole("button", { name: t("en", key), exact: true });
 
 const areaOf = async (page: Page) => {
   const area = await page.locator("[data-board-canvas]").boundingBox();
@@ -43,9 +43,9 @@ test("BRD-39: the screens selected are lined up from the panel, one step undone,
 
   await page.keyboard.press("Escape");
   await button(page, "boards.board.tools.rectangle").click();
-  await page.getByRole("button", { name: t("fr", "boards.board.style.fill"), exact: true }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.style.fill"), exact: true }).click();
   await page
-    .getByRole("radiogroup", { name: t("fr", "boards.board.style.fill") })
+    .getByRole("radiogroup", { name: t("en", "boards.board.style.fill") })
     .getByRole("radio", { name: "creme", exact: true })
     .click();
   await drag(
@@ -117,9 +117,9 @@ test("BRD-48: a width typed is every selected thing's, from its corner, in one s
   await page.locator("[data-board-canvas]").focus();
   await page.keyboard.press("ControlOrMeta+a");
 
-  const width = page.getByRole("textbox", { name: t("fr", "boards.board.style.box.width") });
+  const width = page.getByRole("textbox", { name: t("en", "boards.board.style.box.width") });
   await expect(width).toHaveValue("");
-  await expect(width).toHaveAttribute("placeholder", t("fr", "boards.board.style.box.mixed"));
+  await expect(width).toHaveAttribute("placeholder", t("en", "boards.board.style.box.mixed"));
 
   // What is no size, or what Escape takes back, changes nothing.
   await width.fill("large");
@@ -154,10 +154,10 @@ test("BRD-39, HIS-01: the look of a shape, its menu and the versions are readabl
   const [x, y] = [area.x + 300, area.y + 260];
   await button(page, "boards.board.tools.rectangle").click();
   await drag(page, [x, y], [x + 200, y + 120]);
-  const panel = page.getByRole("region", { name: t("fr", "boards.board.style.label") });
+  const panel = page.getByRole("region", { name: t("en", "boards.board.style.label") });
   await expect(panel).toBeVisible();
   // Read again before the shape is written, the board would open without it.
-  const saved = t("fr", "boards.board.save.saved").replace("{time}", "");
+  const saved = t("en", "boards.board.save.saved").replace("{time}", "");
   await expect(page.getByRole("status").filter({ hasText: saved })).toBeAttached();
   for (const theme of ["light", "dark"] as const) {
     await applyTheme(page, theme);
@@ -173,7 +173,7 @@ test("BRD-39, HIS-01: the look of a shape, its menu and the versions are readabl
     await page.keyboard.press("Escape");
     await button(page, "boards.board.versions.open").click();
     await expect(
-      page.getByRole("region", { name: t("fr", "boards.board.versions.title") }),
+      page.getByRole("region", { name: t("en", "boards.board.versions.title") }),
     ).toBeVisible();
     await expectAccessible(page);
   }
@@ -236,10 +236,10 @@ test("BRD-55, BRD-63: the whole page is listed with what each section holds, a l
   });
   await canvas.open(seeded.boardId);
   await button(page, "boards.board.layers.open").click();
-  const layers = page.getByRole("region", { name: t("fr", "boards.board.layers.panel") });
+  const layers = page.getByRole("region", { name: t("en", "boards.board.layers.panel") });
   const line = (kind: string, name: string) =>
     layers.getByRole("treeitem", {
-      name: `${t("fr", `boards.board.layers.kinds.${kind}`)} · ${name}`,
+      name: `${t("en", `boards.board.layers.kinds.${kind}`)} · ${name}`,
     });
   await expect(line("section", "Paiement")).toHaveAttribute("aria-level", "1");
   await expect(line("text", "Payer en deux fois")).toHaveAttribute("aria-level", "2");
@@ -249,11 +249,11 @@ test("BRD-55, BRD-63: the whole page is listed with what each section holds, a l
   // Far from what shows: pressed, it is selected and in the view, then locked from its line.
   await line("text", "Payer en deux fois").click();
   await expect(
-    page.getByRole("region", { name: t("fr", "boards.board.style.label") }),
+    page.getByRole("region", { name: t("en", "boards.board.style.label") }),
   ).toBeVisible();
   await expect(canvas.screenNamed("Panier")).not.toBeInViewport();
   await line("text", "Payer en deux fois")
-    .getByRole("button", { name: t("fr", "boards.board.layers.lock") })
+    .getByRole("button", { name: t("en", "boards.board.layers.lock") })
     .click();
   await expect
     .poll(
@@ -264,21 +264,21 @@ test("BRD-55, BRD-63: the whole page is listed with what each section holds, a l
     .toEqual({ locked: "true" });
   await expect(
     line("text", "Payer en deux fois").getByRole("button", {
-      name: t("fr", "boards.board.layers.unlock"),
+      name: t("en", "boards.board.layers.unlock"),
     }),
   ).toBeVisible();
 
   // A screen's line is gone into, and left by the page's name.
   await line("screen", "Panier").click();
   await expect(
-    layers.getByRole("tree", { name: t("fr", "boards.board.layers.tree") }),
+    layers.getByRole("tree", { name: t("en", "boards.board.layers.tree") }),
   ).toBeVisible();
   await expect(canvas.screenNamed("Panier")).toBeInViewport();
   await layers.getByRole("button", { name: /Page 1/ }).click();
   await expect(line("screen", "Panier")).toHaveAttribute("aria-selected", "true");
 
   await page.keyboard.press("Control+k");
-  const palette = page.getByRole("dialog", { name: t("fr", "boards.palette.title") });
+  const palette = page.getByRole("dialog", { name: t("en", "boards.palette.title") });
   await palette.getByRole("combobox").fill("deux fois");
   await expect(palette.locator("[role=option][data-highlighted]")).toHaveText("Payer en deux fois");
   await page.keyboard.press("Enter");

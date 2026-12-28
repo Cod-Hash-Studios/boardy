@@ -86,7 +86,7 @@ describe("the error tracker", () => {
     await reportThrough(origin, () => {
       reportError("unhandled error", statement, { method: "GET", path: "/api/v1/me", status: 500 });
       reportError(
-        "GET /fr/admin/users?search=Zqjean%20Zqdupont failed",
+        "GET /admin/users?search=Zqjean%20Zqdupont failed",
         new Error("no account for olive.zq@example.test, Bearer Qxbearertoken0123456789"),
         { requestId: "r-1" },
       );

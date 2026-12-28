@@ -14,6 +14,7 @@ export * from "../../modules/projects/schema";
 export * from "../../modules/proposals/schema";
 export * from "../../modules/rate-limit/schema";
 export * from "../../modules/screens/schema";
+export * from "../../modules/start/schema";
 export * from "../../modules/stats/schema";
 export * from "../../modules/storage/schema";
 export * from "../../modules/versions/schema";

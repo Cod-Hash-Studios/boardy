@@ -24,9 +24,9 @@ import { PHONE } from "./viewports";
 test.skip(!LOOKS, "the pictures are taken when E2E_LOOKS names their folder");
 test.use({
   viewport: { width: 1440, height: 900 },
-  // A French browser: the account it makes is written to in its language.
+  // A browser of its own address: the account it makes is written to in the product's language.
   extraHTTPHeaders: async ({ clientIp }, use) => {
-    await use({ "x-forwarded-for": clientIp, "accept-language": "fr" });
+    await use({ "x-forwarded-for": clientIp, "accept-language": "en" });
   },
 });
 
@@ -79,9 +79,9 @@ const DRAWN = [
   { object: { kind: "note", text: `${LONG}, et le reste` }, x: 0, y: 2020, w: 900, h: 25 },
 ];
 
-const region = (page: Page, key: string) => page.getByRole("region", { name: t("fr", key) });
+const region = (page: Page, key: string) => page.getByRole("region", { name: t("en", key) });
 const button = (page: Page, key: string) =>
-  page.getByRole("button", { name: t("fr", key), exact: true });
+  page.getByRole("button", { name: t("en", key), exact: true });
 
 for (const theme of THEMES) {
   test.describe(theme, () => {
@@ -124,17 +124,17 @@ for (const theme of THEMES) {
     test("the home, its projects and their boards", async ({ page, signUp }) => {
       const account = await signUp(studio);
       const organizationId = account.organization?.id ?? "";
-      await page.goto("/fr/dashboard");
+      await page.goto("/dashboard");
       await shoot(page, "accueil-vide");
       await onPhone(page, "accueil-vide");
       const project = await apiWrite(page, organizationId, "/api/v1/projects", {
         name: "Brûlerie Nord",
         logo: { color: "#b9470f" },
       });
-      await page.goto(`/fr/projets/${project.id}`);
+      await page.goto(`/projects/${project.id}`);
       await shoot(page, "dossier-vide");
       await onPhone(page, "dossier-vide");
-      await page.goto("/fr/recents");
+      await page.goto("/recents");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await shoot(page, "recents-vide");
     });
@@ -156,13 +156,13 @@ for (const theme of THEMES) {
       }
       for (const name of ["Fiches produit", "Tunnel d'achat", "E-mails", LONG, "Page d'accueil v2"])
         await apiWrite(page, organizationId, `/api/v1/projects/${shop.projectId}/boards`, { name });
-      await page.goto(`/fr/projets/${shop.projectId}`);
+      await page.goto(`/projects/${shop.projectId}`);
       await shoot(page, "dossier");
       await onPhone(page, "dossier");
       await page.getByRole("searchbox").first().fill("zzz");
       await expect(page.getByRole("link", { name: LONG })).toHaveCount(0);
       await shoot(page, "dossier-recherche-rien");
-      await page.goto("/fr/recents");
+      await page.goto("/recents");
       await shoot(page, "recents");
       await onPhone(page, "recents");
       const long = await apiWrite(page, organizationId, "/api/v1/projects", {
@@ -178,7 +178,7 @@ for (const theme of THEMES) {
           name: `Client ${String(n + 1).padStart(2, "0")}`,
           logo: { color: COLOURS[n % COLOURS.length] },
         });
-      await page.goto(`/fr/projets/${long.id}`);
+      await page.goto(`/projects/${long.id}`);
       await shoot(page, "dossier-long");
       await onPhone(page, "dossier-long");
       await button(page, "projects.newProject").first().click();
@@ -189,11 +189,11 @@ for (const theme of THEMES) {
     test("the settings", async ({ page, signUp }) => {
       const account = await signUp(studio);
       const organizationId = account.organization?.id ?? "";
-      await page.goto("/fr/parametres/agents");
+      await page.goto("/settings/agents");
       await shoot(page, "reglages-agents-vide");
-      await page.goto("/fr/parametres/archives");
+      await page.goto("/settings/archives");
       await shoot(page, "reglages-archives-vide");
-      await page.goto("/fr/notifications");
+      await page.goto("/notifications");
       await shoot(page, "notifications-vide");
       const { project, boardId } = await seedEmpty(page, organizationId);
       for (const name of ["Claude Code · MacBook de Camille", "Cursor · Studio", LONG.slice(0, 60)])
@@ -226,16 +226,16 @@ for (const theme of THEMES) {
         "activite",
         "archives",
       ]) {
-        await page.goto(`/fr/parametres/${section}`);
+        await page.goto(`/settings/${section}`);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         await shoot(page, `reglages-${section}`);
         await onPhone(page, `reglages-${section}`);
       }
-      await page.goto("/fr/notifications");
+      await page.goto("/notifications");
       await shoot(page, "notifications");
       await onPhone(page, "notifications");
       await waitingThenRefused(page, "reglages-archives", /\/api\/v1\/archives/, () =>
-        page.goto("/fr/parametres/archives", { waitUntil: "commit" }),
+        page.goto("/settings/archives", { waitUntil: "commit" }),
       );
     });
 
@@ -243,15 +243,17 @@ for (const theme of THEMES) {
       const account = await signUp(studio);
       const organizationId = account.organization?.id ?? "";
       const empty = await seedEmpty(page, organizationId);
-      await page.goto(`/fr/tableaux/${empty.boardId}/releve`);
+      await page.goto(`/boards/${empty.boardId}/survey`);
       await shoot(page, "releve-vide");
       const shop = await seedShop(page, organizationId);
-      const survey = `/fr/tableaux/${shop.boardId}/releve`;
+      const survey = `/boards/${shop.boardId}/survey`;
       await page.goto(survey);
       await expect(button(page, "design.survey.effect.open")).toBeVisible({ timeout: 20_000 });
       await shoot(page, "releve");
       await onPhone(page, "releve");
-      await waitingThenRefused(page, "releve", /\/design-survey/, () => page.goto(survey));
+      await waitingThenRefused(page, "releve", /\/api\/v1\/.*\/design-survey/, () =>
+        page.goto(survey),
+      );
       // A board drawn by several hands: as many colours, sizes and corners as each felt like.
       const loose = Array.from(
         { length: 60 },
@@ -277,16 +279,16 @@ for (const theme of THEMES) {
       const account = await signUp(studio);
       const organizationId = account.organization?.id ?? "";
       const empty = await seedEmpty(page, organizationId);
-      await page.goto(`/fr/tableaux/${empty.boardId}/composants`);
+      await page.goto(`/boards/${empty.boardId}/components`);
       await shoot(page, "page-composants-vide");
       await onPhone(page, "page-composants-vide");
       const shop = await seedShop(page, organizationId);
-      const components = `/fr/tableaux/${shop.boardId}/composants`;
+      const components = `/boards/${shop.boardId}/components`;
       await page.goto(`${components}?name=bouton`);
       await expect(page.locator("iframe").first()).toBeVisible({ timeout: 30_000 });
       await shoot(page, "page-composants");
       await onPhone(page, "page-composants");
-      await waitingThenRefused(page, "page-composants", /\/components(\/|\?|$)/, () =>
+      await waitingThenRefused(page, "page-composants", /\/api\/v1\/.*\/components(\/|\?|$)/, () =>
         page.goto(`${components}?name=bouton`),
       );
       for (let n = 0; n < 24; n++)
@@ -306,10 +308,10 @@ for (const theme of THEMES) {
       const account = await signUp(studio);
       const organizationId = account.organization?.id ?? "";
       const empty = await seedEmpty(page, organizationId);
-      await page.goto(`/fr/tableaux/${empty.boardId}/dev`);
+      await page.goto(`/boards/${empty.boardId}/dev`);
       await shoot(page, "dev-vide");
       const shop = await seedShop(page, organizationId);
-      const dev = `/fr/tableaux/${shop.boardId}/dev`;
+      const dev = `/boards/${shop.boardId}/dev`;
       await page.goto(dev);
       await expect(page.locator("pre, code").first()).toBeVisible({ timeout: 30_000 });
       await shoot(page, "dev");
@@ -333,22 +335,24 @@ for (const theme of THEMES) {
       await shoot(page, "dev-change");
       await page.goto(`${dev}?part=bouton`);
       await shoot(page, "dev-composant");
-      await waitingThenRefused(page, "dev", /\/design-code|\/play\b/, () => page.goto(dev));
+      await waitingThenRefused(page, "dev", /\/design-code|\/api\/v1\/.*\/play\b/, () =>
+        page.goto(dev),
+      );
     });
 
     test("the prototype and its map", async ({ page, signUp }) => {
       const account = await signUp(studio);
       const organizationId = account.organization?.id ?? "";
       const empty = await seedEmpty(page, organizationId);
-      await page.goto(`/fr/tableaux/${empty.boardId}/jouer`);
+      await page.goto(`/boards/${empty.boardId}/play`);
       await shoot(page, "lecteur-vide");
       const shop = await seedShop(page, organizationId);
-      const play = `/fr/tableaux/${shop.boardId}/jouer`;
+      const play = `/boards/${shop.boardId}/play`;
       const map = () => button(page, "boards.play.map.title").first().click();
       await page.goto(play);
       await map();
       await expect(
-        page.getByRole("heading", { name: t("fr", "boards.play.map.title") }),
+        page.getByRole("heading", { name: t("en", "boards.play.map.title") }),
       ).toBeVisible();
       await shoot(page, "parcours");
       await onPhone(page, "parcours");
@@ -366,7 +370,7 @@ for (const theme of THEMES) {
       await page.goto(play);
       await map();
       await shoot(page, "parcours-beaucoup");
-      await waitingThenRefused(page, "lecteur", /\/play\b/, () => page.goto(play));
+      await waitingThenRefused(page, "lecteur", /\/api\/v1\/.*\/play\b/, () => page.goto(play));
     });
 
     test("the history of a board", async ({ page, signUp }) => {
@@ -374,7 +378,7 @@ for (const theme of THEMES) {
       const organizationId = account.organization?.id ?? "";
       const empty = await seedEmpty(page, organizationId);
       const open = async (boardId: string) => {
-        await page.goto(`/fr/tableaux/${boardId}`);
+        await page.goto(`/boards/${boardId}`);
         await button(page, "boards.board.versions.open").click();
         await expect(region(page, "boards.board.versions.title")).toBeVisible();
       };
@@ -391,7 +395,9 @@ for (const theme of THEMES) {
       await history.getByRole("button", { name: /Avant la refonte/ }).click();
       await expect(button(page, "boards.board.versions.back")).toBeVisible({ timeout: 15_000 });
       await shoot(page, "historique-version");
-      await waitingThenRefused(page, "historique", /\/versions(\?|$)/, () => open(shop.boardId));
+      await waitingThenRefused(page, "historique", /\/api\/v1\/.*\/versions(\?|$)/, () =>
+        open(shop.boardId),
+      );
     });
 
     test("sharing", async ({ page, signUp }) => {
@@ -399,7 +405,7 @@ for (const theme of THEMES) {
       const organizationId = account.organization?.id ?? "";
       const { project, boardId } = await seedEmpty(page, organizationId);
       const open = async () => {
-        await page.goto(`/fr/tableaux/${boardId}`);
+        await page.goto(`/boards/${boardId}`);
         await button(page, "boards.board.share").click();
         await expect(page.getByRole("dialog")).toBeVisible();
       };
@@ -418,7 +424,7 @@ for (const theme of THEMES) {
       }
       await open();
       await shoot(page, "partage");
-      await page.goto(`/fr/projets/${project.id}`);
+      await page.goto(`/projects/${project.id}`);
       await button(page, "projects.share").click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await shoot(page, "partage-dossier");
@@ -434,7 +440,7 @@ for (const theme of THEMES) {
       const account = await signUp(studio);
       const organizationId = account.organization?.id ?? "";
       const empty = await seedEmpty(page, organizationId);
-      await page.goto(`/fr/tableaux/${empty.boardId}`);
+      await page.goto(`/boards/${empty.boardId}`);
       await shoot(page, "tableau-vide");
       await onPhone(page, "tableau-vide");
       const shown = [
@@ -443,7 +449,7 @@ for (const theme of THEMES) {
       ] as const;
       for (const [key, name] of shown) {
         await page
-          .getByRole("button", { name: new RegExp(`^${t("fr", key)}`) })
+          .getByRole("button", { name: new RegExp(`^${t("en", key)}`) })
           .first()
           .click();
         await expect(region(page, key)).toBeVisible();
@@ -453,7 +459,7 @@ for (const theme of THEMES) {
       const layers = region(page, "boards.board.layers.panel");
       await button(page, "boards.board.layers.open").click();
       await shoot(page, "calques-vide");
-      await layers.getByRole("tab", { name: t("fr", "boards.board.layers.tokens.title") }).click();
+      await layers.getByRole("tab", { name: t("en", "boards.board.layers.tokens.title") }).click();
       await shoot(page, "jetons-vide");
 
       const { project } = empty;
@@ -502,13 +508,13 @@ for (const theme of THEMES) {
       await put(agent, `/api/v1/projects/${project.id}/variables`, { css: `:root{${tokens}}` });
       const board = { boardId: crowded.id, pageId } as Shop;
       await openBoard(page, board, { x: 1800, y: 1300, zoom: 0.3 });
-      await layers.getByRole("tab", { name: t("fr", "boards.board.layers.tokens.title") }).click();
+      await layers.getByRole("tab", { name: t("en", "boards.board.layers.tokens.title") }).click();
       await shoot(page, "jetons-beaucoup");
-      await layers.getByRole("tab", { name: t("fr", "boards.board.layers.title") }).click();
+      await layers.getByRole("tab", { name: t("en", "boards.board.layers.title") }).click();
       await openBoard(page, board, { x: 500, y: 420, zoom: 0.8 });
       await select(page, ids[0] ?? "");
       await shoot(page, "tableau-beaucoup");
-      await page.goto(`/fr/tableaux/${crowded.id}`);
+      await page.goto(`/boards/${crowded.id}`);
       await onPhone(page, "tableau-beaucoup");
     });
 
@@ -519,8 +525,8 @@ for (const theme of THEMES) {
       await openBoard(page, shop, HOME_IN_VIEW);
       await button(page, "boards.board.layers.open").click();
       const left = region(page, "boards.board.layers.panel");
-      await left.getByRole("tab", { name: t("fr", "boards.board.layers.tokens.title") }).click();
-      const open = left.getByRole("button", { name: t("fr", "design.tokens.import.open") });
+      await left.getByRole("tab", { name: t("en", "boards.board.layers.tokens.title") }).click();
+      const open = left.getByRole("button", { name: t("en", "design.tokens.import.open") });
       await open.click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
@@ -535,7 +541,7 @@ for (const theme of THEMES) {
       await see('{ "a": ');
       await shoot(page, "import-illisible");
       await see(THEME_FILE);
-      const plan = dialog.getByRole("region", { name: t("fr", "design.tokens.import.plan") });
+      const plan = dialog.getByRole("region", { name: t("en", "design.tokens.import.plan") });
       await expect(plan).toBeVisible();
       await shoot(page, "import-apercu");
       await plan.evaluate((one) => one.scrollTo(0, one.scrollHeight));
@@ -591,8 +597,6 @@ for (const theme of THEMES) {
       await page.keyboard.type("zzzz");
       await shoot(page, "palette-rien");
       await page.keyboard.press("Escape");
-      await button(page, "boards.minimap.title").click();
-      await shoot(page, "mini-carte");
     });
 
     test("a block repeated, asked of an agent, and a screen with faults", async ({
@@ -603,7 +607,7 @@ for (const theme of THEMES) {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
       const account = await signUp(studio);
       const shop = await seedShop(page, account.organization?.id ?? "");
-      await page.goto(`/fr/tableaux/${shop.boardId}/releve`);
+      await page.goto(`/boards/${shop.boardId}/survey`);
       const blocks = region(page, "design.survey.blocks.title");
       await expect(blocks).toBeVisible({ timeout: 20_000 });
       await blocks.getByRole("button").first().hover();
@@ -654,8 +658,8 @@ for (const theme of THEMES) {
         code_challenge: "c".repeat(43),
         code_challenge_method: "S256",
       });
-      await page.goto(`/fr/oauth/authorize?${asked}`);
-      const choice = page.getByRole("combobox", { name: t("fr", "organizations.choice.label") });
+      await page.goto(`/oauth/authorize?${asked}`);
+      const choice = page.getByRole("combobox", { name: t("en", "organizations.choice.label") });
       await expect(choice).toBeVisible();
       await shoot(page, "connecteur");
       await onPhone(page, "connecteur");
@@ -664,10 +668,10 @@ for (const theme of THEMES) {
       await shoot(page, "connecteur-choix");
       await page.getByRole("option").nth(1).click();
       await shoot(page, "connecteur-autre");
-      await page.goto("/fr/oauth/authorize?x=1");
+      await page.goto("/oauth/authorize?x=1");
       await shoot(page, "connecteur-invalide");
       await onPhone(page, "connecteur-invalide");
-      await page.goto("/fr/dashboard");
+      await page.goto("/dashboard");
       await page
         .getByRole("button", { name: /Studio Rivage/ })
         .first()
@@ -676,27 +680,27 @@ for (const theme of THEMES) {
     });
 
     test("the page the app is taken from", async ({ page }) => {
-      await page.goto("/fr/telechargement");
+      await page.goto("/download");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await shoot(page, "telechargement");
       await onPhone(page, "telechargement");
     });
 
     test("signed out, and lost", async ({ page }) => {
-      await page.goto("/fr/connexion");
+      await page.goto("/login");
       await shoot(page, "connexion");
       await onPhone(page, "connexion");
-      await page.goto("/fr/n-existe-pas");
+      await page.goto("/no-such-page");
       await expect(
-        page.getByRole("heading", { name: t("fr", "common.notFoundTitle") }),
+        page.getByRole("heading", { name: t("en", "common.notFoundTitle") }),
       ).toBeVisible();
       await shoot(page, "introuvable");
-      await page.goto(`/fr/avis/${"z".repeat(43)}`);
+      await page.goto(`/opinion/${"z".repeat(43)}`);
       await expect(
-        page.getByRole("heading", { name: t("fr", "common.lostLinkTitle") }),
+        page.getByRole("heading", { name: t("en", "common.lostLinkTitle") }),
       ).toBeVisible();
       await shoot(page, "client-lien-perdu");
-      await page.goto(`/fr/partage/${"z".repeat(32)}`);
+      await page.goto(`/shared/${"z".repeat(32)}`);
       await shoot(page, "partage-lien-perdu");
     });
   });

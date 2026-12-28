@@ -36,7 +36,7 @@ export interface CopyLinkLabels {
 
 /**
  * Copies an address, the page's own unless one is given, and says so itself: its icon turns into a
- * check and its label into "Lien copié" for a moment, both drawn over the resting ones so the button
+ * check and its label into "Link copied" for a moment, both drawn over the resting ones so the button
  * keeps its width. Its words are its caller's, each in its own namespace.
  */
 export function CopyLink({

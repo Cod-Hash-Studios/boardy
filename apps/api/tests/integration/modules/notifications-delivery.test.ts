@@ -596,7 +596,7 @@ describe("the email channel against Resend's fake", () => {
     const budget = { perSecond: 1, authPerSecond: 1, clock: fakeClock() };
     try {
       await sendOtpEmail(
-        { email: "owner@example.com", otp: "123456", type: "sign-in", locale: "fr" },
+        { email: "owner@example.com", otp: "123456", type: "sign-in", locale: "en" },
         budget,
       );
       expect(otp).not.toHaveBeenCalled();
@@ -769,7 +769,7 @@ describe("the email channel against Resend's fake", () => {
     const otp = spyOn(resend, "sendWithResend").mockResolvedValue({ id: "otp" });
     try {
       await sendOtpEmail(
-        { email: "person@test.dev", otp: "123456", type: "sign-in", locale: "fr" },
+        { email: "person@test.dev", otp: "123456", type: "sign-in", locale: "en" },
         budget,
       );
       expect(otp).toHaveBeenCalledTimes(1);
@@ -786,7 +786,7 @@ describe("the email channel against Resend's fake", () => {
     inviterName: "Owner",
     organizationName: "Acme",
     role: "editor",
-    locale: "fr" as const,
+    locale: "en" as const,
   });
 
   it("keeps the codes' share from invitations: a code goes at once after two invitations in its second", async () => {
@@ -800,7 +800,7 @@ describe("the email channel against Resend's fake", () => {
       await sendInvitationEmail(invitationTo("second@acme.dev"), budget);
       const slept = clock.slept.length;
       await sendOtpEmail(
-        { email: "person@acme.dev", otp: "123456", type: "sign-in", locale: "fr" },
+        { email: "person@acme.dev", otp: "123456", type: "sign-in", locale: "en" },
         budget,
       );
       expect(sent).toHaveBeenCalledTimes(3);
@@ -823,7 +823,7 @@ describe("the email channel against Resend's fake", () => {
 
       // The control: a code still goes, from the share kept for it.
       await sendOtpEmail(
-        { email: "person@acme.dev", otp: "123456", type: "sign-in", locale: "fr" },
+        { email: "person@acme.dev", otp: "123456", type: "sign-in", locale: "en" },
         budget,
       );
       expect(sent).toHaveBeenCalledTimes(1);
@@ -842,11 +842,11 @@ describe("the email channel against Resend's fake", () => {
     const sent = spyOn(resend, "sendWithResend").mockResolvedValue({ id: "email" });
     try {
       await sendDeleteAccountEmail(
-        { to: "person@acme.dev", url: "https://app.example.test/delete", locale: "fr" },
+        { to: "person@acme.dev", url: "https://app.example.test/delete", locale: "en" },
         budget,
       );
       await sendVerifyNewEmail(
-        { to: "new@acme.dev", url: "https://app.example.test/verify", locale: "fr" },
+        { to: "new@acme.dev", url: "https://app.example.test/verify", locale: "en" },
         budget,
       );
       expect(sent).toHaveBeenCalledTimes(2);
@@ -873,7 +873,7 @@ describe("the email channel against Resend's fake", () => {
     });
     try {
       await sendOtpEmail(
-        { email: "person@test.dev", otp: "123456", type: "sign-in", locale: "fr" },
+        { email: "person@test.dev", otp: "123456", type: "sign-in", locale: "en" },
         { perSecond: 2, authPerSecond: 1, clock },
       );
     } finally {

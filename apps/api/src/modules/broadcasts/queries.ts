@@ -1,6 +1,6 @@
-import type { Locale } from "@app/types";
+import { DEFAULT_LOCALE, LOCALES } from "@app/types";
 import { GUEST_ROLE } from "@app/types/modules/auth/enums";
-import { and, count, eq, gt, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, isNull, lte, ne, notInArray, or, sql } from "drizzle-orm";
 import { newestFirst } from "../../db/keyset";
 import { one, oneOrNull } from "../../db/returning";
 import { bumpRevision } from "../../db/revision";
@@ -146,14 +146,19 @@ export async function unfrozenAmong(
 const reachable = () =>
   and(or(eq(user.banned, false), lte(user.banExpires, sql`now()`)), eq(user.isAnonymous, false));
 
-const inLocales = (locales: readonly Locale[]) =>
-  locales.length > 0 ? inArray(user.locale, [...locales]) : undefined;
+/** A stored language the product no longer speaks reads as the default's, so the default reaches it. */
+const inLocales = (locales: readonly string[]) =>
+  locales.length === 0
+    ? undefined
+    : locales.includes(DEFAULT_LOCALE)
+      ? or(inArray(user.locale, [...locales]), notInArray(user.locale, [...LOCALES]))
+      : inArray(user.locale, [...locales]);
 
 export interface Audience {
   kind: "everyone" | "organization" | "person" | "segment";
   organizationId: string | null;
   userId: string | null;
-  locales: readonly Locale[];
+  locales: readonly string[];
 }
 
 /** For every kind but `segment`, in order of id. */
@@ -208,7 +213,7 @@ export async function nextRecipients(
 
 export async function reachableAmong(
   ids: readonly string[],
-  locales: readonly Locale[],
+  locales: readonly string[],
   tx: Executor = executor(),
 ): Promise<string[]> {
   if (ids.length === 0) return [];
@@ -287,7 +292,7 @@ export async function audienceByLocale(
 
 export async function segmentByLocale(
   ids: readonly string[],
-  locales: readonly Locale[],
+  locales: readonly string[],
   tx: Executor = executor(),
 ): Promise<{ locale: string; count: number }[]> {
   if (ids.length === 0) return [];

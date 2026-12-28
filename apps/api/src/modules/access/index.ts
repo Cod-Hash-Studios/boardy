@@ -13,6 +13,8 @@ export {
   boardAccessesOf,
   /** @public the people on each board of a project, for its cards (`boards`). */
   boardPeopleOn,
+  /** @public the onboarding's one write, which `start` makes with a first board. */
+  finishOnboarding,
   /** @public what many members open at once, for the agents linked to projects (`agents`). */
   membersReach,
   openWaitingShares,
@@ -20,6 +22,8 @@ export {
   peopleOn,
   /** @public `accessOf` for one person on many projects, read by `projects`' list. */
   projectAccessesOf,
+  /** @public which form the onboarding shows: `start` is for who was invited nowhere. */
+  readOnboarding,
   /** @public the target `accessOf` takes, named by the modules that serve one. */
   type Target,
 } from "./service";

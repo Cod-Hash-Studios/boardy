@@ -7,7 +7,7 @@ import { useModuleWrite } from "../../hooks/write";
 import { designKeys } from "../design/keys";
 import { useOrganizationId } from "../users/hooks";
 import { versionsKeys } from "./keys";
-import { versionQuery, versionsQuery } from "./queries";
+import { screenVersionsQuery, versionPlayQuery, versionQuery, versionsQuery } from "./queries";
 import { deliverBoard, nameVersion, restoreVersion } from "./service";
 import { restored } from "./stale";
 
@@ -26,6 +26,24 @@ export function useVersion(boardId: string, id: string | null, pageId: string | 
   return useRead({
     ...versionQuery(organizationId ?? "", boardId, id ?? "", pageId),
     enabled: !!organizationId && !!id,
+  });
+}
+
+/** A version's page as it is played (HIS-09); nothing read while the board of now is. */
+export function useVersionPlay(boardId: string, id: string | null, pageId: string) {
+  const organizationId = useOrganizationId();
+  return useRead({
+    ...versionPlayQuery(organizationId ?? "", boardId, id ?? "", pageId),
+    enabled: !!organizationId && !!id,
+  });
+}
+
+/** One screen through its board's versions (HIS-09), read once they are asked for. */
+export function useScreenVersions(boardId: string, screenId: string, enabled = true) {
+  const organizationId = useOrganizationId();
+  return useRead({
+    ...screenVersionsQuery(organizationId ?? "", boardId, screenId),
+    enabled: enabled && !!organizationId,
   });
 }
 

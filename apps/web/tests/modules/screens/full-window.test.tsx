@@ -45,9 +45,8 @@ afterEach(() => {
 it("MEM-15: found full, it says what is held and whom to call, once a day", async () => {
   show(FULL);
   const said = within(await dialog());
-  // The numbers in French, their thousands and units held by a no-break space.
-  said.getByText(/^5\s000 sur 5\s000$/);
-  said.getByText("1,5\u00a0Go sur 5\u00a0Go", asWritten);
+  said.getByText("5,000 of 5,000");
+  said.getByText("1.5 GB of 5 GB");
   const call = said.getByRole("link", { name: t("screens.full.call", { phone: PHONE }) });
   expect(call.getAttribute("href")).toBe("tel:+41000000000");
 

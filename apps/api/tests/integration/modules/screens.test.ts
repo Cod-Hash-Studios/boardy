@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, setSystemTime } from "bun:test";
 import { read } from "@app/testing/files";
 import { hexOf, themeTokens } from "@app/tooling/colour";
-import type { PageDTO } from "@app/types/modules/boards/dto";
+import type { BoardCardDTO, PageDTO } from "@app/types/modules/boards/dto";
 import { BOARD_LAYOUT } from "@app/types/modules/boards/layout";
 import type { BoundsDTO } from "@app/types/modules/screens/dto";
 import { farTileName } from "@app/types/modules/screens/far";
@@ -2184,13 +2184,19 @@ describe("a board's preview (PRJ-08)", () => {
     expect(
       pngWidth((await serveScreensFile(preview.json.data.url))?.body ?? new Uint8Array()),
     ).toBe(640);
-    const cards = await GET<Answer<{ figures: { screens: number }; previewUrl: string | null }[]>>(
+    // Written since, and not drawn yet: no picture of it to show.
+    await write(boardId, "cart.html", { html: screenHtml("Panier") });
+    const cards = await GET<Answer<BoardCardDTO[]>>(
       app,
       `/api/v1/projects/${projectId}/boards`,
       withAuth(),
     );
-    expect(cards.json.data[0]?.figures.screens).toBe(1);
-    expect(cards.json.data[0]?.previewUrl).toStartWith("http://localhost:3003/b/");
+    const [card] = cards.json.data;
+    expect(card?.figures.screens).toBe(2);
+    expect(card?.previewUrl).toStartWith("http://localhost:3003/b/");
+    expect(card?.covers).toEqual([{ url: expect.any(String), w: home.w, h: expect.any(Number) }]);
+    const cover = await serveScreensFile(card?.covers?.[0]?.url ?? "");
+    expect(cover?.body.byteLength ?? 0).toBeGreaterThan(0);
   }, 60_000);
 
   it("PRJ-08: its ground, its zones and its sections are the colours the board draws them in", async () => {
@@ -2578,7 +2584,7 @@ describe("exports", () => {
       kind: "png",
       screens: [one.id, two.id, three.id],
     });
-    expect(nameOf(zip.url)).toBe("Maquettes-app- -v2- · écrans.zip");
+    expect(nameOf(zip.url)).toBe("Maquettes-app- -v2- · screens.zip");
     expect(Object.keys(unzipSync(zip.file?.body ?? new Uint8Array()))).toEqual([
       "ecran-01.png",
       "ecran-02.png",
@@ -2590,7 +2596,7 @@ describe("exports", () => {
     expect(nameOf(archive.url)).toBe("Maquettes-app- -v2-.zip");
   }, 60_000);
 
-  it("packs the board as it is: its index grouped by zone and section, its placed images under assets/tableau/", async () => {
+  it("packs the board as it is: its index grouped by zone and section, its placed images under assets/board/", async () => {
     const { boardId, pageId, org } = await pomelo();
     const zone = crypto.randomUUID();
     const section = crypto.randomUUID();
@@ -2653,7 +2659,7 @@ describe("exports", () => {
     );
     const archive = await exported(org.id, boardId, { kind: "archive" });
     const files = unzipSync(archive.file?.body ?? new Uint8Array());
-    const images = Object.keys(files).filter((name) => name.startsWith("assets/tableau/"));
+    const images = Object.keys(files).filter((name) => name.startsWith("assets/board/"));
     expect(images).toHaveLength(1);
     expect(images[0]).toEndWith(".png");
     const index = new TextDecoder().decode(files["index.html"]);

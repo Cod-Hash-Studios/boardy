@@ -35,8 +35,13 @@ const DRAWINGS = [
   "screens.export",
 ] as const satisfies readonly OnDemandJobName[];
 
-/** How long a recording lets them pass before it looks again. */
+/** How long a recording lets the writes after the one that asked for it pass. */
 const CLIP_AFTER_SECONDS = 10;
+/**
+ * How long it lets drawings pass before it looks again. A minute: the hundred clips a big import
+ * leaves, each asking again every ten seconds, ran seventy thousand jobs an hour (28/12/2026).
+ */
+const CLIP_BUSY_SECONDS = 60;
 
 /**
  * One at a time, while nothing is drawn: each plays its screen for some seconds, which slows a drawing
@@ -49,20 +54,26 @@ export const recordScreenClipJob = organizationJob({
   failure: DRAWING,
   concurrency: 1,
   run: async (grant, { screenId, drawingId }) => {
-    if (await anyDue(DRAWINGS)) await withTransaction((tx) => askClip(grant, screenId, tx));
+    if (await anyDue(DRAWINGS))
+      await withTransaction((tx) => askClip(grant, screenId, tx, CLIP_BUSY_SECONDS));
     else await recordScreenClip(grant, screenId, drawingId);
   },
   onGiveUp: (grant, { screenId, drawingId }) => giveUpClip(grant, screenId, drawingId),
 });
 
 /** Asks for the clip of the drawing the screen shows, behind as many as its organization waits for. */
-export async function askClip(grant: Grant, screenId: string, tx: Tx): Promise<void> {
+export async function askClip(
+  grant: Grant,
+  screenId: string,
+  tx: Tx,
+  afterSeconds = CLIP_AFTER_SECONDS,
+): Promise<void> {
   const row = await findScreen(grant, screenId, tx);
   const drawingId = row && drawingOf(row);
   if (!drawingId || !clipOwed(row)) return;
   await enqueue(recordScreenClipJob, grant, [{ screenId, drawingId }], tx, {
     priority: -(await clipsWaiting(grant, screenId, tx)),
-    afterSeconds: CLIP_AFTER_SECONDS,
+    afterSeconds,
   });
 }
 

@@ -111,7 +111,7 @@ export function AgentLinks() {
   );
 }
 
-/** "Agents reliés", one chosen at a time, then what the chosen one may do (AGT-04, AGT-05). */
+/** "Linked agents", one chosen at a time, then what the chosen one may do (AGT-04, AGT-05). */
 function Linked({ links }: { links: AgentLinkDTO[] }) {
   const t = useTranslations("agents.linked");
   const [chosenId, setChosenId] = useState<string | null>(null);

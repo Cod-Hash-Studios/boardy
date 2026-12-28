@@ -1,4 +1,4 @@
-import { LIMITS, type Locale } from "@app/types";
+import { LIMITS } from "@app/types";
 import type {
   EditRequestAnswerDTO,
   LandingDTO,
@@ -34,7 +34,7 @@ import {
   reachOfPerson,
   setSessionOrganization,
 } from "../auth";
-import { notify, sendShareEmail } from "../notifications";
+import { localeOf, notify, sendShareEmail } from "../notifications";
 import { createOwnedOrganization, initialOrganizationId, memberRole } from "../organizations";
 import { consumeThrottle } from "../rate-limit";
 import {
@@ -452,7 +452,7 @@ export async function createShare(caller: Caller, input: CreateShareInput): Prom
         name: state.name,
         access: input.access,
         target: sentTo,
-        locale: localeOf(user),
+        locale: localeOf(user.locale),
       }).catch((error: unknown) => reportError("a share's email was not sent", error)),
     );
     return {
@@ -464,10 +464,6 @@ export async function createShare(caller: Caller, input: CreateShareInput): Prom
   const row = await findShare(grant, id);
   if (!row) throw notFound("No such share", "SHARE_NOT_FOUND");
   return toShareDTO(row, { ...target, name: state.name }, addsNothing);
-}
-
-function localeOf(user: { locale?: string | null }): Locale {
-  return user.locale === "en" ? "en" : "fr";
 }
 
 function targetOf(row: ShareRow): Target {

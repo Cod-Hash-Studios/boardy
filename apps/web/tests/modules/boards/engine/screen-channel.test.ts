@@ -130,6 +130,7 @@ const message = fc.oneof(
     },
     { requiredKeys: ["v", "type", "path"] },
   ),
+  fc.record({ v: fc.constant(1 as const), type: fc.constant("stands"), at: frame }),
   fc.record({
     v: fc.constant(1 as const),
     type: fc.constant("shown"),

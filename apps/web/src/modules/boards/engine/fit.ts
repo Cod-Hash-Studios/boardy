@@ -20,12 +20,16 @@ export function zoomToShow(
   );
 }
 
-/** The camera that shows `box` whole in that room, centred there, never larger than it is. */
+/**
+ * The camera that shows `box` whole in that room, centred there, never larger than it is; `aside`, the
+ * pixels something else covers at its right.
+ */
 export function fitView(
   { x, y, w, h }: Readonly<Rect>,
   view: { width: number; height: number },
+  aside = 0,
 ): Camera {
-  const roomW = Math.max(1, view.width - FIT_INSET.left - FIT_INSET.right);
+  const roomW = Math.max(1, view.width - aside - FIT_INSET.left - FIT_INSET.right);
   const roomH = Math.max(1, view.height - FIT_INSET.top - FIT_INSET.bottom);
   const zoom = Math.max(MIN_ZOOM, Math.min(1, roomW / Math.max(1, w), roomH / Math.max(1, h)));
   return {

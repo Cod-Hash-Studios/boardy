@@ -47,6 +47,11 @@ export const NO_ROWS_BY_SENT_ID: Record<string, string> = {
   "GET /api/v1/onboarding": "the caller's own form, read from their account and their own address",
   "POST /api/v1/onboarding":
     "the caller's own account; an invitation id sent is looked for among those waiting for the caller's own address alone",
+  "GET /api/v1/start": "the caller's own start, named by their session (start.test.ts)",
+  "POST /api/v1/start": "makes the caller's own organization, project and board; no id is sent",
+  "PATCH /api/v1/start":
+    "the caller's own start, named by their session: the ids sent are its references' own, read as no row's (start.test.ts)",
+  "DELETE /api/v1/start": "the caller's own start, named by their session (start.test.ts)",
   "GET /api/v1/notifications": "the caller's own inbox, named by their session",
   "GET /api/v1/notifications/summary": "the caller's own inbox, named by their session",
   "GET /api/v1/notifications/preferences": "the caller's own choices, named by their session",

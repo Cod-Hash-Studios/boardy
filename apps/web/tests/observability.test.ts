@@ -91,7 +91,7 @@ describe("reportRequestError", () => {
     const error = Object.assign(new Error("boom"), { digest: "4213" });
     reportRequestError(
       error,
-      { path: "/fr/elements", method: "GET", headers: { "x-request-id": "req-1" } },
+      { path: "/elements", method: "GET", headers: { "x-request-id": "req-1" } },
       { routeType: "render", routePath: "/[locale]/(app)/invoices" },
     );
     expect(record()).toMatchObject({
@@ -108,7 +108,7 @@ describe("reportRequestError", () => {
   it("names the route by its pattern, never the path and its query, which a person typed", () => {
     reportRequestError(
       new Error("boom"),
-      { path: "/fr/admin/users?search=Jean%20Dupont", method: "GET", headers: {} },
+      { path: "/admin/users?search=Jean%20Dupont", method: "GET", headers: {} },
       { routeType: "render", routePath: "/[locale]/(app)/admin/users" },
     );
     expect(record().where).toBe("render /[locale]/(app)/admin/users");
@@ -118,7 +118,7 @@ describe("reportRequestError", () => {
   it("leaves out a request id that is not a single value, and a missing digest", () => {
     reportRequestError(
       new Error("boom"),
-      { path: "/fr", method: "GET", headers: { "x-request-id": ["a", "b"] } },
+      { path: "/", method: "GET", headers: { "x-request-id": ["a", "b"] } },
       { routeType: "proxy", routePath: "/" },
     );
     expect(record()).not.toHaveProperty("requestId");
@@ -129,7 +129,7 @@ describe("reportRequestError", () => {
     const warned = spyOn(console, "warn").mockImplementation(() => {});
     reportRequestError(
       Object.assign(new ApiUnavailableError(429), { digest: "123" }),
-      { path: "/fr/partage/abc", method: "GET", headers: { "x-request-id": "req-1" } },
+      { path: "/shared/abc", method: "GET", headers: { "x-request-id": "req-1" } },
       { routeType: "render", routePath: "/[locale]/shared/[token]" },
     );
     expect(logged).not.toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe("reportRequestError", () => {
     });
     reportRequestError(
       new ApiUnavailableError(503),
-      { path: "/fr", method: "GET", headers: {} },
+      { path: "/", method: "GET", headers: {} },
       { routeType: "render", routePath: "/" },
     );
     expect(record()).toMatchObject({ level: "error" });
@@ -152,7 +152,7 @@ describe("reportRequestError", () => {
     // React's reason when a cancelled navigation or prefetch closes the response mid-render.
     reportRequestError(
       new Error("The destination stream closed early."),
-      { path: "/fr/dashboard", method: "GET", headers: {} },
+      { path: "/dashboard", method: "GET", headers: {} },
       { routeType: "render", routePath: "/[locale]/dashboard" },
     );
     expect(logged).not.toHaveBeenCalled();

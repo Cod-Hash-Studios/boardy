@@ -88,9 +88,9 @@ test("refusing leaves no cookie and no storage of PostHog's, and sends nothing",
 test("accepting sends the page's view through our relay, without the page's cookies", async ({
   page,
 }) => {
-  await page.goto(paths.fr.login);
-  const banner = page.getByRole("region", { name: t("fr", "common.consent.title") });
-  await banner.getByRole("button", { name: t("fr", "common.consent.accept") }).click();
+  await page.goto(paths.en.login);
+  const banner = page.getByRole("region", { name: t("en", "common.consent.title") });
+  await banner.getByRole("button", { name: t("en", "common.consent.accept") }).click();
 
   // Matched by event name: a Web Vital batch carries `$pageview_id` too.
   const isView = (body: string) =>
@@ -107,6 +107,6 @@ test("accepting sends the page's view through our relay, without the page's cook
   const view = (
     JSON.parse(sent?.body ?? "{}") as { batch: { properties: Record<string, unknown> }[] }
   ).batch[0];
-  // The route's pattern, never the loaded address, which is the locale's own (`/fr/connexion`).
+  // The route's pattern, never the loaded address, which is the locale's own (`/login`).
   expect(view?.properties.$pathname).toBe("/login");
 });

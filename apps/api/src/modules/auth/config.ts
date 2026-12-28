@@ -158,7 +158,10 @@ export const auth = betterAuth({
   appName: env.appName,
   // The web app's URL, since the web proxies the API: cookies stay first-party (decision 0014).
   baseURL: env.BETTER_AUTH_URL,
-  ...(env.MOBILE_APP_SCHEME ? { trustedOrigins: [`${env.MOBILE_APP_SCHEME}://`] } : {}),
+  trustedOrigins: [
+    ...env.appOrigins,
+    ...(env.MOBILE_APP_SCHEME ? [`${env.MOBILE_APP_SCHEME}://`] : []),
+  ],
   secret: env.BETTER_AUTH_SECRET,
   // A rotation: the first secret signs and encrypts, the others only decrypt older data.
   ...(env.betterAuthSecrets ? { secrets: env.betterAuthSecrets } : {}),

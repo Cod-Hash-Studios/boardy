@@ -443,6 +443,9 @@ async function captured(
     await page.screenshot({
       type: kind,
       animations: "disabled",
+      // Its page's life bounds it, never the time a load may take: on a busy server, one capture of
+      // a page full of blurs takes longer than that, and all of its drawing was given up for it.
+      timeout: 0,
       ...(kind === "webp" ? { quality: 100 } : {}),
       ...past,
     }),
@@ -632,6 +635,8 @@ export interface MeasureRequest {
   scaleFor: (height: number) => number;
   /** The scales it is drawn at again once measured, each in a page opened at it. */
   thenAt?: (measured: Measured) => readonly number[];
+  /** One scale more, after them, which the drawing does without when its page does not answer in time. */
+  atLast?: (measured: Measured) => number | null;
 }
 
 /** The page's own height, as the browser lays it out. */
@@ -738,25 +743,35 @@ async function measured(one: Drawing, request: MeasureRequest): Promise<Measured
 /**
  * A screen measured and drawn, then drawn again at each scale `thenAt` answers: lossless WebPs, in
  * that order. Each is a page opened at its own scale, never one page scaled after the fact, which
- * would keep the canvas of a 3D model at the scale it was made for.
+ * would keep the canvas of a 3D model at the scale it was made for. `last` is the one of `atLast`:
+ * `late` when the page did not answer in time for it, the images before it kept.
  */
 export function drawMeasured(
   request: MeasureRequest,
   options?: DrawingOptions,
-): Promise<Measured & { images: Uint8Array[] }> {
+): Promise<Measured & { images: Uint8Array[]; last: Uint8Array | "late" | null }> {
   const { url, serve, width, floor } = request;
   return drawing(
     async (one) => {
       const { image, ...shape } = await measured(one, request);
       const { height, viewportSized } = shape;
-      const images = [image];
-      for (const scale of request.thenAt?.(shape) ?? []) {
-        // Sized by its viewport: past a viewport of its device's height, as when it was measured.
-        const size = viewportSized ? { height: floor, whole: height } : { height };
+      // Sized by its viewport: past a viewport of its device's height, as when it was measured.
+      const size = viewportSized ? { height: floor, whole: height } : { height };
+      const drawnAt = (scale: number) => {
         const again: DrawRequest = { url, serve, width, ...size, scale };
-        images.push(await onPage(one, again, (page) => sized(page, again, "webp")));
-      }
-      return { ...shape, images };
+        return onPage(one, again, (page) => sized(page, again, "webp"));
+      };
+      const images = [image];
+      for (const scale of request.thenAt?.(shape) ?? []) images.push(await drawnAt(scale));
+      const scale = request.atLast?.(shape) ?? null;
+      const last =
+        scale === null
+          ? null
+          : await drawnAt(scale).catch((error: unknown) => {
+              if (isTimeout(error)) return "late" as const;
+              throw error;
+            });
+      return { ...shape, images, last };
     },
     options,
     PAGE_LIFE.drawingMs,

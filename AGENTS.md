@@ -34,7 +34,7 @@ The API's tests need the Postgres of `docker compose up -d`.
 - A write declares its contract, an idempotency key or a revision, in
   `API_ROUTES`.
 - A list pages by cursor, never by offset.
-- Copy lives in the message files, every key in French and in English.
+- Copy lives in the message files, in English.
 - Colours, radii, durations and type come from the tokens of
   `apps/web/src/app/globals.css`, never from a literal.
 - A screen is untrusted code: whatever shows one goes through the screens'

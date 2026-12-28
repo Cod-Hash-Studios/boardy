@@ -8,9 +8,8 @@ writes (a guideline; `tests/demo-world.test.ts` checks the page parses and
 the seed reads it).
 
 A screen that needs a person, a row or a figure this page lacks adds it here
-first. A product writes its rows in its default language, the one its
-screens are written in: the template's is French
-(`DEFAULT_LOCALE`), so its rows are French. A section a seed reads holds one fenced `json` block, read by
+first. A product writes its rows in the language of its first people:
+these are French, whatever language the interface speaks. A section a seed reads holds one fenced `json` block, read by
 `scripts/demo-world.ts`, and is the one list of what it holds: the prose
 around it counts nothing the block does not hold, and no table repeats it.
 
@@ -266,7 +265,7 @@ restore.
 Nobody is stored there (`live`: nothing kept of who looked), so the seed
 writes no row for it: two people open Maquettes app side by side, each in a
 browser of their own (or a private window), the owner in one, the admin in
-the other (`/fr/dev-login`), and see each other's avatar in the board's bar,
+the other (`/dev-login`), and see each other's avatar in the board's bar,
 their cursor on the page, named, and a zone dragged as it moves (BRD-08).
 
 ## Interface figures

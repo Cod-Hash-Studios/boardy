@@ -6,7 +6,7 @@ import { publicEnv } from "@/config/env.public";
 import { getPathname } from "@/i18n/navigation";
 import type { PublicPage } from "@/i18n/public-pages";
 
-const OPEN_GRAPH_LOCALES: Record<Locale, string> = { fr: "fr_FR", en: "en_US" };
+const OPEN_GRAPH_LOCALES: Record<Locale, string> = { en: "en_US" };
 
 export function pageUrl(page: PublicPage, locale: Locale): string {
   // The compiler cannot match the route union to one route's params. A `PublicPage` carries its own.

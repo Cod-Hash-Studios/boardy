@@ -32,22 +32,22 @@ test("BRD-70, BRD-71, PRO-21: a section published from the share sheet is played
   expect((await arranged.json()).data).toMatchObject({ applied: 4, skipped: [] });
 
   await canvas.open(seeded.boardId);
-  const share = page.getByRole("button", { name: t("fr", "boards.board.share"), exact: true });
+  const share = page.getByRole("button", { name: t("en", "boards.board.share"), exact: true });
   await share.click();
-  await expect(page.getByText(t("fr", "boards.publications.empty"))).toBeVisible();
-  await page.getByRole("button", { name: t("fr", "boards.publications.publish") }).click();
-  await page.getByLabel(t("fr", "boards.publications.form.name")).fill("Parcours d'achat");
-  await page.getByLabel(t("fr", "boards.publications.form.what")).click();
+  await expect(page.getByText(t("en", "boards.publications.empty"))).toBeVisible();
+  await page.getByRole("button", { name: t("en", "boards.publications.publish") }).click();
+  await page.getByLabel(t("en", "boards.publications.form.name")).fill("Parcours d'achat");
+  await page.getByLabel(t("en", "boards.publications.form.what")).click();
   await page.getByRole("option", { name: "Achat" }).click();
   await page
-    .getByRole("button", { name: t("fr", "boards.publications.form.submit"), exact: true })
+    .getByRole("button", { name: t("en", "boards.publications.form.submit"), exact: true })
     .click();
   const opened = page.getByRole("link", {
-    name: t("fr", "boards.publications.open", { name: "Parcours d'achat" }),
+    name: t("en", "boards.publications.open", { name: "Parcours d'achat" }),
   });
   await expect(opened).toBeVisible();
   const address = (await opened.getAttribute("href")) ?? "";
-  expect(address).toMatch(/^\/fr\/p\/[\w-]{32}$/);
+  expect(address).toMatch(/^\/p\/[\w-]{32}$/);
   // Each theme loads the page again, which closes the sheet.
   const shareAgain = async () => {
     await share.click();
@@ -66,8 +66,10 @@ test("BRD-70, BRD-71, PRO-21: a section published from the share sheet is played
   await expect(visitor).toHaveTitle(/Parcours d'achat/);
   await visitor.frameLocator('iframe[title="Accueil"]').locator("#next").click();
   await expect(visitor.locator('iframe[title="Panier"]')).toBeVisible();
-  await expect(visitor.getByRole("link", { name: t("fr", "boards.play.back") })).toHaveCount(0);
-  await expect(visitor.getByRole("link", { name: t("fr", "boards.play.comment") })).toHaveCount(0);
+  await expect(visitor.getByRole("link", { name: t("en", "boards.play.back") })).toHaveCount(0);
+  for (const role of ["link", "button"] as const)
+    for (const name of ["boards.play.comment", "boards.play.versions.label"])
+      await expect(visitor.getByRole(role, { name: t("en", name) })).toHaveCount(0);
   const source = await visitor.content();
   // By their ids: the interface's own words, sent with the page, hold names given as examples.
   for (const kept of [organizationId, seeded.boardId, seeded.pageId])
@@ -75,12 +77,12 @@ test("BRD-70, BRD-71, PRO-21: a section published from the share sheet is played
 
   // Cut, the address answers no one.
   await page
-    .getByRole("button", { name: t("fr", "common.table.actionsFor", { name: "Parcours d'achat" }) })
+    .getByRole("button", { name: t("en", "common.table.actionsFor", { name: "Parcours d'achat" }) })
     .click();
-  await page.getByRole("menuitem", { name: t("fr", "boards.publications.cut.action") }).click();
+  await page.getByRole("menuitem", { name: t("en", "boards.publications.cut.action") }).click();
   await page
-    .getByRole("button", { name: t("fr", "boards.publications.cut.confirm"), exact: true })
+    .getByRole("button", { name: t("en", "boards.publications.cut.confirm"), exact: true })
     .click();
-  await expect(page.getByText(t("fr", "boards.publications.empty"))).toBeVisible();
+  await expect(page.getByText(t("en", "boards.publications.empty"))).toBeVisible();
   expect((await visitor.goto(address))?.status()).toBe(404);
 });

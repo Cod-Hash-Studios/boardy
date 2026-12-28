@@ -51,7 +51,7 @@ it("ARC-01: says nothing waits in the archives", async () => {
 it("ARC-06: says what each was, where and who deleted it, on one short line", async () => {
   render([entry], true);
   await screen.findByText("Paiement 07");
-  const line = screen.queryByText(/Écran · Maquettes app · supprimé par Julian/);
+  const line = screen.queryByText(/Screen · Maquettes app · deleted by Julian/);
   expect(line).not.toBeNull();
   // The time left is the tooltip's while it is far off.
   expect(screen.queryByText(t("archives.daysLeft", { days: 29 }))).toBeNull();

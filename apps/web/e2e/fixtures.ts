@@ -169,8 +169,8 @@ function frameOf(request: Request): Frame | null {
  */
 const closesNoGpu = (page: Page) =>
   page.addLocatorHandler(
-    page.locator("[data-slot=toast]", { hasText: t("fr", "boards.board.noGpu.title") }),
-    (said) => said.getByRole("button", { name: t("fr", "common.ui.dismiss") }).click(),
+    page.locator("[data-slot=toast]", { hasText: t("en", "boards.board.noGpu.title") }),
+    (said) => said.getByRole("button", { name: t("en", "common.ui.dismiss") }).click(),
   );
 
 export const test = base.extend<Fixtures, WorkerFixtures>({

@@ -7,7 +7,7 @@ import { messageOf, renderWithProviders } from "../../helpers/render";
 const t = messageOf();
 
 /**
- * The removal's toast (BRD-28): « Image supprimée » with an « Annuler » that
+ * The removal's toast (BRD-28): “Image deleted” with an “Undo” that
  * undoes that removal's own entry on the page's stack, even after other gestures; it ends when the
  * history says that entry can no longer be undone: left the stack, its page left, one of its objects
  * back another way.
@@ -37,11 +37,11 @@ async function toastOf(text: string) {
   return (await within(region).findByText(text)).closest("[data-slot=toast]") as HTMLElement;
 }
 
-it("undoes its own removal's entry when « Annuler » is pressed, not the last gesture", async () => {
+it("undoes its own removal's entry when “Undo” is pressed, not the last gesture", async () => {
   const undo = mock(() => Promise.resolve());
   renderWithProviders(<Probe undo={undo} />);
   await userEvent.click(screen.getByRole("button", { name: "removed e1" }));
-  const shown = await toastOf("Image supprimée");
+  const shown = await toastOf("Image deleted");
   await userEvent.click(within(shown).getByRole("button", { name: t("boards.board.undoRemoval") }));
   expect(undo).toHaveBeenCalledWith("e1");
 });
@@ -49,11 +49,11 @@ it("undoes its own removal's entry when « Annuler » is pressed, not the last g
 it("ends when its entry ends, and not when another's does", async () => {
   renderWithProviders(<Probe undo={() => Promise.resolve()} />);
   await userEvent.click(screen.getByRole("button", { name: "removed e1" }));
-  await toastOf("Image supprimée");
+  await toastOf("Image deleted");
   await userEvent.click(screen.getByRole("button", { name: "ended e2" }));
-  await toastOf("Image supprimée");
+  await toastOf("Image deleted");
   await userEvent.click(screen.getByRole("button", { name: "ended e1" }));
-  await waitFor(() => expect(screen.queryByText("Image supprimée")).toBeNull());
+  await waitFor(() => expect(screen.queryByText("Image deleted")).toBeNull());
 });
 
 it("shows the newest removal's: an older one's end leaves it up", async () => {
@@ -61,13 +61,13 @@ it("shows the newest removal's: an older one's end leaves it up", async () => {
   renderWithProviders(<Probe undo={undo} />);
   await userEvent.click(screen.getByRole("button", { name: "removed e1" }));
   await userEvent.click(screen.getByRole("button", { name: "removed e2" }));
-  const shown = await toastOf("2 images supprimées");
+  const shown = await toastOf("2 images deleted");
   await userEvent.click(screen.getByRole("button", { name: "ended e1" }));
-  await toastOf("2 images supprimées");
+  await toastOf("2 images deleted");
   await userEvent.click(within(shown).getByRole("button", { name: t("boards.board.undoRemoval") }));
   expect(undo).toHaveBeenCalledWith("e2");
 });
 
 it("says no sentence of its own: a skip is the history's alone", () => {
-  expect(t("boards.board.imageGone")).toBe("Cette image peut ne plus revenir.");
+  expect(t("boards.board.imageGone")).toBe("This image may not come back.");
 });

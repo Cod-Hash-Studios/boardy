@@ -53,10 +53,10 @@ writeFileSync(
 ${description}
 
 \`\`\`
-npx boardy relier <tableau> [dossier] --api <adresse>
+npx boardy relier <board> [folder] --api <address>
 \`\`\`
 
-La commande complète, avec l'adresse de ton tableau, se copie depuis ses réglages. Node ${engines.node.replace(">=", "")} ou plus récent.
+The whole command, with your board's address, is copied from its settings. Node ${engines.node.replace(">=", "")} or newer.
 `,
 );
 process.stdout.write(`${out}\n`);

@@ -10,6 +10,7 @@ import { BOARDS_ROUTES } from "./modules/boards/routes";
 import { BROADCASTS_ROUTES } from "./modules/broadcasts/routes";
 import { COMMENTS_ROUTES } from "./modules/comments/routes";
 import { DESIGN_ROUTES } from "./modules/design/routes";
+import { LIBRARY_ROUTES } from "./modules/library/routes";
 import { LIVE_ROUTES } from "./modules/live/routes";
 import { NOTIFICATIONS_ROUTES } from "./modules/notifications/routes";
 import { ORGANIZATIONS_ROUTES } from "./modules/organizations/routes";
@@ -17,6 +18,7 @@ import { PROJECTS_ROUTES } from "./modules/projects/routes";
 import { PROPOSALS_ROUTES } from "./modules/proposals/routes";
 import { REALTIME_ROUTES } from "./modules/realtime/routes";
 import { SCREENS_ROUTES } from "./modules/screens/routes";
+import { START_ROUTES } from "./modules/start/routes";
 import { STATS_ROUTES } from "./modules/stats/routes";
 import { USERS_ROUTES } from "./modules/users/routes";
 import { VERSIONS_ROUTES } from "./modules/versions/routes";
@@ -45,6 +47,8 @@ const ROUTE_PARTS = {
   versions: VERSIONS_ROUTES,
   design: DESIGN_ROUTES,
   proposals: PROPOSALS_ROUTES,
+  start: START_ROUTES,
+  library: LIBRARY_ROUTES,
 } as const;
 
 /**

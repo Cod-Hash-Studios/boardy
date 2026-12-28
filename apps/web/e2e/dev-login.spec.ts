@@ -28,11 +28,11 @@ async function asSomeoneElse(page: Page, email: string, asked: Record<string, un
 }
 
 test("the sign-in page links to the dev sign-in on a local stack", async ({ page }) => {
-  await page.goto(paths.fr.login);
-  await page.getByRole("link", { name: t("fr", "auth.devLogin.link") }).click();
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.devLogin}$`));
+  await page.goto(paths.en.login);
+  await page.getByRole("link", { name: t("en", "auth.devLogin.link") }).click();
+  await expect(page).toHaveURL(new RegExp(`${paths.en.devLogin}$`));
   await expect(
-    page.getByRole("heading", { level: 1, name: t("fr", "auth.devLogin.title") }),
+    page.getByRole("heading", { level: 1, name: t("en", "auth.devLogin.title") }),
   ).toBeVisible();
 });
 
@@ -46,13 +46,13 @@ test("one click on the owner signs in through the email-code flow and lands", as
   const asked: Record<string, unknown>[] = [];
   await asSomeoneElse(page, email, asked);
 
-  await page.goto(paths.fr.devLogin);
+  await page.goto(paths.en.devLogin);
   await page
-    .getByRole("button", { name: t("fr", "auth.devLogin.signInAs").replace("{name}", owner.name) })
+    .getByRole("button", { name: t("en", "auth.devLogin.signInAs").replace("{name}", owner.name) })
     .click();
 
   // A new account lands on the onboarding, as any first sign-in does (ONB-05).
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.onboarding}$`));
+  await expect(page).toHaveURL(new RegExp(`${paths.en.onboarding}$`));
   expect(asked).toEqual([
     { email: owner.email, type: "sign-in" },
     { email: owner.email, otp: TEST_OTP },

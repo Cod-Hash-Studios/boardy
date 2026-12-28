@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useWatch } from "react-hook-form";
 import { z } from "zod";
+import { CopyBox } from "@/components/copy-box";
 import { Form, FormSubmit, useAppForm } from "@/components/form";
 import { type ControlProps, FormField, labelIdOf } from "@/components/form-field";
 import { RevisionConflict, useRowForm } from "@/components/row-form";
@@ -23,8 +24,8 @@ import { Select, SelectContent, SelectTrigger, SelectValue } from "@/components/
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useOutcome } from "@/hooks/use-outcome";
 import { useValidationMessages } from "@/lib/validation";
+import { connectorAddress, connectorCommand, linkCommand } from "../commands";
 import { type ReachedBoard, ReachedBoards, type ScopeEntry, ScopePicker } from "./agent-scope";
-import { CopyBox, connectorAddress, connectorCommand, linkCommand } from "./copy-box";
 
 /** The capabilities drawn, in the artboard's order. */
 export const DRAWN_CAPABILITIES = [
@@ -380,7 +381,7 @@ function FolderSecret({ made, onDone }: { made: CreatedAgentLinkDTO; onDone: () 
   );
 }
 
-/** AGT-10 "Changer": the scope ticked again, against the link's revision; it holds at the next call. */
+/** AGT-10 "Change": the scope ticked again, against the link's revision; it holds at the next call. */
 export function ScopeForm({ link, onDone }: { link: AgentLinkDTO; onDone: () => void }) {
   const t = useTranslations("agents.scope.change");
   const tCreate = useTranslations("agents.create");

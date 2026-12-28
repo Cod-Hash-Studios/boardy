@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "bun:test";
-import { type ApiResponse, DEFAULT_LOCALE, LOCALES } from "@app/types";
+import { type ApiResponse, DEFAULT_LOCALE } from "@app/types";
 import type { UserProfileDTO } from "@app/types/modules/users/dto";
 import { decryptOAuthToken, setTokenUtil } from "better-auth/oauth2";
 import { eq } from "drizzle-orm";
@@ -60,26 +60,29 @@ describe("the language of a new account", () => {
   }
 
   it("is the language of the page the sign-up came from", async () => {
-    // An English page in a French browser: the page is what the person reads.
+    // An English page in a German browser: the page is what the person reads.
     expect(
       await localeAfterSignUp({
         referer: "http://localhost:3000/en/login",
-        "accept-language": "fr-FR,fr;q=0.9",
+        "accept-language": "de-DE,de;q=0.9",
       }),
     ).toBe("en");
   });
 
-  it("is the locale the site remembered, when the page does not say", async () => {
-    expect(await localeAfterSignUp({ cookie: "NEXT_LOCALE=en", "accept-language": "fr-FR" })).toBe(
-      "en",
-    );
+  it("is the default, for a sign-up from the French interface that is no more", async () => {
+    expect(
+      await localeAfterSignUp({
+        referer: "http://localhost:3000/fr/connexion",
+        cookie: "NEXT_LOCALE=fr",
+        "accept-language": "fr-FR,fr;q=0.9",
+      }),
+    ).toBe(DEFAULT_LOCALE);
   });
 
-  it("is the browser's language, when nothing else says", async () => {
-    // A language other than the default, which would pass without the header.
-    const other = LOCALES.find((locale) => locale !== DEFAULT_LOCALE);
-    if (!other) throw new Error("No locale but the default to tell apart from it.");
-    expect(await localeAfterSignUp({ "accept-language": `${other};q=0.9` })).toBe(other);
+  it("is the locale the site remembered, when the page does not say", async () => {
+    expect(await localeAfterSignUp({ cookie: "NEXT_LOCALE=en", "accept-language": "de-DE" })).toBe(
+      "en",
+    );
   });
 
   it("is the configured default, when nothing names a supported language", async () => {

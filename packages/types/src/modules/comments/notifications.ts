@@ -8,12 +8,6 @@ export const COMMENTS_NOTIFICATION_TYPES = {
     params: { boardId: "id", author: "text", screen: "text" },
     link: ({ boardId }) => `/boards/${boardId}`,
     copy: {
-      fr: {
-        label: "Réponses à mes commentaires",
-        description: "Quand quelqu'un répond dans un fil où tu as écrit.",
-        title: ({ author }) => `${author} a répondu à ton commentaire`,
-        body: ({ screen }) => `Sur l'écran « ${screen} ».`,
-      },
       en: {
         label: "Replies to my comments",
         description: "When someone answers in a thread you wrote in.",

@@ -36,7 +36,8 @@ export function PlayDevices({
     <div
       ref={holder}
       className={cn(
-        "min-h-0 w-full min-w-0 flex-1",
+        // Their casing is dark whatever the theme.
+        "dark min-h-0 w-full min-w-0 flex-1",
         stacked
           ? "flex flex-col items-center overflow-y-auto"
           : "grid grid-flow-col content-center items-end justify-center overflow-hidden",

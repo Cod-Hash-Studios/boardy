@@ -151,6 +151,28 @@ export function readPublicationToken(token: string, now = Date.now()): Publicati
   return { organizationId, publicationId, expires };
 }
 
+/** A board's version, whose screens are served as they were (HIS-09), under its board's own files. */
+export interface VersionAddress extends BoardAddress {
+  versionId: string;
+}
+
+export function versionToken(address: Omit<VersionAddress, "expires">, now = Date.now()): string {
+  const { organizationId, boardId, projectId, versionId } = address;
+  const expires = expiryFrom(now, SCREEN_LIMITS.addressSeconds, true);
+  return sealed(`v.${organizationId}.${boardId}.${projectId}.${versionId}.${expires}`);
+}
+
+/** What a version's token signed, or `null` when its signature fails or it expired. */
+export function readVersionToken(token: string, now = Date.now()): VersionAddress | null {
+  const [kind, organizationId, boardId, projectId, versionId, end, ...more] =
+    opened(token)?.split(".") ?? [];
+  if (kind !== "v" || !organizationId || !boardId || !projectId || !versionId || more.length > 0)
+    return null;
+  const expires = Number(end);
+  if (!Number.isInteger(expires) || expires * 1000 <= now) return null;
+  return { organizationId, boardId, projectId, versionId, expires };
+}
+
 /** What a video's upload in parts is named by between its parts, signed: a client changes none of it. */
 export interface VideoUpload {
   organizationId: string;

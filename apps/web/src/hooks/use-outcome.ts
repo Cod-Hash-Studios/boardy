@@ -17,7 +17,7 @@ import {
 import { sayFull } from "@/stores/full-organization";
 
 /**
- * An API issue's body path, joined by dots (`copy.fr.title`),
+ * An API issue's body path, joined by dots (`copy.en.title`),
  * or a Better Auth refusal's subject (`ERROR_SUBJECT`).
  */
 export type RefusalSubject = ErrorSubject | (string & {});

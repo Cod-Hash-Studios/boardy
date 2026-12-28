@@ -24,6 +24,7 @@ const drags = (drag: LiveDrag | null, pageId = "page"): Map<string, LivePeerView
         drag,
         view: null,
         selection: [],
+        plays: null,
       },
     ],
   ]);

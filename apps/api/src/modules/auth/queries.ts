@@ -1,6 +1,6 @@
 import { PLATFORM_ADMIN_ROLE } from "@app/types/modules/auth/enums";
 import { isPlatformAdmin } from "@app/utils/roles";
-import { and, asc, eq, gt, inArray, lt, ne, notExists, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, like, lt, ne, notExists, or, sql } from "drizzle-orm";
 import { type BatchOptions, batchOptions, drain, rowsRead } from "../../db/batch";
 import { oneOrNull } from "../../db/returning";
 import { account, session, user, verification } from "../../db/schema/auth";
@@ -39,6 +39,31 @@ export function deleteSessionsExpiredBefore(
         )
         .returning({ id: session.id }),
   }).then(rowsRead);
+}
+
+/** Whether a person holds a session of the desktop app, which Electron's name tells, used since then. */
+export async function usedDesktopSince(
+  userId: string,
+  since: Date,
+  tx: Executor = executor(),
+): Promise<boolean> {
+  const found = await oneOrNull(
+    tx
+      .select({ id: session.id })
+      .from(session)
+      .where(
+        unscoped(
+          session,
+          eq(session.userId, userId),
+          isNull(session.impersonatedBy),
+          like(session.userAgent, "%Macintosh%Electron/%"),
+          gt(session.updatedAt, since),
+          gt(session.expiresAt, new Date()),
+        ),
+      )
+      .limit(1),
+  );
+  return found !== null;
 }
 
 export function deleteVerificationsExpiredBefore(

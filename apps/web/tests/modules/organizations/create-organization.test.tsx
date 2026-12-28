@@ -16,7 +16,7 @@ it("creates another organization, and shows it in this tab, on the page one is o
   });
   const { router } = renderWithProviders(<CreateOrganizationForm />, {
     queryClient: signedInCache(profile()),
-    pathname: "/fr/parametres/organisation",
+    pathname: "/settings/organization",
   });
 
   await userEvent.type(screen.getByLabelText(t("organizations.create.name")), "Beta");
@@ -27,7 +27,7 @@ it("creates another organization, and shows it in this tab, on the page one is o
   expect(sent[0]?.slug).toMatch(/^beta-[0-9a-f]{8}$/);
   await waitFor(() =>
     expect(router).toEqual([
-      { method: "push", href: `/fr/parametres/organisation?org=${ORGANIZATION_B}` },
+      { method: "push", href: `/settings/organization?org=${ORGANIZATION_B}` },
     ]),
   );
 });

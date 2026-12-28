@@ -14,7 +14,7 @@ const WEB = {
 };
 
 async function policy(): Promise<string> {
-  const answer = await proxy(new NextRequest("http://localhost:3000/fr"));
+  const answer = await proxy(new NextRequest("http://localhost:3000/"));
   return answer.headers.get("content-security-policy") ?? "";
 }
 

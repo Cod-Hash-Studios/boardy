@@ -9,7 +9,7 @@ import { askSecret, configDir, linkKeyOf, originOf, SecretStore } from "../src/s
 import { SECRET } from "./helpers/fake-api.ts";
 
 const ORIGIN = "https://a.example";
-const NO_TERMINAL = "Pas de terminal pour coller le secret du lien";
+const NO_TERMINAL = "No terminal to paste the link's secret in";
 
 function terminal(tty: boolean) {
   const input = Object.assign(new PassThrough(), {
@@ -52,7 +52,7 @@ describe("the secret's way in", () => {
 
   test("a secret of another form is refused", async () => {
     await expect(askSecret({ BOARDY_LIEN: "cb_court" }, terminal(false), ORIGIN)).rejects.toThrow(
-      "cb_ suivi de 43 caractères",
+      "cb_ followed by 43 characters",
     );
   });
 
@@ -60,7 +60,7 @@ describe("the secret's way in", () => {
     const lines: string[] = [];
     const code = await run(["relier", SECRET], {}, terminal(false), (line) => lines.push(line));
     expect(code).toBe(2);
-    expect(lines.join("\n")).toContain("jamais en argument");
+    expect(lines.join("\n")).toContain("never passed as an argument");
     expect(lines.join("\n")).not.toContain(SECRET);
   });
 });

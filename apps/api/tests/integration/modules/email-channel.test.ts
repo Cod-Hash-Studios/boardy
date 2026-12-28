@@ -157,16 +157,16 @@ describe("a notification's email", () => {
 
     expect(posted).toHaveLength(2);
     const byTitle = (title: string) => posted.find((post) => post.body.subject === title);
-    const probe = byTitle("Probe happened (fr)");
+    const probe = byTitle("Probe happened (en)");
     const token = unsubscribeToken(person.id, PROBE_TYPE, SECRET);
     expect(probe?.body.headers).toEqual({
       "List-Unsubscribe": `<https://app.example.test/api/v1/public/notifications/unsubscribe?token=${encodeURIComponent(token)}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     });
     expect(String(probe?.body.html)).toContain(
-      `https://app.example.test/fr/notifications/unsubscribe?token=${encodeURIComponent(token)}`,
+      `https://app.example.test/en/notifications/unsubscribe?token=${encodeURIComponent(token)}`,
     );
-    expect(byTitle("Notice (fr)")?.body.headers).toBeUndefined();
+    expect(byTitle("Notice (en)")?.body.headers).toBeUndefined();
     // Each send under its delivery's id, Resend's id kept.
     const row = await emailRow(optional);
     expect(probe?.idempotencyKey).toBe(row?.id ?? "");

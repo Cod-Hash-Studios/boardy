@@ -11,12 +11,6 @@ export const BROADCASTS_NOTIFICATION_TYPES = {
     params: { broadcastId: "id" },
     link: () => "/notifications",
     copy: {
-      fr: {
-        label: "Annonces",
-        description: "Les nouvelles de l'équipe du produit.",
-        title: () => "Une annonce",
-        body: () => "Une annonce t'a été envoyée.",
-      },
       en: {
         label: "Announcements",
         description: "News from the product's team.",

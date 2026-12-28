@@ -143,6 +143,7 @@ declare module "../../db/tenant" {
     "agent-link": "the agent door read the link, its person's membership of the link's organization in member and its member id, this request";
     "better-auth-change": "Better Auth committed a change to a row of the organization it names, which its audit entry is logged for (audit-hook.ts)";
     "better-auth-inviter": "isOrganizationMember() confirmed the inviter belongs to the organization Better Auth invites into (config.ts)";
+    "member-own": "callerOfPerson() read the person's membership of the organization in member, this request";
     "member-elsewhere": "callerIn() read the caller's membership of the other organization in member, this request";
   }
 }
@@ -164,6 +165,25 @@ export async function callerIn(caller: Caller, organizationId: string): Promise<
     agent: null,
   };
   return elsewhere as Caller;
+}
+
+/**
+ * The caller behind a person's own operation (`ofPerson`) that goes on in one of their organizations
+ * (`start`, which makes theirs); `null` when they do not belong to it. Neither an agent link nor an
+ * impersonation reaches such a write.
+ */
+export async function callerOfPerson(
+  user: AuthUser,
+  organizationId: string,
+): Promise<Caller | null> {
+  if ((await memberRole(user.id, organizationId)) === null) return null;
+  const caller = {
+    user,
+    grant: grantAccess(organizationId, "member-own"),
+    actor: personActor(user, null),
+    agent: null,
+  };
+  return caller as Caller;
 }
 
 /** An agent's caller, from its link as the door read it for this call. */

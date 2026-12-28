@@ -13,6 +13,7 @@ import type {
   UploadBatchDTO,
 } from "@app/types/modules/screens/dto";
 import { z } from "zod";
+import { addressesFor, givenTo } from "./addresses";
 import { context, elementOf } from "./brief";
 import { deliveryOf, design, designOf } from "./design";
 import { draw } from "./drawing";
@@ -21,6 +22,7 @@ import { GUIDE, GUIDE_TOPICS } from "./guide";
 import { move, stayedBehind, withHeld } from "./moving";
 import { Names, sectionOn, sectionsOf } from "./names";
 import { propose } from "./proposals";
+import { pin, references } from "./references";
 import { barred, counted, faulted, oneLine, quoted, short, some, speaker } from "./said";
 import {
   type Api,
@@ -47,6 +49,7 @@ async function everyBoard(api: Api): Promise<string> {
   const projects = await api.get<{ id: string; name: string }[]>("/api/v1/projects");
   if (projects.length === 0) return "This link opens no project yet.";
   const lines: string[] = [];
+  const addresses = await addressesFor(api.person);
   for (const project of projects) {
     lines.push(`Project "${oneLine(project.name)}" (project: ${project.id})`);
     const boards = await api.get<{ id: string; name: string }[]>(
@@ -54,7 +57,11 @@ async function everyBoard(api: Api): Promise<string> {
     );
     for (const one of boards) lines.push(`  Board "${oneLine(one.name)}" (board: ${one.id})`);
   }
-  lines.push("", "Call outline with a board's id to read what it holds.");
+  lines.push(
+    "",
+    `Link of a board: ${addresses("<board id>")}`,
+    "Call outline with a board's id to read what it holds.",
+  );
   return lines.join("\n");
 }
 
@@ -249,7 +256,7 @@ const ASSETS_NAMED = 20;
 
 /** The project's images, fonts and videos: those the board loads, the others counted. */
 function assetLines(assets: BoardOutlineDTO["assets"], detail: Detail): string[] {
-  if (assets.length === 0) return ["Assets: none."];
+  if (assets.length === 0) return [];
   if (detail === "assets") {
     const said = (used: boolean | null) =>
       used === null ? "not known yet whether used" : used ? "used" : "not used on this board";
@@ -308,6 +315,7 @@ async function oneBoard(
   const until = `As of ${outline.asOf}`;
   const lines = [
     `Board "${oneLine(outline.name)}" (board: ${outline.boardId}, project: ${outline.projectId})`,
+    await givenTo(api.person, boardId, only),
   ];
   const shared = sharedIn(held.pages);
   const headOf = (tab: { id: string; name: string }) =>
@@ -353,7 +361,7 @@ async function oneBoard(
       lines.push(
         `Archived: ${changes.removed.map((one) => `${one.kind} "${oneLine(one.name)}"`).join(", ")}`,
       );
-    if (lines.length === 1) lines.push("Nothing changed since.");
+    if (lines.length === 2) lines.push("Nothing changed since.");
     return [...lines, until].join("\n");
   }
   if (since) lines.push("What changed since cannot be told: here is the whole.");
@@ -368,7 +376,7 @@ async function oneBoard(
     );
   if (outline.parts.length) lines.push("Parts:", ...partLines(outline.parts));
   lines.push(
-    `variables.css: ${outline.variables.sha256 ? "written" : "not written yet"}`,
+    outline.variables.sha256 ? "variables.css: written" : "No variables.css",
     ...assetLines(outline.assets, detail),
     until,
   );
@@ -382,7 +390,7 @@ const outline = tool({
     "With no board: the projects and boards this link opens. With a board: its pages, sections and screens with their places (the page's pixels, in a section too), its parts, its variables sheet; drawings and assets counted. Read it before writing; then `since` gives only what changed.",
   needs: "read",
   input: z.object({
-    board: board.optional(),
+    board: board.optional().describe("Its id; without, they are listed."),
     page: nameOrId.optional().describe("With a board: this page alone, by name or id."),
     section: nameOrId
       .optional()
@@ -756,7 +764,7 @@ const duplicate = tool({
     });
     return [
       text(
-        `Copied: board ${made.id} "${oneLine(made.name)}" in project ${made.projectId}, ${made.pages} pages and ${made.screens} screens. Its screens' images are being drawn.`,
+        `Copied: board ${made.id} "${oneLine(made.name)}" in project ${made.projectId}, ${made.pages} pages and ${made.screens} screens. Its screens' images are being drawn.\n${await givenTo(api.person, made.id)}`,
       ),
     ];
   },
@@ -778,7 +786,7 @@ const createBoard = tool({
     });
     return [
       text(
-        `Created: board ${made.id} "${oneLine(made.name)}", its first page ${made.page.id} "${oneLine(made.page.name)}".`,
+        `Created: board ${made.id} "${oneLine(made.name)}", its first page ${made.page.id} "${oneLine(made.page.name)}".\n${await givenTo(api.person, made.id)}`,
       ),
     ];
   },
@@ -816,7 +824,11 @@ const addPage = tool({
       name: input.name,
       position: detail.pages.length,
     });
-    return [text(`Added: page ${made.id} "${oneLine(made.name)}".`)];
+    return [
+      text(
+        `Added: page ${made.id} "${oneLine(made.name)}".\n${await givenTo(api.person, detail.id, made.id)}`,
+      ),
+    ];
   },
 });
 
@@ -951,6 +963,8 @@ const guide = tool({
 export const TOOLS: readonly Tool[] = [
   outline,
   context,
+  references,
+  pin,
   fileTools.read,
   fileTools.write,
   fileTools.replace,

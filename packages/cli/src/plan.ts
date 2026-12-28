@@ -19,74 +19,73 @@ export function warningOf(warning: ScreenWarningDTO): string {
   switch (warning.kind) {
     case "font_host":
       return warning.font
-        ? `${warning.host} n'est pas chargé : lie plutôt \`fonts/${warning.font}.css\`.`
-        : `${warning.host} n'est pas chargé : lie la feuille d'une famille, \`fonts/<famille>.css\`, n'importe laquelle de Google Fonts par son nom en minuscules.`;
+        ? `${warning.host} is not loaded: link \`fonts/${warning.font}.css\` instead.`
+        : `${warning.host} is not loaded: link a family's sheet, \`fonts/<family>.css\`, any of Google Fonts by its name in lowercase.`;
     case "font_absent":
-      return `${warning.family} n'est pas une famille de Google Fonts : ajoute son fichier woff2 au dossier, \`assets/${warning.slug}.woff2\`, et déclare-le avec @font-face.`;
+      return `${warning.family} is not a Google Fonts family: add its woff2 file to the folder, \`assets/${warning.slug}.woff2\`, and declare it with @font-face.`;
     case "external":
-      return `${warning.host} n'est pas chargé : un écran charge les fichiers d'un autre site en https seulement, et n'ouvre aucun cadre d'une autre page (une vidéo intégrée, une carte). Lie le fichier lui-même, ou ajoute-le dans \`assets/\`.`;
+      return `${warning.host} is not loaded: a screen loads another site's files over https alone, and opens no frame of another page (an embedded video, a map). Link the file itself, or add it to \`assets/\`.`;
     case "data_address":
-      return "une adresse data: longue se relit à chaque lecture de l'écran : ajoute le fichier dans `assets/` et lie-le de là.";
+      return "a long data: address is read again each time the screen is: add the file to `assets/` and link it from there.";
     case "font_unknown":
-      return `\`${warning.path}\` ne nomme aucune famille de Google Fonts : une famille se lie par son nom en minuscules, ses espaces en tirets (\`fonts/dm-sans.css\`).`;
+      return `\`${warning.path}\` names no Google Fonts family: a family is linked by its name in lowercase, its spaces as hyphens (\`fonts/dm-sans.css\`).`;
     case "asset_missing":
-      return `Ajoute \`${warning.path}\` au dossier : l'écran le lie, le projet ne l'a pas encore.`;
+      return `Add \`${warning.path}\` to the folder: the screen links it, the project does not have it yet.`;
     case "variables_missing":
-      return "Écris `variables.css` dans le dossier : l'écran le lie, le projet n'en a pas encore.";
+      return "Write `variables.css` in the folder: the screen links it, the project has none yet.";
     case "viewport_bound":
-      return "un bloc a la hauteur de l'écran (`vh`) et un élément est fixe : la page est dessinée en entier, mais l'élément fixe reste sur le premier écran, pas en bas de la page. Donne au bloc la hauteur de son contenu, pas celle de l'écran.";
+      return "a block has the viewport's height (`vh`) and an element is fixed: the page is drawn whole, but the fixed element stays on the first viewport, not at the bottom of the page. Give the block the height of its content, not the viewport's.";
     case "scrolls_inside":
-      return "un bloc défile à l'intérieur de la page : le tableau la dessine à son cadre et coupe ce que ce bloc cache. Laisse le document défiler.";
+      return "a block scrolls inside the page: the board draws it at its frame and cuts what this block hides. Let the document scroll.";
     case "past_height":
-      return `la page dépasse ${warning.max} px : le tableau la coupe là. Partage-la en plusieurs écrans.`;
+      return `the page goes past ${warning.max} px: the board cuts it there. Split it into several screens.`;
   }
 }
 
 /** What does not hold in a screen, said to the agent: what is at fault, and what to do. */
 export function faultOf({ kind, named, count }: ScreenFaultDTO): string {
   const others = count - named.length;
-  const words = named.map((name) => `« ${name} »`).join(", ");
-  const those = others > 0 ? `${words} et ${others} autre${others > 1 ? "s" : ""}` : words;
+  const words = named.map((name) => `“${name}”`).join(", ");
+  const those = others > 0 ? `${words} and ${others} other${others > 1 ? "s" : ""}` : words;
   switch (kind) {
     case "too_wide":
-      return `plus large que le cadre, la page défile de côté : ${those}.`;
+      return `wider than the frame, the page scrolls sideways: ${those}.`;
     case "text_unfit":
-      return `texte coupé, ou qui sort de son bloc : ${those}. Laisse le bloc suivre son texte.`;
+      return `text cut, or out of its block: ${those}. Let the block follow its text.`;
     case "texts_overlap":
-      return `textes l'un sur l'autre : ${those}.`;
+      return `texts over one another: ${those}.`;
     case "small_target":
-      return `moins de 24 px, et un autre bouton contre lui : ${those}. Agrandis-le, ou écarte-les.`;
+      return `under 24 px, with another button against it: ${those}. Make it larger, or move them apart.`;
     case "link_broken":
-      return `un lien ouvre un écran que le tableau n'a pas : ${those}. Écris-le, ou lie un autre écran.`;
+      return `a link opens a screen the board does not have: ${those}. Write it, or link another screen.`;
     default:
       // A board newer than this command names more.
-      return `${kind} : ${those}.`;
+      return `${kind}: ${those}.`;
   }
 }
 
-const kilobytes = (size: number) => `${Math.max(1, Math.round(size / 1024))} Ko`;
+const kilobytes = (size: number) => `${Math.max(1, Math.round(size / 1024))} KB`;
 
 /** `PLAN.md`: the board's outline as the agent reads it, rewritten at each change, never sent. */
 export function renderPlan(outline: BoardOutlineDTO, notes: PlanNotes): string {
   const lines = [
     `# ${outline.name}`,
     "",
-    "Ce que contient le tableau, réécrit par boardy à chaque changement. Ne modifie pas ce fichier : il n'est jamais envoyé.",
+    "What the board holds, rewritten by boardy at each change. Do not change this file: it is never sent.",
     "",
   ];
   if (notes.refused.size > 0 || notes.badNames.size > 0 || notes.conflicts.length > 0) {
-    lines.push("## À regarder", "");
-    for (const [path, reason] of notes.refused)
-      lines.push(`- \`${path}\` n'est pas parti : ${reason}`);
-    for (const [path, reason] of notes.badNames) lines.push(`- \`${path}\` ignoré : ${reason}`);
+    lines.push("## To look at", "");
+    for (const [path, reason] of notes.refused) lines.push(`- \`${path}\` was not sent: ${reason}`);
+    for (const [path, reason] of notes.badNames) lines.push(`- \`${path}\` ignored: ${reason}`);
     for (const { copy, path } of notes.conflicts)
       lines.push(
-        `- \`${path}\` a été changé sur le tableau pendant que tu le modifiais : sa version gagne, la tienne est dans \`${copy}\`.`,
+        `- \`${path}\` was changed on the board while you were changing it: its version wins, yours is in \`${copy}\`.`,
       );
     lines.push("");
   }
-  lines.push("## Écrans", "");
-  if (outline.screens.length === 0) lines.push("Aucun écran pour l'instant.");
+  lines.push("## Screens", "");
+  if (outline.screens.length === 0) lines.push("No screen yet.");
   let page: string | null = null;
   for (const screen of outline.screens) {
     if (screen.page !== page) {
@@ -96,35 +95,33 @@ export function renderPlan(outline: BoardOutlineDTO, notes: PlanNotes): string {
     const where = screen.sections.length > 0 ? ` (${screen.sections.join(" > ")})` : "";
     const missing =
       screen.missingParts.length > 0
-        ? ` Parties manquantes : ${screen.missingParts.map((name) => `\`${name}\``).join(", ")}.`
+        ? ` Missing parts: ${screen.missingParts.map((name) => `\`${name}\``).join(", ")}.`
         : "";
-    const warnings = screen.warnings
-      .map((warning) => ` Attention : ${warningOf(warning)}`)
-      .join("");
-    const faults = screen.faults.map((fault) => ` À corriger : ${faultOf(fault)}`).join("");
-    lines.push(`- \`${screen.path}\` : ${screen.title}${where}.${missing}${warnings}${faults}`);
+    const warnings = screen.warnings.map((warning) => ` Warning: ${warningOf(warning)}`).join("");
+    const faults = screen.faults.map((fault) => ` To correct: ${faultOf(fault)}`).join("");
+    lines.push(`- \`${screen.path}\`: ${screen.title}${where}.${missing}${warnings}${faults}`);
   }
-  lines.push("", "## Parties", "");
-  if (outline.parts.length === 0) lines.push("Aucune partie pour l'instant.");
+  lines.push("", "## Parts", "");
+  if (outline.parts.length === 0) lines.push("No part yet.");
   for (const part of outline.parts) {
     const used =
       part.usedBy.length > 0
-        ? `incluse par ${part.usedBy.map((path) => `\`${path}\``).join(", ")}`
-        : "incluse par aucun écran";
-    lines.push(`- \`${part.path}\` : ${used}.`);
+        ? `included by ${part.usedBy.map((path) => `\`${path}\``).join(", ")}`
+        : "included by no screen";
+    lines.push(`- \`${part.path}\`: ${used}.`);
   }
   lines.push(
     "",
     "## Variables",
     "",
     outline.variables.sha256 === null
-      ? "`variables.css` n'est pas encore écrit."
-      : "`variables.css` : la feuille de variables du projet, partagée par tous ses tableaux.",
+      ? "`variables.css` is not written yet."
+      : "`variables.css`: the project's variables sheet, shared by all its boards.",
     "",
-    "## Fichiers",
+    "## Files",
     "",
   );
-  if (outline.assets.length === 0) lines.push("Aucun fichier pour l'instant.");
+  if (outline.assets.length === 0) lines.push("No file yet.");
   for (const asset of outline.assets) lines.push(`- \`${asset.path}\` (${kilobytes(asset.size)})`);
   return `${lines.join("\n")}\n`;
 }

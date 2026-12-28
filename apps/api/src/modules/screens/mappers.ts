@@ -7,7 +7,7 @@ import { boundedScale } from "../../integrations/headless-browser";
 import type { ObjectKey } from "../storage";
 import { boardFileUrl, exportToken, exportUrl } from "./addresses";
 import { faultSentenceOf, SERVED_TAG, sentenceOf } from "./html";
-import type { ExportRow, ScreenRow } from "./queries";
+import type { ExportRow, ScreenRow, VersionPlace } from "./queries";
 
 type DrawnSize = "small" | "large" | "thumb" | "sharp";
 
@@ -196,6 +196,31 @@ export function toPlace(
     writtenByAgent: row.writtenByAgentLinkId !== null,
     version: row.contentRevision,
     revision: row.revision,
+  };
+}
+
+/**
+ * A screen played as a version held it: `now`, while its file is still that one, lends its image.
+ * Its address says which file, so two versions of one are two pages.
+ */
+export function toPlayThen(
+  tokens: { version: string; board: string },
+  place: VersionPlace,
+  now: ScreenRow | undefined,
+): PlayScreenDTO {
+  const same = now?.fileSha256 === place.sha256 ? now : undefined;
+  return {
+    id: place.id,
+    title: place.title,
+    path: place.path,
+    w: place.w,
+    h: place.h,
+    frameH: place.frameH ?? place.h,
+    url: boardFileUrl(tokens.version, `${place.path}?v=${place.sha256.slice(0, 12)}`),
+    imageUrl: same ? imageUrl(tokens.board, same, "small") : null,
+    clipUrl: null,
+    // Its file's own number: a frame loads again for another file alone.
+    version: Number.parseInt(place.sha256.slice(0, 12), 16) + 1,
   };
 }
 

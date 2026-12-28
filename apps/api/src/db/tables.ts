@@ -17,6 +17,7 @@ import { PROJECTS_TABLES } from "../modules/projects/tables";
 import { PROPOSALS_TABLES } from "../modules/proposals/tables";
 import { RATE_LIMIT_TABLES } from "../modules/rate-limit/tables";
 import { SCREENS_TABLES } from "../modules/screens/tables";
+import { START_TABLES } from "../modules/start/tables";
 import { STATS_TABLES } from "../modules/stats/tables";
 import type { StoragePurpose } from "../modules/storage";
 import { STORAGE_TABLES } from "../modules/storage/tables";
@@ -51,6 +52,7 @@ export const TABLES = describedTables({
   proposals: PROPOSALS_TABLES,
   design: DESIGN_TABLES,
   live: LIVE_TABLES,
+  start: START_TABLES,
 });
 
 type Described = (typeof TABLES)[number];

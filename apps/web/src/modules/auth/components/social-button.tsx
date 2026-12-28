@@ -53,12 +53,11 @@ export function SocialButton({ provider, label, errorLabel, next }: SocialButton
     }
   }
 
-  // The mark is pinned to the left, so the marks line up and every label stays centred.
   return (
     <Button
       type="button"
-      variant="outline"
-      className="w-full"
+      variant="secondary"
+      className="sign-in-way"
       onClick={handleClick}
       pending={pending}
     >
@@ -71,12 +70,7 @@ export function SocialButton({ provider, label, errorLabel, next }: SocialButton
 /** Hidden: the button's text already names the provider. */
 function ProviderMark({ provider }: { provider: SocialProvider }) {
   return (
-    <svg
-      className="absolute left-3 size-4"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       {MARKS[provider]}
     </svg>
   );

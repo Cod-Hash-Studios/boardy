@@ -58,7 +58,7 @@ export function ArchivesList({ canPurge }: { canPurge: boolean }) {
 const PRESSING_DAYS = 7;
 
 /**
- * One line on a computer: what it was, a short line of where and who, then "Restaurer" and the row's
+ * One line on a computer: what it was, a short line of where and who, then "Restore" and the row's
  * menu, whose one entry deletes for good behind its confirmation. On a phone, the text, then both.
  */
 function ArchiveRow({ entry, canPurge }: { entry: ArchiveEntryDTO; canPurge: boolean }) {

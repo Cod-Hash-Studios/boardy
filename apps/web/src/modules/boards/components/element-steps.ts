@@ -175,7 +175,7 @@ export class PageSteps {
     });
   }
 
-  /** The one named, whatever was done since: a toast's « Annuler ». */
+  /** The one named, whatever was done since: a toast's “Undo”. */
   undoOnly<Step extends PageStep>(step: Step, take: TakeBack<Step>): Promise<void> {
     return this.#inOrder(() => this.#takeBack(step, take));
   }

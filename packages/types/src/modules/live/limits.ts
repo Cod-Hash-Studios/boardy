@@ -12,6 +12,8 @@ export const LIVE_LIMITS = {
   dragIds: 150,
   /** How often the page of a public link says its reader is there: a heartbeat's period (BRD-41). */
   visitEveryMs: 10_000,
+  /** A visitor who goes through a prototype's screens says the one before them at most this often (BRD-73). */
+  playEveryMs: 1000,
   /** The selection a person's context keeps, for `agents`' `context` tool. */
   selection: 150,
   /**

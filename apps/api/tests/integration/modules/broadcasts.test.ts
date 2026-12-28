@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { type CursorPageResponse, DEFAULT_LOCALE, LIMITS, LOCALES } from "@app/types";
+import { type CursorPageResponse, DEFAULT_LOCALE, LIMITS } from "@app/types";
 import type { BroadcastAudienceDTO, BroadcastDTO } from "@app/types/modules/broadcasts/dto";
 import { targetSchema } from "@app/types/modules/broadcasts/inputs";
 import type { NotificationDTO } from "@app/types/modules/notifications/dto";
@@ -61,8 +61,6 @@ import { broadcastsIsolation } from "./broadcasts.isolation";
 /** Who may call each route is the access matrix's. The races are `broadcasts.concurrency.ts`'s. */
 
 const app = createTestApp();
-/** A locale that is not the default, for a draft that lacks the default's words. */
-const OTHER_LOCALE = LOCALES.find((locale) => locale !== DEFAULT_LOCALE) ?? DEFAULT_LOCALE;
 
 sendsJobs([deliverNotificationJob.name]);
 
@@ -141,11 +139,8 @@ describe("a draft", () => {
       [draft({ kind: "everyone", platforms: ["symbian"] }), "/target/platforms/0"],
       [draft({ kind: "everyone" }, { link: "//evil.example" }), "/link"],
       [draft({ kind: "everyone" }, { link: "https://evil.example/x" }), "/link"],
-      // The default locale's words are required: a draft holding another's alone is refused on them.
-      [
-        draft({ kind: "everyone" }, { copy: { [OTHER_LOCALE]: words[OTHER_LOCALE] } }),
-        `/copy/${DEFAULT_LOCALE}`,
-      ],
+      // The default locale's words are required: a draft without them is refused on them.
+      [draft({ kind: "everyone" }, { copy: {} }), `/copy/${DEFAULT_LOCALE}`],
       [draft({ kind: "everyone" }, { channels: [] }), "/channels"],
     ];
     for (const [body, pointer] of cases) {
@@ -226,7 +221,7 @@ describe("the history", () => {
 });
 
 describe("whom it reaches", () => {
-  it("everyone: every account but a guest and the banned, once, and a locale's filter", async () => {
+  it("everyone: every account but a guest and the banned, once, and a locale's filter, a stored locale that is no more read as the default", async () => {
     const admin = await signedInAdmin();
     const fr = await insertTestUser({ locale: "fr" });
     const en = await insertTestUser({ locale: "en" });
@@ -237,9 +232,24 @@ describe("whom it reaches", () => {
     await sentNow(all, 2);
     expect(await recipientsOf(all.id)).toEqual([admin.id, fr.id, en.id, lapsed.id].sort());
     expect((await broadcastRow(all.id))?.status).toBe("sent");
-    const french = await created(draft({ kind: "everyone", locales: ["fr"] }));
-    await sentNow(french);
-    expect(await recipientsOf(french.id)).toEqual([fr.id, lapsed.id].sort());
+    const english = await created(draft({ kind: "everyone", locales: ["en"] }));
+    await sentNow(english, 2);
+    expect(await recipientsOf(english.id)).toEqual([admin.id, fr.id, en.id, lapsed.id].sort());
+    // Kept from the time of two languages: its words and its target name French, and it still reads.
+    await db
+      .update(broadcasts)
+      .set({
+        copy: sql`${JSON.stringify({ fr: { title: "Avant", body: "Avant." }, ...words })}::jsonb`,
+        targetLocales: ["fr"],
+      })
+      .where(eq(broadcasts.id, english.id));
+    const kept = await GET<One<BroadcastDTO>>(
+      app,
+      `/api/v1/admin/broadcasts/${english.id}`,
+      withAuth(),
+    );
+    expect(kept.status).toBe(200);
+    expect(kept.json.data).toMatchObject({ copy: words, target: { locales: ["en"] } });
   });
 
   it("an organization's members, its rows hidden once one leaves", async () => {
@@ -318,7 +328,7 @@ describe("whom it reaches", () => {
     const calls: (string | null)[] = [];
     const segment: BroadcastSegment = {
       id: "early",
-      label: { fr: "Premiers", en: "Early" },
+      label: { en: "Early" },
       // Each batch answered reversed and with a repeat: the fan-out orders it.
       members: async (after, limit) => {
         calls.push(after);
@@ -342,9 +352,7 @@ describe("whom it reaches", () => {
 
   it("a segment the product removed cancels the broadcast at its fan-out", async () => {
     await signedInAdmin();
-    broadcastSegmentsHook.set([
-      { id: "gone", label: { fr: "Partis", en: "Gone" }, members: async () => [] },
-    ]);
+    broadcastSegmentsHook.set([{ id: "gone", label: { en: "Gone" }, members: async () => [] }]);
     const broadcast = await created(draft({ kind: "segment", segment: "gone" }));
     broadcastSegmentsHook.set([]);
     await sentNow(broadcast);
@@ -400,8 +408,9 @@ describe("whom it reaches", () => {
   });
 
   it("counts the audience by locale, and walks a segment to its cap", async () => {
-    await signedInAdmin("fr");
-    await insertTestUser({ locale: "en" });
+    await signedInAdmin();
+    // Counted as the default's, whose words it is sent.
+    await insertTestUser({ locale: "fr" });
     await insertTestUser({ locale: "en" });
     const audience = await GET<One<BroadcastAudienceDTO>>(
       app,
@@ -411,10 +420,7 @@ describe("whom it reaches", () => {
     expect(audience.json.data).toEqual({
       total: 3,
       capped: false,
-      byLocale: [
-        { locale: "fr", count: 1 },
-        { locale: "en", count: 2 },
-      ],
+      byLocale: [{ locale: "en", count: 3 }],
       byPlatform: [],
       needsConfirmation: true,
     });
@@ -424,7 +430,7 @@ describe("whom it reaches", () => {
     broadcastSegmentsHook.set([
       {
         id: "all",
-        label: { fr: "Tous", en: "All" },
+        label: { en: "All" },
         members: async (after, limit) =>
           members.filter((id) => after === null || id > after).slice(0, limit),
       },

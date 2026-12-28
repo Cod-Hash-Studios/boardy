@@ -19,6 +19,9 @@ const iconOf = (as: PlayView) =>
 /** The run over the whole window has its own button. */
 const LISTED = ["screen", ...DEVICE_IDS, "compare"] as const satisfies readonly PlayView[];
 
+/** On a phone, none of a phone: the whole window is one. */
+const IN_HAND = LISTED.filter((as) => !isDevice(as) || DEVICES[as].kind !== "phone");
+
 /** What the screen is shown in: its own size, a device, upright or on its side (PRO-08), or three (PRO-10). */
 export function PlayViewMenu({
   as: shownAs,
@@ -56,8 +59,7 @@ export function PlayViewMenu({
           </>
         )}
       </DropdownMenuTrigger>
-      {/* The menu is drawn at the document's root, out of the player's dark ground. */}
-      <DropdownMenuContent align="end" className="dark text-foreground">
+      <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup
           value={shownAs}
           onValueChange={(value) => {
@@ -65,7 +67,7 @@ export function PlayViewMenu({
             if (as) onShow(as);
           }}
         >
-          {LISTED.map((as) => {
+          {(compact ? IN_HAND : LISTED).map((as) => {
             const Kind = iconOf(as);
             const display = isDevice(as) ? displayOf(as, turned) : null;
             return (

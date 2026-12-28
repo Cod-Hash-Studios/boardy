@@ -1,4 +1,5 @@
 import { type APIRequestContext, type Page, request } from "@playwright/test";
+import { readInvitationId } from "./db";
 import { expect } from "./fixtures";
 import { paths, t } from "./helpers";
 
@@ -71,6 +72,43 @@ export async function put(
   return (await answer.json()).data;
 }
 
+/** A screen's file written over by an agent, from the one the board holds. */
+export async function rewrite(
+  agent: APIRequestContext,
+  boardId: string,
+  path: string,
+  html: string,
+) {
+  const at = `/api/v1/boards/${boardId}/screens/${path}`;
+  const held = await agent.get(at);
+  expect(held.ok(), `GET ${at}: ${held.status()}`).toBe(true);
+  return put(agent, at, { html, base: (await held.json()).data.sha256 });
+}
+
+/** Shares a board with someone signed in on a page of their own, who comes in by it as an editor. */
+export async function joinBoard(
+  page: Page,
+  organizationId: string,
+  boardId: string,
+  person: { page: Page; email: string },
+) {
+  await call(page, organizationId, "POST", "/api/v1/shares", {
+    target: { kind: "board", id: boardId },
+    email: person.email,
+    access: "edit",
+  });
+  await person.page.goto("/dashboard");
+  const headers = { origin: new URL(person.page.url()).origin };
+  const invitationId = await readInvitationId(person.email);
+  for (const [path, data] of [
+    ["/api/auth/organization/accept-invitation", { invitationId }],
+    ["/api/auth/organization/set-active", { organizationId }],
+  ] as const) {
+    const answer = await person.page.request.post(path, { data, headers });
+    expect(answer.status(), path).toBe(200);
+  }
+}
+
 /** A screen of a phone's size: its title, a link to the next screen when it names one, and a probe. */
 export const html = (title: string, next?: string, body = "") => `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><title>${title}</title>
@@ -86,12 +124,12 @@ parent.postMessage({ type: "probe", title: ${JSON.stringify(title)}, cookie }, "
 
 /** A board in a new project, its first page's id, and three screens written on it through the API. */
 export async function seedScreens(page: Page, organizationId: string) {
-  await page.goto(paths.fr.dashboard);
-  const first = page.getByRole("main").getByLabel(t("fr", "projects.first.nameLabel"));
+  await page.goto(paths.en.dashboard);
+  const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");
-  await expect(page).toHaveURL(/\/fr\/projets\/[0-9a-f-]{36}/);
-  const projectId = /projets\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}/);
+  const projectId = /projects\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
   const board = await call(page, organizationId, "POST", `/api/v1/projects/${projectId}/boards`, {
     name: "Maquettes app",
   });

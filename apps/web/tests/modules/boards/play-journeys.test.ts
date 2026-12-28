@@ -1,6 +1,7 @@
 import { expect, it } from "bun:test";
 import type { PlayScreenDTO } from "@app/types/modules/boards/dto";
 import {
+  choicesOf,
   fillsWindow,
   journeysOf,
   kindOf,
@@ -38,6 +39,34 @@ it("PRO-22: each section is a journey, what none holds first, an empty one left 
     ["Commande", ["b", "c"]],
   ]);
   expect(journeysOf(all).map(({ screens }) => screens.length)).toEqual([4]);
+});
+
+it("PRO-26: a section of phones is offered with the journeys they are the twins of, what has none on its own", () => {
+  const all = [
+    screen("home", "ca-home.html", 1440),
+    screen("agenda", "ca-agenda.html", 1440),
+    screen("icons", "ca-icons.html", 1440),
+    screen("p-agenda", "ca-tel-agenda.html"),
+    screen("p-lock", "ca-tel-lock.html"),
+    screen("p-home", "ca-tel-home.html"),
+  ];
+  const flows = [
+    { id: "1", name: "Icons", within: null, screens: ["icons"] },
+    { id: "2", name: "App", within: null, screens: ["home", "agenda"] },
+    { id: "3", name: "Phone", within: null, screens: ["p-agenda", "p-lock", "p-home"] },
+  ];
+  const ids = (some: readonly PlayScreenDTO[]) => some.map(({ id }) => id);
+  expect(
+    choicesOf(journeysOf(all, flows)).map(({ journey, screens }) => [
+      journey.name,
+      ids(screens.computer),
+      ids(screens.phone),
+    ]),
+  ).toEqual([
+    ["Icons", ["icons"], []],
+    ["App", ["home", "agenda"], ["p-home", "p-agenda"]],
+    ["Phone", [], ["p-lock"]],
+  ]);
 });
 
 it("PRO-19: a screen's twin has its name and the other kind's width", () => {

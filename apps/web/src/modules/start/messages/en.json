@@ -1,0 +1,125 @@
+{
+  "agent": {
+    "another": "Another agent",
+    "back": "Your board, {board}, is where you left it.",
+    "draw": "Draw it",
+    "faults": {
+      "busy": "It is drawing on this board already. Skip to open the board and watch.",
+      "limit": "Your plan has reached its limit for now. Pick another agent, or come back later.",
+      "missing": "It is no longer on this Mac. Install it again, or pick another agent.",
+      "offline": "No connection. Check your network, then draw again.",
+      "refused": "You said no in the app's window. Draw again and allow it when you are ready.",
+      "signed-out": "It is signed out. Sign it in with the command under its name, then draw again.",
+      "unknown": "It did not start. Try again, or pick another agent."
+    },
+    "get": "Get {agent}",
+    "keepKey": "Keep this key",
+    "key": "Key",
+    "keyNote": "Kept by this Mac alone. We never see it.",
+    "keyNotKept": "This Mac could not keep the key. Try again.",
+    "keyOf": "Whose key it is",
+    "keyRefused": "This does not look like a key.",
+    "lookAgain": "Look again",
+    "looking": "Looking on this Mac",
+    "names": {
+      "anthropic-key": "Anthropic",
+      "claude-code": "Claude Code",
+      "codex": "Codex",
+      "openai-key": "OpenAI"
+    },
+    "noneNote": "Install Claude Code or Codex, sign in, and come back to this window.",
+    "noneTitle": "No agent on this Mac yet.",
+    "oldNote": "The new one finds your agents and draws with them. Install it, then open Boardy again.",
+    "oldTitle": "This app needs an update.",
+    "onMac": "On this Mac",
+    "signedOut": "Signed out. Paste this in a terminal:",
+    "signInCommand": "The command that signs it in",
+    "title": "Who draws it?",
+    "unreadNote": "Boardy could not look on this Mac. Look again, or use a key.",
+    "update": "Download for Mac",
+    "updateIntel": "I have an Intel Mac",
+    "useKey": "Use an API key",
+    "withKey": "With your own key",
+    "withPlan": "On this Mac, with your {plan} plan"
+  },
+  "app": {
+    "again": "Download again",
+    "browser": "Stay in the browser and link it by MCP",
+    "download": "Download for Mac",
+    "fetchedNote": "Drag it to Applications, then open it from here. It picks up where you are.",
+    "fetchedTitle": "Now open it.",
+    "intel": "I have an Intel Mac",
+    "link": "Link my AI",
+    "linux": "Linux, coming soon",
+    "macNote": "The Mac app finds your Claude or ChatGPT plan by itself and draws with it. Nothing to paste, nothing more to pay.",
+    "macTitle": "Connect the AI you already pay for.",
+    "onMac": "Mac, ready",
+    "open": "Open Boardy",
+    "openedNote": "You can close this tab.",
+    "otherNote": "Give Claude, ChatGPT or Cursor one address, and it draws on your board.",
+    "otherTitle": "Your AI draws, right here.",
+    "silicon": "Apple silicon.",
+    "windows": "Windows, coming soon"
+  },
+  "arrival": {
+    "examples": {
+      "app": "An app that lends tools between neighbours",
+      "brand": "A brand for a small bakery, warm and a little rough",
+      "site": "A page for a wooden armchair, sold at €890",
+      "visual": "A poster for an open air cinema in July"
+    },
+    "invited": "I have an invite",
+    "inviteLink": "Your invitation's link",
+    "inviteLinkPlaceholder": "https://",
+    "inviteLinkRefused": "Paste the link you were sent.",
+    "inviteOpen": "Open it",
+    "kinds": {
+      "app": "An app",
+      "brand": "A brand",
+      "site": "A site",
+      "visual": "A visual"
+    },
+    "notYou": "Not you?",
+    "placeholder": "A page for a wooden armchair, sold at €890",
+    "send": "Start",
+    "signedInAs": "Signed in as {email}",
+    "title": "What are we making?"
+  },
+  "back": "Back",
+  "brief": {
+    "more": "Anything else?",
+    "now": "Draw it now",
+    "reading": "Reading what you asked.",
+    "readingReferences": "Looking at your {count, plural, one {reference} other {# references}}.",
+    "readingSite": "Reading {site}{count, plural, =0 {.} one { and looking at your reference.} other { and looking at your # references.}}"
+  },
+  "connect": {
+    "app": "In a browser it goes through a connector, by MCP. <app>The Mac app</app> uses your Claude or ChatGPT plan, with nothing to paste.",
+    "open": "Open the board",
+    "sentence": "What to tell it",
+    "then": "Then tell it",
+    "title": "Link your AI."
+  },
+  "errors": {
+    "START_INVITED": "An invitation is waiting for you.",
+    "START_NOT_FOUND": "This start is over."
+  },
+  "references": {
+    "drop": "Drop it here",
+    "full": "{most} references at most. Take one out first.",
+    "link": "A page you like",
+    "linkAdd": "Add it",
+    "linkPlaceholder": "https://",
+    "linkRefused": "Paste an address that starts with https://",
+    "next": "Continue",
+    "notImage": "Only PNG, JPEG, WebP and GIF images.",
+    "noWall": "Drop an image here, or paste a link.",
+    "ownImage": "An image of yours",
+    "pasteLink": "Paste a link",
+    "skip": "Skip",
+    "title": "Show it what you like.",
+    "wall": "Pictures to start from",
+    "words": "What you are making"
+  },
+  "skip": "Skip"
+}

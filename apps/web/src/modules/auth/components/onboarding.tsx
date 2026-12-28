@@ -6,6 +6,7 @@ import type { LandingDTO, OnboardingDTO } from "@app/types/modules/access/dto";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Form, FormSubmit, useAppForm } from "@/components/form";
 import { FormField } from "@/components/form-field";
@@ -18,11 +19,13 @@ import { signOut } from "@/lib/auth/client";
 import { useWelcome } from "@/stores/welcome";
 import { AuthCard } from "./auth-card";
 
-type Values = { name: string; organizationName: string };
+type Values = { name: string };
 
 /**
- * The onboarding's one page (ONB-01 to ONB-08): its form is read from the account by the API, never
- * from the link, and nothing is written before its button.
+ * The onboarding of who was invited, or belongs somewhere already (ONB-01 to ONB-08): its form is
+ * read from the account by the API, never from the link, and nothing is written before its button.
+ * Who was invited nowhere starts from what they want to make (`modules/start`, STA-01): the page
+ * sends each to theirs, and this one asks it again if what waited went meanwhile.
  */
 export function Onboarding({
   invitationId,
@@ -33,10 +36,26 @@ export function Onboarding({
   load?: (path: string) => void;
 }) {
   const t = useTranslations("auth.onboarding");
+  const locale = useAppLocale();
   const onboarding = useOnboarding(invitationId);
+  // Its own answer reads the account again, whose form is no longer theirs to fill.
+  const [sent, setSent] = useState(false);
+  const nowhere = onboarding.data?.form === "maker" && !sent;
+  useEffect(() => {
+    if (nowhere) load(getPathname({ href: "/onboarding", locale }));
+  }, [nowhere, load, locale]);
   return (
     <QueryState query={onboarding} skeleton="h-96 w-full" error={t("loadError")}>
-      {(loaded) => <OnboardingForm onboarding={loaded} invitationId={invitationId} load={load} />}
+      {(loaded) =>
+        nowhere ? null : (
+          <OnboardingForm
+            onboarding={loaded}
+            invitationId={invitationId}
+            onSent={setSent}
+            load={load}
+          />
+        )
+      }
     </QueryState>
   );
 }
@@ -44,10 +63,12 @@ export function Onboarding({
 function OnboardingForm({
   onboarding,
   invitationId,
+  onSent,
   load,
 }: {
   onboarding: OnboardingDTO;
   invitationId?: string;
+  onSent: (sent: boolean) => void;
   load: (path: string) => void;
 }) {
   const t = useTranslations("auth.onboarding");
@@ -56,23 +77,12 @@ function OnboardingForm({
   const queryClient = useQueryClient();
   const say = useOutcome();
   const finish = useFinishOnboarding();
-  const maker = onboarding.form === "maker";
   const length = t("nameLength");
   const name = z.string().trim().min(LIMITS.personNameMin, length).max(LIMITS.personName, length);
-  const schema = z.object({
-    name,
-    organizationName: maker
-      ? z
-          .string()
-          .trim()
-          .min(LIMITS.organizationNameMin, length)
-          .max(LIMITS.organizationName, length)
-      : z.string(),
-  });
   const form = useAppForm<Values>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(z.object({ name })),
     // ONB-04: the provider's name, which the person may change.
-    defaultValues: { name: onboarding.name, organizationName: "" },
+    defaultValues: { name: onboarding.name },
   });
 
   function go(landing: LandingDTO) {
@@ -89,15 +99,15 @@ function OnboardingForm({
   }
 
   async function onSubmit(values: Values) {
+    onSent(true);
     const done = await say(
       finish.mutateAsync({
         name: values.name,
-        ...(maker ? { organizationName: values.organizationName } : {}),
         ...(invitationId ? { invitationId } : {}),
       }),
       { form },
     );
-    if (!done) return;
+    if (!done) return onSent(false);
     // ONB-09: the welcome is owed from here on, wherever the person lands first.
     useWelcome.getState().invite();
     go(done.value);
@@ -117,23 +127,6 @@ function OnboardingForm({
               <Input {...field} {...props} autoComplete="name" placeholder={t("namePlaceholder")} />
             )}
           </FormField>
-          {maker && (
-            <FormField
-              control={form.control}
-              name="organizationName"
-              label={t("maker.organization")}
-              description={t("maker.organizationHint")}
-            >
-              {(field, props) => (
-                <Input
-                  {...field}
-                  {...props}
-                  autoComplete="organization"
-                  placeholder={t("maker.organizationPlaceholder")}
-                />
-              )}
-            </FormField>
-          )}
           <FormSubmit className="w-full">{heading.submit}</FormSubmit>
         </Form>
       </AuthCard>
@@ -175,13 +168,10 @@ function headingOf(
       submit: t("invitation.submit"),
     };
   }
-  if (onboarding.form === "name") {
-    // Someone who belongs somewhere already, or whose shared item went: a name alone (ONB-08).
-    return {
-      title: t("maker.title"),
-      subtitle: t("invitation.subtitle"),
-      submit: t("maker.submit"),
-    };
-  }
-  return { title: t("maker.title"), subtitle: t("maker.subtitle"), submit: t("maker.submit") };
+  // Someone who belongs somewhere already, or whose shared item went: a name alone (ONB-08).
+  return {
+    title: t("alone.title"),
+    subtitle: t("invitation.subtitle"),
+    submit: t("alone.submit"),
+  };
 }

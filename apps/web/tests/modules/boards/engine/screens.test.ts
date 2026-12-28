@@ -168,7 +168,7 @@ describe("the live layer", () => {
       page: () => ({ screens, view }),
       canvas,
       ...options,
-      ...(use ? { useLabels: { stop: "Arrêter", back: "Retour", escape: "Échap", editable } } : {}),
+      ...(use ? { useLabels: { stop: "Stop", back: "Back", escape: "Esc", editable } } : {}),
     });
     layer = made;
     document.body.append(made.root);

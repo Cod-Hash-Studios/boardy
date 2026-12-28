@@ -39,7 +39,6 @@ export const BATCH_OWN_STATEMENTS = 8;
 export const PER_RECIPIENT_STATEMENTS = 7;
 
 export const words = {
-  fr: { title: "Nouveauté", body: "Une nouvelle fonction est là." },
   en: { title: "What's new", body: "A new feature is here." },
 };
 

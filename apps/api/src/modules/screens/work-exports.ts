@@ -187,7 +187,7 @@ async function exportArchive(grant: Grant, row: ExportRow) {
   const placed = new Map<string, string>();
   for (const file of await boardFilesByKey(grant, board.id, imageKeys)) {
     count(file.sizeBytes);
-    const path = `assets/tableau/${file.id}.${IMAGE_EXTENSIONS[file.mediaType] ?? "png"}`;
+    const path = `assets/board/${file.id}.${IMAGE_EXTENSIONS[file.mediaType] ?? "png"}`;
     files[path] = await readFile(grant, "screens.board-file", file.fileKey);
     placed.set(file.fileKey, path);
   }
@@ -243,10 +243,10 @@ function indexOf(
         : [],
     );
     return shown.length
-      ? `<h3>Images posées sur la page</h3><p>${shown.map((path) => `<img src="${path}" alt="">`).join("")}</p>`
+      ? `<h3>Images placed on the page</h3><p>${shown.map((path) => `<img src="${path}" alt="">`).join("")}</p>`
       : "";
   };
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${escapeHtml(boardName)}</title><style>body{font:15px/1.5 system-ui,sans-serif;margin:40px auto;max-width:720px;padding:0 20px;color:#1a1a1f}h1{font-size:24px}h2{font-size:19px;margin-top:40px}h3,h4,h5,h6{font-size:16px;margin:24px 0 4px}section{padding-left:16px}ul{padding-left:20px;margin:4px 0}img{max-width:200px;margin:8px 8px 0 0}</style></head><body><h1>${escapeHtml(boardName)}</h1>${pages
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(boardName)}</title><style>body{font:15px/1.5 system-ui,sans-serif;margin:40px auto;max-width:720px;padding:0 20px;color:#1a1a1f}h1{font-size:24px}h2{font-size:19px;margin-top:40px}h3,h4,h5,h6{font-size:16px;margin:24px 0 4px}section{padding-left:16px}ul{padding-left:20px;margin:4px 0}img{max-width:200px;margin:8px 8px 0 0}</style></head><body><h1>${escapeHtml(boardName)}</h1>${pages
     .map((page) => `<h2>${escapeHtml(page.name)}</h2>${level(page.id, null, 3)}${images(page.id)}`)
     .join("")}</body></html>`;
 }

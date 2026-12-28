@@ -4,7 +4,6 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DesktopHandOff } from "@/components/desktop-hand-off";
 import { FlashToast } from "@/components/flash-toast";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -14,10 +13,11 @@ import { opensInDesktopApp } from "@/lib/desktop-pages";
 import { safeNextPath } from "@/lib/safe-next";
 import { AlreadySignedIn } from "@/modules/auth/components/already-signed-in";
 import { AuthCard } from "@/modules/auth/components/auth-card";
-import { AuthForm } from "@/modules/auth/components/auth-form";
+import { AuthForm, SignInTitle } from "@/modules/auth/components/auth-form";
 import { DevLoginLink } from "@/modules/auth/components/dev-login-link";
 import { readPublicConfig } from "@/modules/auth/public-config";
 import { offeredProviders } from "@/modules/auth/social-providers";
+import { KeptWords } from "@/modules/start/components/kept-words";
 import { AuthShell } from "../_components/auth-shell";
 
 export default async function LoginPage({
@@ -47,9 +47,9 @@ export default async function LoginPage({
       locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
     });
   }
-  // AUTH · Sign in · Main: the form beside a board, the language in the corner (AUTH-04).
+  // AUTH · Sign in · Main: one field, and what is made here around it.
   return (
-    <AuthShell corner={<LocaleSwitcher segmented />}>
+    <AuthShell>
       {/* An account deleted comes back here to be told so. */}
       <FlashToast />
       {/* Signed out here, they may be signed in there. */}
@@ -70,11 +70,16 @@ export default async function LoginPage({
         <AuthForm
           providers={offeredProviders(config)}
           next={next}
+          heading={
+            <KeptWords
+              title={<SignInTitle title={t("title")} />}
+              keptTitle={<SignInTitle title={t("keptTitle")} />}
+            />
+          }
           email={next ? await addressOfLink(next) : undefined}
         />
         <DevLoginLink config={config} />
       </AuthCard>
-      <p className="type-caption text-muted-foreground">{t("terms")}</p>
     </AuthShell>
   );
 }

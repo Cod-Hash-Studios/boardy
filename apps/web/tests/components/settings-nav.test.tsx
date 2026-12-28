@@ -18,7 +18,7 @@ function renderAs(role: "owner" | "admin" | "editor") {
   });
   const result = renderWithProviders(<SettingsNav />, {
     queryClient: signedInCache(user),
-    pathname: "/fr/parametres/profil",
+    pathname: "/settings/profile",
   });
   const nav = within(screen.getByRole("navigation", { name: t("common.settings.label") }));
   return { ...result, nav };
@@ -53,7 +53,7 @@ it("marks the section shown and links each to its address", () => {
   const profileLink = nav.getByRole("link", { name: section("profile") });
   expect(profileLink.getAttribute("aria-current")).toBe("page");
   expect(nav.getByRole("link", { name: section("preferences") }).getAttribute("href")).toBe(
-    "/fr/parametres/preferences",
+    "/settings/preferences",
   );
   expect(
     nav.getByRole("link", { name: section("preferences") }).getAttribute("aria-current"),
@@ -63,7 +63,7 @@ it("marks the section shown and links each to its address", () => {
 it("shows the activity to who may open it alone", async () => {
   const admin = renderAs("admin");
   const activity = await admin.nav.findByRole("link", { name: section("activity") });
-  expect(activity.getAttribute("href")).toBe("/fr/parametres/activite");
+  expect(activity.getAttribute("href")).toBe("/settings/activity");
   admin.unmount();
 
   const { nav } = renderAs("editor");

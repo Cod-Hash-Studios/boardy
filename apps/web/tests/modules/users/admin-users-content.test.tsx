@@ -79,7 +79,7 @@ it("puts a new search in the address with the first page, in one navigation", as
   await waitFor(() => expect(router).toHaveLength(1));
   expect(router[0]?.method).toBe("replace");
   const target = new URL(router[0]?.href ?? "", "http://localhost:3000");
-  expect(target.pathname).toBe("/fr/admin/utilisateurs");
+  expect(target.pathname).toBe("/admin/users");
   expect(Object.fromEntries(target.searchParams)).toEqual({ search: "annie" });
   // Only the address changes the list.
   expect(lists()).toHaveLength(1);

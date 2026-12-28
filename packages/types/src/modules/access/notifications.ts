@@ -29,13 +29,6 @@ export const ACCESS_NOTIFICATION_TYPES = {
     params: { boardId: "id", person: "text", email: "text", board: "text" },
     link: ({ boardId, email }) => `/boards/${boardId}?share=${inviteParam(email)}`,
     copy: {
-      fr: {
-        label: "Demandes d'accès",
-        description: "Quand quelqu'un demande à modifier un tableau que tu peux partager.",
-        title: ({ person }) => `${person} demande à modifier un tableau`,
-        body: ({ board, email }) =>
-          `« ${board} », par ${email}. Ouvre « Partager » pour l'inviter.`,
-      },
       en: {
         label: "Access requests",
         description: "When someone asks to change a board you can share.",

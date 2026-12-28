@@ -35,7 +35,7 @@ it("shows the organization its address names, another held by the session", () =
   tab(<Shown />, {
     served: ORGANIZATION_A,
     held: ORGANIZATION_B,
-    pathname: "/fr/recents",
+    pathname: "/recents",
     search: `org=${ORGANIZATION_A}`,
   });
   expect(screen.getByRole("status").textContent).toBe(ORGANIZATION_A);
@@ -45,7 +45,7 @@ it("follows the address as it moves, by a link, Back or Forward, the server not 
   // The layout keeps what it was served with; only the address changed.
   tab(<Shown />, {
     served: ORGANIZATION_A,
-    pathname: "/fr/recents",
+    pathname: "/recents",
     search: `org=${ORGANIZATION_B}`,
   });
   expect(screen.getByRole("status").textContent).toBe(ORGANIZATION_B);
@@ -57,7 +57,7 @@ it("shows a page of another organization in that one, nothing of it read in the 
     <InOrganization id={ORGANIZATION_B}>
       <Shown read={read} />
     </InOrganization>,
-    { served: ORGANIZATION_A, pathname: `/fr/projets/${PROJECT}` },
+    { served: ORGANIZATION_A, pathname: `/projects/${PROJECT}` },
   );
   expect(new Set(read)).toEqual(new Set([ORGANIZATION_B]));
 });
@@ -77,9 +77,9 @@ it("leaves an organization for a home that names none, nothing of it shown meanw
       <Shown />
       <Leave />
     </>,
-    { served: ORGANIZATION_A, pathname: `/fr/projets/${PROJECT}` },
+    { served: ORGANIZATION_A, pathname: `/projects/${PROJECT}` },
   );
   await userEvent.click(screen.getByRole("button", { name: "Leave" }));
   expect(screen.getByRole("status").textContent).toBe("");
-  expect(router).toEqual([{ method: "push", href: "/fr/dashboard" }, { method: "refresh" }]);
+  expect(router).toEqual([{ method: "push", href: "/dashboard" }, { method: "refresh" }]);
 });

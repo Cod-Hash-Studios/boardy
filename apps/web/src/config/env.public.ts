@@ -10,7 +10,7 @@ export function sampleRateOf(value: string | undefined, unset = 1): number {
 }
 
 export const publicEnv = {
-  // No trailing slash, or appended paths would read `https://x.test//fr`.
+  // No trailing slash, or appended paths would read `https://x.test//login`.
   appUrl: (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, ""),
   /** In every title and the manifest. */
   appName: IDENTITY.name,

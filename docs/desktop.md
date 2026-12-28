@@ -7,8 +7,10 @@ product's own, served by the web app's origin.
 
 A page is the web app's, and is trusted no more than a browser trusts it.
 
-- It runs in Chromium's sandbox, its context isolated, with no Node and no
-  preload: nothing of the shell is in its reach (`src/hardening.ts`).
+- It runs in Chromium's sandbox, its context isolated, with no Node: nothing
+  of the shell is in its reach (`src/hardening.ts`). Its preload gives it one
+  object, `window.boardyDesktop`, which asks for the agents of the machine
+  and nothing else ("Agents of the machine").
 - It stays on the product's origin. A link, a redirect or a new window to
   another https, http or mailto address opens in the system's browser; every
   other scheme goes nowhere (`src/guards.ts`).
@@ -44,8 +46,8 @@ by `bun run package` in `apps/desktop`.
 A window is a strip of tabs over one document. The strip, the palette and
 what stands in place of a document (signed out, no answer) are a page of
 the shell's own, served by its own scheme under a policy that lets nothing
-else in; it alone has a preload, whose every message is checked by a schema
-(`src/shell/`).
+else in; it has a preload of its own, whose every message is checked by a
+schema (`src/shell/`).
 
 - A tab opens beside the one shown; a new window the web app asks for is a
   tab. A page a tab showed stays loaded, so going back to it is immediate.
@@ -122,6 +124,81 @@ leaves the app signed in: the two sessions are two devices.
 asking the person, answers its token in the body, keeps the code readable
 in the database, and starts the session's lifetime again.
 
+## Agents of the machine
+
+The app finds Claude Code and Codex where the person installed them, and has
+them draw on a board with the plan the person already pays for, or draws with
+a key of their own ([decision 0041](decisions/0041-a-page-asks-the-app-for-the-agents-of-the-machine.md)).
+The contract with the pages is
+`packages/types/src/modules/agents/local.ts`; the app's half is `src/agents/`.
+
+*Who may ask.* A page of the product, in a tab of the app. The bridge is not
+loaded in a frame, so a board's screen has none; the main process checks
+again, at each message, that it comes from the main frame of such a page, on
+the product's origin, and reads it by the contract's schema
+(`src/agents/bridge.ts`).
+
+*What is found.* An app opened from the Finder has none of the terminal's
+`PATH`: the usual folders are looked in, then the apps that carry Codex, then,
+once, the login shell's own `PATH` (`src/agents/find.ts`). Each program is
+asked by its own command whether it is signed in and with what plan. Its
+credentials are never read, and the address and the organization it prints
+are dropped. Windows has none yet.
+
+*What a page may start.* An agent the person agreed to, once for each, in a
+window of the app that no page can answer. One draws at a time on a board; a
+second request goes on with the program's own session, until the app quits.
+
+*What an agent may do* (`src/agents/arguments.ts`): call the board's tools,
+and read the hosts of the pages pasted. It has no file, no command, no other
+connector but those turned on for the run, none of the person's settings, hooks or plugins, an empty folder
+to work in and an environment without their secrets. One that shows a tool it
+was not given is stopped at its first line. Three limits are the programs'
+own:
+
+- Claude Code allows a host, not a page, and reads a list of documentation
+  sites of its own besides, once it may read any. With no page pasted it may
+  read nothing.
+- Codex searches the hosts pasted rather than opening the page.
+- Codex always reads the person's `~/.codex/AGENTS.md`, which no setting
+  turns off.
+
+*The person's own tools* (`src/agents/tools.ts`,
+[decision 0042](decisions/0042-a-person-s-own-tools-are-turned-on-one-at-a-time.md)):
+the MCP servers of Claude Code's `.claude.json` that hold for every project, and
+those `codex mcp list --json` prints. A page is told their names and whether they
+want a sign-in. Those far away are asked by `/mcp`, which calls no model and
+takes some seconds; those of the machine are started by a run alone. The run
+gets the ones turned on: Claude Code by a file of its own, removed at its end,
+Codex by its arguments, their keys in the environment. Codex keeps its image
+tool shut: the picture would stay a file on the machine.
+
+Both keep the conversation among the person's own sessions, as when they are
+used by hand.
+
+*How it reaches the board.* By the connector, with a link the app makes for
+it: one for each agent and organization, "Claude Code on this Mac", on the
+person's whole account, able to draw but neither to archive nor to invite. It
+shows among their agents, where they may withdraw it; the next run makes
+another.
+
+*Where the secrets are.* The words go by the program's standard input and the
+link's secret by its environment: any program reads another's arguments. The
+links, the keys and what was agreed to are in one file, encrypted by the
+system's safe (`src/agents/vault.ts`). On a system with no safe, a key is
+refused, and the rest is forgotten as the app quits. No page is ever told a
+secret, and none goes to our servers but the links', which are theirs.
+
+*A key.* The provider calls the connector itself, so the app sends one request
+and reads what it streams (`src/agents/keys.ts`). The link's secret goes to
+the provider with it. A developer's run on a local origin answers `offline`:
+no provider reaches it.
+
+*The end.* Stopping a run stops all the programs it started, and so does a
+quit. A sign-out waits three seconds at most for the links to be withdrawn,
+then the file goes. A session ended from elsewhere removes the file too, but
+its links stay among the person's agents until they remove them.
+
 ## Links
 
 `com.codhash.boardy://open?path=<path>` opens a page of the product in the app:
@@ -144,8 +221,19 @@ from the product itself, a phone, a frame and a public link stay in the
 browser, and so does a page already in the app, which Electron's name in its
 user agent tells apart.
 
-A bar says that the page was handed over. The page stays beneath, since nothing
-tells whether the app took it. The bar turns this off for good; the account's
+`/open/<board>`, and `/open/<board>/play`, is a page in https made to be given
+where an app's own scheme opens nothing, a conversation with an agent: on a Mac
+it hands the board to the app with no press, else, or when no app answers in
+four seconds, it shows the board in the same tab (`components/open-in-app.tsx`).
+
+A tab that called the app closes once the app surely has the page
+(`lib/app-opening.ts`), where the browser lets it: opened from elsewhere, one
+page in its history. No browser says that an app opened, and its own question,
+"Open Boardy?", takes the focus as the app does: only the question answered
+then the focus gone at once, or the window covered after it was left, is taken
+for the app. Left with neither, the tab says that it can be closed.
+
+A bar says that the page was handed over. The page stays beneath until then. The bar turns this off for good; the account's
 preferences turn it on again.
 
 ## Notifications
@@ -236,7 +324,7 @@ the updater would send of it is replaced by a word, the same for all.
 
 ## The download page
 
-`/download`, `/telechargement` in French, offers each system's packages, the
+`/download` offers each system's packages, the
 visitor's own first. `DESKTOP_RELEASE`
 (`apps/web/src/config/desktop-release.ts`) holds the version of each; a system
 with none is said to come later, and leads to the board in the browser.
@@ -256,11 +344,14 @@ its own.
 
 `bun run test` in `apps/desktop` reads the decisions, each a file of plain
 values: `guards.ts`, `links.ts`, `sign-in.ts`, `tabs.ts`, `state.ts`, `news.ts`,
-`release.ts`, `signature.ts`. `bun run test:journey` starts the app against a
+`release.ts`, `signature.ts`, and those of `agents/`, read against lines that
+the two programs wrote. `bun run test:journey` starts the app against a
 stand-in of the site: the sign-in, its refusal and its link opened by a second
 start, a link to a page, a site that does not answer, a page's limits, the tabs, the palette, the
 windows found again after a quit, what the disk keeps, read file by file, what
-a page gets of a file dropped on it, and Windows' updates, on Linux, with a
+a page gets of a file dropped on it, the agents of the machine, played by two
+scripts (`BOARDY_DESKTOP_AGENTS`, the one folder then looked in), and
+Windows' updates, on Linux, with a
 stand-in of what reads a signature: one signed by the publisher, by another,
 older than the feed says, or that nothing can read. A Mac's are the system's to
 check, on a signed app. It shows no window and takes no focus, nor a place in

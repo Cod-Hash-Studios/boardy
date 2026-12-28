@@ -1,4 +1,4 @@
-/** A refusal the person reads as is: its message is a sentence in French, never a stack. */
+/** A refusal the person reads as is: its message is a sentence, never a stack. */
 export class CliError extends Error {
   override name = "CliError";
 }

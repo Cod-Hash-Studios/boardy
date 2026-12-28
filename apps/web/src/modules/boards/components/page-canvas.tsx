@@ -27,11 +27,13 @@ import type { BoardControls, CanvasTool } from "../canvas/board-controls";
 import type { ElementStyle } from "../canvas/element-grips";
 import type { Refusal } from "../engine/changes";
 import { type History, RecordingStore } from "../engine/history";
-import { FIT_EVENT, IMAGE_EVENT, LANDED_EVENT } from "./board-events";
+import { AgentAway } from "./agent-away";
+import { FIT_EVENT, IMAGE_EVENT, LANDED_EVENT, PIN_EVENT, type ToPin } from "./board-events";
 import type { PageElements } from "./page-elements";
 import { useArrivedToast } from "./use-arrived-toast";
 import { useBoardCapture } from "./use-board-capture";
 import type { ElementEdits } from "./use-element-edits";
+import { usePin } from "./use-pin";
 import { usePlaceImage } from "./use-place-image";
 import { useRemovalToast } from "./use-removal-toast";
 import type { useSentThings } from "./use-sent-things";
@@ -120,10 +122,14 @@ export function PageCanvas({
   // BRD-29: each change leaves with what this tab has seen of what it writes, and each answer tells
   // the store, before the next batch leaves, what it wrote and what was set aside.
   const known = useRef<ApiPageStore | null>(null);
-  // « Voir »: the things set aside selected and fitted in view.
+  // “Show”: the things set aside selected and fitted in view.
   const setAside = useSetAsideToast((ids) => engine?.show(ids));
-  // E9: screens come out of view, « Voir les nouveaux écrans » fits the view on them.
-  const arrived = useArrivedToast((ids) => engine?.fit(ids));
+  // E9: screens come out of view, “Show the new screens” fits the view on them.
+  const arrived = useArrivedToast((ids) => {
+    engine?.fit(ids);
+    engine?.followAgents();
+  });
+  const [isAgentAway, setAgentAway] = useState(false);
   const changes = usePageChanges(boardId, page.id, {
     withBase: (change) => known.current?.withBase(change) ?? change,
     onAnswered: (batch, answer) => {
@@ -260,6 +266,22 @@ export function PageCanvas({
     window.addEventListener(IMAGE_EVENT, chosen);
     return () => window.removeEventListener(IMAGE_EVENT, chosen);
   }, [engine]);
+  const pin = usePin(boardId, recording);
+  const pinned = useEffectEvent((event: Event, on: BoardControls) => {
+    if (!(event instanceof CustomEvent)) return;
+    event.preventDefault();
+    const { one, at, isQuiet, done } = event.detail as ToPin;
+    const show = (ids: readonly string[]) => {
+      if (!isQuiet) on.show(new Set(ids));
+    };
+    void pin({ one, at }, { centre: on.centre(), show }).then(done);
+  });
+  useEffect(() => {
+    if (!engine) return;
+    const asked = (event: Event) => pinned(event, engine);
+    window.addEventListener(PIN_EVENT, asked);
+    return () => window.removeEventListener(PIN_EVENT, asked);
+  }, [engine]);
   useEffect(() => {
     if (!refusal) return;
     const timer = setTimeout(() => setRefusal(null), REFUSAL_MS);
@@ -312,6 +334,7 @@ export function PageCanvas({
         onImagesRemoved={removal.removed}
         onRemovalEnded={removal.ended}
         onArrived={arrived}
+        onAgentAway={setAgentAway}
         wordsLabel={t("words.label")}
         nameLabels={{ zone: t("words.nameZone"), section: t("words.nameSection") }}
         onRenameScreen={onRenameScreen}
@@ -325,6 +348,7 @@ export function PageCanvas({
         onElement={onElement}
         onElementStyle={onElementStyle}
       />
+      {isAgentAway ? <AgentAway onFollow={() => engine?.followAgents()} /> : null}
       {empty ? (
         <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
           <div className="flex max-w-sm flex-col items-center gap-1 rounded-surface board-surface p-5 text-center">
@@ -399,7 +423,7 @@ const refusalKey = (reason: Refusal["reason"]) =>
 
 /**
  * What became of the person's last change. A board saves as it is drawn, so a change that went
- * through is drawn nowhere: it is said to a screen reader alone. "Hors ligne" and the failure,
+ * through is drawn nowhere: it is said to a screen reader alone. "Offline" and the failure,
  * which keeps the change on screen and offers Réessayer (BRD-10), are the two a person sees.
  */
 function SaveStatus({

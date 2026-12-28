@@ -191,7 +191,7 @@ function BoardChoices({
   );
 }
 
-/** What a link is opened on, in words: "Pomelo, tout le projet", then each board ticked by its name. */
+/** What a link is opened on, in words: "Pomelo, the whole project", then each board ticked by its name. */
 export function ScopeNames({ scope }: { scope: NamedScope }) {
   const t = useTranslations("agents.scope");
   const format = useFormatter();

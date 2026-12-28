@@ -7,7 +7,7 @@ const said = (path: string, values: Record<string, string>) =>
   new RegExp(
     Object.entries(values).reduce(
       (message, [name, value]) => message.replace(`{${name}}`, value),
-      t("fr", path).replace(/[.*+?^$()|[\]\\]/g, "\\$&"),
+      t("en", path).replace(/[.*+?^$()|[\]\\]/g, "\\$&"),
     ),
   );
 
@@ -47,16 +47,16 @@ test("CMT-02 to CMT-08: a remark pinned on a screen is answered in its thread, h
 
   // CMT-02: the tool, then a click on the screen, then the remark.
   await page
-    .getByRole("button", { name: t("fr", "boards.board.comments.add"), exact: true })
+    .getByRole("button", { name: t("en", "boards.board.comments.add"), exact: true })
     .click();
-  await expect(page.getByText(t("fr", "comments.board.adding"))).toBeVisible();
+  await expect(page.getByText(t("en", "comments.board.adding"))).toBeVisible();
   const at = await middle();
   if (!at) throw new Error("no camera");
   await page.mouse.click(at.x, at.y);
   await page
-    .getByRole("textbox", { name: t("fr", "comments.board.field") })
+    .getByRole("textbox", { name: t("en", "comments.board.field") })
     .fill("Le bouton est trop bas");
-  await page.getByRole("button", { name: t("fr", "comments.board.send"), exact: true }).click();
+  await page.getByRole("button", { name: t("en", "comments.board.send"), exact: true }).click();
   const pin = page.getByRole("button", {
     name: said("comments.board.pin", { author: ".*", screen: "Accueil" }),
   });
@@ -65,33 +65,33 @@ test("CMT-02 to CMT-08: a remark pinned on a screen is answered in its thread, h
   // CMT-03: the thread opens under its pin, on what it says rather than on the button that ends it;
   // an answer follows in it.
   await expect(page.getByRole("dialog", { name: "Accueil" })).toBeFocused();
-  const reply = page.getByRole("textbox", { name: t("fr", "comments.board.replyField") });
+  const reply = page.getByRole("textbox", { name: t("en", "comments.board.replyField") });
   await reply.fill("Je le remonte de 24 px");
-  await page.getByRole("button", { name: t("fr", "comments.board.reply"), exact: true }).click();
+  await page.getByRole("button", { name: t("en", "comments.board.reply"), exact: true }).click();
   await expect(page.getByText("Je le remonte de 24 px")).toBeVisible();
   await expect(reply).toHaveValue("");
 
   // CMT-04: handed to the person's own agent, the one their synced folder linked.
-  await page.getByRole("button", { name: t("fr", "comments.board.agent.hand") }).click();
+  await page.getByRole("button", { name: t("en", "comments.board.agent.hand") }).click();
   await expect(
     page.getByText(said("comments.board.agent.handed", { agent: "Claude Code · e2e" })),
   ).toBeVisible();
 
   // CMT-01: the list holds the open thread; the screen, with its thread and its list open, is audited.
   await page
-    .getByRole("button", { name: new RegExp(`^${t("fr", "boards.board.comments.list")}`) })
+    .getByRole("button", { name: new RegExp(`^${t("en", "boards.board.comments.list")}`) })
     .click();
-  const list = page.getByRole("region", { name: t("fr", "comments.board.list") });
+  const list = page.getByRole("region", { name: t("en", "comments.board.list") });
   await expect(list.getByText("Le bouton est trop bas")).toBeVisible();
   await expectAccessible(page);
 
   // CMT-08: resolved, the pin leaves the board and the thread stays readable among the resolved.
   // The list's control closed the thread, as any press outside it does: its pin opens it again.
   await pin.click();
-  await page.getByRole("button", { name: t("fr", "comments.board.resolve") }).click();
+  await page.getByRole("button", { name: t("en", "comments.board.resolve") }).click();
   await expect(pin).toBeHidden();
-  await expect(list.getByText(t("fr", "comments.board.empty.open.title"))).toBeVisible();
-  await list.getByRole("tab", { name: t("fr", "comments.board.tabs.resolved") }).click();
+  await expect(list.getByText(t("en", "comments.board.empty.open.title"))).toBeVisible();
+  await list.getByRole("tab", { name: t("en", "comments.board.tabs.resolved") }).click();
   await expect(list.getByText("Le bouton est trop bas")).toBeVisible();
   const [thread] = await sql()<{ resolved: boolean; handed: boolean; remarks: number }[]>`
     select t.resolved_at is not null as resolved, t.handed_to_agent_link_id is not null as handed,

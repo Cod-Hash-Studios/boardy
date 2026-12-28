@@ -27,19 +27,7 @@ import { cn } from "@/lib/utils";
 import { fromVersion } from "../api-page-store";
 import { BoardLook } from "./board-look";
 import { ShownPage } from "./shown-page";
-
-/** How a version is named in a sentence: its own name, or what made it. */
-function useVersionName() {
-  const t = useTranslations("boards.board.versions.kinds");
-  return (version: Pick<VersionDTO, "kind" | "name" | "agent">) =>
-    version.kind === "named"
-      ? (version.name ?? "")
-      : version.kind === "pass"
-        ? t("pass", { agent: version.agent ?? "" })
-        : version.kind === "delivered" && version.name
-          ? t("deliveredOf", { name: version.name })
-          : t(version.kind);
-}
+import { useVersionName } from "./version-name";
 
 /**
  * A board's history (`BOARD · History · Main`, HIS-01, HIS-03): every state it went through, the

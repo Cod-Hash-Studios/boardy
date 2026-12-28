@@ -11,6 +11,7 @@ import { COMMENTS_ERRORS } from "./modules/comments/errors";
 import { NOTIFICATIONS_ERRORS } from "./modules/notifications/errors";
 import { PROJECTS_ERRORS } from "./modules/projects/errors";
 import { SCREENS_ERRORS } from "./modules/screens/errors";
+import { START_ERRORS } from "./modules/start/errors";
 import { STORAGE_ERRORS } from "./modules/storage/errors";
 import { USERS_ERRORS } from "./modules/users/errors";
 import { VERSIONS_ERRORS } from "./modules/versions/errors";
@@ -92,6 +93,7 @@ const ERROR_PARTS = {
   agents: AGENTS_ERRORS,
   comments: COMMENTS_ERRORS,
   versions: VERSIONS_ERRORS,
+  start: START_ERRORS,
 } as const;
 
 /**

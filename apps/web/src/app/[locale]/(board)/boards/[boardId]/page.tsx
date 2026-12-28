@@ -39,12 +39,15 @@ export default async function BoardPage({ params, searchParams }: Props) {
   const pageId = firstParam(query.page) ?? undefined;
   const { state, board, project } = await getServerBoard(boardId, pageId);
   if (!board) notFound();
+  // An agent names a screen by its file.
+  const asked = firstParam(query.screen) ?? undefined;
+  const screen = board.page.screens.find((one) => one.path === asked)?.id ?? asked;
   return (
     <Prefetched state={state}>
       <Board
         boardId={boardId}
         pageId={pageId}
-        screenId={firstParam(query.screen) ?? undefined}
+        screenId={screen}
         invite={shareInviteOf(firstParam(query.share) ?? undefined)}
         project={project ? { id: project.id, name: project.name } : null}
       />

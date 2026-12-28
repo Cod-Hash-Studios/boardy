@@ -377,7 +377,19 @@ const newScreen = {
 };
 /** `read`'s: a part or the sheet someone else wrote last is refused without, its refusal saying so. */
 const base = z.string().optional();
-const oneFile = z.object({ path: filePath, content, base, ...newScreen });
+/** The fields of one file, said once by the tool's own: in a list of files they mean the same. */
+const oneFile = z.object({
+  path: z.string().min(1).max(200),
+  content: z.string().min(1),
+  base,
+  title: newScreen.title,
+  page: nameOrId.optional(),
+  section: nameOrId.optional(),
+  x: newScreen.x,
+  y: newScreen.y,
+  w: z.number().optional(),
+  h: z.number().optional(),
+});
 type OneFile = z.infer<typeof oneFile>;
 
 /** The variables, then the parts, then the screens: each screen is drawn once, with what it loads. */
@@ -548,7 +560,7 @@ const replace = tool({
       with: by.optional(),
       paths,
       edits: z
-        .array(z.object({ find, with: by, paths: z.array(filePath).max(500).optional() }))
+        .array(z.object({ find, with: by, paths: z.array(oneFile.shape.path).max(500).optional() }))
         .min(1)
         .max(50)
         .optional(),

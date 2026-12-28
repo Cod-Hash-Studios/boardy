@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import { useNow, useTimeZone, useTranslations } from "next-intl";
 import { useState } from "react";
 import { type PropsBase, TZDate } from "react-day-picker";
-import { enUS, fr } from "react-day-picker/locale";
+import { enUS } from "react-day-picker/locale";
 import type { ControlProps } from "@/components/form-field";
 import {
   BottomSheet,
@@ -195,8 +195,8 @@ function DateText({
   );
 }
 
-/** The grid's language also sets the week's first day: Monday in French. */
-const WEEKS = { fr, en: enUS } satisfies Record<Locale, PropsBase["locale"]>;
+/** The grid's language also sets the week's first day: Sunday in English. */
+const WEEKS = { en: enUS } satisfies Record<Locale, PropsBase["locale"]>;
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -223,7 +223,7 @@ function useDates() {
   const at = ["22", "11", "2001"].map((part) => sample.indexOf(part));
   const order = at.map((position) => [...at].sort((a, b) => a - b).indexOf(position));
 
-  /** `22112001` is `22`, `11`, `2001` in French. */
+  /** `22112001` is `22`, `11`, `2001` where the day comes first. */
   function digitsApart(digits: string): string[] {
     const lengths = order.map((_, place) => (order.indexOf(place) === 2 ? 4 : 2));
     const parts: string[] = [];

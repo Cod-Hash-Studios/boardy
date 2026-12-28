@@ -38,11 +38,6 @@ export const emailOtp = authClient.emailOtp;
 export const organization = authClient.organization;
 export const admin = authClient.admin;
 
-/** The language alone. The name goes through `PATCH /api/v1/me`, and Better Auth's hook refuses it here. */
-export async function updateUser(input: { locale: string }): Promise<AuthResult> {
-  return authClient.updateUser(input);
-}
-
 export async function changeEmail(input: {
   newEmail: string;
   callbackURL: string;

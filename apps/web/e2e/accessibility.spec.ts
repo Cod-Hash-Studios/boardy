@@ -58,10 +58,10 @@ test("the phone check lets an open dialog lock the page's scroll, and no other h
 });
 
 for (const path of [
-  paths.fr.login,
-  paths.fr.devLogin,
-  "/fr/cette-page-n-existe-pas",
-  ...Object.values(LEGAL_PAGES).map((legal) => localizedPath("fr", legal.pathname)),
+  paths.en.login,
+  paths.en.devLogin,
+  "/no-such-page",
+  ...Object.values(LEGAL_PAGES).map((legal) => localizedPath("en", legal.pathname)),
 ]) {
   test(`the public page ${path} passes an accessibility audit in both themes`, async ({ page }) => {
     await page.goto(path);
@@ -71,12 +71,12 @@ for (const path of [
 
 // A platform admin, so the admin area is part of the tour.
 for (const path of [
-  paths.fr.dashboard,
-  paths.fr.notifications,
-  paths.fr.admin,
-  paths.fr.adminStats,
-  localizedPath("fr", "/admin/notifications"),
-  localizedPath("fr", "/admin/notifications/new"),
+  paths.en.dashboard,
+  paths.en.notifications,
+  paths.en.admin,
+  paths.en.adminStats,
+  localizedPath("en", "/admin/notifications"),
+  localizedPath("en", "/admin/notifications/new"),
 ]) {
   test(`the signed-in page ${path} passes an accessibility audit in both themes`, async ({
     page,
@@ -112,7 +112,7 @@ test("a broadcast's page passes an accessibility audit in both themes", async ({
   });
   expect(created.status()).toBe(201);
   const { id } = (await created.json()).data as { id: string };
-  await page.goto(localizedPath("fr", "/admin/notifications/[id]", { id }));
+  await page.goto(localizedPath("en", "/admin/notifications/[id]", { id }));
   await expectScreenInBothThemes(page, {
     reach: async () => {
       await expect(page.getByRole("heading", { level: 1, name: "Annonce auditée" })).toBeVisible();
@@ -131,24 +131,24 @@ test("the sign-in code step passes an accessibility audit in both themes", async
   unique,
 }) => {
   const email = `${unique("code")}@example.com`;
-  await page.goto(paths.fr.login);
+  await page.goto(paths.en.login);
   await expectScreenInBothThemes(page, {
     reach: async () => {
-      await page.getByLabel(t("fr", "auth.emailLabel")).fill(email);
-      await page.getByRole("button", { name: t("fr", "auth.sendCode") }).click();
-      await expect(page.getByLabel(t("fr", "auth.codeLabel"))).toBeVisible();
+      await page.getByLabel(t("en", "auth.emailLabel")).fill(email);
+      await page.getByRole("button", { name: t("en", "auth.sendCode") }).click();
+      await expect(page.getByLabel(t("en", "auth.codeLabel"))).toBeVisible();
     },
   });
 });
 
 test("a form showing its errors passes an accessibility audit in both themes", async ({ page }) => {
-  await page.goto(paths.fr.login);
+  await page.goto(paths.en.login);
   await expectScreenInBothThemes(page, {
     reach: async () => {
       // The form's own check, tied to the field, not the browser's bubble.
-      await page.getByLabel(t("fr", "auth.emailLabel")).fill("not an address");
-      await page.getByRole("button", { name: t("fr", "auth.sendCode") }).click();
-      await expect(page.getByLabel(t("fr", "auth.emailLabel"))).toHaveAttribute(
+      await page.getByLabel(t("en", "auth.emailLabel")).fill("not an address");
+      await page.getByRole("button", { name: t("en", "auth.sendCode") }).click();
+      await expect(page.getByLabel(t("en", "auth.emailLabel"))).toHaveAttribute(
         "aria-invalid",
         "true",
       );
@@ -160,10 +160,10 @@ test("an open confirmation dialog passes an accessibility audit in both themes",
   page,
   account: _account,
 }) => {
-  await page.goto(paths.fr.profile);
+  await page.goto(paths.en.profile);
   await expectScreenInBothThemes(page, {
     reach: async () => {
-      await page.getByRole("button", { name: t("fr", "account.deleteAccount") }).click();
+      await page.getByRole("button", { name: t("en", "account.deleteAccount") }).click();
       await expect(page.getByRole("alertdialog")).toBeVisible();
     },
   });
@@ -173,11 +173,11 @@ test("an open menu passes an accessibility audit in both themes", async ({
   page,
   account: _account,
 }) => {
-  await page.goto(paths.fr.dashboard);
+  await page.goto(paths.en.dashboard);
   await expectScreenInBothThemes(page, {
     reach: async () => {
       await page
-        .getByRole("button", { name: new RegExp(`, ${t("fr", "common.nav.account")}$`) })
+        .getByRole("button", { name: new RegExp(`, ${t("en", "common.nav.account")}$`) })
         .click();
       await expect(page.getByRole("menu")).toBeVisible();
     },
@@ -188,13 +188,13 @@ test("an open select passes an accessibility audit in both themes", async ({
   page,
   account: _account,
 }) => {
-  await page.goto(paths.fr.members);
+  await page.goto(paths.en.members);
   // No phone check: a list placed for the computer's viewport is cut once the
   // viewport shrinks under it; the page's own audit checks the phone.
   for (const theme of ["light", "dark"] as const) {
     await applyTheme(page, theme);
-    await page.getByRole("button", { name: t("fr", "organizations.invite.submit") }).click();
-    await page.getByRole("combobox", { name: t("fr", "organizations.invite.roleLabel") }).click();
+    await page.getByRole("button", { name: t("en", "organizations.invite.submit") }).click();
+    await page.getByRole("combobox", { name: t("en", "organizations.invite.roleLabel") }).click();
     await expect(page.getByRole("listbox")).toBeVisible();
     await expectAccessible(page);
   }
@@ -216,7 +216,7 @@ test("the invitation page passes an accessibility audit in both themes", async (
   expect(invited.status()).toBe(200);
 
   const inviteePage = await inviteeContext.newPage();
-  await inviteePage.goto(`/fr/invitations/${await readInvitationId(invitee.email)}`);
+  await inviteePage.goto(`/invitations/${await readInvitationId(invitee.email)}`);
   await expectScreenInBothThemes(inviteePage, {
     reach: () => expect(inviteePage.getByRole("heading", { level: 1 })).toBeVisible(),
   });
@@ -231,7 +231,7 @@ for (const preset of PRESETS.filter((preset) => preset !== DEFAULT_PRESET)) {
     baseURL,
   }) => {
     await page.context().addCookies([{ name: PRESET_COOKIE, value: preset, url: baseURL ?? "" }]);
-    await page.goto(paths.fr.login);
+    await page.goto(paths.en.login);
     await expect(page.locator("html")).toHaveAttribute("data-preset", preset);
     await expectScreenInBothThemes(page);
   });
@@ -242,7 +242,7 @@ for (const preset of PRESETS.filter((preset) => preset !== DEFAULT_PRESET)) {
     account: _account,
   }) => {
     await page.context().addCookies([{ name: PRESET_COOKIE, value: preset, url: baseURL ?? "" }]);
-    await page.goto(paths.fr.dashboard);
+    await page.goto(paths.en.dashboard);
     await expect(page.locator("html")).toHaveAttribute("data-preset", preset);
     await expectScreenInBothThemes(page, {
       reach: () => expect(page.getByRole("heading", { level: 1 })).toBeVisible(),

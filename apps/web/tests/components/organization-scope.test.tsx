@@ -104,7 +104,7 @@ const streamsNaming = (sent: SentRequest[], organizationId: string) =>
   );
 
 const GONE = t("common.errors.NO_ACTIVE_ORGANIZATION");
-const HOME = { method: "push", href: "/fr/dashboard" } as const;
+const HOME = { method: "push", href: "/dashboard" } as const;
 
 function tab(shown: string, held: string, children?: ReactNode, address?: string) {
   const queryClient = signedInCache(profile({ activeOrganizationId: held }));
@@ -113,7 +113,7 @@ function tab(shown: string, held: string, children?: ReactNode, address?: string
       <OrganizationScope />
       {children}
     </ShownOrganizationProvider>,
-    { queryClient, pathname: "/fr/recents", search: address ?? `org=${shown}` },
+    { queryClient, pathname: "/recents", search: address ?? `org=${shown}` },
   );
 }
 

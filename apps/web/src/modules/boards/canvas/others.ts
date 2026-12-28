@@ -175,6 +175,10 @@ export class Arrivals {
     this.#options.tell(null);
   }
 
+  isUnseen(id: string): boolean {
+    return this.#unseen.has(id);
+  }
+
   #isInView(ids: readonly string[]): boolean {
     const view = this.#options.view();
     return ids.some((id) => {

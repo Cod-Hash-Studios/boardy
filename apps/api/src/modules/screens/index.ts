@@ -86,6 +86,8 @@ export {
   mayEditProject,
   /** @public an image awaited while its drawing is owed (`proposals`). */
   onceDrawn,
+  /** @public a page's prototype as a version held it (`versions`). */
+  prototypeThen,
   /** @public the files one request reads at once (`proposals`). */
   READS,
   /** @public a board's components, each with its page and its places (`design`). */
@@ -109,6 +111,8 @@ export {
   restoreBoardScreens,
   type SourceFile,
   type Sources,
+  /** @public screens as versions held them (`versions`). */
+  screensThen,
   /** @public the project's sheet, which a delivery keeps (`versions`). */
   sheetOf,
   /** @public what a link sends, counted before the store takes it (`proposals`). */
@@ -122,6 +126,8 @@ export {
   textsOf,
   tokenOf,
 } from "./service";
+/** @public what `versions` fills: the files a version holds, which its addresses serve. */
+export { type VersionFiles, versionFilesHook } from "./version-files";
 export {
   /** @public a proposal's page drawn as a screen's is (`proposals`). */
   drawnAt,

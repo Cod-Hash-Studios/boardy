@@ -52,7 +52,7 @@ describe("the fault relay", () => {
         authorization: "Bearer Qxbearer0123456789",
         "x-forwarded-for": "203.0.113.7",
         "user-agent": "Mozilla/5.0",
-        referer: "https://app.example/fr/admin/users?search=Jean",
+        referer: "https://app.example/admin/users?search=Jean",
       }),
       { dsn: DSN },
     );

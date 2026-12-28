@@ -12,7 +12,7 @@ beforeEach(async () => {
   clearTestUser();
 });
 
-const words = { fr: { title: "Nouveauté", body: "Une nouvelle fonction est là." } };
+const words = { en: { title: "What's new", body: "A new feature is here." } };
 
 const recipientsOf = async (broadcastId: string) =>
   (await db.select().from(notifications).where(eq(notifications.broadcastId, broadcastId)))

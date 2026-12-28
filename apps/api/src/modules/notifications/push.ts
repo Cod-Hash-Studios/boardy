@@ -12,7 +12,6 @@ import { inboxSummary } from "./summary";
 
 /** For a `privatePush` type, so its words pass neither Google nor Apple. */
 export const GENERIC_PUSH: Record<Locale, { title: string; body: string }> = {
-  fr: { title: "Nouvelle notification", body: "Ouvre l'application pour la lire." },
   en: { title: "New notification", body: "Open the app to read it." },
 };
 

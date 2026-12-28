@@ -49,6 +49,8 @@ const schema = z
     RELEASE: z.string().trim().min(1).optional(),
     /** Where the analytics relay sends events. Only the end-to-end suite overrides it. */
     POSTHOG_HOST: z.url().default("https://eu.i.posthog.com"),
+    /** The origins the app answered on before `NEXT_PUBLIC_APP_URL`: a page asked there is sent on. */
+    FORMER_APP_ORIGINS: list(/^https:\/\/[a-z0-9.-]+$/, "an https origin: https://host").optional(),
     /**
      * The native app's URL scheme, used by the delete-account page to hand its token back.
      * It is read here, never from the URL, so a link cannot send a person to another app.
@@ -93,6 +95,7 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
     SHUTDOWN_DRAIN_MS: source.SHUTDOWN_DRAIN_MS,
     RELEASE: source.RELEASE,
     POSTHOG_HOST: source.POSTHOG_HOST,
+    FORMER_APP_ORIGINS: source.FORMER_APP_ORIGINS,
     MOBILE_APP_SCHEME: source.MOBILE_APP_SCHEME,
     MOBILE_IOS_APP_IDS: source.MOBILE_IOS_APP_IDS,
     MOBILE_ANDROID_PACKAGE: source.MOBILE_ANDROID_PACKAGE,

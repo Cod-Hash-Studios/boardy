@@ -8,7 +8,6 @@ import { onIntlError } from "./on-error";
  * The app's locale (URLs, messages) stays the language code, so `en` can map to `en-GB` here alone.
  */
 const FORMATTING_LOCALES = {
-  fr: "fr-FR",
   en: "en-US",
 } as const satisfies Record<Locale, `${Locale}-${string}`>;
 

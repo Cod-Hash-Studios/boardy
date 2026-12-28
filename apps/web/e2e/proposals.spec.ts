@@ -4,7 +4,7 @@ import { apiWrite, expectFitsPhone, expectScreenInBothThemes, t } from "./helper
 import { seedDesign, seedScreens } from "./seed-screens";
 import { PHONE } from "./viewports";
 
-const c = (key: string) => t("fr", `proposals.client.${key}`);
+const c = (key: string) => t("en", `proposals.client.${key}`);
 
 test("PRP-20: a client with no account picks a proposal on their phone and says why, and whoever asked reads it on the board", async ({
   page,
@@ -43,7 +43,7 @@ test("PRP-20: a client with no account picks a proposal on their phone and says 
   );
 
   const client = await (await newContext({ viewport: PHONE })).newPage();
-  await client.goto(`/fr/avis/${token}`);
+  await client.goto(`/opinion/${token}`);
   await expect(client.frameLocator("iframe").nth(1).getByText("Bonsoir")).toBeVisible();
   const send = client.getByRole("button", { name: c("send") });
   await expect(send).toBeHidden();
@@ -55,24 +55,24 @@ test("PRP-20: a client with no account picks a proposal on their phone and says 
   await expect(client.getByText(c("sent"))).toBeVisible();
   await expectScreenInBothThemes(client);
 
-  await page.goto(`/fr/tableaux/${boardId}`);
-  await page.getByRole("button", { name: t("fr", "proposals.board.list") }).click();
+  await page.goto(`/boards/${boardId}`);
+  await page.getByRole("button", { name: t("en", "proposals.board.list") }).click();
   await expect(page.getByText(/Hélène Marchand.*Plus chaleureux/)).toBeVisible();
 
   // Written again since, it is told, and asked of them once more.
   await written(`/api/v1/proposals/${evening.id}`, "PUT", "Le soir", "Bonne nuit");
-  await client.goto(`/fr/avis/${token}`);
+  await client.goto(`/opinion/${token}`);
   await expect(client.getByText(c("changed"))).toBeVisible();
   await client.getByRole("button", { name: c("sendAgain") }).click();
   await expect(client.getByText(c("sent"))).toBeVisible();
   await expect(client.getByText(c("changed"))).toBeHidden();
 });
 
-const p = (key: string) => t("fr", `proposals.${key}`);
+const p = (key: string) => t("en", `proposals.${key}`);
 
 /** The board's proposals open in their panel, the shop's compared in the dialog. */
 async function compared(page: Page, boardId: string) {
-  await page.goto(`/fr/tableaux/${boardId}`);
+  await page.goto(`/boards/${boardId}`);
   await page.getByRole("button", { name: p("board.list") }).click();
   const panel = page.getByRole("region", { name: p("board.list") });
   await panel.getByRole("button", { name: p("board.compare") }).click();
@@ -85,7 +85,7 @@ async function compared(page: Page, boardId: string) {
 const VIEWS: Record<string, (page: Page, boardId: string) => Promise<unknown>> = {
   "side by side, one about to be kept": async (page, boardId) => {
     const dialog = await compared(page, boardId);
-    await dialog.getByRole("button", { name: /^Garder B/ }).click();
+    await dialog.getByRole("button", { name: /^Keep B/ }).click();
     await expect(page.getByLabel(p("decide.why"))).toBeVisible();
   },
   "their differences": async (page, boardId) => {
@@ -99,7 +99,7 @@ const VIEWS: Record<string, (page: Page, boardId: string) => Promise<unknown>> =
     await expect(dialog.getByRole("button", { name: p("mix.keep") })).toBeVisible();
   },
   "the decisions": async (page, boardId) => {
-    await page.goto(`/fr/tableaux/${boardId}`);
+    await page.goto(`/boards/${boardId}`);
     await page.getByRole("button", { name: p("board.list") }).click();
     await page.getByRole("button", { name: p("board.decisions") }).click();
     await expect(page.getByRole("dialog").getByLabel(p("journal.newRule"))).toBeVisible();
@@ -123,7 +123,7 @@ test("PRP-14: with the keyboard alone, a person compares two proposals, asks a c
   account,
 }) => {
   const { boardId } = await seedDesign(page, account.organization?.id ?? "");
-  await page.goto(`/fr/tableaux/${boardId}`);
+  await page.goto(`/boards/${boardId}`);
   /** Tabs to what is called so, within what a person would put up with. */
   const reach = async (
     name: string | RegExp,
@@ -156,10 +156,10 @@ test("PRP-14: with the keyboard alone, a person compares two proposals, asks a c
   await expect(page.getByRole("textbox", { name: p("links.client") })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: p("links.ask") }).last()).toBeFocused();
-  await press(/^Garder B/);
+  await press(/^Keep B/);
   await reach(p("decide.why"), "textbox");
   await page.keyboard.type("Plus calme");
-  await press(/^Garder$/);
+  await press(/^Keep$/);
   await expect(page.getByText(p("decide.kept").replace("{letter}", "B"))).toBeVisible();
   // The proposals of that place are gone with the button pressed: the focus stays on the page.
   await expect(page.getByRole("dialog")).toBeHidden();

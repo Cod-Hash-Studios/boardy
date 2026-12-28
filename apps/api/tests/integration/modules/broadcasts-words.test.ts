@@ -76,21 +76,22 @@ describe("the test send", () => {
 });
 
 describe("its words", () => {
-  it("shows each recipient the broadcast's words in their locale, the default's where it has none", async () => {
+  it("shows each recipient the broadcast's words in their locale, the default's to one whose stored locale is no more", async () => {
     await signedInAdmin();
+    // An account made while the product spoke French, its column never rewritten.
     const fr = await insertTestUser({ locale: "fr" });
     const en = await insertTestUser({ locale: "en" });
     const both = await created(draft({ kind: "everyone" }, { link: "/settings" }));
     await sentNow(both);
     await setTestUser(fr, createTestSession(fr.id));
-    const french = await GET<CursorPageResponse<NotificationDTO>>(
+    const former = await GET<CursorPageResponse<NotificationDTO>>(
       app,
       "/api/v1/notifications",
       withAuth(),
     );
-    expect(french.json.data[0]).toMatchObject({
+    expect(former.json.data[0]).toMatchObject({
       type: "broadcast_sent",
-      ...words.fr,
+      ...words.en,
       link: "/settings",
     });
     await setTestUser(en, createTestSession(en.id));
@@ -160,7 +161,7 @@ describe("its words", () => {
       draft(
         { kind: "everyone" },
         {
-          copy: { fr: words.fr, en: { title: "Hi", body: "<script>alert(1)</script>" } },
+          copy: { en: { title: "Hi", body: "<script>alert(1)</script>" } },
         },
       ),
     );

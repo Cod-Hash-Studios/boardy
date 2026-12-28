@@ -46,9 +46,15 @@ const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'a colour is "#rrggbb"');
 const DEFAULT_SIZE = 20;
 const as = z.string().min(1).max(60).optional();
 const lineLook = {
-  color: color.optional().describe("Its line's; the page's default without."),
-  width: z.literal([2, 4]).optional().describe("Bold (2) or extra bold (4); thin without."),
+  color: color.optional(),
+  width: z.literal([2, 4]).optional(),
   dash: z.enum(["dashed", "dotted"]).optional(),
+};
+/** Said once, by the shape: an arrow's mean the same. */
+const saidLineLook = {
+  ...lineLook,
+  color: lineLook.color.describe("Its line's; the page's default without."),
+  width: lineLook.width.describe("Bold (2) or extra bold (4); thin without."),
 };
 const size = z.literal([DEFAULT_SIZE, ...TEXT_SIZES]).optional();
 const font = z.enum([...TEXT_FONTS, "plain"]).optional();
@@ -57,11 +63,9 @@ const tail = z.enum(["arrow"]).optional();
 const route = z.enum(ARROW_ROUTES).optional();
 /** What every drawing takes beside its own (BRD-52). */
 const kept = { into: nameOrId.optional(), ...held };
-const end = z
-  .union([z.string().min(1).max(200), z.object({ x: z.number(), y: z.number() })], {
-    error: "a screen's path, an id, a name given by `as`, or a point {x, y}",
-  })
-  .describe("A screen's path, an id, an `as` of this call, or a point.");
+const end = z.union([z.string().min(1).max(200), z.object({ x: z.number(), y: z.number() })], {
+  error: "a screen's path, an id, a name given by `as`, or a point {x, y}",
+});
 const drawing = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("text"),
@@ -92,13 +96,13 @@ const drawing = z.discriminatedUnion("kind", [
     align: align.describe("center without."),
     marks,
     angle,
-    ...lineLook,
+    ...saidLineLook,
     ...kept,
   }),
   z.object({
     kind: z.literal("arrow"),
     as,
-    from: end,
+    from: end.describe("A screen's path, an id, an `as` of this call, or a point; `to` too."),
     to: end,
     head: z
       .enum(["arrow", "none"])
@@ -220,7 +224,7 @@ function edgeOf(box: Box, toward: { x: number; y: number }) {
 }
 
 /** A text's box, as the board measures it near enough: a line's height and its longest line. */
-function textBox(text: string, size: number = DEFAULT_SIZE) {
+export function textBox(text: string, size: number = DEFAULT_SIZE) {
   const lines = text.split("\n");
   return {
     w: Math.ceil(Math.max(...lines.map((line) => line.length)) * size * 0.6),

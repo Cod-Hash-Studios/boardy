@@ -137,14 +137,6 @@ describe("the legal pages", () => {
         ],
         retention: ["normally within about an hour"],
       },
-      fr: {
-        audience: [
-          "les étapes de l'inscription et de l'accueil que vous atteignez (par leur nom)",
-          "deux codes calculés à partir de votre adresse, l'un avec votre navigateur",
-          "ne stockent rien sur votre appareil",
-        ],
-        retention: ["normalement dans l'heure environ"],
-      },
     };
     it(`the privacy page's audience and retention paragraphs say what is stored, in ${locale}`, () => {
       const said = (key: string) => t(key, { months: LIMITS.statsKeptMonths });
@@ -296,7 +288,7 @@ describe("the legal pages", () => {
     const links = [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"));
     expect(links).toEqual(
       (["legal", "privacy", "terms", "cookies"] as const).map((page) =>
-        localizedPath("fr", LEGAL_PAGES[page].pathname),
+        localizedPath("en", LEGAL_PAGES[page].pathname),
       ),
     );
   });

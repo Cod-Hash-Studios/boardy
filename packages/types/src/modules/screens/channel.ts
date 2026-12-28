@@ -185,6 +185,11 @@ export const screenMessageSchema = z.discriminatedUnion("type", [
   }),
   /** The page shows another of its own states (PRO-23), its base as `null`. */
   z.strictObject({ v, type: z.literal("shown"), when: stateName.nullable() }),
+  /**
+   * On show in the player, where the page stands in its window: its scroll, the width it is laid in
+   * and its whole height, which the remarks laid over it follow (PRO-28).
+   */
+  z.strictObject({ v, type: z.literal("stands"), at: frame }),
   /** Laid over another, the page asks to be taken away (PRO-15). */
   z.strictObject({ v, type: z.literal("close") }),
   /**

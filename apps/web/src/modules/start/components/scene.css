@@ -1,0 +1,495 @@
+/*
+ * The arrival's pages (`docs/features/start/start.md`): one thing asked at a time, in large type, on
+ * the board's own ground. The colours are the kit's tokens; the dark ones are a step darker.
+ */
+.scene {
+  --background: oklch(0.975 0.001 286);
+  color: var(--foreground);
+}
+.dark .scene {
+  --background: oklch(0.185 0.004 262);
+  --card: oklch(0.235 0.005 262);
+  --popover: oklch(0.275 0.006 262);
+  --secondary: oklch(0.32 0.007 262);
+  --secondary-hover: oklch(0.38 0.008 262);
+  --muted: oklch(0.32 0.007 262);
+  --muted-foreground: oklch(0.76 0.008 262);
+}
+.scene-page {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding: 1.25rem 1.25rem 2rem;
+  background: var(--background);
+}
+html:has(.scene-page) {
+  background: oklch(0.975 0.001 286);
+}
+html.dark:has(.scene-page) {
+  background: oklch(0.185 0.004 262);
+}
+.scene-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+}
+.scene-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.scene-said {
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.scene .scene-action {
+  height: 3.25rem;
+  padding-inline: 1.5rem;
+  border-radius: 1.625rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.scene .scene-action svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.scene .scene-pill {
+  height: 2.75rem;
+  padding-inline: 1.125rem;
+  border-radius: 1.375rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.scene-quiet {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  text-underline-offset: 0.25rem;
+}
+button.scene-quiet:hover,
+a.scene-quiet:hover {
+  color: var(--foreground);
+}
+
+/* What are we making: the field in the middle, what may be made under it. */
+.ask {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+  max-width: 47.5rem;
+  margin: auto;
+  padding-block: 2rem 4rem;
+  text-align: center;
+}
+.ask-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.ask-kind {
+  --glass-shadow: var(--shadow-overlay);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.75rem;
+  padding-inline: 0.375rem 1.125rem;
+  border-radius: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+.ask-kind:active {
+  scale: var(--scale-press);
+}
+.ask-kind img {
+  width: 2.75rem;
+  height: 2rem;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+/* Clear of the page's head, on a phone. */
+.scene-page > .orbit {
+  top: 4.5rem;
+}
+.scene-logo svg {
+  height: 1.875rem;
+}
+
+/* What you like: the wall fills the window; its question and the sentence float over it. */
+.scene-page:has(.like-wall) {
+  padding: 0.5rem 0.5rem 1rem;
+}
+.like-head {
+  --glass-shadow: var(--shadow-modal);
+  position: sticky;
+  top: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: calc(100% - 1rem);
+  max-width: 47.5rem;
+  height: 3.25rem;
+  margin: 0.5rem auto 1rem;
+  padding-inline: 1.375rem 0.375rem;
+  border-radius: 1.625rem;
+}
+.like-title {
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scene .like-head .scene-pill {
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: 1.25rem;
+}
+.like-field {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 10;
+  width: calc(100% - 1rem);
+  max-width: 47.5rem;
+  margin: auto auto 0;
+  padding-top: 2.5rem;
+}
+.like-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 40dvh;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.like-drop {
+  position: fixed;
+  inset: 1rem;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-window);
+  background: var(--info);
+  color: var(--info-foreground);
+  pointer-events: none;
+}
+
+/* The app, and who draws. */
+.offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 37.5rem;
+  margin-block: 9dvh 3rem;
+}
+/* What was asked, and what the agent answers before it draws: said large, answered by a press. */
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  width: 100%;
+  max-width: 47.5rem;
+  margin: 2.5rem auto 0;
+  padding-bottom: 2rem;
+}
+.talk-mine {
+  align-self: flex-end;
+  max-width: 36rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1.625rem;
+  background: var(--secondary);
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.talk-mine .attached {
+  margin: 0 0 0.75rem;
+}
+.talk-theirs {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.talk-words {
+  flex: 1;
+  min-width: 0;
+}
+.talk-said {
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.032em;
+  text-wrap: pretty;
+}
+/* It is reading: its words breathe until it answers. */
+.talk-reading {
+  animation: talk-reading 1.8s ease-in-out infinite alternate;
+}
+@keyframes talk-reading {
+  to {
+    opacity: 0.45;
+  }
+}
+.talk-ask {
+  margin-top: 2rem;
+  animation: talk-in var(--duration-spring) var(--ease-spring) backwards;
+}
+.talk-ask:nth-of-type(2) {
+  animation-delay: 80ms;
+}
+.talk-ask:nth-of-type(3) {
+  animation-delay: 160ms;
+}
+@keyframes talk-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+.talk-ask legend,
+.talk-legend {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  letter-spacing: -0.015em;
+}
+.talk-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+.talk-answer {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border-radius: 1.375rem;
+  background: var(--secondary);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: start;
+  transition: background-color var(--duration-fast) var(--ease-out), scale var(--duration-fast) var(--ease-out);
+}
+.talk-answer:active {
+  scale: var(--scale-press);
+}
+@media (hover: hover) {
+  .talk-answer:hover {
+    background: var(--secondary-hover);
+  }
+}
+.talk-answer[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk-reading,
+  .talk-ask {
+    animation: none;
+  }
+}
+.offer-systems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  color: var(--muted-foreground);
+}
+.offer-systems span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.offer-window {
+  display: none;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 5.25rem;
+  padding: 1rem;
+  border-radius: 1.625rem;
+  text-align: start;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.who[aria-pressed="true"] {
+  background: var(--secondary);
+}
+@media (hover: hover) {
+  button.who:hover {
+    background: var(--secondary);
+  }
+}
+.who-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.who-mark[data-agent="claude"] {
+  background: oklch(0.672 0.131 38.8);
+  color: oklch(1 0 0);
+}
+.who-mark svg {
+  width: 56%;
+  height: 56%;
+}
+.who-name {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.625rem;
+  letter-spacing: -0.02em;
+}
+.who-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--secondary);
+}
+[aria-pressed="true"] > .who-check {
+  background: var(--info);
+  color: var(--info-foreground);
+}
+.who-pictures {
+  display: none;
+}
+
+@media (width >= 48rem) {
+  .scene-page {
+    padding: 2.25rem max(2.5rem, 8.3vw) 3rem;
+  }
+  .talk {
+    margin-top: 4rem;
+  }
+  .talk-theirs {
+    flex-direction: row;
+  }
+  .talk-said {
+    font-size: 1.75rem;
+  }
+  .scene-title {
+    font-size: 3.75rem;
+  }
+  .scene-said {
+    font-size: 1.25rem;
+  }
+  .scene-page > .orbit {
+    top: 0;
+  }
+  .scene-page:has(.like-wall) {
+    padding: 0.75rem 0.75rem 1.75rem;
+  }
+  /* The first row passes under the question. */
+  .like-wall {
+    margin-top: -5.25rem;
+  }
+  .like-field {
+    bottom: 1.75rem;
+  }
+  .who-mark {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+  .who {
+    min-height: 6rem;
+    padding: 1rem 1.25rem 1rem 1.125rem;
+  }
+}
+@media (width >= 64rem) {
+  .offer {
+    max-width: 31.25rem;
+  }
+  .offer[data-wide] {
+    max-width: 37.5rem;
+  }
+  /* The app as it will open, at two thirds of its size, past the window's edge. */
+  .offer-window {
+    position: absolute;
+    left: 50%;
+    top: 15.8%;
+    display: block;
+    width: 58.75rem;
+    height: 36.75rem;
+    overflow: hidden;
+    border-radius: 1.375rem;
+    background: var(--card);
+    box-shadow: var(--shadow-modal);
+    --background: var(--card);
+  }
+  .offer-window > * {
+    width: 90rem;
+    height: 56.3rem;
+    scale: 0.6528;
+    transform-origin: 0 0;
+    padding: 9.375rem 7.5rem;
+  }
+  .offer-window .offer {
+    margin: 0;
+  }
+  .who-pictures {
+    position: absolute;
+    left: 57%;
+    right: 0;
+    top: 7rem;
+    display: block;
+    height: 43rem;
+    pointer-events: none;
+  }
+  .who-picture {
+    position: absolute;
+    border-radius: var(--radius-surface);
+    background: var(--secondary) center / cover no-repeat;
+  }
+  .who-picture:nth-child(1) {
+    left: 0;
+    top: 0;
+    width: 21.875rem;
+    rotate: -5deg;
+  }
+  .who-picture:nth-child(2) {
+    left: 13rem;
+    top: 13.6rem;
+    width: 26.875rem;
+    rotate: 4deg;
+  }
+  .who-picture:nth-child(3) {
+    left: 1.5rem;
+    top: 27rem;
+    width: 17rem;
+    rotate: -2deg;
+  }
+}
+
+/* From the first page to the next, a whole document: the field alone moves (`references.css`). */
+@view-transition {
+  navigation: auto;
+}

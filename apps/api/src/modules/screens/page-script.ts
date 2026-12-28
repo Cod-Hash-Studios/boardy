@@ -908,6 +908,24 @@ export function pageScript(): void {
     };
     back();
   }
+  /** On show in the player: where it stands there is told, each time it changes. */
+  let onShow = false,
+    standing = "";
+  function stand() {
+    if (!onShow) return;
+    const px = (one: number) => Math.max(0, Math.min(1e6, Math.round(one)));
+    const at = {
+      x: px(scrollX),
+      y: px(scrollY),
+      w: px(innerWidth),
+      h: px(document.documentElement.scrollHeight),
+    };
+    const told = JSON.stringify(at);
+    if (told === standing) return;
+    standing = told;
+    post({ type: "stands", at });
+  }
+  for (const one of ["scroll", "resize", "load"]) addEventListener(one, stand);
   /** What the prototype's screens share (PRO-16), each value as its JSON text. */
   let shared = new Map<string, string>(),
     /** The board told this page what they share; no board does but the player's. */
@@ -1055,6 +1073,9 @@ export function pageScript(): void {
     else if (d.type === "enter") {
       if (!d.back) scrollTo({ left: 0, top: 0, behavior: "instant" });
       dispatchEvent(new Event("boardy:shown"));
+      onShow = true;
+      standing = "";
+      stand();
     } else if (d.type === "state") join(d);
   }
   addEventListener("message", (e) => {

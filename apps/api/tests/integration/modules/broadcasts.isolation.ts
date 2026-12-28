@@ -92,7 +92,7 @@ export const broadcastsIsolation: IsolationSuite<BroadcastWorld> = {
       GET(
         app,
         `/api/v1/admin/broadcasts/${world.broadcastId}/preview`,
-        withAuth({ query: { locale: "fr" } }),
+        withAuth({ query: { locale: "en" } }),
       ),
     ),
     reading("GET /api/v1/admin/broadcast-segments", () =>

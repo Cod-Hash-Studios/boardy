@@ -366,10 +366,10 @@ it("starts an empty project from the kit chosen, put on the page open", async ()
   await waitFor(() => expect(sent()).toHaveLength(1));
   expect(sent()[0]?.body).toEqual({
     kit: "paper",
-    locale: "fr",
+    locale: "en",
     pageId: PAGE,
   });
-  await screen.findByText(/2 composants ajoutés\. 1 écran posé sur la page\./);
+  await screen.findByText(/2 components added\. 1 screen put on the page\./);
   await waitFor(() => expect(screen.queryAllByRole("radiogroup")).toHaveLength(0));
 });
 

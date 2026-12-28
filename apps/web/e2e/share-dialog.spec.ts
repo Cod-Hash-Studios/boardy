@@ -4,16 +4,16 @@ import { applyTheme, newBoard, t } from "./helpers";
 
 /** The share dialog's invite row: the email takes the room, the role keeps its own width. */
 
-// The board's « Partager » on the computer; the phone's board offers none, the project's page does.
+// The board's “Share” on the computer; the phone's board offers none, the project's page does.
 const VIEWPORTS = [
   { name: "computer", width: 1440, height: 900, button: "boards.board.share" },
   { name: "phone", width: 390, height: 844, button: "projects.share" },
 ] as const;
 
 async function openShare(page: Page, button: string) {
-  await page.getByRole("button", { name: t("fr", button) }).click();
+  await page.getByRole("button", { name: t("en", button) }).click();
   const sheet = page.getByRole("dialog");
-  const email = sheet.getByLabel(t("fr", "access.share.emailLabel"));
+  const email = sheet.getByLabel(t("en", "access.share.emailLabel"));
   await expect(email).toBeVisible();
   return { sheet, email };
 }
@@ -30,7 +30,7 @@ for (const viewport of VIEWPORTS) {
 
     for (const theme of ["light", "dark"] as const) {
       await page.goto(
-        viewport.name === "computer" ? `/fr/tableaux/${board.id}` : `/fr/projects/${project.id}`,
+        viewport.name === "computer" ? `/boards/${board.id}` : `/projects/${project.id}`,
       );
       await applyTheme(page, theme);
       const { sheet, email } = await openShare(page, viewport.button);
@@ -58,7 +58,7 @@ for (const viewport of VIEWPORTS) {
     const { sheet, email } = await openShare(page, viewport.button);
     const guest = `invite-${crypto.randomUUID().slice(0, 8)}@example.com`;
     await email.fill(guest);
-    await sheet.getByRole("button", { name: t("fr", "access.share.invite") }).click();
-    await expect(page.getByText(`${guest} est invité.`)).toBeVisible({ timeout: 10_000 });
+    await sheet.getByRole("button", { name: t("en", "access.share.invite") }).click();
+    await expect(page.getByText(`${guest} is invited.`)).toBeVisible({ timeout: 10_000 });
   });
 }

@@ -48,7 +48,7 @@ it("lists the invitations waiting, and accepting one opens the home of the organ
   await screen.findByText(t("organizations.received.joined", { organization: "Beta" }));
   expect(asked).toContain("POST /api/auth/organization/accept-invitation");
   await waitFor(() =>
-    expect(router).toContainEqual({ method: "push", href: `/fr/dashboard?org=${ORGANIZATION_B}` }),
+    expect(router).toContainEqual({ method: "push", href: `/dashboard?org=${ORGANIZATION_B}` }),
   );
 });
 

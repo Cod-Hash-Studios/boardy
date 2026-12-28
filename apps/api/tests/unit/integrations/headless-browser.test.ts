@@ -204,6 +204,28 @@ describe.skipIf(!browserInstalled())("a page that never answers", () => {
     expect(isTimeout(slow)).toBe(true);
   });
 
+  it("keeps the images it has when the last one alone does not come", async () => {
+    PAGE_LIFE.withinMs = 2_500;
+    const { url, serve, width } = page(
+      "<p>Lourd</p><script>if (devicePixelRatio > 2) onload = () => setTimeout(() => { for (;;); }, 50)</script>",
+    );
+    const asked = { url, serve, width, floor: 200, max: 900, scaleFor: () => 1 };
+    const drawn = await drawMeasured({ ...asked, thenAt: () => [2], atLast: () => 3 });
+    expect(drawn.images).toHaveLength(2);
+    expect(drawn.last).toBe("late");
+    const light = await drawMeasured({ ...asked, thenAt: () => [2], atLast: () => 1.5 });
+    expect(light.last).toBeInstanceOf(Uint8Array);
+  });
+
+  it("gives a capture its page's life, not the time a load may take", async () => {
+    PAGE_LIFE.loadMs = 300;
+    // Each of its frames takes longer than that, from its load on.
+    const heavy = page(
+      "<p>Lourd</p><script>const frame = () => { for (const end = performance.now() + 350; performance.now() < end; ); requestAnimationFrame(frame); }; onload = () => setTimeout(frame)</script>",
+    );
+    expect((await drawPng(heavy)).byteLength).toBeGreaterThan(0);
+  }, 30_000);
+
   it("nor holds the slow ones a page after another, each within its own time", async () => {
     PAGE_LIFE.drawingMs = 2_000;
     const { url, serve, width } = page(

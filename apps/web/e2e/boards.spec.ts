@@ -35,23 +35,23 @@ test("PRJ-04, BRD-01, BRD-03, BRD-04, BRD-10: a board made from its project's ho
     if (CANVAS_WORKER.test(new URL(request.url()).pathname)) workers.push(request.url());
   });
 
-  await page.goto(paths.fr.dashboard);
-  const first = page.getByRole("main").getByLabel(t("fr", "projects.first.nameLabel"));
+  await page.goto(paths.en.dashboard);
+  const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Pomelo" })).toBeVisible();
 
   // PRJ-04: a project with no board offers its name field, inline; Enter opens the board.
-  const name = page.getByLabel(t("fr", "boards.grid.nameLabel"));
+  const name = page.getByLabel(t("en", "boards.grid.nameLabel"));
   await name.fill("Maquettes app");
   // The canvas is the board's alone: the project's home never opened one.
   expect(workers).toEqual([]);
   await name.press("Enter");
-  await expect(page).toHaveURL(/\/fr\/tableaux\/[0-9a-f-]{36}/, { timeout: 15_000 });
-  const boardId = /tableaux\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
+  await expect(page).toHaveURL(/\/boards\/[0-9a-f-]{36}/, { timeout: 15_000 });
+  const boardId = /boards\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
 
   // BRD-01: its first page is empty, and says how to fill it.
-  await expect(page.getByText(t("fr", "boards.board.emptyPage.title"))).toBeVisible();
+  await expect(page.getByText(t("en", "boards.board.emptyPage.title"))).toBeVisible();
   await canvas.shown();
   expect(workers).toHaveLength(1);
   // The board has the window: no shell behind it for the keyboard to walk through.
@@ -62,12 +62,12 @@ test("PRJ-04, BRD-01, BRD-03, BRD-04, BRD-10: a board made from its project's ho
   const o = { x: area.x + 200, y: area.y + 200 };
 
   // BRD-03: a zone, then a section inside it.
-  await page.getByRole("button", { name: t("fr", "boards.board.tools.section") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.tools.section") }).click();
   await drag(page, [o.x, o.y], [o.x + 500, o.y + 360]);
-  await page.getByRole("button", { name: t("fr", "boards.board.tools.section") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.tools.section") }).click();
   await drag(page, [o.x + 40, o.y + 60], [o.x + 340, o.y + 300]);
-  await expect(page.getByText(/^Enregistré à /)).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByText(t("fr", "boards.board.emptyPage.title"))).toBeHidden();
+  await expect(page.getByText(/^Saved at /)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(t("en", "boards.board.emptyPage.title"))).toBeHidden();
 
   await expect
     .poll(async () => (await nodesOf(boardId)).map((n) => n.kind))
@@ -86,7 +86,7 @@ test("PRJ-04, BRD-01, BRD-03, BRD-04, BRD-10: a board made from its project's ho
     .toBeLessThan(8);
 
   // BRD-03: a double press on the zone's title pill renames it in place, kept as typed.
-  await page.getByRole("button", { name: t("fr", "boards.board.tools.select") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.tools.select") }).click();
   await page.mouse.dblclick(o.x + 12, o.y - 18);
   const naming = canvas.name;
   await expect(naming).toBeVisible();
@@ -111,7 +111,7 @@ test("PRJ-04, BRD-01, BRD-03, BRD-04, BRD-10: a board made from its project's ho
       return [z && z.x - zone.x, z && z.y - zone.y, s && s.x - section.x, s && s.y - section.y];
     })
     .toEqual([240, 120, 240, 120]);
-  await expect(page.getByText(/^Enregistré à /)).toBeVisible();
+  await expect(page.getByText(/^Saved at /)).toBeVisible();
 
   // Read again, the page draws them where they went, and sends nothing.
   await page.reload();
@@ -128,25 +128,25 @@ test("PRJ-04, BRD-01, BRD-03, BRD-04, BRD-10: a board made from its project's ho
   ]);
 });
 
-test("SHR-02: the board's Partager shares the board alone, or its whole project", async ({
+test("SHR-02: the board's Share shares the board alone, or its whole project", async ({
   page,
   account,
 }) => {
   void account;
-  await page.goto(paths.fr.dashboard);
-  const first = page.getByRole("main").getByLabel(t("fr", "projects.first.nameLabel"));
+  await page.goto(paths.en.dashboard);
+  const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");
-  const name = page.getByLabel(t("fr", "boards.grid.nameLabel"));
+  const name = page.getByLabel(t("en", "boards.grid.nameLabel"));
   await name.fill("Maquettes app");
   await name.press("Enter");
-  await expect(page).toHaveURL(/\/fr\/tableaux\//);
+  await expect(page).toHaveURL(/\/boards\//);
 
-  await page.getByRole("button", { name: t("fr", "boards.board.share") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.share") }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByRole("heading", { name: "Partager Maquettes app" })).toBeVisible();
-  await sheet.getByRole("button", { name: t("fr", "access.share.scope.project") }).click();
-  await expect(sheet.getByRole("heading", { name: "Partager Pomelo" })).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "Share Maquettes app" })).toBeVisible();
+  await sheet.getByRole("button", { name: t("en", "access.share.scope.project") }).click();
+  await expect(sheet.getByRole("heading", { name: "Share Pomelo" })).toBeVisible();
 });
 
 /** A write of the API, as the signed-in person in the account's organization. */
@@ -170,12 +170,12 @@ async function write(
 
 /** A project, its board, and on its page a zone holding a section that holds another, far from the origin. */
 async function seedBoard(page: Page, organizationId: string, at = 0): Promise<string> {
-  await page.goto(paths.fr.dashboard);
-  const first = page.getByRole("main").getByLabel(t("fr", "projects.first.nameLabel"));
+  await page.goto(paths.en.dashboard);
+  const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");
-  await expect(page).toHaveURL(/\/fr\/projets\/[0-9a-f-]{36}/);
-  const projectId = /projets\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}/);
+  const projectId = /projects\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
   const board = await write(page, organizationId, `/api/v1/projects/${projectId}/boards`, {
     name: "Maquettes app",
   });
@@ -220,13 +220,13 @@ test("BRD-09: on a phone, the board is a list to read, and its canvas never open
   });
   const boardId = await seedBoard(page, account.organization?.id ?? "");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/fr/tableaux/${boardId}`);
+  await page.goto(`/boards/${boardId}`);
   await expect(page.getByRole("heading", { level: 1, name: "Maquettes app" })).toBeVisible();
   const zone = page.getByRole("region", { name: "Onboarding" });
   await expect(
     zone.getByRole("region", { name: "Inscription" }).getByRole("region", { name: "Profil" }),
   ).toBeVisible();
-  await expect(zone.getByText(t("fr", "boards.board.phone.emptySection"))).toBeVisible();
+  await expect(zone.getByText(t("en", "boards.board.phone.emptySection"))).toBeVisible();
   await expect(page.locator("[data-board-canvas]")).toHaveCount(0);
   expect(workers).toEqual([]);
 });
@@ -238,11 +238,11 @@ test("BRD-09: a computer's page zoomed to 200 % keeps the whole board", async ({
   const boardId = await seedBoard(page, account.organization?.id ?? "");
   // What a 1280 px window shows at that zoom.
   await page.setViewportSize({ width: 640, height: 400 });
-  await page.goto(`/fr/tableaux/${boardId}`);
+  await page.goto(`/boards/${boardId}`);
   await expect(page.locator("[data-board-canvas]")).toBeVisible();
   for (const control of ["share", "layers.open", "tools.rectangle"])
     await expect(
-      page.getByRole("button", { name: t("fr", `boards.board.${control}`), exact: true }),
+      page.getByRole("button", { name: t("en", `boards.board.${control}`), exact: true }),
     ).toBeInViewport({ ratio: 1 });
 });
 
@@ -400,7 +400,7 @@ test("a board's page reaches no host but ours, web push configured", async ({
       hosts.add(url.origin);
   });
   const boardId = await seedBoard(page, account.organization?.id ?? "");
-  const opened = await page.goto(`/fr/tableaux/${boardId}`);
+  const opened = await page.goto(`/boards/${boardId}`);
   // Web push is configured: the policy names Firebase's hosts, which the board must still never reach.
   expect(opened?.headers()["content-security-policy"]).toContain(
     "https://firebaseinstallations.googleapis.com",
@@ -408,13 +408,13 @@ test("a board's page reaches no host but ours, web push configured", async ({
   await canvas.shown();
   const area = await page.locator("[data-board-canvas]").boundingBox();
   if (!area) throw new Error("no canvas box");
-  await page.getByRole("button", { name: t("fr", "boards.board.tools.section") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.tools.section") }).click();
   await drag(page, [area.x + 900, area.y + 200], [area.x + 1100, area.y + 400]);
-  await expect(page.getByText(/^Enregistré à /)).toBeVisible({ timeout: 10_000 });
-  await page.getByRole("button", { name: t("fr", "boards.board.share") }).click();
+  await expect(page.getByText(/^Saved at /)).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: t("en", "boards.board.share") }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   // The sheet's list read: every request the board and its sheet make has gone.
-  await expect(page.getByRole("dialog").getByText(t("fr", "access.share.who"))).toBeVisible();
+  await expect(page.getByRole("dialog").getByText(t("en", "access.share.who"))).toBeVisible();
   // The API is reached through the app's own origin (`/api`), never from the browser directly.
   const ours = new URL(page.url()).origin;
   expect([...hosts].filter((host) => host !== ours)).toEqual([]);
@@ -428,8 +428,8 @@ test("BRD-21, BRD-22: a zone moved, ⌘Z puts it back for good, ⇧⌘Z moves it
   test.setTimeout(90_000);
   const boardId = await seedBoard(page, account.organization?.id ?? "");
   await canvas.open(boardId);
-  const undo = page.getByRole("button", { name: t("fr", "boards.board.undo"), exact: true });
-  const redo = page.getByRole("button", { name: t("fr", "boards.board.redo"), exact: true });
+  const undo = page.getByRole("button", { name: t("en", "boards.board.undo"), exact: true });
+  const redo = page.getByRole("button", { name: t("en", "boards.board.redo"), exact: true });
   await expect(undo).toBeDisabled();
   await expect(redo).toBeDisabled();
   const [zone] = await nodesOf(boardId);
@@ -457,10 +457,10 @@ test("BRD-21, BRD-22: a zone moved, ⌘Z puts it back for good, ⇧⌘Z moves it
     })
     .toEqual([moved?.x, moved?.y]);
 
-  // « Annuler » in the bar does as ⌘Z; a reload keeps the page as it was left, and forgets the steps.
+  // “Undo” in the bar does as ⌘Z; a reload keeps the page as it was left, and forgets the steps.
   await undo.click();
   await expect.poll(async () => (await nodesOf(boardId))[0]?.x, { timeout: 10_000 }).toBe(zone.x);
-  await expect(page.getByText(/^Enregistré à /)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/^Saved at /)).toBeVisible({ timeout: 10_000 });
   await page.reload();
   await canvas.shown();
   expect((await nodesOf(boardId))[0]?.x).toBe(zone.x);
@@ -485,7 +485,7 @@ test("BRD-51: a page renamed in place and from its menu, sent to the archives on
       where board_id = ${board.id} order by position
     `.then((pages) => pages.map(({ name, archived }) => (archived ? `${name}, archivée` : name)));
   const said = (key: string, name = "") =>
-    t("fr", `boards.board.pageTab.${key}`).replace("{name}", name);
+    t("en", `boards.board.pageTab.${key}`).replace("{name}", name);
   const tab = (name: string) => page.getByRole("button", { name, exact: true });
   const field = page.getByRole("textbox", { name: said("name") });
   await canvas.open(board.id);

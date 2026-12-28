@@ -20,6 +20,7 @@ import type organizations from "../modules/organizations/messages/en.json";
 import type projects from "../modules/projects/messages/en.json";
 import type proposals from "../modules/proposals/messages/en.json";
 import type screens from "../modules/screens/messages/en.json";
+import type start from "../modules/start/messages/en.json";
 import type stats from "../modules/stats/messages/en.json";
 import type storage from "../modules/storage/messages/en.json";
 import type users from "../modules/users/messages/en.json";
@@ -56,6 +57,7 @@ export type AppMessages = PlatformMessages & {
   projects: typeof projects;
   proposals: typeof proposals;
   screens: typeof screens;
+  start: typeof start;
   stats: typeof stats;
   storage: typeof storage;
   users: typeof users;

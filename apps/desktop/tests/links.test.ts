@@ -4,11 +4,11 @@ import { DESKTOP_SCHEME, desktopOpenAddress } from "@app/types/modules/auth/desk
 import { SIGN_IN_PATHS } from "../src/addresses";
 import { linkIn, pageOfLink } from "../src/links";
 
-const ORIGIN = "https://board.codhash.com";
+const ORIGIN = "https://boardy.design";
 const page = (path: string) => pageOfLink(desktopOpenAddress(path) ?? "", ORIGIN);
 
 it("opens a page of the product", () => {
-  expect(page("/fr/tableaux/1?page=2#a")).toBe("/fr/tableaux/1?page=2#a");
+  expect(page("/boards/1?page=2#a")).toBe("/boards/1?page=2#a");
   // A page of ours whose name only starts alike.
   expect(page("/apiary")).toBe("/apiary");
 });

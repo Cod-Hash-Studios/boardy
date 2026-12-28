@@ -68,6 +68,21 @@ export async function uploadBoardFile(
   return data;
 }
 
+/** An image the project holds, copied to be placed on the board (BRD-06): `name` without its folder. */
+export async function placeAsset(
+  boardId: string,
+  name: string,
+  { idempotencyKey, organization }: Written,
+  options: ApiRequestOptions = {},
+): Promise<BoardFileDTO> {
+  const { data } = await call(
+    "POST /api/v1/boards/{id}/files",
+    { params: { id: boardId }, body: { asset: name } },
+    writeOptions({ idempotencyKey, organization }, options),
+  );
+  return data;
+}
+
 /** A file's SHA-256, hexadecimal, as the API checks a video against it once whole. */
 async function sha256Of(file: Blob): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());

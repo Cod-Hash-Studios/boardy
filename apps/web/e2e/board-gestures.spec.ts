@@ -40,7 +40,7 @@ async function openWith(canvas: BoardCanvas, account: Account, seeds: readonly S
   });
   await canvas.open(board.id);
   await page
-    .getByRole("button", { name: t("fr", "boards.board.tools.select"), exact: true })
+    .getByRole("button", { name: t("en", "boards.board.tools.select"), exact: true })
     .click();
   const view = await viewOf(page);
   const pointOf = (x: number, y: number): [number, number] => [
@@ -254,7 +254,7 @@ test("a drag snaps beside what is near, unless ⌘ is held; an arrow keeps to wh
 
   // An arrow drawn from beside one to beside the other names both, and its end goes where the second does.
   await page
-    .getByRole("button", { name: t("fr", "boards.board.tools.arrow"), exact: true })
+    .getByRole("button", { name: t("en", "boards.board.tools.arrow"), exact: true })
     .click();
   await drag(page, board.at(a, 1.02), board.at(b, 0.5, -0.03));
   const arrow = async () => (await board.held()).find(({ object }) => object?.kind === "arrow");
@@ -265,7 +265,7 @@ test("a drag snaps beside what is near, unless ⌘ is held; an arrow keeps to wh
     })
     .toEqual([a.id, b.id]);
   await page
-    .getByRole("button", { name: t("fr", "boards.board.tools.select"), exact: true })
+    .getByRole("button", { name: t("en", "boards.board.tools.select"), exact: true })
     .click();
   const was = await arrow();
   const inside = board.at(zone, 0.5, 0.6);
@@ -541,7 +541,7 @@ test("BRD-72: a section goes to another page with all it holds, from its menu th
   const isOn = (name: string) => expect.poll(held, { timeout: 15_000 }).toEqual(on(name));
   await canvas.open(boardId);
   await isOn("first");
-  const said = (key: string) => t("fr", `boards.board.sent.${key}`);
+  const said = (key: string) => t("en", `boards.board.sent.${key}`);
   const [{ name: first = "" } = {}] = await sql()<{ name: string }[]>`
     select name from board_page where id = ${pageId}
   `;

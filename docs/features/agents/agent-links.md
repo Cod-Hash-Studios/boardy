@@ -4,7 +4,7 @@ prefix: AGT
 cells:
   "SET · Agents · Main":
     scenarios: [AGT-01, AGT-02, AGT-03, AGT-04, AGT-05, AGT-06, AGT-07, AGT-08, AGT-09, AGT-10,
-      AGT-13, AGT-14, AGT-15, AGT-16, AGT-17, AGT-18]
+      AGT-13, AGT-14, AGT-15, AGT-16, AGT-17, AGT-18, AGT-19]
 ---
 
 # Agent links
@@ -31,28 +31,28 @@ own links; `owner` and `admin` see the organization's.
   other ways, each a row with its one button: an access key, limited to
   some projects if wanted, and a folder on the machine. Each is made in a
   window of its own.
-- **AGT-02** Given "Un dossier sur ta machine", when they run the command
+- **AGT-02** Given "A folder on your machine", when they run the command
   shown, then the boards opened to it become files in a folder, and the
-  agent appears under "Agents reliés".
+  agent appears under "Linked agents".
 - **AGT-03** Given an agent that signs in by itself, sent to the page that
   asks its person to agree, then one press agrees to it on their whole
-  account with a new link's capabilities; "Personnaliser l'accès" opens
+  account with a new link's capabilities; "Customize the access" opens
   its name, what it may open and what it may do first. A person of several
   organizations is told which one it is let in, the one their session holds
-  first, and may choose another: the link opens no other. Given "Une clé
-  d'accès", then its address and its secret
+  first, and may choose another: the link opens no other. Given "An
+  access key", then its address and its secret
   are shown once to copy, then the secret is hidden for good. The agent
   linked through it reads, writes, looks at and arranges the board by its
   tools ("The connector").
 - **AGT-04** Given a linked agent, then the page shows how it is linked,
   when it last acted and what it may do.
 - **AGT-05** Given a linked agent chosen in the list, when they turn one of
-  its capabilities on or off, then it holds at the agent's next call; "Inviter
-  et changer les droits" is off in a new link. Turned on, the agent shares a
+  its capabilities on or off, then it holds at the agent's next call; "Invite
+  and change access" is off in a new link. Turned on, the agent shares a
   project or a board of its scope as its person may, never more than their
   access; the share that lets its own person in is theirs alone to change
   or to leave.
-- **AGT-06** Given "Retirer", then a confirmation, then the agent's next
+- **AGT-06** Given "Remove", then a confirmation, then the agent's next
   call is refused.
 - **AGT-07** Given the person's access narrowed, then their agents' access
   narrows with it.
@@ -60,7 +60,7 @@ own links; `owner` and `admin` see the organization's.
   board, in the history and in the audit log.
 - **AGT-09** Given a pass, then everything the agent wrote in it is one
   version (HIS-01).
-- **AGT-10** Given a link made or "Changer", then it is opened on the
+- **AGT-10** Given a link made or "Change", then it is opened on the
   person's whole account, which is how its form opens: everything they
   reach in the organization, what is made later included, never wider than
   their access. Or the person chooses "Certains projets" and ticks the
@@ -89,6 +89,12 @@ own links; `owner` and `admin` see the organization's.
   keeps to its budget, in characters: every tool's definition 25,400, the
   instructions 1,900, the outline 2,200, the brief 1,000, a write's answer 60
   without its image. A change that passes one fails its test.
+- **AGT-19** Given an answer that names a board or a page (`context`,
+  `outline`, `create`, `page`, `duplicate`), then it holds one link to give
+  the person as it is: `/open/<board>` once they used the Mac app within
+  thirty days, which opens it there (`../../desktop.md`, "Links"), else
+  `/boards/<board>`. In https both: Claude's app and Cursor's leave an app's
+  own scheme dead in a conversation. It holds the ids the agent has and nothing more.
 
 ## The connector
 
@@ -110,7 +116,7 @@ signs in by OAuth 2.1, as the protocol asks it of a server:
 3. It sends its person to `/oauth/authorize`, a page of ours behind the
    sign-in, which first has the API check the client's signature and address
    (`GET /api/v1/connector-client`): one that does not hold is told
-   "Connexion impossible", no name shown and no way back taken. Then it says
+   "Cannot connect", no name shown and no way back taken. Then it says
    who asks and where the browser goes back to, the address being what tells
    a client, since anyone registers under any name, and the person makes the
    link as they make any link: the organization it is in when they have
@@ -136,6 +142,8 @@ what an agent writes through it begins a pass as a folder's write does
 |---|---|---|
 | `outline` | — | the boards the link opens; a board's pages, sections, screens and their places, a line each, its parts, and what is drawn and stored counted; with `detail: "objects"`, each thing drawn too, with its id and the section that holds it, 200 a page and `skip` for the next; with `since`, what changed alone ("What an outline costs"); with `detail: "design"`, in its place, the colours, text sizes, corners and blocks the files repeat, each with the token to hold it (DSG-01, `../design/design-system.md`) |
 | `context` | — | the brief of the board its own person has open, or of the one named ("The brief"); never what another person has open, nor a board the link does not open |
+| `references` | — | the library's references nearest to what the person asks, eight at most, a small picture each; or one, by its `id`, with its large picture, what may be kept of it and its recipe (LIB-11, LIB-12, `../library/library.md`) |
+| `pin` | `arrange` | references put in the page's section "References", each with its site's name and link (LIB-13) |
 | `read` | — | a screen, a part, the variables sheet or the design rules, whole; after a part's or the sheet's, its `base`, which a write over it gives. With `previous`, the sheet as another writer left it, before the last one replaced it |
 | `write` | `write_screens` | writes files whole, one or up to 20 in a call: the variables sheet, then the parts, then the screens, so each is drawn with what it loads. A file refused is named and the others are written; a refusal that holds for the whole call (a budget, an access) stops it, the files not tried named. New screens the organization has no room for are refused all together, before anything is written, with the room left and whom to call (MEM-15). A new screen is placed exactly where asked, nothing else moved and only what holds it grown to hold it, or placed where there is room with the page making room for it, and held by the deepest section under its centre when no section is named; one that existed keeps its place, and the answer says so. A part or the sheet another link wrote last is refused without the `base` its `read` gives, and with one read before another write; its own link writes it freely. A screen needs none: the board's versions keep what a write replaces. The answer gives each screen's size and place, how far it passes the height asked once drawn, and the images ("Images in a write's answer") |
 | `replace` | `write_screens` | an exact text, or up to 50 in a call, replaced across the screens and parts, each file written once and its count said, an edit found nowhere named. A file another wrote between its reading and its writing is read again and retouched as it is now, once; changed again, it is refused and named, never overwritten. Past 20 seconds it starts on no other file and names those left, to call again for |
@@ -246,7 +254,7 @@ given the board alone, asks for one address of the screens' own origin
 the number of files: one for a few assets, one for a whole folder.
 
 ```bash
-curl --fail-with-body -T "{logo.png,hero.mp4}" https://screens.board.codhash.com/u/<token>/
+curl --fail-with-body -T "{logo.png,hero.mp4}" https://screens.board.example.com/u/<token>/
 ```
 
 - `curl` puts each file's path after the address: a screen (`home.html`), a
@@ -311,7 +319,7 @@ exact `size` answers an upload address of the screens' own origin
 from its terminal:
 
 ```bash
-curl --fail-with-body --upload-file "<file>" -H "Content-Type: image/png" "https://screens.board.codhash.com/u/<token>"
+curl --fail-with-body --upload-file "<file>" -H "Content-Type: image/png" "https://screens.board.example.com/u/<token>"
 ```
 
 - The address takes one file, of the type and the exact size asked, within

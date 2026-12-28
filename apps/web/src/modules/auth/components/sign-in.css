@@ -1,0 +1,63 @@
+/* The sign-in: one large question, one large field, the ways around it in a line (`auth-form.tsx`). */
+.sign-in-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-wrap: balance;
+}
+.sign-in-field {
+  position: relative;
+  display: block;
+}
+.sign-in-field > input {
+  height: 4rem;
+  padding-inline: 1.75rem 4.5rem;
+  border-radius: 2rem;
+  background: var(--popover);
+  box-shadow: var(--shadow-overlay);
+  font-size: 1.125rem;
+}
+.sign-in-field > button {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  top: 0.5rem;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+}
+.sign-in-field > button svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.sign-in-way {
+  gap: 0.625rem;
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  border-radius: 1.375rem;
+  background: var(--popover);
+  box-shadow: var(--shadow-raised);
+}
+.sign-in-way svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+/* What they wrote before, as something they said. */
+.sign-in-said {
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: 0.625rem 1.25rem;
+  border-radius: 1.5rem 1.5rem 0.375rem 1.5rem;
+  background: var(--secondary);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  letter-spacing: -0.015em;
+}
+@media (width >= 48rem) {
+  .sign-in-title {
+    font-size: 3.75rem;
+  }
+}

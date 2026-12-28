@@ -2,26 +2,31 @@
 
 import { useBoard } from "@app/data/modules/boards/hooks";
 import { useLiveRoom } from "@app/data/modules/live/hooks";
+import { useMe, useOrganizationId } from "@app/data/modules/users/hooks";
 import type { BoardDTO } from "@app/types/modules/boards/dto";
 import type { ProjectDTO } from "@app/types/modules/projects/dto";
 import type { VersionDTO } from "@app/types/modules/versions/dto";
 import {
   CodeXml,
+  Columns2,
   Download,
+  Expand,
   GalleryVerticalEnd,
   History as HistoryIcon,
   Keyboard,
   Layers,
-  Map as MapIcon,
+  LibraryBig,
   Menu,
   MessageSquarePlus,
   MessagesSquare,
   Play,
   Search,
   Settings2,
+  TextCursorInput,
   UserPlus,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import {
   type PointerEvent,
   useEffect,
@@ -31,18 +36,25 @@ import {
   useSyncExternalStore,
 } from "react";
 import { QueryState } from "@/components/query-state";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Hint } from "@/components/ui/tooltip";
-import { useScreen } from "@/hooks/use-is-phone";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
+import { useHasRoomBeside, useScreen } from "@/hooks/use-is-phone";
+import { useOncePer } from "@/hooks/use-once-per";
+import { getPathname, useRouter } from "@/i18n/navigation";
+import { hashColor } from "@/lib/format";
 import { loadable, loadWhenIdle } from "@/lib/loadable";
+import { makerOf, useLocalRun, useReadyAgents } from "@/lib/local-agents";
+import { cn } from "@/lib/utils";
 import { useBoardPreferences } from "@/stores/board-preferences";
 import { useBoardView } from "@/stores/board-view";
 import { wireFacet } from "../api-page-store";
 import type { BoardControls, CanvasTool } from "../canvas/board-controls";
 import type { ElementStyle } from "../canvas/element-grips";
 import { historyOf, type Said } from "../engine/history";
-import { ACT_SHORTCUTS, isMac, written } from "../engine/keys";
+import { ACT_SHORTCUTS, isMac, PLAY_KEYS, written } from "../engine/keys";
+import { AgentLight } from "./agent-light";
+import { AgentDisc, AskBar } from "./ask-bar";
+import { lightOf } from "./ask-doing";
+import { GIVEN_MOST, type Given } from "./ask-given";
 import type { BoardAct } from "./board-acts";
 import { type BarAct, BarButton, SideButton } from "./board-bar";
 import { fitLanded } from "./board-events";
@@ -51,7 +63,6 @@ import { BoardFollow, type Followed } from "./board-follow";
 import { boardGone } from "./board-gone";
 import { useBoardLeave } from "./board-leave";
 import { BoardLoading } from "./board-loading";
-import { BoardMinimap } from "./board-minimap";
 import type { BoardParts } from "./board-parts";
 import { BoardPhone } from "./board-phone";
 import { BoardPresence } from "./board-presence";
@@ -60,9 +71,13 @@ import { BoardTools, DRAWING_TOOLS, useBoardTools } from "./board-tools";
 import { Zoom } from "./board-zoom";
 import { stepsOf } from "./element-steps";
 import type { LeftTab } from "./left-panel";
+import { aboutBoard } from "./library-about";
 import { PageCanvas } from "./page-canvas";
 import { PageElements } from "./page-elements";
 import { PageTabs, useNewPage } from "./page-tabs";
+import { BesideBoard } from "./play-beside";
+import type { PlayWay } from "./play-choices";
+import { PlayPanel } from "./play-panel";
 import { ScreenActions, type ScreenActs } from "./screen-actions";
 import { useBoardKeys } from "./use-board-keys";
 import { useBoardLook } from "./use-board-look";
@@ -85,11 +100,16 @@ const BoardShortcuts = loadable(() => import("./board-shortcuts").then((m) => m.
 /** The palette (BRD-63), loaded once the canvas is: the first word typed in it is never the board's. */
 const BoardPalette = loadable(() => import("./board-palette").then((m) => m.BoardPalette));
 
-/** « Annuler » and « Rétablir », with the kit's tooltip, loaded after the board (BRD-27). */
+/** “Undo” and “Redo”, with the kit's tooltip, loaded after the board (BRD-27). */
 const BoardHistory = loadable(() => import("./board-history").then((m) => m.BoardHistory));
 
 /** What the board is made of (BRD-55), loaded as it is first opened. */
 const LeftPanel = loadable(() => import("./left-panel").then((m) => m.LeftPanel));
+
+/** The library beside the board (LIB-15), loaded as it is first opened. */
+const LibraryPanel = loadable(() => import("./library-panel").then((m) => m.LibraryPanel));
+
+const LibrarySheet = loadable(() => import("./library-sheet").then((m) => m.LibrarySheet));
 
 /** The board's versions (HIS-01 to HIS-07): their list, and one looked at, loaded as first asked. */
 const VersionsPanel = loadable(() => import("./board-versions").then((m) => m.VersionsPanel));
@@ -116,7 +136,7 @@ const BoardContextMenu = loadable(() =>
 
 /** What is pressed first on a board, by who looks and by who arranges it: loaded once it is drawn. */
 const SOON = [BoardMenu, LeftPanel];
-const SOON_EDITING = [...SOON, PropertiesPanel, ElementPanel, RenameScreen];
+const SOON_EDITING = [...SOON, LibraryPanel, PropertiesPanel, ElementPanel, RenameScreen];
 
 interface EditorProps extends BoardParts {
   boardId: string;
@@ -160,6 +180,8 @@ function Editor({
   layer,
   proposals,
   design,
+  agentMarks,
+  remarks,
   soon,
   asked,
   invite,
@@ -192,7 +214,7 @@ function Editor({
   // SHR-14: opened from a request's notification, the sheet opens at once, its address filled in.
   const [sharing, setSharing] = useState(Boolean(invite && share));
   const [shareOpened, setShareOpened] = useState(Boolean(invite && share));
-  const { onKept, leavePage, leaveTyped, leave, leaveBy, question } = useBoardLeave();
+  const { onKept, leavePage, leaveTyped, leave, question } = useBoardLeave();
   // BRD-35: the board's menu and what it opens, each loaded as it is first asked, then kept so it
   // closes with its own motion.
   const [menu, setMenu] = useState({ open: false, opened: false });
@@ -204,8 +226,17 @@ function Editor({
     if (next === "shortcuts") setShortcutsOpened(true);
     setDialogState(next);
   };
+  // BRD-75: the agent of this machine, asked on the board; none in a browser, nor for who only looks.
+  const ready = useReadyAgents();
+  const organizationId = useOrganizationId();
+  const run = useLocalRun(board.id);
+  const [asking, setAsking] = useState(false);
+  const mayAsk = !readOnly && organizationId !== null && agentMarks !== undefined;
+  const agents = mayAsk ? ready : [];
+  const drawer = agents.find(({ id }) => id === run?.agent) ?? agents[0];
+  const [given, setGiven] = useState<readonly Given[]>([]);
+  const isAsking = asking && drawer !== undefined;
   const [exporting, setExporting] = useState(false);
-  const [mapped, setMapped] = useState(false);
   const [palette, setPalette] = useState<{ open: boolean; opener: Element | null }>({
     open: false,
     opener: null,
@@ -225,8 +256,16 @@ function Editor({
   };
   const first = selected.find((id) => screens.has(id));
   // BRD-55: the layers show the screen selected, and stay on it once an element of it is.
-  const layers = useBoardPreferences((state) => state.layers);
-  const setLayers = useBoardPreferences((state) => state.setLayers);
+  const layersKept = useBoardPreferences((state) => state.layers);
+  const keepLayers = useBoardPreferences((state) => state.setLayers);
+  // LIB-15: one panel at a time on the left. The layers left open come back once the library closes.
+  const [library, setLibrary] = useState({ open: false, opened: false });
+  const openLibrary = (open: boolean) => setLibrary({ open, opened: true });
+  const layers = layersKept && !library.open;
+  const setLayers = (open: boolean) => {
+    keepLayers(open);
+    if (open) openLibrary(false);
+  };
   // Once opened, its panel stays, seen or not: a token's value typed and not saved yet is in it.
   const [layersOpened, setLayersOpened] = useState(layers);
   if (layers && !layersOpened) setLayersOpened(true);
@@ -280,13 +319,61 @@ function Editor({
   // BRD-05: a screen renamed by a double press on its name, by who arranges.
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const renaming = readOnly ? undefined : board.page.screens.find((s) => s.id === renamingId);
-  const play = {
-    pathname: "/boards/[boardId]/play",
-    params: { boardId: board.id },
-    query: first ? { page: board.page.id, screen: first } : { page: board.page.id },
-  } as const;
+  const search = useSearchParams();
+  const isAskedBeside = search.get("beside") === "1";
+  const version = search.get("version");
+  const playAt = (id: string | undefined) =>
+    ({
+      pathname: "/boards/[boardId]/play",
+      params: { boardId: board.id },
+      query: {
+        page: board.page.id,
+        ...(id ? { screen: id } : {}),
+        ...(isAskedBeside && version ? { version } : {}),
+      },
+    }) as const;
+  const playWhole = (id = first) => leave(() => router.push(playAt(id)));
+  // PRO-27: the prototype beside the board, where the window has room for both.
+  const locale = useLocale();
+  const colour = hashColor(useMe().data?.id ?? "");
+  const isWide = useHasRoomBeside();
+  const hasRoom = isWide === true && screen === "computer";
+  const isBeside = isAskedBeside && hasRoom;
+  /** Written in the address alone: the board stays as it is, with no word to the server. */
+  const setBeside = (on: boolean, id = first) =>
+    window.history[on ? "pushState" : "replaceState"](
+      null,
+      "",
+      getPathname({
+        href: {
+          pathname: "/boards/[boardId]",
+          params: { boardId: board.id },
+          query: {
+            page: board.page.id,
+            ...(id ? { screen: id } : {}),
+            ...(on ? { beside: "1" } : {}),
+          },
+        },
+        locale,
+      }),
+    );
+  // Its address opened where there is no room for both: the player alone.
+  useOncePer(isWide !== null && screen !== null ? board.id : null, (known) => {
+    if (known && isAskedBeside && !hasRoom) router.replace(playAt(screenId));
+  });
+  const ways: PlayWay[] = [
+    { id: "whole", label: tBoards("play.run"), icon: <Expand aria-hidden />, run: playWhole },
+  ];
+  if (hasRoom)
+    ways.unshift({
+      id: "beside",
+      label: tBoards("play.beside.open"),
+      icon: <Columns2 aria-hidden />,
+      run: (id) => setBeside(true, id),
+    });
+  const playAtOnce = (id = first) => (hasRoom ? setBeside(true, id) : playWhole(id));
   const screenActs: ScreenActs = {
-    play: (id) => leave(() => router.push({ ...play, query: { page: board.page.id, screen: id } })),
+    play: playAtOnce,
     comment: layer && board.myAccess !== "view" ? () => setPicking(true) : undefined,
     rename: setRenamingId,
   };
@@ -326,7 +413,9 @@ function Editor({
                 : { open: true, opener: document.activeElement },
             )
         : null,
+    onLibrary: readOnly || viewing ? null : () => openLibrary(!library.open),
     isPaletteOpen: palette.open,
+    onPlay: viewing ? null : () => playAtOnce(),
   });
   // The engine of the page shown follows them: another page's, once they changed page, takes over.
   const taken = useEffectEvent(unfollow);
@@ -368,7 +457,12 @@ function Editor({
     pages: board.pages.filter(({ id }) => id !== board.page.id),
     toPage: sent.toPage,
   };
-  const { tools, placed } = useBoardTools({ engine, onTool: setTool, picker });
+  // The comment stands among the tools: another taken puts it down.
+  const takeTool = (next: CanvasTool) => {
+    setPicking(false);
+    setTool(next);
+  };
+  const { tools, placed } = useBoardTools({ engine, onTool: takeTool, picker });
   const settingsAct: BoardAct | null = readOnly
     ? null
     : {
@@ -397,7 +491,11 @@ function Editor({
           project={project}
           menuOpen={menu.open}
           onMenu={() => setMenu({ open: true, opened: true })}
+          onLibrary={() => openLibrary(true)}
         />
+        {library.opened ? (
+          <LibrarySheet board={board} open={library.open} onOpenChange={openLibrary} />
+        ) : null}
         {menu.opened ? (
           <BoardMenu
             phone
@@ -449,7 +547,8 @@ function Editor({
       id: "play",
       label: t("play"),
       icon: Play,
-      run: () => leave(() => router.push(play)),
+      keys: written(PLAY_KEYS, isMac()),
+      run: () => playAtOnce(),
     },
     code: design && {
       id: "code",
@@ -498,6 +597,24 @@ function Editor({
       isOpen: layers,
       run: () => setLayers(!layers),
     },
+    library: readOnly
+      ? null
+      : {
+          id: "library",
+          label: t("library.title"),
+          icon: LibraryBig,
+          keys: written(ACT_SHORTCUTS.library, isMac()),
+          isOpen: library.open,
+          run: () => openLibrary(!library.open),
+        },
+    ask: drawer
+      ? {
+          id: "ask",
+          label: t("ask.open", { agent: t(`ask.names.${drawer.id}`) }),
+          icon: TextCursorInput,
+          run: () => setAsking(true),
+        }
+      : null,
     versions: {
       id: "versions",
       label: t("versions.open"),
@@ -505,14 +622,6 @@ function Editor({
       isOpen: right === "versions",
       run: () => press("versions"),
     },
-    minimap: engine
-      ? {
-          id: "minimap",
-          label: tBoards("minimap.title"),
-          icon: MapIcon,
-          run: () => setMapped(true),
-        }
-      : null,
     share: share && {
       id: "share",
       label: t("share"),
@@ -538,7 +647,19 @@ function Editor({
   };
   const menuActs = [settingsAct, paletteAct, shortcutsAct].filter((act) => act !== null);
   return (
-    <div className="relative h-dvh overflow-hidden bg-backdrop">
+    <BesideBoard
+      open={isBeside}
+      ground={board.background}
+      board={board}
+      engine={engine}
+      colour={colour}
+      comments={board.myAccess === "view" ? undefined : remarks}
+      onWhole={playWhole}
+      onClose={(id) => {
+        setBeside(false, id);
+        engine?.focus();
+      }}
+    >
       <PageCanvas
         key={board.page.id}
         page={board.page}
@@ -568,6 +689,13 @@ function Editor({
         onTool={setTool}
         onRenameScreen={setRenamingId}
       />
+      {engine && run && drawer ? (
+        <AgentLight
+          engine={engine}
+          screenId={board.page.screens.find(({ path }) => path === lightOf(run))?.id ?? null}
+          maker={makerOf(run.agent)}
+        />
+      ) : null}
       {proposals && engine ? (
         <Surface
           engine={engine}
@@ -598,25 +726,28 @@ function Editor({
           }}
         />
         <SideButton act={bar.layers} />
+        {bar.library ? <SideButton act={bar.library} /> : null}
         <PageTabs board={board} project={project} newPage={newPage} open={openPage} />
         <div className="ms-auto flex min-h-11 shrink-0 flex-wrap items-center rounded-surface lg:gap-2 board-surface px-2">
           {room ? (
             <BoardPresence
               room={room}
+              titleOf={(id) => board.page.screens.find((one) => one.id === id)?.title}
               following={following?.userId ?? null}
               onFollow={setFollowing}
             />
           ) : null}
-          <Hint label={bar.play.label} side="bottom">
-            <Link
-              href={play}
-              onClick={(event) => leaveBy(event, () => router.push(play))}
-              className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-            >
-              <bar.play.icon aria-hidden />
-            </Link>
-          </Hint>
-          {[bar.code, bar.comment, bar.comments, bar.proposals].map((act) =>
+          {isBeside ? null : (
+            <PlayPanel
+              boardId={board.id}
+              pageId={board.page.id}
+              selected={first ?? null}
+              room={room}
+              ways={ways}
+            />
+          )}
+          {/* Beside its prototype, the board's bar keeps what it is worked on with. */}
+          {[isBeside ? null : bar.code, bar.comments, bar.proposals].map((act) =>
             act ? <BarButton key={act.id} act={act} /> : null,
           )}
           {renaming ? <RenameScreen screen={renaming} onClose={() => setRenamingId(null)} /> : null}
@@ -627,29 +758,23 @@ function Editor({
               onRedo={() => goBack("redo")}
             />
           )}
-          <BarButton act={bar.versions} />
-          <BoardExports
-            boardId={board.id}
-            pageId={board.page.id}
-            selection={chosen}
-            open={exporting}
-            onOpenChange={setExporting}
-          />
+          {isBeside ? null : <BarButton act={bar.versions} />}
+          {isBeside && !exporting ? null : (
+            <BoardExports
+              boardId={board.id}
+              pageId={board.page.id}
+              selection={chosen}
+              open={exporting}
+              onOpenChange={setExporting}
+            />
+          )}
           {bar.share ? (
             <Button size="sm" onClick={bar.share.run}>
               <bar.share.icon aria-hidden className="lg:hidden" />
               <span className="max-lg:sr-only">{bar.share.label}</span>
             </Button>
           ) : null}
-          <Zoom pageId={board.page.id} />
-          {bar.minimap && engine ? (
-            <BoardMinimap
-              act={bar.minimap}
-              engine={engine}
-              open={mapped}
-              onOpenChange={setMapped}
-            />
-          ) : null}
+          {isBeside ? null : <Zoom pageId={board.page.id} />}
         </div>
       </div>
       {layersOpened ? (
@@ -693,6 +818,29 @@ function Editor({
               onStarted: fitLanded,
               leave,
             })
+          }
+        />
+      ) : null}
+      {library.opened && !readOnly && engine ? (
+        <LibraryPanel
+          boardId={board.id}
+          name={board.name}
+          page={board.page}
+          engine={engine}
+          open={library.open}
+          onClose={() => openLibrary(false)}
+          onAddOwn={() => picker.current?.click()}
+          // While the field is open, what is put on the board goes with the sentence too.
+          onTake={
+            isAsking
+              ? (one) =>
+                  one.kind === "reference" &&
+                  setGiven((now) =>
+                    now.length >= GIVEN_MOST || now.some(({ id }) => id === one.card.id)
+                      ? now
+                      : [...now, { kind: "reference", id: one.card.id, card: one.card }],
+                  )
+              : undefined
           }
         />
       ) : null}
@@ -772,20 +920,54 @@ function Editor({
           {layer}
         </Surface>
       ) : null}
-      <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end gap-2 *:pointer-events-auto">
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-end gap-2 *:pointer-events-auto",
+          // The library keeps its place: the field stands in what is left beside it.
+          isAsking && library.open && "lg:ps-103",
+        )}
+      >
         {readOnly ? (
-          <span className="mx-auto rounded-surface board-surface px-3 py-2 type-caption text-muted-foreground">
+          <div className="mx-auto flex items-center gap-2 rounded-surface board-surface px-3 py-2 type-caption text-muted-foreground">
             {t("readOnly")}
-          </span>
+            {bar.comment ? <BarButton act={bar.comment} side="top" /> : null}
+          </div>
         ) : (
           <BoardTools
             tools={tools}
             placed={placed}
             tool={tool}
             picker={picker}
+            comment={bar.comment}
+            ask={
+              bar.ask && drawer && agentMarks
+                ? { ...bar.ask, mark: <AgentDisc id={drawer.id} marks={agentMarks} /> }
+                : null
+            }
+            hidden={isAsking}
             onPointerUp={leaveKeys}
           />
         )}
+        {drawer && agentMarks && organizationId ? (
+          <AskBar
+            boardId={board.id}
+            about={aboutBoard(board.name, board.page)}
+            given={given}
+            onGiven={setGiven}
+            onReference={() => openLibrary(true)}
+            organizationId={organizationId}
+            agents={agents}
+            marks={agentMarks}
+            run={run}
+            titleOf={(path) => board.page.screens.find((one) => one.path === path)?.title}
+            open={isAsking}
+            onOpen={() => setAsking(true)}
+            onClose={() => {
+              setAsking(false);
+              engine?.focus();
+            }}
+          />
+        ) : null}
       </div>
       {share && shareOpened
         ? share({ open: sharing, onOpenChange: setSharing, board, invite })
@@ -845,6 +1027,6 @@ function Editor({
         />
       ) : null}
       {question}
-    </div>
+    </BesideBoard>
   );
 }

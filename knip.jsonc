@@ -39,8 +39,8 @@
         "e2e/**/*.ts",
         "scripts/*.ts",
         "tests/**/*.test.{ts,tsx}",
-        // Asked of Next.js in a process of its own (`tests/app-links.test.ts`).
-        "tests/helpers/proxy-matcher.ts",
+        // Asked of Next.js in processes of their own (`tests/app-links.test.ts`, `tests/french-addresses.test.ts`).
+        "tests/helpers/{next-redirects,proxy-matcher}.ts",
         // The kit an AI proposal is shown through, kept for the product's first AI task.
         "src/components/ai/{ai-disclosure,proposal-review}.tsx"
       ],
@@ -55,6 +55,7 @@
       "entry": [
         "src/main.ts",
         "src/shell/{preload,shell}.ts",
+        "src/pages/preload.ts",
         "tests/**/*.test.ts",
         "e2e/*.spec.ts"
       ],

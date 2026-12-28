@@ -56,20 +56,37 @@ interface BoardPreferencesState {
   cursors: boolean;
   /** The animated screens' loops played on the board (BRD-62). */
   loops: boolean;
+  /** The view goes to what an agent writes while the person is at nothing (BRD-74). */
+  agents: boolean;
   /** The layers left open over the board (BRD-55). */
   layers: boolean;
   /** The list of screens left open beside the prototype (PRO-20). */
   screens: boolean;
+  /** How wide its person made the prototype beside the board (PRO-27), in pixels, by what it is drawn for. */
+  beside: Readonly<Record<"phone" | "computer", number | null>>;
   /** The look the next object drawn takes. */
   drawing: DrawingChoices;
   setGround: (value: BoardGround) => void;
   setCursors: (value: boolean) => void;
   setLoops: (value: boolean) => void;
+  setAgents: (value: boolean) => void;
   setLayers: (value: boolean) => void;
   setScreens: (value: boolean) => void;
+  setBeside: (kind: "phone" | "computer", value: number) => void;
   setDrawing: (choices: Partial<DrawingChoices>) => void;
   reset: () => void;
 }
+
+/**
+ * The prototype's width beside its board: what suits a hand's screen and a computer's until its person
+ * sets it, the least it is, and what it leaves the board.
+ */
+export const BESIDE = {
+  usual: { phone: "548px", computer: "max(720px, 54vw)" },
+  least: 360,
+  board: 580,
+} as const;
+const UNSET = { phone: null, computer: null } as const;
 
 export const useBoardPreferences = create<BoardPreferencesState>()(
   persist(
@@ -77,22 +94,28 @@ export const useBoardPreferences = create<BoardPreferencesState>()(
       ground: "plain",
       cursors: true,
       loops: true,
+      agents: true,
       layers: false,
       screens: true,
+      beside: UNSET,
       drawing: DRAWING_CHOICES,
       setGround: (value) => set({ ground: value }),
       setCursors: (value) => set({ cursors: value }),
       setLoops: (value) => set({ loops: value }),
+      setAgents: (value) => set({ agents: value }),
       setLayers: (value) => set({ layers: value }),
       setScreens: (value) => set({ screens: value }),
+      setBeside: (kind, value) => set((state) => ({ beside: { ...state.beside, [kind]: value } })),
       setDrawing: (choices) => set((state) => ({ drawing: { ...state.drawing, ...choices } })),
       reset: () =>
         set({
           ground: "plain",
           cursors: true,
           loops: true,
+          agents: true,
           layers: false,
           screens: true,
+          beside: UNSET,
           drawing: DRAWING_CHOICES,
         }),
     })),
@@ -102,10 +125,14 @@ export const useBoardPreferences = create<BoardPreferencesState>()(
       // view's); the grid, on or off, is one of the three grounds. 2: the default face became the
       // hand-drawn one (2026-12-11), so a plain one kept, the old default, is taken as unchosen.
       // 3: rounded corners by default (2026-12-11); a sharp one kept, the old default, is taken as
-      // unchosen.
-      version: 3,
-      migrate: (kept, version): Pick<BoardPreferencesState, "ground" | "cursors" | "drawing"> => {
+      // unchosen. 4: one width for each kind of screen; the one kept before suited neither.
+      version: 4,
+      migrate: (kept, version): Partial<BoardPreferencesState> => {
         const saved = (kept ?? {}) as Partial<BoardPreferencesState> & { grid?: boolean };
+        if (version === 3) {
+          const { beside: _, ...rest } = saved;
+          return rest;
+        }
         const drawing = { ...DRAWING_CHOICES, ...saved.drawing };
         if (drawing.font === "plain") drawing.font = DRAWING_CHOICES.font;
         if (version < 3) drawing.round = DRAWING_CHOICES.round;
@@ -122,8 +149,10 @@ export const useBoardPreferences = create<BoardPreferencesState>()(
         ground: state.ground,
         cursors: state.cursors,
         loops: state.loops,
+        agents: state.agents,
         layers: state.layers,
         screens: state.screens,
+        beside: state.beside,
         drawing: state.drawing,
       }),
       // A value kept by a build that knew fewer choices keeps what it has, and takes the rest.

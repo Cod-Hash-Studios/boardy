@@ -51,14 +51,14 @@ it("takes the flash and what it was read with out of the address once shown, kee
   window.history.pushState(
     {},
     "",
-    "/fr/compte?flash=emailChanged&emailChange=confirmed&tab=profile#email",
+    "/account?flash=emailChanged&emailChange=confirmed&tab=profile#email",
   );
   renderWithProviders(<FlashToast />, {
     search: "?flash=emailChanged&emailChange=confirmed&tab=profile",
   });
   expect(await screen.findByText(t("common.flash.emailChangeConfirmed"), asWritten)).toBeTruthy();
   expect(`${window.location.pathname}${window.location.search}${window.location.hash}`).toBe(
-    "/fr/compte?tab=profile#email",
+    "/account?tab=profile#email",
   );
 });
 

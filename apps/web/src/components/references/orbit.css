@@ -1,0 +1,98 @@
+/*
+ * The pictures around a question (`orbit.tsx`). Each stands on an ellipse a little wider than the
+ * window, and what the page says stands on a clear ground in the middle. A browser that lays nothing
+ * along a path shows none of them. The ellipse is measured in the container's own units: drawn in
+ * percentages, Chromium leaves each picture where it was as the window changes size.
+ */
+.orbit {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: clip;
+  pointer-events: none;
+}
+.orbit::after {
+  content: "";
+  position: absolute;
+  inset: 21% -30%;
+  background: radial-gradient(closest-side, var(--background) 82%, transparent);
+}
+/* What stands in the middle, however tall it is: a ground of its own, soft at its edges, so no word of
+   it is ever read over a picture. */
+.orbit-middle {
+  position: relative;
+  isolation: isolate;
+}
+.orbit-middle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 2rem;
+  background: var(--background);
+  box-shadow: 0 0 2rem 1.75rem var(--background);
+}
+.orbit-picture {
+  display: none;
+  position: absolute;
+  width: 8.5rem;
+  height: auto;
+  max-height: 10rem;
+  object-fit: cover;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-overlay);
+  offset-path: ellipse(64cqw 51cqh at 50cqw 50cqh);
+  offset-rotate: 0deg;
+  offset-distance: var(--at);
+  rotate: var(--lean);
+  animation: orbit-in 1.4s var(--ease-out) backwards;
+  animation-delay: calc(var(--n) * 24ms);
+}
+@supports (offset-path: ellipse(1px 1px at 0 0)) {
+  .orbit-picture[data-turn="near"] {
+    display: block;
+  }
+}
+/* A phone has room over the question and under it, none beside it. */
+@media (width < 48rem) {
+  .orbit .orbit-picture[data-beside] {
+    display: none;
+  }
+}
+@keyframes orbit-in {
+  from {
+    offset-distance: calc(var(--at) - 7%);
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+@media (width >= 48rem) {
+  .orbit::after {
+    inset: 15% 20%;
+  }
+  .orbit-picture {
+    width: clamp(10rem, 13.5vw, 14rem);
+    max-height: 13rem;
+    border-radius: 1.25rem;
+    offset-path: ellipse(48cqw 50cqh at 50cqw 50cqh);
+  }
+}
+@media (width >= 64rem) and (height >= 44rem) {
+  @supports (offset-path: ellipse(1px 1px at 0 0)) {
+    .orbit-picture[data-turn="far"] {
+      display: block;
+      z-index: -1;
+      width: clamp(5.5rem, 7.2vw, 7.5rem);
+      max-height: 7rem;
+      border-radius: 0.75rem;
+      opacity: 0.55;
+      box-shadow: none;
+      offset-path: ellipse(36cqw 41cqh at 50cqw 50cqh);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-picture {
+    animation: none;
+  }
+}

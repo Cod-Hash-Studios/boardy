@@ -100,7 +100,7 @@ describe("the web's /internal/stats", () => {
     const key = { "x-monitor-key": KEY };
     expect(servesStats(request("GET", key), env)).toBe(true);
     expect(servesStats(request("GET", key, "/internal/stats?window_hours=24"), env)).toBe(true);
-    for (const path of ["/internal/statsx", "/internal/stats/api", "/fr/internal/stats"])
+    for (const path of ["/internal/statsx", "/internal/stats/api", "/en/internal/stats"])
       expect(servesStats(request("GET", key, path), env)).toBe(false);
     expect(servesStats(request("POST", key), env)).toBe(false);
     expect(servesStats(request("GET", {}), env)).toBe(false);

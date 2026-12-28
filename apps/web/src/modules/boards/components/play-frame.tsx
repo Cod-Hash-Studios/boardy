@@ -4,6 +4,7 @@ import { type CSSProperties, useEffect, useEffectEvent, useRef } from "react";
 import { useKeptUrl } from "@/hooks/use-kept-url";
 import { cn } from "@/lib/utils";
 import { ScreenChannel } from "../engine/screen-channel";
+import type { PlayPlace } from "./play-place";
 import type { PlayState } from "./play-state";
 
 /** How long a press opens a link for, as long as a browser counts one. */
@@ -52,6 +53,7 @@ export function PlayFrame({
   onClose,
   onShown,
   onGone,
+  place,
   title = screen.title,
   run = false,
   className,
@@ -79,6 +81,8 @@ export function PlayFrame({
   onShown?: (() => void) | undefined;
   /** Its page is there no more. */
   onGone?: (() => void) | undefined;
+  /** Told where its page stands, while it is on show. */
+  place?: PlayPlace | undefined;
   /** Its name, the screen's own unless it is shown several times. */
   title?: string;
   run?: boolean;
@@ -93,6 +97,8 @@ export function PlayFrame({
   const heard = useEffectEvent((message: ScreenMessage) => {
     if (message.type === "close" || message.type === "escape") onClose?.();
     else if (message.type === "shown" && part === "shown") onWhen?.(message.when);
+    else if (message.type === "stands" && part === "shown" && message.at.w > 0 && message.at.h > 0)
+      place?.stands(message.at);
   });
   const shown = useEffectEvent(() => onShown?.());
   const gone = useEffectEvent(() => onGone?.());
@@ -112,7 +118,10 @@ export function PlayFrame({
         one.channel.tell({ type: "state", seen: one.seen, values }),
       );
     }
-    if (part === "shown" && !one.entered) one.channel.tell({ type: "enter", back });
+    if (part === "shown" && !one.entered) {
+      if (place) place.scroll = (x, y) => one.channel.tell({ type: "scroll", x, y });
+      one.channel.tell({ type: "enter", back });
+    }
     one.entered = part === "shown";
   });
   // biome-ignore lint/correctness/useExhaustiveDependencies: a frame's address is its document, and each has a channel of its own

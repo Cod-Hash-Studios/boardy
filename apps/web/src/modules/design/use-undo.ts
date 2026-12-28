@@ -29,7 +29,7 @@ export function useUndo() {
   };
 }
 
-/** Where a change is kept to be taken back: by `keep`, a board's, else by its own « Annuler » alone. */
+/** Where a change is kept to be taken back: by `keep`, a board's, else by its own “Undo” alone. */
 export function useKept(keep: KeepDesign | undefined) {
   const { undo } = useUndo();
   const [pending, setPending] = useState(false);

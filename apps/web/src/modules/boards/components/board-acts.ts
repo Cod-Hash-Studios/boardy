@@ -148,7 +148,7 @@ export function useActsOn(
 
   const objects = (ids: readonly string[]): (BoardAct | BoardChoice)[][] => {
     const act = (
-      id: Exclude<keyof typeof ACT_SHORTCUTS, "fit" | "fitSelection" | "palette">,
+      id: Exclude<keyof typeof ACT_SHORTCUTS, "fit" | "fitSelection" | "library" | "palette">,
       icon: LucideIcon,
       run: () => void,
     ): BoardAct => ({

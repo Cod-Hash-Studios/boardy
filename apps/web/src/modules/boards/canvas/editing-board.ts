@@ -12,12 +12,19 @@ import { isWorded, labelSizeOf } from "@app/canvas/shapes/worded";
 import type { Editor } from "@app/canvas/tools/editor";
 import { LIVE_LIMITS } from "@app/types/modules/live/limits";
 import type { Rect, Refusal } from "../engine/changes";
-import { fitView, zoomToShow } from "../engine/fit";
+import { FIT_INSET, fitView, zoomToShow } from "../engine/fit";
 import { RecordingStore } from "../engine/history";
 import { isMac } from "../engine/keys";
 import type { ApplyResult, PageSnapshot, PageStore } from "../engine/page-store";
-import { type LiveLink, type LivePeerView, PresenceLayer } from "../engine/presence";
+import {
+  type LiveLink,
+  type LivePeerView,
+  PlayedMark,
+  PresenceLayer,
+  type WrittenPart,
+} from "../engine/presence";
 import type { VideoLabels } from "../engine/video-layer";
+import { AgentCamera } from "./agent-camera";
 import type {
   Arrangement,
   BoardControls,
@@ -33,7 +40,6 @@ import { listenClipboard } from "./clipboard";
 import { cssOf, focusBoard, listen, listenClicks } from "./hands";
 import type { LiveScreensOptions } from "./live-screens";
 import { lookOf, sized, styled } from "./look";
-import { Minimap, type MinimapParts } from "./minimap";
 import { NameField } from "./name-field";
 import { Arrivals, dragOf, Others } from "./others";
 import { PageEditing } from "./page-editing";
@@ -42,6 +48,9 @@ import { ScreenHands, type ScreenHandsOptions } from "./screen-hands";
 import { goingWith, type Placed, type Sending } from "./sending";
 import { FACES } from "./theme";
 import { WordsEditing, type WordsSelected } from "./words-editing";
+
+/** Seen whole at this zoom or nearer, a screen is read: no part of it is looked at alone. */
+const WHOLE_ZOOM = 0.5;
 
 type Ids = readonly string[];
 type Point = { x: number; y: number };
@@ -79,6 +88,8 @@ export interface EditingBoardOptions {
   readonly onRemovalEnded: (entryId: string) => void;
   /** Screens a read brought, none of them in view; `null` once one is. */
   readonly onArrived: (ids: ReadonlySet<string> | null) => void;
+  /** An agent writes out of view, which the person may follow, or no longer (BRD-74). */
+  readonly onAgentAway: (isAway: boolean) => void;
   /** What a screen reader calls the field words are typed in. */
   readonly wordsLabel: string;
   /** And the one a zone's or a section's name is typed in. */
@@ -94,6 +105,9 @@ export interface EditingBoardOptions {
   readonly onNoGpu: () => void;
 }
 
+/** How long after a hand on the board what is played beside it leaves the view where it is. */
+const HELD_MS = 8000;
+
 /**
  * A page of a board under a person's hands: the editor of `@app/canvas` over the page's own store,
  * and what it answers drawn. One clock runs both, a frame at a time and only while something moves:
@@ -108,10 +122,15 @@ export class EditingBoard implements BoardControls {
   readonly #ruler: Ruler;
   readonly #words: WordsEditing;
   #name: NameField | null = null;
-  #minimap: Minimap | null = null;
+  /** What stands over the canvas at its right, in pixels: the prototype played beside it. */
+  #aside = 0;
   #wordsTold = "null";
   readonly #ranks = new Ranks();
   readonly #presence: PresenceLayer;
+  readonly #playing = new PlayedMark();
+  readonly #screened = new Set<(screenId: string) => void>();
+  /** When a hand was last on the board itself. */
+  #heldAt = Number.NEGATIVE_INFINITY;
   readonly #views = new Set<(view: BoardView) => void>();
   readonly #menus = new Set<(at: Point, ids: Ids) => void>();
   readonly #stops: (() => void)[] = [];
@@ -140,6 +159,13 @@ export class EditingBoard implements BoardControls {
   #peers: ReadonlyMap<string, LivePeerView> = new Map();
   readonly #others: Others;
   readonly #arrivals: Arrivals;
+  readonly #agents: AgentCamera;
+  /** The last write of an agent's the page held. */
+  #agentAt = "";
+  readonly #parts = new Map<string, { sha256: string; at: number | null; isWaiting: boolean }>();
+  /** Screens that arrived, said nothing of while the view goes to them. */
+  #arrived: ReadonlySet<string> | null = null;
+  #heardScreens: PageSnapshot["screens"] | null = null;
   #isBusy = false;
   /** Whether the frame under way has yet to draw: what asks for one meanwhile is drawn in it. */
   #willDraw = false;
@@ -202,7 +228,23 @@ export class EditingBoard implements BoardControls {
     this.#arrivals = new Arrivals(store.read().screens.keys(), {
       placeOf: (id) => this.page.read().screens.get(id),
       view: () => this.#inView(),
-      tell: options.onArrived,
+      tell: (ids) => this.#tellArrived(ids),
+    });
+    this.#agentAt = this.#agentWrites().at;
+    this.#agents = new AgentCamera({
+      placeOf: (id) => this.page.read().screens.get(id),
+      view: () => this.#clearView(),
+      zoom: () => this.#editor.camera.zoom,
+      partOf: (id) => this.#partOf(id),
+      isFree: () => this.#isFree,
+      isStill: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      isTold: (id) => this.#arrivals.isUnseen(id),
+      go: (box) => {
+        this.#editor.fly(fitView(box, this.#editor.size, this.#aside));
+        this.#wake();
+      },
+      stop: () => this.#editor.stopFlight(),
+      offer: options.onAgentAway,
     });
     this.#words = new WordsEditing({
       host,
@@ -220,7 +262,7 @@ export class EditingBoard implements BoardControls {
       onChange: () => this.#wake(),
     });
     this.#presence = new PresenceLayer(options.visitorName);
-    host.append(this.#presence.root);
+    host.append(this.#playing.root, this.#presence.root);
     this.#tool = options.tool;
     this.#editor.take(options.readOnly ? "hand" : options.tool);
     this.#stops.push(
@@ -230,7 +272,12 @@ export class EditingBoard implements BoardControls {
         this.#wake();
       }),
       // What the records say nothing of, a screen's new image, is drawn too.
-      store.subscribe(() => this.#wake()),
+      store.subscribe(() => {
+        this.#hearAgents();
+        this.#wake();
+      }),
+      this.#listenGestures(),
+      () => this.#agents.close(),
       this.#editor.listen(() => this.#heard()),
       () => this.#others.close(),
       () => this.#editing.close(),
@@ -255,6 +302,7 @@ export class EditingBoard implements BoardControls {
         this.#options.onCamera(at);
         this.#sendContext();
         this.#arrivals.look();
+        this.#agents.rested();
       },
       onDrawn: () => this.#follow(),
       onFailed,
@@ -323,6 +371,7 @@ export class EditingBoard implements BoardControls {
     this.#editor.cancel();
     for (const stop of this.#stops.splice(0)) stop();
     this.#presence.root.remove();
+    this.#playing.root.remove();
   }
 
   setTool(tool: CanvasTool, readOnly: boolean): void {
@@ -425,10 +474,11 @@ export class EditingBoard implements BoardControls {
   #follow(): void {
     this.#words.place();
     this.#name?.place();
-    const view = this.#view();
+    const view = this.view();
     for (const tell of this.#views) tell(view);
-    this.#minimap?.follow();
-    this.#presence.draw(this.#peers, this.#drawn ?? this.page.read(), this.#editor.camera);
+    const page = this.#drawn ?? this.page.read();
+    this.#presence.draw(this.#peers, page, this.#editor.camera);
+    this.#playing.draw(page, this.#editor.camera);
   }
 
   #heard(): void {
@@ -440,6 +490,9 @@ export class EditingBoard implements BoardControls {
     if (selection.ids !== this.#selection) {
       this.#selection = selection.ids;
       this.#options.onSelection([...selection.ids]);
+      const [only, ...others] = selection.ids;
+      if (only && others.length === 0 && this.page.read().screens.has(only))
+        for (const tell of this.#screened) tell(only);
       this.#scene?.live.select([...selection.ids]);
       this.#sendContext();
     }
@@ -456,6 +509,149 @@ export class EditingBoard implements BoardControls {
     if (added.size > 0)
       this.#arrivals.came([...added.values()].filter(isScreen).map(({ id }) => id));
     if (removed.size > 0) this.#arrivals.look();
+  }
+
+  // What an agent writes (BRD-74).
+
+  /** The screens an agent wrote since `after`, and when the last was. */
+  #agentWrites(after = ""): { ids: string[]; at: string } {
+    const ids: string[] = [];
+    let at = after;
+    for (const { id, byAgent, writtenAt = "" } of this.page.read().screens.values()) {
+      if (!byAgent || writtenAt <= after) continue;
+      ids.push(id);
+      if (writtenAt > at) at = writtenAt;
+    }
+    return { ids, at };
+  }
+
+  #hearAgents(): void {
+    const { screens } = this.page.read();
+    if (screens === this.#heardScreens) return;
+    this.#heardScreens = screens;
+    const { ids, at } = this.#agentWrites(this.#agentAt);
+    this.#agentAt = at;
+    this.#agents.wrote(ids);
+  }
+
+  /** What an agent last changed of a screen; two parts changed before it was looked at are its page. */
+  #hearWritten({ screenId, sha256, at }: WrittenPart): void {
+    const isWaiting = this.#parts.get(screenId)?.isWaiting ?? false;
+    this.#parts.set(screenId, { sha256, at: isWaiting ? null : at, isWaiting: true });
+  }
+
+  /** Where that stands on the board, for a screen too long to be read whole. */
+  #partOf(id: string): Promise<Rect | null> | null {
+    const part = this.#parts.get(id);
+    const screen = this.page.read().screens.get(id);
+    if (part) part.isWaiting = false;
+    if (!part || part.at === null || !screen) return null;
+    if (fitView(screen, this.#editor.size, this.#aside).zoom >= WHOLE_ZOOM) return null;
+    const located = this.#scene?.live.layer.locate(id, part.sha256, part.at);
+    return (
+      located?.then((frame) => {
+        const now = this.page.read().screens.get(id);
+        return frame && now && frame.w > 0 && frame.h > 0
+          ? { x: now.x + frame.x, y: now.y + frame.y, w: frame.w, h: frame.h }
+          : null;
+      }) ?? null
+    );
+  }
+
+  /** Whether the person is at nothing on the board. */
+  get #isFree(): boolean {
+    const { busy, selection, tool } = this.#editor;
+    const isAt = busy || selection.ids.size > 0 || this.#words.field || this.#name;
+    const isLooking = tool === "select" || tool === "hand";
+    return (
+      !isAt &&
+      isLooking &&
+      !this.#following &&
+      this.#playing.id === null &&
+      this.#awaited === 0 &&
+      !this.#scene?.live.layer.used
+    );
+  }
+
+  /** Any gesture on the page, the panels' too, gives the person the view. */
+  #listenGestures(): () => void {
+    const abort = new AbortController();
+    const touched = () => {
+      this.#agents.touched();
+      // The view was going to them: they are said after all.
+      if (this.#arrived) this.#options.onArrived(this.#arrived);
+      this.#arrived = null;
+    };
+    for (const type of ["pointerdown", "wheel", "keydown", "gesturestart"])
+      window.addEventListener(type, touched, {
+        signal: abort.signal,
+        capture: true,
+        passive: true,
+      });
+    for (const type of ["pointerdown", "wheel", "gesturestart"])
+      this.#host.addEventListener(type, () => (this.#heldAt = performance.now()), {
+        signal: abort.signal,
+        capture: true,
+        passive: true,
+      });
+    return () => abort.abort();
+  }
+
+  // What the person plays beside the board (PRO-27).
+
+  play(screenId: string | null, colour: string): void {
+    const was = this.#playing.id;
+    this.#playing.set(screenId, colour);
+    this.#wake();
+    // Left selected, the screen gone from would not be pressed again.
+    const [only, ...others] = this.#editor.selection.ids;
+    const isGoneFrom = only && others.length === 0 && this.page.read().screens.has(only);
+    if (screenId && screenId !== was && isGoneFrom && only !== screenId) this.#editor.select([]);
+    const place = screenId === was || !screenId ? null : this.page.read().screens.get(screenId);
+    if (!place || this.#following || performance.now() - this.#heldAt < HELD_MS) return;
+    const camera = fitView(place, this.#editor.size, this.#aside);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) this.#lookFrom(camera);
+    else this.#editor.fly(camera);
+    this.#wake();
+  }
+
+  onScreen(tell: (screenId: string) => void): () => void {
+    const abort = new AbortController();
+    this.#screened.add(tell);
+    abort.signal.addEventListener("abort", () => this.#screened.delete(tell));
+    // Who may not arrange selects nothing.
+    listenClicks(this.#host, abort.signal, (event) => {
+      const { board } = this.#editor;
+      if (!this.#readOnly || this.#awaited > 0) return;
+      const at = this.pageAt(event);
+      const under = board.near({ ...at, w: 0, h: 0 }).sort((a, b) => board.compare(b, a));
+      const top = under.find((item) => board.geometry(item).distanceTo(at) <= 0);
+      if (top?.typeName === "screen") tell(top.id);
+    });
+    return () => abort.abort();
+  }
+
+  #tellArrived(ids: ReadonlySet<string> | null): void {
+    if (ids === null) {
+      this.#arrived = null;
+      this.#options.onArrived(null);
+      return;
+    }
+    // Once the page told the agent's writes too, which may take the view there.
+    queueMicrotask(() => {
+      if (this.#isClosed) return;
+      if (this.#agents.isGoingTo(ids)) this.#arrived = ids;
+      else this.#options.onArrived(ids);
+    });
+  }
+
+  setAgents(on: boolean): void {
+    this.#agents.set(on);
+  }
+
+  followAgents(): void {
+    this.#editor.select([]);
+    this.#agents.follow();
   }
 
   #applied({ skipped }: ApplyResult): void {
@@ -489,7 +685,7 @@ export class EditingBoard implements BoardControls {
       (event) => {
         event.preventDefault();
         const files = [...(event.dataTransfer?.files ?? [])];
-        if (files.length > 0 && !this.#readOnly) this.#options.onFiles(files, this.#pageAt(event));
+        if (files.length > 0 && !this.#readOnly) this.#options.onFiles(files, this.pageAt(event));
       },
       { signal },
     );
@@ -517,7 +713,7 @@ export class EditingBoard implements BoardControls {
     const { board, tool } = this.#editor;
     const command = isMac() ? event.metaKey : event.ctrlKey;
     if (this.#awaited > 0 || !(command || tool === "hand")) return null;
-    const at = this.#pageAt(event);
+    const at = this.pageAt(event);
     // Whatever is locked too: what is over the words hides them, or is hollow.
     const items = board.near({ ...at, w: 0, h: 0 }).sort((a, b) => board.compare(b, a));
     for (const item of items) {
@@ -528,7 +724,7 @@ export class EditingBoard implements BoardControls {
     return null;
   }
 
-  #pageAt({ clientX, clientY }: MouseEvent): Point {
+  pageAt({ clientX, clientY }: Pick<MouseEvent, "clientX" | "clientY">): Point {
     const box = this.#host.getBoundingClientRect();
     const { x, y, zoom } = this.#editor.camera;
     return { x: (clientX - box.left) / zoom + x, y: (clientY - box.top) / zoom + y };
@@ -537,7 +733,7 @@ export class EditingBoard implements BoardControls {
   // The view.
 
   /** The page's scroll: the opposite of the point the view starts from. */
-  #view(): BoardView {
+  view(): BoardView {
     const { x, y, zoom } = this.#editor.camera;
     return { x: -x, y: -y, zoom };
   }
@@ -545,14 +741,18 @@ export class EditingBoard implements BoardControls {
   centre(): Point {
     const { x, y, zoom } = this.#editor.camera;
     const { width, height } = this.#editor.size;
-    return { x: x + width / 2 / zoom, y: y + height / 2 / zoom };
+    return { x: x + (width - this.#aside) / 2 / zoom, y: y + height / 2 / zoom };
+  }
+
+  leaveAside(width: number): void {
+    this.#aside = width;
   }
 
   fit(ids?: ReadonlySet<string>): void {
     const { board, size } = this.#editor;
     const items = ids ? board.items(ids) : [...this.#editing.store.values()];
     const box = board.boundsOf(items);
-    if (box) this.#lookFrom(fitView(box, size));
+    if (box) this.#lookFrom(fitView(box, size, this.#aside));
     else if (!ids) this.#lookFrom({ x: -size.width / 2, y: -size.height / 2, zoom: 1 });
   }
 
@@ -582,7 +782,7 @@ export class EditingBoard implements BoardControls {
 
   onView(tell: (view: BoardView) => void): () => void {
     this.#views.add(tell);
-    tell(this.#view());
+    tell(this.view());
     return () => this.#views.delete(tell);
   }
 
@@ -592,7 +792,7 @@ export class EditingBoard implements BoardControls {
     this.#awaited++;
     this.#pages?.takeBack();
     signal.addEventListener("abort", () => this.#awaited--);
-    listenClicks(this.#host, signal, (event) => tell(this.#pageAt(event)));
+    listenClicks(this.#host, signal, (event) => tell(this.pageAt(event)));
     return () => abort.abort();
   }
 
@@ -633,31 +833,6 @@ export class EditingBoard implements BoardControls {
 
   repaint(): void {
     this.#scene?.repaint();
-    this.#minimap?.repaint();
-  }
-
-  openMinimap(parts: MinimapParts): () => void {
-    const { store } = this.#editing;
-    const minimap = new Minimap({
-      ...parts,
-      host: this.#host,
-      editor: this.#editor,
-      items: () => store.values(),
-      page: () => this.page.read(),
-      ranks: () => this.#ranks.read(store.values()),
-      look: (camera) => {
-        this.#takeBack();
-        this.#lookFrom(camera);
-      },
-    });
-    this.#minimap = minimap;
-    // Heard after the editor's own store, which it reads.
-    const off = this.page.subscribe(() => minimap.follow());
-    return () => {
-      off();
-      minimap.close();
-      if (this.#minimap === minimap) this.#minimap = null;
-    };
   }
 
   // The page.
@@ -764,13 +939,18 @@ export class EditingBoard implements BoardControls {
     this.#live = live;
     this.#peers = new Map();
     this.#others.hear(this.#peers);
-    this.#offLive =
+    const offWritten = live?.onWritten?.((written) => this.#hearWritten(written));
+    const offMoves =
       live?.onMoves((peers) => {
         this.#peers = peers;
         this.#others.hear(peers);
         this.#track();
         this.#wake();
       }) ?? null;
+    this.#offLive = () => {
+      offWritten?.();
+      offMoves?.();
+    };
     this.#sendContext();
     this.#wake();
   }
@@ -804,8 +984,15 @@ export class EditingBoard implements BoardControls {
   #track(): void {
     if (!this.#following) return;
     const { userId } = this.#following;
-    const { pageId } = this.page.read();
+    const { pageId, screens } = this.page.read();
     const { size } = this.#editor;
+    // Who plays the prototype has no view of the board: the screen before them is what shows (BRD-73).
+    for (const { userId: who, plays } of this.#peers.values()) {
+      const place = who === userId && plays ? screens.get(plays) : undefined;
+      if (!place) continue;
+      this.#lookFrom(fitView(place, size, this.#aside));
+      return;
+    }
     for (const peer of this.#peers.values()) {
       if (peer.userId !== userId || peer.pageId !== pageId || !peer.view) continue;
       const { x, y, w, h } = peer.view;
@@ -838,6 +1025,19 @@ export class EditingBoard implements BoardControls {
       selection: [...selection.ids].slice(0, LIVE_LIMITS.selection),
       view: this.#inView(),
     });
+  }
+
+  /** The part of the page in view that no bar covers. */
+  #clearView(): Rect {
+    const { x, y, w, h } = this.#inView();
+    const { zoom } = this.#editor.camera;
+    const { top, right, bottom, left } = FIT_INSET;
+    return {
+      x: x + left / zoom,
+      y: y + top / zoom,
+      w: Math.max(1, w - (left + right + this.#aside) / zoom),
+      h: Math.max(1, h - (top + bottom) / zoom),
+    };
   }
 
   /** The part of the page in view. */

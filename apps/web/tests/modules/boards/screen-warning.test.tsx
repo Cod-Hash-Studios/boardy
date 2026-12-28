@@ -98,6 +98,7 @@ it("BRD-09, BRD-66: the phone's list marks a cut screen, and one whose text is, 
       project={{ id: board.projectId, name: "Pomelo" }}
       menuOpen={false}
       onMenu={() => {}}
+      onLibrary={() => {}}
     />,
   );
   const [cut, whole, faulty] = ["Accueil", "Connexion", "Panier"].map(

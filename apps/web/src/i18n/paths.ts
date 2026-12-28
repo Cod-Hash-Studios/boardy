@@ -6,7 +6,6 @@ export const PATHNAMES = Object.keys(routing.pathnames) as AppPathname[];
 /**
  * For code outside Next.js, such as end-to-end helpers and the seed. Inside the app, use `getPathname()`.
  *
- *   localizedPath("fr", "/invitations/[id]", { id }) // "/fr/invitations/<id>"
  *   localizedPath("en", "/invitations/[id]", { id }) // "/invitations/<id>", the default's
  */
 export function localizedPath(

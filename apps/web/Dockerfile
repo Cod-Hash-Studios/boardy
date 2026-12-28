@@ -102,7 +102,7 @@ ENV PORT=3000
 # Required. Docker sets `HOSTNAME` to the container id, and with anything but
 # the wildcard Next's standalone server emits an absolute
 # `x-middleware-rewrite`, which turns next-intl's rewrite into a 307 to the same
-# URL: every localized path (`/fr/connexion`) loops. `next start` is
+# URL: every localized path (`/welcome`) loops. `next start` is
 # unaffected, so only a container shows it.
 ENV HOSTNAME="0.0.0.0"
 # How long the server keeps an idle connection, in milliseconds, read by the

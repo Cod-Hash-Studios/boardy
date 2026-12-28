@@ -51,7 +51,7 @@ function currentness(links: HTMLAnchorElement[]) {
 }
 
 it("marks the link of the page shown as the current page, and no other", () => {
-  const links = renderOn("/fr/admin/users");
+  const links = renderOn("/admin/users");
   expect(currentness(links)).toEqual({
     ...Object.fromEntries(links.map((link) => [link.textContent, null])),
     [t("users.nav")]: "page",
@@ -59,7 +59,7 @@ it("marks the link of the page shown as the current page, and no other", () => {
 });
 
 it("marks the section of a page below it, such as a detail page", () => {
-  const links = renderOn("/fr/admin/users/0b0c8f8e-3a9d-4c1e-9f2a-6d1e2b3c4d5e");
+  const links = renderOn("/admin/users/0b0c8f8e-3a9d-4c1e-9f2a-6d1e2b3c4d5e");
   expect(currentness(links)).toEqual({
     ...Object.fromEntries(links.map((link) => [link.textContent, null])),
     [t("users.nav")]: "true",
@@ -67,7 +67,7 @@ it("marks the section of a page below it, such as a detail page", () => {
 });
 
 it("shows each entry's icon beside its label, hidden from a screen reader", () => {
-  const links = renderOn("/fr/admin/users");
+  const links = renderOn("/admin/users");
   expect(links.length).toBeGreaterThan(0);
   for (const link of links) {
     const icon = link.querySelector("svg");
@@ -86,7 +86,7 @@ function renderFoldable() {
     </SidebarProvider>,
     {
       queryClient: signedInCache(profile({ activeOrganizationId: ORGANIZATION_A })),
-      pathname: "/fr/dashboard",
+      pathname: "/dashboard",
     },
   );
   const sidebar = () => result.container.querySelector("[data-slot=sidebar]");

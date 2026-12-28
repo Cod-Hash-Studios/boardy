@@ -18,7 +18,7 @@ describe("hrefOfLink()", () => {
     for (const link of [
       "//evil.example",
       "https://evil.example",
-      "/fr/account",
+      "/en/account",
       "/nowhere/at/all",
       "/invitations/%ff",
     ])

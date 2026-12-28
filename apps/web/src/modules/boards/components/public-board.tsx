@@ -48,7 +48,7 @@ export function PublicBoard({
   const tb = useTranslations("boards.board.useScreen");
   const screen = useScreen();
   const searchParams = useSearchParams();
-  // SHR-10: each press of "Demander à modifier" a round of its own; back from the sign-in
+  // SHR-10: each press of "Ask to edit" a round of its own; back from the sign-in
   // (`?ask=edit`), a round goes by itself, once. The flow loads as it first runs.
   const [round, setRound] = useState(0);
   useOncePer(searchParams.get("ask") === "edit" ? token : null, (back) => {

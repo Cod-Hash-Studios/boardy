@@ -58,7 +58,7 @@ it("BRD-47: a copy made in another organization is opened from its confirmation"
 
   const copied = calls.find((call) => call.route === "POST /api/v1/boards/{id}/copies");
   expect(copied?.body).toMatchObject({ projectId: ELSEWHERE, organizationId: ORGANIZATION_B });
-  await waitFor(() => expect(router).toEqual([{ method: "push", href: `/fr/tableaux/${COPY}` }]));
+  await waitFor(() => expect(router).toEqual([{ method: "push", href: `/boards/${COPY}` }]));
 });
 
 it("MEM-15: a copy into a full organization gives its place to that organization's window", async () => {

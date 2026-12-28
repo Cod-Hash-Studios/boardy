@@ -33,14 +33,14 @@ test("the server's HTML carries no hydration mark, and a click acts once it is s
   await insertBroadcastRows(account);
   const release = await holdScripts(page);
   try {
-    await page.goto(paths.fr.notifications, { waitUntil: "commit" });
-    const markAll = page.getByRole("button", { name: t("fr", "notifications.markAllRead") });
+    await page.goto(paths.en.notifications, { waitUntil: "commit" });
+    const markAll = page.getByRole("button", { name: t("en", "notifications.markAllRead") });
     await markAll.waitFor();
     expect(await page.locator("html").getAttribute("data-hydrated")).toBeNull();
     release();
     await waitForHydration(page);
     await markAll.click();
-    await expect(page.getByText(t("fr", "notifications.markedRead"))).toBeVisible();
+    await expect(page.getByText(t("en", "notifications.markedRead"))).toBeVisible();
   } finally {
     release();
   }
@@ -56,9 +56,9 @@ test("page.goto() returns once React hydrated the page, not at the HTML", async 
     // While scripts are held no page can hydrate, so "true" proves goto()
     // waited for the release below. No timing is guessed.
     const markWhenReturned = page
-      .goto(paths.fr.notifications, { waitUntil: "domcontentloaded" })
+      .goto(paths.en.notifications, { waitUntil: "domcontentloaded" })
       .then(() => page.locator("html").getAttribute("data-hydrated"));
-    await page.getByRole("button", { name: t("fr", "notifications.markAllRead") }).waitFor();
+    await page.getByRole("button", { name: t("en", "notifications.markAllRead") }).waitFor();
     release();
     expect(await markWhenReturned).toBe("true");
   } finally {
@@ -71,16 +71,16 @@ test("the app's error boundary passes an accessibility audit in both themes", as
   account,
 }) => {
   await insertBroadcastRows(account, 21);
-  await page.goto(paths.fr.notifications);
+  await page.goto(paths.en.notifications);
   await page.route(
     (url) => url.pathname === "/api/v1/notifications" && url.searchParams.has("cursor"),
     (route) => route.fulfill({ json: { data: [null], page: { nextCursor: null } } }),
   );
   await expectScreenInBothThemes(page, {
     reach: async () => {
-      await page.getByRole("button", { name: t("fr", "common.ui.showMore") }).click();
+      await page.getByRole("button", { name: t("en", "common.ui.showMore") }).click();
       await expect(
-        page.getByRole("heading", { level: 1, name: t("fr", "common.error") }),
+        page.getByRole("heading", { level: 1, name: t("en", "common.error") }),
       ).toBeVisible();
     },
   });

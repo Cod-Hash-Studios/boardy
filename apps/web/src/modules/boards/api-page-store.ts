@@ -302,6 +302,7 @@ export function fromPage(page: PageDTO): PageSnapshot {
             previewVersion: own && screen.imageUrl ? (screen.imageAt ?? screen.writtenAt) : null,
             drawing: own && screen.imageUrl ? screen.imageAt : null,
             byAgent: screen.writtenByAgent,
+            writtenAt: screen.writtenAt,
             drawnWarnings: [...screen.drawnWarnings, ...screen.faults],
             stillUrl: screen.stillUrl,
             clip: own ? clipOf(screen) : null,

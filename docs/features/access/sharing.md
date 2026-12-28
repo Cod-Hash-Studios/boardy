@@ -22,11 +22,11 @@ nobody else's: it neither shares, narrows nor withdraws.
 
 ## Rules and scenarios
 
-- **SHR-01** Given a project's "Partager", when they type an address, pick
-  "Peut regarder", "Peut commenter" or "Peut modifier" and choose "Inviter",
+- **SHR-01** Given a project's "Share", when they type an address, pick
+  "Can view", "Can comment" or "Can edit" and choose "Invite",
   then the person gets an email whose link opens the project once signed
-  in (AUTH-09), and is listed under "Qui a accès".
-- **SHR-02** Given a board's "Partager", then the same holds for the board
+  in (AUTH-09), and is listed under "Who has access".
+- **SHR-02** Given a board's "Share", then the same holds for the board
   alone.
 - **SHR-03** Given a text that is not an address, then the field says so and
   nothing is sent.
@@ -37,10 +37,10 @@ nobody else's: it neither shares, narrows nor withdraws.
   withdraw it, then it holds at once; withdrawn, an open board closes for
   them, and the invitation of someone not in yet opens nothing once their last
   share is.
-- **SHR-06** Given "Copier le lien", then the address of what is shared is
+- **SHR-06** Given "Copy the link", then the address of what is shared is
   copied, the project's or the board's; only people with access open it.
 - **SHR-07** Given a `viewer` or a `commenter`, then the list shows who has
-  access, with no way to invite or change. A guest has no "Partager" at all,
+  access, with no way to invite or change. A guest has no "Share" at all,
   whatever their access on the project or the board: someone from outside
   never brings others into an organization's project, and the API answers
   them their own share alone (decided 2026-12-07, after the approved
@@ -51,7 +51,7 @@ nobody else's: it neither shares, narrows nor withdraws.
   project's menu, then their share ends and the project leaves their home.
 
 - **SHR-10** Given a board's public link (BRD-41), when its reader chooses
-  "Demander à modifier", then, signed out, a dialog over the board signs
+  "Ask to edit", then, signed out, a dialog over the board signs
   them in (their address, then the code), and the request goes on once
   signed in, the board still open behind it.
 - **SHR-11** Given a signed-in reader who may already change the board, as
@@ -61,14 +61,14 @@ nobody else's: it neither shares, narrows nor withdraws.
   then they are offered to accept it first; accepted, the board opens.
 - **SHR-13** Given none of that, then those who may share the board are
   told in the app and by email, once a day for one person and one board; the
-  reader reads "Demande envoyée", and asking again says it was sent already.
+  reader reads "Request sent", and asking again says it was sent already.
 - **SHR-14** Given a request, when one of them opens it from the app or the
-  email, then the board's "Partager" opens on the reader's address, filled
-  in, with "Peut modifier" chosen (never wider than their own access), and
-  "Inviter" shares the board as SHR-01 and SHR-04 say, the reader told the
+  email, then the board's "Share" opens on the reader's address, filled
+  in, with "Can edit" chosen (never wider than their own access), and
+  "Invite" shares the board as SHR-01 and SHR-04 say, the reader told the
   same way. A request left alone tells the reader nothing.
 
-"Qui a accès" lists the organization's members as one line, each by their
+"Who has access" lists the organization's members as one line, each by their
 own role, and the guests one by one with their access; an agent is never
 listed, its access being its person's (Agents).
 

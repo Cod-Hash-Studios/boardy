@@ -49,6 +49,8 @@ export function command({ program, origin, data, shown, env = {} }: Start) {
       BOARDY_DESKTOP_QUIET: shown ? "0" : "1",
       BOARDY_DESKTOP_ORIGIN: origin,
       BOARDY_DESKTOP_DATA: data,
+      // Never the machine's own agents: a folder of its own, empty but in the agents' journey.
+      BOARDY_DESKTOP_AGENTS: join(data, "programs"),
       ...env,
     },
   };

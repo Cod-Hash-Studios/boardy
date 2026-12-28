@@ -72,20 +72,20 @@ export function classify(path: string): Classified {
   if (parts[0] === "drawings")
     return {
       refused:
-        "Les dessins ne partent pas d'ici, où chaque retouche les ajouterait de nouveau : envoie leur fichier par l'outil `upload` du connecteur.",
+        "Drawings are not sent from here, where each retouch would add them again: send their file with the connector's `upload` tool.",
     };
   return {
     refused:
-      "Ce chemin n'est pas envoyé : un écran à la racine, une partie dans parts/, une image dans assets/.",
+      "This path is not sent: a screen goes at the root, a part in parts/, an image in assets/.",
   };
 }
 
 function refusedName(kind: FileKind): string {
   if (kind === "part")
-    return "Nom de partie refusé : minuscules, chiffres, _ ou -, comme parts/nav.html.";
+    return "Part name refused: lowercase letters, digits, _ or -, like parts/nav.html.";
   if (kind === "asset")
-    return `Nom de fichier refusé : minuscules, chiffres, _ ou -, finissant par ${ENDS.join(", ")}.`;
-  return "Nom d'écran refusé : minuscules, chiffres, ., _ ou -, finissant par .html, comme accueil.html.";
+    return `File name refused: lowercase letters, digits, _ or -, ending in ${ENDS.join(", ")}.`;
+  return "Screen name refused: lowercase letters, digits, ., _ or -, ending in .html, like home.html.";
 }
 
 /** What `.boardy/state.json` keeps: never the secret, each file's last known hash. */
@@ -113,7 +113,7 @@ export async function writeState(dir: string, state: State): Promise<void> {
 }
 
 export const NOT_EMPTY =
-  "Ce dossier contient déjà des fichiers : choisis un dossier vide, ou celui d'un lien existant.";
+  "This folder already holds files: choose an empty folder, or the one of an existing link.";
 
 /**
  * The folder to link: made if missing, taken if empty or already a link's; a folder holding other
@@ -141,7 +141,8 @@ export async function writeInstructions(dir: string): Promise<void> {
  */
 async function placeIn(dir: string, path: string): Promise<string> {
   const target = resolve(dir, path);
-  const outside = () => new CliError(`« ${path} » mène hors du dossier relié : rien n'est touché.`);
+  const outside = () =>
+    new CliError(`“${path}” leads outside the linked folder: nothing is touched.`);
   if (!target.startsWith(`${resolve(dir)}${sep}`)) throw outside();
   await mkdir(dirname(target), { recursive: true });
   const [root, holder] = await Promise.all([realpath(dir), realpath(dirname(target))]);
@@ -199,10 +200,10 @@ export async function takeLock(dir: string): Promise<() => Promise<void>> {
       const stale = held.host === hostname() && typeof held.pid === "number" && !alive(held.pid);
       if (!stale)
         throw new CliError(
-          `Un autre boardy relie déjà ce dossier (processus ${held.pid ?? "?"} sur ${held.host ?? "?"}) : arrête-le d'abord.`,
+          `Another boardy already links this folder (process ${held.pid ?? "?"} on ${held.host ?? "?"}): stop it first.`,
         );
       await unlink(path).catch(() => {});
     }
   }
-  throw new CliError("Le verrou de ce dossier n'a pas pu être pris : relance la commande.");
+  throw new CliError("This folder's lock could not be taken: run the command again.");
 }

@@ -17,7 +17,7 @@ function shown(): string[] {
   return LABELS.filter((label) => screen.queryByRole("button", { name: label }) !== null);
 }
 
-it("shows each provider's button only while the API has its flag on, above the « or »", () => {
+it("shows each provider's button only while the API has its flag on", () => {
   for (const [flags, expected] of [
     [{}, []],
     [{ google: true }, [t("auth.withGoogle")]],
@@ -32,10 +32,6 @@ it("shows each provider's button only while the API has its flag on, above the �
       <AuthForm providers={offeredProviders(config)} next={null} />,
     );
     expect({ flags, shown: shown() }).toEqual({ flags, shown: [...expected] });
-    expect({ flags, or: screen.queryByText(t("auth.or")) !== null }).toEqual({
-      flags,
-      or: expected.length > 0,
-    });
     unmount();
   }
   expect(offeredProviders(null)).toEqual([]);

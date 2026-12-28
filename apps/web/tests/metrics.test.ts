@@ -71,7 +71,7 @@ describe("the web's /internal/metrics", () => {
     const before = await errors();
     await onRequestError(
       new Error("boom"),
-      { path: "/fr", method: "GET", headers: {} },
+      { path: "/", method: "GET", headers: {} },
       {
         routerKind: "App Router",
         routePath: "/[locale]",
@@ -149,7 +149,7 @@ describe("the web's /internal/metrics", () => {
     const token = { "x-monitor-token": TOKEN };
     for (const path of ["/internal/metrics", "/internal/metrics/api", "/internal/metrics/worker"])
       expect(servesMetrics(request("GET", token, path), env)).toBe(true);
-    for (const path of ["/internal/metricsx", "/internal/metrics/api/x", "/fr/internal/metrics"])
+    for (const path of ["/internal/metricsx", "/internal/metrics/api/x", "/en/internal/metrics"])
       expect(servesMetrics(request("GET", token, path), env)).toBe(false);
     expect(servesMetrics(request("POST", token), env)).toBe(false);
     expect(servesMetrics(request("GET", {}), env)).toBe(false);

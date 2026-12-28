@@ -203,12 +203,12 @@ describe("a task's prompt", () => {
     const prompt = { task: PROBE_TASK, version: 1, instructions: "Summarise." };
     const system = systemInstructions(prompt, {
       declines: ["no_content"],
-      language: { locale: "fr" },
+      language: { locale: "en" },
       sources: false,
     });
     expect(system.startsWith(SHARED_INSTRUCTIONS.role)).toBe(true);
     expect(system).toContain("decline with one of these reasons instead of answering: no_content.");
-    expect(system).toContain("Write your answer in French.");
+    expect(system).toContain("Write your answer in English.");
     expect(system.endsWith("\nSummarise.")).toBe(true);
     expect(promptFingerprint(prompt)).toMatch(/^[0-9a-f]{12}$/);
     expect(promptFingerprint({ ...prompt, instructions: "Summarise!" })).not.toBe(

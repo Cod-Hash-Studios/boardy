@@ -58,6 +58,15 @@ export function mayUse(
   );
 }
 
+/**
+ * Who may ask for the agents of the machine: a page of the product itself, never a frame inside
+ * one, a board's screen being such a frame.
+ */
+export const mayAskAgents = (
+  asker: { origin: string; isMainFrame: boolean },
+  origin: string,
+): boolean => asker.isMainFrame && asker.origin === origin;
+
 /** The names of the switches a program was started with, as Chromium reads them on each system. */
 export function switchesOf(argv: readonly string[], platform: NodeJS.Platform): string[] {
   const written = platform === "win32" ? /^(?:--?|\/)([^=]+)/ : /^--?([^=]+)/;

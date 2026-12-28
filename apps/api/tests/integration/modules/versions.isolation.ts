@@ -96,6 +96,23 @@ export const versionsIsolation: IsolationSuite<VersionsWorld> = {
       expect: { refuses: { status: 404, code: "VERSION_NOT_FOUND" } },
     },
     {
+      operation: "GET /api/v1/versions/{id}/play",
+      async send(world, sender) {
+        await signInSender(world, sender);
+        return GET(app, `/api/v1/versions/${world.versionId}/play`, withAuth());
+      },
+      expect: { refuses: { status: 404, code: "VERSION_NOT_FOUND" } },
+    },
+    {
+      operation: "GET /api/v1/screens/{id}/versions",
+      async send(world, sender) {
+        const [row] = await db.select().from(screens).where(eq(screens.boardId, world.boardId));
+        await signInSender(world, sender);
+        return GET(app, `/api/v1/screens/${row?.id}/versions`, withAuth());
+      },
+      expect: { refuses: { status: 404, code: "SCREEN_NOT_FOUND" } },
+    },
+    {
       operation: "POST /api/v1/boards/{id}/versions",
       async send(world, sender) {
         await signInSender(world, sender);

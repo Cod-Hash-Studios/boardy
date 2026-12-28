@@ -99,7 +99,7 @@ describe("the person's menu", () => {
   it("opens the operator area to a platform admin", async () => {
     await openMenuOf("admin");
     const admin = screen.getByRole("menuitem", { name: t("common.nav.admin") });
-    expect(admin.getAttribute("href")).toBe("/fr/admin");
+    expect(admin.getAttribute("href")).toBe("/admin");
   });
 
   // An organization's owner, admin or member holds the platform role `user`:
@@ -109,15 +109,14 @@ describe("the person's menu", () => {
       await openMenuOf("user");
       expect(
         screen.getByRole("menuitem", { name: t("common.nav.settings") }).getAttribute("href"),
-      ).toBe("/fr/parametres/profil");
+      ).toBe("/settings/profile");
       expect(screen.queryByRole("menuitem", { name: t("common.nav.admin") })).toBeNull();
     });
 
-  it("offers the settings, the scheme, the language and the sign-out", async () => {
+  it("offers the settings, the scheme and the sign-out", async () => {
     await openMenuOf("user");
     const entries = screen.getAllByRole("menuitem").map((item) => item.textContent);
     expect(entries).toContain(t("common.signOut"));
-    expect(entries).toContain(t("common.locale.label"));
     // The scheme is a submenu, its three choices one step in.
     await userEvent.click(screen.getByRole("menuitem", { name: t("common.theme.label") }));
     expect(await screen.findAllByRole("menuitemradio")).toHaveLength(3);

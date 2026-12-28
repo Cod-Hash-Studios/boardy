@@ -13,17 +13,18 @@ import {
   use,
   useEffect,
   useEffectEvent,
-  useId,
   useMemo,
   useState,
 } from "react";
 import { z } from "zod";
+import { AheadLink } from "@/components/ahead-link";
+import { Ambience } from "@/components/ambience";
 import { Form, FormSubmit, useAppForm } from "@/components/form";
 import { FormField } from "@/components/form-field";
+import { HomeSearch } from "@/components/home-search";
 import { Logo } from "@/components/logo";
 import { NothingToShow, QueryState } from "@/components/query-state";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
-import { SearchField } from "@/components/search-field";
 import { BoardCardsSkeleton } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,16 +38,17 @@ import {
 import { Input } from "@/components/ui/input";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useOutcome } from "@/hooks/use-outcome";
-import { usePicturesReady } from "@/hooks/use-pictures-ready";
 import { useRelativeTime } from "@/hooks/use-relative-time";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useValidationMessages } from "@/lib/validation";
 import { levelAt, WORN } from "../zone-tint";
 import { BoardCardMenu } from "./board-card-menu";
+import { BoardCover } from "./board-cover";
+import { holds } from "./holds";
 
 interface ScopeProps {
   projectId: string;
-  /** `edit` on the project: "Nouveau tableau" is offered (PRJ-04, PRJ-06). */
+  /** `edit` on the project: "New board" is offered (PRJ-04, PRJ-06). */
   canCreate: boolean;
   children: ReactNode;
 }
@@ -55,8 +57,7 @@ interface ScopeProps {
 interface Scope {
   projectId: string;
   canCreate: boolean;
-  /** The search as the address holds it, and as it is being typed. */
-  current: string;
+  /** The search, as it is being typed. */
   term: string;
   setTerm: (term: string) => void;
   adding: boolean;
@@ -66,7 +67,6 @@ interface Scope {
   boards: ReturnType<typeof useBoards>;
   /** A project with no board shows its first step alone: nothing to search, nothing to add beside it. */
   none: boolean;
-  searchId: string;
 }
 
 const ScopeContext = createContext<Scope | null>(null);
@@ -79,12 +79,11 @@ function useScope(): Scope {
 
 /**
  * A project's boards (`HOME · Project · Main`), in three parts the page lays where it wants: the
- * search (`BoardsSearch`) and "Nouveau tableau" (`NewBoardButton`) in the project's header, the
+ * search (`BoardsSearch`) and "New board" (`NewBoardButton`) in the project's header, the
  * grid (`ProjectBoards`) under it. This holds what they share: the search, kept in `?q=` (PRJ-05),
  * and the board being added.
  */
 export function ProjectBoardsScope({ projectId, canCreate, children }: ScopeProps) {
-  const router = useRouter();
   const current = useSearchParams().get("q") ?? "";
   const [term, setTerm] = useState(current);
   const settled = useDebouncedValue(term.trim());
@@ -92,16 +91,16 @@ export function ProjectBoardsScope({ projectId, canCreate, children }: ScopeProp
   // The first board's form stays on screen while its board is made and opens: the list, read again
   // with it, would take the form away mid-submit, and its navigation with it.
   const [opening, setOpening] = useState(false);
-  const searchId = useId();
-  const boards = useBoards(projectId, current);
+  const boards = useBoards(projectId, "");
 
-  // The search goes to the URL once the typing settles; the URL changed elsewhere comes back to the box.
+  // The list is whole already: a search asks nothing of the server, and shows as it is typed. The
+  // address follows once the typing settles, in place; changed elsewhere, it comes back to the box.
   const searchFor = useEffectEvent((next: string) => {
     if (next === current) return;
-    router.replace(
-      { pathname: "/projects/[projectId]", params: { projectId }, query: next ? { q: next } : {} },
-      { scroll: false },
-    );
+    const address = new URL(window.location.href);
+    if (next) address.searchParams.set("q", next);
+    else address.searchParams.delete("q");
+    window.history.replaceState(null, "", address);
   });
   useEffect(() => searchFor(settled), [settled]);
   const follow = useEffectEvent((next: string) => {
@@ -111,12 +110,11 @@ export function ProjectBoardsScope({ projectId, canCreate, children }: ScopeProp
 
   // A project with no board shows its first step alone: nothing to search, and the field that
   // makes the board is the empty state's own.
-  const none = (boards.data?.length === 0 || opening) && !current;
+  const none = boards.data?.length === 0 || opening;
   const scope = useMemo(
     () => ({
       projectId,
       canCreate,
-      current,
       term,
       setTerm,
       adding,
@@ -125,30 +123,26 @@ export function ProjectBoardsScope({ projectId, canCreate, children }: ScopeProp
       setOpening,
       boards,
       none,
-      searchId,
     }),
-    [projectId, canCreate, current, term, adding, opening, boards, none, searchId],
+    [projectId, canCreate, term, adding, opening, boards, none],
   );
-  return <ScopeContext value={scope}>{children}</ScopeContext>;
+  return (
+    <ScopeContext value={scope}>
+      <Ambience pictures={lightOf(boards.data ?? [])} />
+      {children}
+    </ScopeContext>
+  );
 }
 
 /** The boards' search, for the project's header (PRJ-05). */
 export function BoardsSearch() {
   const t = useTranslations("boards.grid");
-  const { none, term, setTerm, searchId } = useScope();
+  const { none, term, setTerm } = useScope();
   if (none) return null;
-  return (
-    <SearchField
-      id={searchId}
-      label={t("search")}
-      value={term}
-      onSearch={setTerm}
-      className="w-full sm:w-56"
-    />
-  );
+  return <HomeSearch label={t("search")} value={term} onSearch={setTerm} />;
 }
 
-/** "Nouveau tableau", the page's first action, for the project's header (PRJ-04). */
+/** "New board", the page's first action, for the project's header (PRJ-04). */
 export function NewBoardButton() {
   const t = useTranslations("boards.grid");
   const { none, canCreate, adding, setAdding } = useScope();
@@ -162,38 +156,37 @@ export function NewBoardButton() {
 }
 
 /**
- * The grid: "Nouveau tableau" in its dialog, a name and Enter (PRJ-04), and a card per board with its
+ * The grid: "New board" in its dialog, a name and Enter (PRJ-04), and a card per board with its
  * preview, its name and its figures (PRJ-08). A project with no board offers the same field as its
  * empty state.
  */
 export function ProjectBoards() {
   const t = useTranslations("boards.grid");
-  const { projectId, canCreate, current, adding, setAdding, opening, setOpening, boards } =
-    useScope();
+  const { projectId, canCreate, term, adding, setAdding, opening, setOpening, boards } = useScope();
+  const words = term.trim();
   return (
     <section aria-label={t("label")} className="flex flex-col gap-(--spacing-stack)">
       <ResponsiveDialog open={canCreate && adding} onOpenChange={setAdding} title={t("newBoard")}>
         <NewBoardForm projectId={projectId} stacked />
       </ResponsiveDialog>
       <QueryState query={boards} skeleton={<BoardCardsSkeleton />} error={t("loadError")}>
-        {(list) =>
-          list.length > 0 && !opening ? (
-            <PreviewsReady boards={list} skeleton={<BoardCardsSkeleton />}>
-              <ul className={BOARD_GRID}>
-                {list.map((board) => (
-                  // The card and its menu, one group: either under the pointer wakes both.
-                  <li key={board.id} className="group relative">
-                    <BoardCard board={board} />
-                    <BoardCardMenu board={board} projectId={projectId} canCreate={canCreate} />
-                  </li>
-                ))}
-              </ul>
-            </PreviewsReady>
-          ) : current ? (
+        {(list) => {
+          const found = list.filter((board) => holds(words, board.name));
+          return found.length > 0 && !opening ? (
+            <ul className="board-grid">
+              {found.map((board) => (
+                // The card and its menu, one group: either under the pointer wakes both.
+                <li key={board.id} className="group relative">
+                  <BoardCard board={board} />
+                  <BoardCardMenu board={board} projectId={projectId} canCreate={canCreate} />
+                </li>
+              ))}
+            </ul>
+          ) : words && list.length > 0 ? (
             <NothingToShow
               icon={SearchX}
               title={t("noneFoundTitle")}
-              description={t("noneFound", { q: current })}
+              description={t("noneFound", { q: words })}
             />
           ) : canCreate ? (
             // The kit's empty state with a heading for its title: the project's first step, under
@@ -224,8 +217,8 @@ export function ProjectBoards() {
                 <EmptyDescription>{t("emptyWaiting")}</EmptyDescription>
               </EmptyHeader>
             </Empty>
-          )
-        }
+          );
+        }}
       </QueryState>
     </section>
   );
@@ -233,7 +226,7 @@ export function ProjectBoards() {
 
 /**
  * A name, Enter: the board is made and opens on its first page (PRJ-04, BRD-01). In a dialog of
- * its own from "Nouveau tableau", as a project is made; in the page where a project has no board.
+ * its own from "New board", as a project is made; in the page where a project has no board.
  */
 function NewBoardForm({
   projectId,
@@ -263,7 +256,7 @@ function NewBoardForm({
     defaultValues: { name: "" },
   });
 
-  // Opened by "Nouveau tableau": the field is what the person asked for.
+  // Opened by "New board": the field is what the person asked for.
   const opened = useEffectEvent(() => {
     if (stacked) form.setFocus("name");
   });
@@ -302,75 +295,45 @@ function NewBoardForm({
   );
 }
 
-/** The previews on screen as a grid appears: its first two rows. */
-const FIRST_PREVIEWS = 6;
-
 /**
- * `children` once the first previews are drawn, or `PICTURES_WAIT_MS` after the list came: until
- * then the skeleton the list read under, so the grid appears once, its pictures in, rather than as
- * empty cards and their pictures a second later.
- */
-export function PreviewsReady({
-  boards,
-  skeleton,
-  children,
-}: {
-  boards: readonly BoardCardDTO[];
-  skeleton: ReactNode;
-  children: ReactNode;
-}) {
-  const ready = usePicturesReady(
-    boards
-      .slice(0, FIRST_PREVIEWS)
-      .flatMap((board) => (board.previewUrl ? [board.previewUrl] : [])),
-  );
-  return ready ? children : skeleton;
-}
-
-/** The grid of boards, wherever they are listed; its skeleton is `BoardCardsSkeleton`. */
-export const BOARD_GRID =
-  "grid grid-cols-1 gap-x-(--spacing-form) gap-y-(--spacing-section) sm:grid-cols-2 xl:grid-cols-3";
-
-/**
- * A board: its preview, its name, and on one line what it holds beyond a page, its last change and
- * its people (PRJ-08); `project` names its project where a list mixes them (BRD-49).
+ * A board: its last screens, its name, and on one line how many it holds and its last change (PRJ-08);
+ * `project` names its project where a list mixes them (BRD-49).
  */
 export function BoardCard({ board, project }: { board: BoardCardDTO; project?: string }) {
   const t = useTranslations("boards.grid");
   const relative = useRelativeTime();
-  const { pages, screens, people } = board.figures;
+  const { screens } = board.figures;
   const said = [
     project,
-    pages > 1 && t("pages", { count: pages }),
     screens > 0 && t("screens", { count: screens }),
-    t("lastChange", { when: relative.ago(board.lastChangedAt) }),
-    // Alone on it, saying so tells nothing.
-    people > 1 && t("people", { count: people }),
+    relative.ago(board.lastChangedAt),
   ].filter(Boolean);
   return (
-    <Link
+    <AheadLink
       href={{ pathname: "/boards/[boardId]", params: { boardId: board.id } }}
-      // Under the pointer the preview rises a little and its image comes closer; pressed, it gives.
-      // Its shadow is a layer of its own that fades in: only transform and opacity ever move.
-      className="flex flex-col gap-3 rounded-surface outline-none transition-transform duration-(--duration-base) ease-(--ease-out) focus-visible:focus-ring focus-visible:ring-ring active:scale-99"
+      className="board-card focus-visible:focus-ring focus-visible:ring-ring"
     >
-      <span className="relative transition-transform duration-(--duration-base) ease-(--ease-out) after:pointer-events-none after:absolute after:inset-0 after:rounded-surface after:opacity-0 after:shadow-raised after:transition-opacity after:duration-(--duration-base) after:ease-(--ease-out) group-hover:-translate-y-1 group-hover:after:opacity-100 motion-reduce:group-hover:translate-y-0">
+      {board.covers && board.covers.length > 0 ? (
+        <BoardCover covers={board.covers} name={t("preview", { name: board.name })} />
+      ) : (
         <BoardPreview
           preview={board.preview}
           previewUrl={board.previewUrl}
           name={board.name}
           screens={screens}
         />
+      )}
+      <span className="board-line">
+        <span className="truncate type-heading">{board.name}</span>
+        <span className="truncate type-body text-muted-foreground">{said.join(" · ")}</span>
       </span>
-      <span className="flex min-w-0 flex-col gap-1 px-1 pb-1">
-        <span className="truncate type-body-strong">{board.name}</span>
-        <span className="truncate type-caption text-muted-foreground first-letter:uppercase">
-          {said.join(" · ")}
-        </span>
-      </span>
-    </Link>
+    </AheadLink>
   );
 }
+
+/** The pictures a page of boards takes its light from: each board's first screen. */
+export const lightOf = (boards: readonly BoardCardDTO[]) =>
+  boards.flatMap(({ covers }) => covers?.slice(0, 1).map(({ url }) => url) ?? []);
 
 /** What a zone or a section is filled with, as the board paints it. */
 function frameFill(kind: keyof typeof WORN, depth: number, own: string | null): string {
@@ -405,7 +368,7 @@ function BoardPreview({
   if (previewUrl)
     return (
       // Its edge drawn over the picture: a white board on the white page is still a card.
-      <span className="relative flex h-48 items-center justify-center overflow-hidden rounded-surface bg-backdrop after:absolute after:inset-0 after:rounded-surface after:swatch-edge dark:bg-popover">
+      <span className="board-cover">
         {/* The board's top, filling the card: a tall board seen whole would be a thin strip. */}
         {/* biome-ignore lint/performance/noImgElement: a short-lived signed address of `screens`, which an optimiser would cache past its life. */}
         <img
@@ -435,7 +398,7 @@ function BoardPreview({
     <span
       role="img"
       aria-label={empty ? t("previewEmpty", { name }) : t("preview", { name })}
-      className="flex h-48 items-center justify-center overflow-hidden rounded-surface bg-backdrop dark:bg-popover p-4"
+      className="board-cover board-cover-said"
     >
       {empty || awaited ? (
         <span className="type-label text-muted-foreground">

@@ -12,7 +12,7 @@ const CODE = "c".repeat(43);
 
 function begun() {
   const signIn = new SignIn();
-  const page = new URL(signIn.begin(), "https://board.codhash.com");
+  const page = new URL(signIn.begin(), "https://boardy.design");
   return { signIn, page, asked: desktopRequestSchema.parse(Object.fromEntries(page.searchParams)) };
 }
 

@@ -6,11 +6,12 @@ import type {
   LivePerson,
   LivePoint,
   LiveView,
+  LiveWritten,
 } from "@app/types/modules/live/dto";
 import type { LiveContext, LiveMovesInput } from "@app/types/modules/live/inputs";
 import { LIVE_LIMITS } from "@app/types/modules/live/limits";
 import { SECOND } from "@app/utils/time";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ApiRequestError } from "../../api-client";
 import { sleep } from "../../hooks/sleep";
 import { newIdempotencyKey } from "../../idempotency";
@@ -28,6 +29,8 @@ export interface LivePeer extends LivePerson {
   follows: string | null;
   /** What its person selected on its page, as last told: drawn in their colour (BRD-08). */
   selection: string[];
+  /** The screen before them in the prototype their tab plays (BRD-73); `null` for a tab on the board. */
+  plays: string | null;
   heardAt: number;
 }
 
@@ -53,6 +56,7 @@ export class LiveRoom {
   #people: readonly LivePeer[] = [];
   #listeners = new Set<() => void>();
   #movers = new Set<(peers: ReadonlyMap<string, LivePeer>) => void>();
+  #readers = new Set<(written: LiveWritten) => void>();
   #self: { connection: string; key: string | null; userId: string; heartbeatMs: number } | null =
     null;
   #outgoing: Omit<LiveMovesInput, "key" | "context"> | null = null;
@@ -64,6 +68,8 @@ export class LiveRoom {
   /** Whom this tab follows, and whether the room is still to be told. */
   #follows: string | null = null;
   #followsDue = false;
+  /** The page and the screen this tab plays, once it plays the prototype. */
+  #plays: { pageId: string; screenId: string } | null = null;
   #sentAt = 0;
   #timer: ReturnType<typeof setTimeout> | null = null;
   #sending = false;
@@ -88,7 +94,15 @@ export class LiveRoom {
   /** Every move heard, for the canvas. */
   onMoves(listener: (peers: ReadonlyMap<string, LivePeer>) => void): () => void {
     this.#movers.add(listener);
+    // A page opened while others are there: who does not move is on it all the same.
+    if (this.#peers.size > 0) listener(this.#peers);
     return () => this.#movers.delete(listener);
+  }
+
+  /** Each screen an agent writes, and what it changed of it (BRD-74). */
+  onWritten(listener: (written: LiveWritten) => void): () => void {
+    this.#readers.add(listener);
+    return () => this.#readers.delete(listener);
   }
 
   get userId(): string | null {
@@ -122,6 +136,12 @@ export class LiveRoom {
       drag: this.#last?.drag ?? null,
     };
     this.#schedule();
+  }
+
+  /** The screen before this person in the prototype their tab plays (BRD-73): told with each move. */
+  play(pageId: string, screenId: string): void {
+    this.#plays = { pageId, screenId };
+    this.move(pageId, null, null);
   }
 
   /** What this person looks at, for their own agents: sent with the next move. */
@@ -174,6 +194,8 @@ export class LiveRoom {
     const now = this.#now();
     if (event.type === "joined") {
       this.#self = event;
+      // To the others this is another tab: the screen it plays is told anew.
+      if (this.#plays) this.#outgoing ??= { pageId: this.#plays.pageId, cursor: null, drag: null };
       // A move made while away is sent once back.
       if (this.#outgoing) this.#schedule();
       return;
@@ -187,8 +209,12 @@ export class LiveRoom {
       this.#expire(now);
       return;
     }
-    // A file of the board's synced folder: the folder's, the page reads its board's changes elsewhere.
-    if (event.type === "changed") return;
+    // A file of the board's synced folder: the folder's, the page reads its board's changes elsewhere,
+    // and here what an agent changed of one.
+    if (event.type === "changed") {
+      if (event.written) for (const read of this.#readers) read(event.written);
+      return;
+    }
     if (event.type === "left") {
       if (this.#peers.delete(event.connection)) this.#changed(true);
       return;
@@ -196,6 +222,7 @@ export class LiveRoom {
     if (event.type === "present") {
       if (event.person.userId === this.#self?.userId) return;
       const was = this.#peers.get(event.person.connection);
+      const plays = event.plays ?? was?.plays ?? null;
       this.#peers.set(event.person.connection, {
         ...event.person,
         pageId: event.pageId ?? was?.pageId ?? null,
@@ -204,9 +231,15 @@ export class LiveRoom {
         view: was?.view ?? null,
         follows: was?.follows ?? null,
         selection: was?.selection ?? [],
+        plays,
         heardAt: now,
       });
-      this.#changed(!was || was.name !== event.person.name || was.image !== event.person.image);
+      this.#changed(
+        !was ||
+          was.name !== event.person.name ||
+          was.image !== event.person.image ||
+          was.plays !== plays,
+      );
       // Someone arrived who was told no view of this tab yet: told again, with the next move.
       if (!was && this.#told) this.context(this.#told.pageId, this.#told.context);
       if (!was && this.#follows !== null) this.#followsDue = true;
@@ -215,6 +248,7 @@ export class LiveRoom {
     const peer = this.#peers.get(event.connection);
     if (!peer) return;
     const follows = event.follows === undefined ? peer.follows : event.follows;
+    const plays = event.plays ?? peer.plays;
     this.#peers.set(event.connection, {
       ...peer,
       pageId: event.pageId,
@@ -225,10 +259,12 @@ export class LiveRoom {
       follows,
       // A page left takes its selection along; a move that says none keeps the last told.
       selection: event.selection ?? (peer.pageId === event.pageId ? peer.selection : []),
+      plays,
       heardAt: now,
     });
-    // Whom someone follows is part of who is there: a follow that begins reads it from the roster.
-    this.#changed(follows !== peer.follows);
+    // Whom someone follows and what they play are part of who is there: a follow that begins reads the
+    // one from the roster, the bar names the other.
+    this.#changed(follows !== peer.follows || plays !== peer.plays);
   }
 
   /** A tab not heard for three heartbeats is gone: its instance stopped without saying so. */
@@ -274,12 +310,13 @@ export class LiveRoom {
     const context = this.#context;
     this.#context = null;
     const follows = this.#followsDue ? { follows: this.#follows } : {};
+    const plays = this.#plays ? { plays: this.#plays.screenId } : {};
     this.#followsDue = false;
     this.#sending = true;
     this.#sentAt = this.#now();
     try {
       await this.#options.send(
-        { key: self.key, ...outgoing, ...(context ? { context } : {}), ...follows },
+        { key: self.key, ...outgoing, ...(context ? { context } : {}), ...follows, ...plays },
         this.#attempt?.signal ?? new AbortController().signal,
       );
     } catch (error) {
@@ -315,6 +352,15 @@ export function useLiveRoom(boardId: string | null): LiveRoom | null {
   return room;
 }
 
+/** Who plays a prototype, as its player tells the screen before them; `null` until the link is held. */
+export type PlayLink = { play(screenId: string): void } | null;
+
+/** BRD-73: a member who plays a board's prototype is on that board, as a tab that has it open is. */
+export function usePlayPresence(boardId: string, pageId: string): PlayLink {
+  const room = useLiveRoom(boardId);
+  return useMemo(() => room && { play: (screenId) => room.play(pageId, screenId) }, [room, pageId]);
+}
+
 /**
  * A public link's reader as the engine links them to the board's room (BRD-08): their cursor sent at
  * a tab's pace, nothing heard back.
@@ -323,6 +369,8 @@ export interface VisitorLink {
   onMoves(): () => void;
   move(pageId: string, cursor: LivePoint | null): void;
   context(): void;
+  /** The screen before them in the prototype (BRD-73), said as it changes. */
+  play(screenId: string): void;
 }
 
 /**
@@ -330,17 +378,36 @@ export interface VisitorLink {
  * it: said as it opens, every `LIVE_LIMITS.visitEveryMs`, and once more as it closes; BRD-08: and
  * where their cursor stands, through the link it answers. The reader's tab is named by a value its
  * browser makes, kept nowhere; a word that does not go through is not said again: the next one
- * stands for it.
+ * stands for it. BRD-73: who plays the prototype, by that link or a published one's address, says
+ * the screen before them alike.
  */
 export function usePublicPresence(token: string): VisitorLink | null {
   const [link, setLink] = useState<VisitorLink | null>(null);
   useEffect(() => {
     // The runtime's own random value, its letters and digits alone: a key comes quoted and dashed.
     const visitor = newIdempotencyKey().replace(/[^A-Za-z0-9]/g, "");
+    let plays: string | null = null;
+    // Kept past the page: a tab closed says so too.
     const say = (leaving: boolean) =>
-      void tellPublicPresence({ token, visitor, ...(leaving ? { leaving } : {}) }).catch(() => {});
+      void tellPublicPresence(
+        { token, visitor, ...(leaving ? { leaving } : plays ? { plays } : {}) },
+        { keepalive: leaving },
+      ).catch(() => {});
     say(false);
     const timer = setInterval(() => say(false), LIVE_LIMITS.visitEveryMs);
+    const hidden = () => say(true);
+    // Back by the browser's own way, the page is the one that was left.
+    const shown = (event: PageTransitionEvent) => event.persisted && say(false);
+    window.addEventListener("pagehide", hidden);
+    window.addEventListener("pageshow", shown);
+    // Screens gone through faster than that are told by the last one.
+    let playedAt = Number.NEGATIVE_INFINITY;
+    let playing: ReturnType<typeof setTimeout> | null = null;
+    const sayPlays = () => {
+      playing = null;
+      playedAt = performance.now();
+      say(false);
+    };
     // The last cursor, sent at most every `LIVE_LIMITS.sendEveryMs`: the one waiting stands for those before.
     let waiting: { pageId: string; cursor: LivePoint | null } | null = null;
     let paced: ReturnType<typeof setTimeout> | null = null;
@@ -359,9 +426,19 @@ export function usePublicPresence(token: string): VisitorLink | null {
         if (!paced) send();
       },
       context: () => {},
+      play: (screenId) => {
+        if (screenId === plays) return;
+        plays = screenId;
+        const due = playedAt + LIVE_LIMITS.playEveryMs - performance.now();
+        if (due <= 0) sayPlays();
+        else playing ??= setTimeout(sayPlays, due);
+      },
     });
     return () => {
       clearInterval(timer);
+      window.removeEventListener("pagehide", hidden);
+      window.removeEventListener("pageshow", shown);
+      if (playing) clearTimeout(playing);
       if (paced) clearTimeout(paced);
       setLink(null);
       say(true);

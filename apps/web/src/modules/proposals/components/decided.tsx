@@ -48,7 +48,7 @@ export function Decided({
   );
 }
 
-/** A moment, never cut at a line's end: « il y a 10 secondes » goes under its author whole. */
+/** A moment, never cut at a line's end: “10 seconds ago” goes under its author whole. */
 export const unbroken = (words: string) => words.replaceAll(" ", "\u00a0");
 
 /** PRP-20: the clients who prefer it, by name: what they said, and whether it changed since. */

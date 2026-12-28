@@ -1,11 +1,11 @@
-import { DEFAULT_LOCALE } from "@app/types";
+import { type BroadcastCopy, DEFAULT_LOCALE, LOCALES } from "@app/types";
 import type {
   BroadcastCountDTO,
   BroadcastDTO,
   BroadcastRowDTO,
   BroadcastTarget,
 } from "@app/types/modules/broadcasts/dto";
-import type { DeliveryTally } from "../notifications";
+import { type DeliveryTally, localeOf } from "../notifications";
 import type { BroadcastRow } from "./queries";
 
 export function targetOf(row: BroadcastRow): BroadcastTarget {
@@ -15,8 +15,18 @@ export function targetOf(row: BroadcastRow): BroadcastTarget {
     userId: row.targetUserId,
     segment: row.targetSegment,
     platforms: row.targetPlatforms,
-    locales: row.targetLocales,
+    locales: [...new Set(row.targetLocales.map(localeOf))],
   };
+}
+
+/** Without the words of a language the product no longer speaks, which an older row keeps. */
+function copyOf(row: BroadcastRow): BroadcastCopy {
+  return Object.fromEntries(
+    LOCALES.flatMap((locale) => {
+      const words = row.copy[locale];
+      return words ? [[locale, words]] : [];
+    }),
+  );
 }
 
 export function countsOf(tally: readonly DeliveryTally[]): BroadcastCountDTO[] {
@@ -35,7 +45,7 @@ export function toBroadcastDTO(
   return {
     id: row.id,
     status: row.status,
-    copy: row.copy,
+    copy: copyOf(row),
     link: row.link,
     channels: row.channels,
     target: targetOf(row),

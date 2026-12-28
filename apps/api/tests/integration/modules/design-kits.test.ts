@@ -56,23 +56,23 @@ describe("DSG-21: a board started from a kit", () => {
     const { boardId, projectId, otherPageId, org } = await world();
     const { status, json } = await start(boardId, {
       kit: "paper",
-      locale: "fr",
+      locale: "en",
       pageId: otherPageId,
     });
     expect(status).toBe(200);
     expectSuccess<DesignBroughtDTO>(json);
     expect(json.data.components).toEqual([
-      "bouton",
-      "champ",
-      "carte",
-      "pastille",
-      "message",
+      "button",
+      "field",
+      "card",
+      "badge",
+      "notice",
       "navigation",
     ]);
     expect(json.data.kept).toEqual([]);
     expect(await pathsOf()).toEqual(
-      ["composants", "couleurs", "textes-et-formes"].map((name) => ({
-        path: `systeme-${name}.html`,
+      ["colours", "components", "text-and-shapes"].map((name) => ({
+        path: `system-${name}.html`,
         page: otherPageId,
       })),
     );
@@ -102,10 +102,10 @@ describe("DSG-21: a board started from a kit", () => {
     const css = ":root{--ink:#123456}\n/* à nous */\n";
     await PUT(app, `/api/v1/projects/${projectId}/variables`, { css }, keyed(link));
     const mine = "<button>Le mien</button>";
-    await PUT(app, `/api/v1/boards/${boardId}/parts/bouton.html`, { html: mine }, keyed(link));
-    const first = await start(boardId, { kit: "plain", locale: "fr" });
-    expect(first.json.data.kept).toEqual(["parts/bouton.html"]);
-    expect(first.json.data.components).not.toContain("bouton");
+    await PUT(app, `/api/v1/boards/${boardId}/parts/button.html`, { html: mine }, keyed(link));
+    const first = await start(boardId, { kit: "plain", locale: "en" });
+    expect(first.json.data.kept).toEqual(["parts/button.html"]);
+    expect(first.json.data.components).not.toContain("button");
     expect(first.json.data.tokens).not.toContain("--ink");
     const sheet = await GET<{ data: { css: string } }>(
       app,
@@ -116,28 +116,28 @@ describe("DSG-21: a board started from a kit", () => {
     // The project has no dark theme, and is given none: no screen shows one.
     const colours = await GET<{ data: { html: string } }>(
       app,
-      `/api/v1/boards/${boardId}/screens/systeme-couleurs.html`,
+      `/api/v1/boards/${boardId}/screens/system-colours.html`,
       keyed(link),
     );
-    expect(colours.json.data.html).toContain("<h1>Couleurs</h1>");
+    expect(colours.json.data.html).toContain("<h1>Colours</h1>");
     expect(colours.json.data.html).not.toContain("data-theme");
     const part = await GET<{ data: { html: string } }>(
       app,
-      `/api/v1/boards/${boardId}/parts/bouton.html`,
+      `/api/v1/boards/${boardId}/parts/button.html`,
       keyed(link),
     );
     expect(part.json.data.html).toBe(mine);
     const audits = await db.$count(auditLog);
-    const again = await start(boardId, { kit: "plain", locale: "fr" });
+    const again = await start(boardId, { kit: "plain", locale: "en" });
     expect(again.json.data).toEqual({
       components: [],
       tokens: [],
       screens: [],
       kept: [
-        "parts/bouton.html",
-        "systeme-couleurs.html",
-        "systeme-textes-et-formes.html",
-        "systeme-composants.html",
+        "parts/button.html",
+        "system-colours.html",
+        "system-text-and-shapes.html",
+        "system-components.html",
       ],
     });
     expect(await db.$count(auditLog)).toBe(audits);
@@ -184,19 +184,19 @@ describe("DSG-21: a board started from a kit", () => {
     const { boardId, link } = await world();
     await PUT(
       app,
-      `/api/v1/boards/${boardId}/parts/bouton.html`,
+      `/api/v1/boards/${boardId}/parts/button.html`,
       { html: "<b>x</b>" },
       keyed(link),
     );
     await db.update(screenParts).set({ archivedAt: new Date() });
-    const { json } = await start(boardId, { kit: "plain", locale: "fr" });
-    expect(json.data.components).toContain("bouton");
+    const { json } = await start(boardId, { kit: "plain", locale: "en" });
+    expect(json.data.components).toContain("button");
     const [row] = await db
       .select()
       .from(screenParts)
-      .where(eq(screenParts.path, "parts/bouton.html"));
+      .where(eq(screenParts.path, "parts/button.html"));
     expect(row?.archivedAt).toBeNull();
-    const text = kitOf("plain", "fr").parts.get("parts/bouton.html") ?? "";
+    const text = kitOf("plain", "en").parts.get("parts/button.html") ?? "";
     expect(row?.fileSha256).toBe(new Bun.CryptoHasher("sha256").update(text).digest("hex"));
   });
 });

@@ -11,8 +11,8 @@ describe("one formatter for dates and numbers", () => {
   it("writes in the language's formatting locale and the time zone it is given", () => {
     const instant = new Date("2026-10-30T23:30:00.000Z");
     const day = { day: "numeric", month: "long", year: "numeric" } as const;
-    expect(appFormatter({ locale: "fr", timeZone: "UTC" }).dateTime(instant, day)).toBe(
-      "30 octobre 2026",
+    expect(appFormatter({ locale: "en", timeZone: "UTC" }).dateTime(instant, day)).toBe(
+      "October 30, 2026",
     );
     // Half past midnight in Paris is another day than in UTC.
     expect(appFormatter({ locale: "en", timeZone: "Europe/Paris" }).dateTime(instant, day)).toBe(

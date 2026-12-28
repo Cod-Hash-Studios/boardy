@@ -79,7 +79,7 @@ function click(data: unknown) {
 
 describe("the push worker", () => {
   it("shows a push, tells the open windows, and marks it delivered for this installation", async () => {
-    const open = new FakeWindow(`${ORIGIN}/fr/notifications`);
+    const open = new FakeWindow(`${ORIGIN}/notifications`);
     const scope = worker({ windows: [open] });
     await scope.dispatch(
       "push",
@@ -147,7 +147,7 @@ describe("the push worker", () => {
   });
 
   it("navigates an open window of the product rather than opening another", async () => {
-    const open = new FakeWindow(`${ORIGIN}/fr/tableau-de-bord`);
+    const open = new FakeWindow(`${ORIGIN}/dashboard`);
     const scope = worker({ windows: [new FakeWindow("https://other.example/"), open] });
     await scope.dispatch("notificationclick", click({ notificationId: NOTIFICATION, link: "/" }));
     expect(open.navigated).toEqual([`${ORIGIN}/`]);
@@ -155,7 +155,7 @@ describe("the push worker", () => {
   });
 
   it("opens a window when the open one is not its to navigate", async () => {
-    const scope = worker({ windows: [new FakeWindow(`${ORIGIN}/fr`, false)] });
+    const scope = worker({ windows: [new FakeWindow(`${ORIGIN}/recents`, false)] });
     await scope.dispatch("notificationclick", click({ notificationId: NOTIFICATION, link: "/" }));
     expect(scope.opened).toEqual([`${ORIGIN}/`]);
   });
@@ -185,7 +185,7 @@ describe("the push worker", () => {
       "#",
       "http:",
       "evil.example",
-      "fr",
+      "en",
       "reports",
       "%00",
       " ",

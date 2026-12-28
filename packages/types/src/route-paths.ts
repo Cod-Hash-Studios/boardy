@@ -65,6 +65,7 @@ export const PATHS_OUTSIDE_ORGANIZATIONS = Object.keys({
   "/api/v1/public/proposals": true,
   "/api/v1/public/proposals/opinions": true,
   "/api/v1/public/prototype": true,
+  "/api/v1/start": true,
   "/api/v1/stats/events": true,
   "/api/v1/stats/views": true,
   "/api/v1/webhooks/assemblyai": true,

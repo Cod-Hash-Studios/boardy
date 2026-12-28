@@ -255,7 +255,7 @@ function sessionAnswers(body: unknown): string[] {
 
 describe("the statistics' view", () => {
   it("sends each page's view to the API by its pattern and its landing's campaign, before any choice", async () => {
-    window.history.replaceState(null, "", "/fr?utm_source=News&utm_campaign=autumn&email=a@b.c");
+    window.history.replaceState(null, "", "/?utm_source=News&utm_campaign=autumn&email=a@b.c");
     Object.defineProperty(document, "referrer", {
       value: "https://news.example.org/a/jane.doe?x=1",
       configurable: true,

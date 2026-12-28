@@ -41,6 +41,7 @@ const PAGES = {
   devLogin: "/dev-login",
   dashboard: "/dashboard",
   onboarding: "/onboarding",
+  start: "/start",
   // The addresses the settings had before, kept by redirects.
   account: "/account",
   organization: "/organization",
@@ -70,23 +71,24 @@ export const paths = Object.fromEntries(
   ]),
 ) as Record<Locale, Record<keyof typeof PAGES, string>>;
 
-/** ONB-01: the maker's onboarding, a name and a first organization, then that organization's home. */
-export async function finishOnboarding(
-  page: Page,
-  name: string,
-  organization?: string,
-): Promise<void> {
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.onboarding}$`));
-  await page.getByLabel(t("fr", "auth.onboarding.name")).fill(name);
-  if (organization)
-    await page.getByLabel(t("fr", "auth.onboarding.maker.organization")).fill(organization);
-  await page.getByRole("button", { name: t("fr", "auth.onboarding.maker.submit") }).click();
-  await expect(page).toHaveURL(new RegExp(`${paths.fr.dashboard}$`));
-  // ONB-09: the welcome owed once the onboarding is finished, put off as a person in a hurry does,
-  // so the test goes on with the page under it.
-  await page.getByRole("button", { name: t("fr", "dashboard.welcome.later.action") }).click();
-  await page.getByRole("button", { name: t("fr", "dashboard.welcome.later.leave") }).click();
-  await expect(page.getByRole("button", { name: t("fr", "dashboard.welcome.start") })).toBeHidden();
+/** STA-01, STA-04: what a new person wants to make, sent from the one field; the start opens. */
+export async function beginStart(page: Page, words: string): Promise<void> {
+  await expect(page).toHaveURL(new RegExp(`${paths.en.onboarding}$`));
+  await page.getByRole("textbox", { name: t("en", "start.arrival.title") }).fill(words);
+  await page.getByRole("button", { name: t("en", "start.arrival.send") }).click();
+  await expect(page).toHaveURL(new RegExp(`${paths.en.start}$`));
+}
+
+/** A new person in a hurry: the start begun, then left for good (STA-16), and the home opened. */
+export async function finishOnboarding(page: Page): Promise<void> {
+  await beginStart(page, "A page for a wooden armchair");
+  await page.getByRole("button", { name: t("en", "start.references.skip"), exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: t("en", "start.back"), exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: t("en", "start.skip"), exact: true }).click();
+  await expect(page).toHaveURL(/\/boards\/[0-9a-f-]{36}/);
+  await page.goto(paths.en.dashboard);
 }
 
 /** Assumes the page is already on the login page. */
@@ -304,7 +306,8 @@ export async function expectScreenInBothThemes(
  *   widens no document yet the screen cuts it;
  * - `overflow-x` on `html` and `body`, where `hidden` or `clip` would mask the other two.
  *
- * A table scrolling in its own container passes.
+ * A table scrolling in its own container passes, and so does a decoration, said to no one, that the
+ * box it is in cuts at its edge.
  */
 export async function expectFitsPhone(page: Page): Promise<void> {
   await page.setViewportSize(PHONE);
@@ -337,12 +340,15 @@ async function overflowsOfTheScreen(atMost: number): Promise<string[]> {
   if (root.scrollWidth > width)
     problems.push(`the document is ${root.scrollWidth}px wide, the screen ${width}px`);
 
-  // An element in a box that scrolls horizontally is that box's to show.
+  // An element in a box that scrolls horizontally is that box's to show; a decoration, its to cut.
   // A fixed element escapes every ancestor's overflow.
   const contained = (element: Element) => {
     if (getComputedStyle(element).position === "fixed") return false;
-    for (let box = element.parentElement; box && box !== document.body; box = box.parentElement)
-      if (["auto", "scroll"].includes(getComputedStyle(box).overflowX)) return true;
+    for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) {
+      const { overflowX } = getComputedStyle(box);
+      if (["auto", "scroll"].includes(overflowX)) return true;
+      if (box.ariaHidden === "true" && ["clip", "hidden"].includes(overflowX)) return true;
+    }
     return false;
   };
   const named: { element: Element; right: number }[] = [];
@@ -369,7 +375,7 @@ async function overflowsOfTheScreen(atMost: number): Promise<string[]> {
  */
 export async function pressHistory(page: Page, chord: "undo" | "redo"): Promise<void> {
   const shortcut = await page
-    .getByRole("button", { name: t("fr", "boards.board.undo"), exact: true })
+    .getByRole("button", { name: t("en", "boards.board.undo"), exact: true })
     .getAttribute("aria-keyshortcuts");
   const key = shortcut?.startsWith("Meta") ? "Meta" : "Control";
   await page.keyboard.press(chord === "undo" ? `${key}+z` : `${key}+Shift+z`);
@@ -398,7 +404,7 @@ export async function apiWrite(
 
 /** A new project's board, for a journey that starts on one. */
 export async function newBoard(page: Page, organizationId: string, name = "Maquettes app") {
-  await page.goto("/fr/dashboard");
+  await page.goto("/dashboard");
   const project = await apiWrite(page, organizationId, "/api/v1/projects", {
     name: "Pomelo",
     logo: { color: "#ff7a45" },

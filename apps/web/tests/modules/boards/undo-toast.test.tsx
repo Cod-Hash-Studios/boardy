@@ -10,7 +10,7 @@ const t = messageOf();
 
 /**
  * BRD-23, BRD-28: an undo that left something as it is says what and why, in the same toast as the
- * removal's, never a stack of messages and never « quelqu'un d'autre », which the tab may not know.
+ * removal's, never a stack of messages and never “someone else”, which the tab may not know.
  */
 function Probe({ said }: { said: Said }) {
   const say = useUndoToast();
@@ -38,22 +38,22 @@ const cases: [string, Said, string][] = [
   [
     "one object changed, by its name",
     { kind: "skipped", skips: [{ label: screenNamed, gone: false }] },
-    "Annulation ignorée : « Accueil 1 » a changé depuis ton geste.",
+    "Undo skipped: “Accueil 1” changed since your gesture.",
   ],
   [
     "one object deleted, by its name",
     { kind: "skipped", skips: [{ label: screenNamed, gone: true }] },
-    "Annulation ignorée : « Accueil 1 » a été supprimé depuis.",
+    "Undo skipped: “Accueil 1” was deleted since.",
   ],
   [
     "one object with no name, by its kind",
     { kind: "skipped", skips: [{ label: { name: "", kind: "zone" }, gone: true }] },
-    "Annulation ignorée : une section a été supprimée depuis.",
+    "Undo skipped: a section was deleted since.",
   ],
   [
     "a screen with no name, changed",
     { kind: "skipped", skips: [{ label: { name: "", kind: "screen" }, gone: false }] },
-    "Annulation ignorée : un écran a changé depuis ton geste.",
+    "Undo skipped: a screen changed since your gesture.",
   ],
   [
     "several at once: one sentence, the count",
@@ -65,13 +65,13 @@ const cases: [string, Said, string][] = [
         { label: { name: "Parcours", kind: "zone" }, gone: false },
       ],
     },
-    "3 annulations ignorées : ces éléments ont changé depuis ton geste.",
+    "3 undos skipped: these items changed since your gesture.",
   ],
-  ["an image past its day", { kind: "imageGone" }, "Cette image peut ne plus revenir."],
+  ["an image past its day", { kind: "imageGone" }, "This image may not come back."],
 ];
 
 for (const [name, said, text] of cases)
-  it(`says ${name}: « ${text} »`, async () => {
+  it(`says ${name}: “${text}”`, async () => {
     renderWithProviders(<Probe said={said} />);
     await userEvent.click(screen.getByRole("button", { name: "say" }));
     expect(await toastOf(text)).not.toBeNull();
@@ -83,8 +83,8 @@ it("is the removal's toast, in the same place, with the same look", async () => 
   );
   await userEvent.click(screen.getByRole("button", { name: "removed" }));
   await userEvent.click(screen.getByRole("button", { name: "say" }));
-  const removal = await toastOf("Image supprimée");
-  const skip = await toastOf("Annulation ignorée : « Accueil 1 » a changé depuis ton geste.");
+  const removal = await toastOf("Image deleted");
+  const skip = await toastOf("Undo skipped: “Accueil 1” changed since your gesture.");
   expect(skip.parentElement).toBe(removal.parentElement);
   expect(skip.getAttribute("data-type")).toBe(removal.getAttribute("data-type"));
 });

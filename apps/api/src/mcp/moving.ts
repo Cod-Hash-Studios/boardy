@@ -131,7 +131,10 @@ interface Box {
 }
 
 /** What these take on the page, together. */
-function around(page: PageDTO, taken: (thing: ScreenPlaceDTO | BoardNodeDTO) => boolean): Box {
+export function around(
+  page: PageDTO,
+  taken: (thing: ScreenPlaceDTO | BoardNodeDTO) => boolean,
+): Box {
   const boxes = [
     ...page.screens
       .filter(taken)

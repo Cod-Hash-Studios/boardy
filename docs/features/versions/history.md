@@ -3,7 +3,7 @@ status: building
 prefix: HIS
 cells:
   "BOARD · History · Main":
-    scenarios: [HIS-01, HIS-02, HIS-03, HIS-04, HIS-05, HIS-06, HIS-07, HIS-08]
+    scenarios: [HIS-01, HIS-02, HIS-03, HIS-04, HIS-05, HIS-06, HIS-07, HIS-08, HIS-09]
 ---
 
 # The history
@@ -42,9 +42,9 @@ changes for `write_screens`. A link without it is refused, the board left as it 
   its hour. A pass's is of its last write, however late someone looks.
 - **HIS-02** Given a version chosen, then the board shows it read-only, the
   screens changed since outlined.
-- **HIS-03** Given "Donner un nom à la version actuelle", then the current
+- **HIS-03** Given "Name the current version", then the current
   state is kept as a named version, kept as long as the board.
-- **HIS-04** Given "Restaurer cette version", then the current state is
+- **HIS-04** Given "Restore this version", then the current state is
   first kept as a version, then the whole board returns to the chosen one;
   what the restore removes goes to the archives, and what it brings back
   leaves them (Versions). Nothing is lost by it:
@@ -58,9 +58,9 @@ changes for `write_screens`. A link without it is refused, the board left as it 
   - each screen takes back the path it had, though two exchanged theirs since;
   - the board's parts come back as the version holds them, one made since
     staying.
-- **HIS-05** Given "Revenir à aujourd'hui", then the board shows its
+- **HIS-05** Given "Back to today", then the board shows its
   current state again, nothing changed.
-- **HIS-06** Given a person who may not edit, then there is no "Restaurer"
+- **HIS-06** Given a person who may not edit, then there is no "Restore"
   and no name to give.
 - **HIS-07** Given automatic versions older than 30 days, then they are no
   longer listed; named ones stay.
@@ -76,6 +76,12 @@ changes for `write_screens`. A link without it is refused, the board left as it 
   refused (412) and nothing is marked. A screen deleted for good is in
   no delivery any more. What is told of it: DSG-18
   (`docs/features/design/design-system.md`).
+- **HIS-09** Given a version, then its pages are played as they were (PRO-29):
+  each screen with the file and the parts it had, its links and its states.
+  What no version keeps is as it is now: the sheet, the assets, the fonts, and
+  the screen the prototype starts at. A screen is also followed through the
+  newest 30 versions, each saying whether its file is another than in the one
+  before; a part changed alone is not told.
 
 ## Refusals
 

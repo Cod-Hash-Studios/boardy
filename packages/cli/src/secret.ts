@@ -13,10 +13,10 @@ export const SECRET_PATTERN = /^cb_[A-Za-z0-9_-]{43}$/;
 const VARIABLE = "BOARDY_LIEN";
 
 export const NO_TERMINAL =
-  "Pas de terminal pour coller le secret du lien : lance la commande dans un terminal, ou passe-le par BOARDY_LIEN.";
+  "No terminal to paste the link's secret in: run the command in a terminal, or pass it in BOARDY_LIEN.";
 
 const MALFORMED =
-  "Ce secret n'a pas la forme d'un lien Boardy (cb_ suivi de 43 caractères) : copie-le à nouveau depuis les réglages.";
+  "This secret does not look like a Boardy link (cb_ followed by 43 characters): copy it again from the settings.";
 
 export interface Terminal {
   input: NodeJS.ReadableStream & { isTTY?: boolean; setRawMode?: (on: boolean) => unknown };
@@ -36,7 +36,7 @@ export async function askSecret(
   }
   const { input, output } = terminal;
   if (!input.isTTY || !input.setRawMode) throw new CliError(NO_TERMINAL);
-  output.write(`Colle le secret du lien pour ${origin} (il ne s'affiche pas) : `);
+  output.write(`Paste the link's secret for ${origin} (it is not shown): `);
   const setRawMode = input.setRawMode.bind(input);
   setRawMode(true);
   input.resume();
@@ -52,7 +52,7 @@ export async function askSecret(
           }
           if (char === "\u0003") {
             input.removeListener("data", onData);
-            reject(new CliError("Annulé."));
+            reject(new CliError("Cancelled."));
             return;
           }
           if (char === "\u007f" || char === "\b") text = text.slice(0, -1);
@@ -82,12 +82,12 @@ export function originOf(input: string): string {
   try {
     url = new URL(input);
   } catch {
-    throw new CliError(`« ${input} » n'est pas une adresse : donne celle de Boardy, en https.`);
+    throw new CliError(`“${input}” is not an address: give Boardy's, in https.`);
   }
   const local = url.protocol === "http:" && LOOPBACK.has(url.hostname);
   if (url.protocol !== "https:" && !local)
     throw new CliError(
-      "Le secret ne part qu'en https (http seulement sur localhost) : donne l'adresse de Boardy en https.",
+      "The secret is sent over https alone (http on localhost only): give Boardy's address in https.",
     );
   return url.origin;
 }

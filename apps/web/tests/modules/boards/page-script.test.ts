@@ -516,3 +516,16 @@ describe("a pinch over a page, as Safari tells a trackpad's", () => {
     expect(wheels.every((one) => screenMessageSchema.safeParse(one).success)).toBe(true);
   });
 });
+
+it("PRO-28: on show in the player, says where it stands, once for each place; on a board, never", async () => {
+  const { tell, said, hears } = await open("<p>Un toit</p>");
+  const stands = () => said.filter(({ type }) => type === "stands");
+  hears("scroll");
+  await settled();
+  expect(stands()).toEqual([]);
+  await tell({ type: "enter", back: true });
+  expect(stands()).toHaveLength(1);
+  expect(stands()[0]).toMatchObject({ at: { x: 0, y: 0, w: innerWidth } });
+  await tell({ type: "scale", scale: 1 });
+  expect(stands()).toHaveLength(1);
+});

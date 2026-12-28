@@ -61,6 +61,46 @@ export function twinOf(
   return screens.find((one) => kindOf(one.w) === kind && subjectOf(one.path) === subject) ?? null;
 }
 
+/** A journey as it is chosen (PRO-26): its screens by what they are drawn for, wherever the page lays them. */
+export interface Choice {
+  journey: Journey;
+  screens: Readonly<Record<ScreenKind, readonly PlayScreenDTO[]>>;
+}
+
+/**
+ * The page's journeys, each with its screens drawn for a hand beside those drawn for a computer. A page
+ * often keeps all its phones in one section: each goes to the journey of the screen it is the twin of
+ * (PRO-19), and what has none stays a journey of its own.
+ */
+export function choicesOf(journeys: readonly Journey[]): Choice[] {
+  const homes = new Map<string, Journey>();
+  for (const journey of journeys)
+    for (const { w, path } of journey.screens)
+      if (kindOf(w) === "computer" && !homes.has(subjectOf(path)))
+        homes.set(subjectOf(path), journey);
+  const choices = new Map(
+    journeys.map((journey) => [
+      journey,
+      { phone: [] as PlayScreenDTO[], computer: [] as PlayScreenDTO[] },
+    ]),
+  );
+  for (const journey of journeys)
+    for (const screen of journey.screens) {
+      const kind = kindOf(screen.w);
+      const home = kind === "phone" ? homes.get(subjectOf(screen.path)) : undefined;
+      choices.get(home ?? journey)?.[kind].push(screen);
+    }
+  // A hand's screens follow the order of the ones they are the twins of.
+  return [...choices].flatMap(([journey, { phone, computer }]) => {
+    if (phone.length + computer.length === 0) return [];
+    const places = new Map(computer.map(({ path }, place) => [subjectOf(path), place]));
+    const placeOf = ({ path }: PlayScreenDTO) => places.get(subjectOf(path)) ?? computer.length;
+    return [
+      { journey, screens: { computer, phone: phone.sort((a, b) => placeOf(a) - placeOf(b)) } },
+    ];
+  });
+}
+
 /** The tallest window a screen is played in, by its width: past it, its page scrolls as on a device. */
 const TALLEST = { phone: 932, tablet: 1180, computer: 1000 };
 /** The widest a tablet is held, and how flat a computer's window may be, in heights for a width. */

@@ -44,7 +44,7 @@ test("BRD-04, BRD-07, PRO-01 to PRO-06, exports: a screen written through the AP
   // A second press on words types in them. No mode to enter: no control to leave one shows.
   const seen = await home.boundingBox();
   if (!seen) throw new Error("The live screen has no place on the display");
-  const letGo = page.getByRole("button", { name: t("fr", "boards.board.useScreen.stop") });
+  const letGo = page.getByRole("button", { name: t("en", "boards.board.useScreen.stop") });
   const inside = page.frameLocator('[data-board-layer="live"] iframe[title="Accueil"]');
   const hover = page.locator('[data-board-layer="marks"] [data-boardy="hover"]');
   const selection = page.locator('[data-board-layer="marks"] [data-boardy="selection"]');
@@ -98,7 +98,7 @@ test("BRD-04, BRD-07, PRO-01 to PRO-06, exports: a screen written through the AP
   const before = await screenOf(seeded.home);
   const box = await home.boundingBox();
   if (!box) throw new Error("no screen box");
-  await page.getByRole("button", { name: t("fr", "boards.board.tools.select") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.tools.select") }).click();
   // Its page is handed the pointer by a message: what it outlines, not selected yet, says it has it.
   await inside.locator("#next").hover();
   await expect(hover).toBeVisible();
@@ -106,7 +106,7 @@ test("BRD-04, BRD-07, PRO-01 to PRO-06, exports: a screen written through the AP
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 120, { steps: 12 });
   await page.mouse.up();
-  await expect(page.getByText(/^Enregistré à /)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/^Saved at /)).toBeVisible({ timeout: 10_000 });
   await expect.poll(async () => (await screenOf(seeded.home)).y).toBeGreaterThan(before.y + 40);
 
   // PRO-01: the screen selected plays first, on a dark ground: a click on its name selects it.
@@ -114,41 +114,45 @@ test("BRD-04, BRD-07, PRO-01 to PRO-06, exports: a screen written through the AP
   if (!moved) throw new Error("no screen box");
   // BRD-05: a double press on its name renames it, as a frame's does.
   await page.mouse.dblclick(moved.x + 12, moved.y - 8);
-  const naming = page.getByRole("dialog", { name: t("fr", "boards.board.renameScreen.title") });
+  const naming = page.getByRole("dialog", { name: t("en", "boards.board.renameScreen.title") });
   await expect(naming).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(naming).toBeHidden();
   await page.mouse.click(moved.x + 12, moved.y - 8);
-  await page.getByRole("link", { name: t("fr", "boards.board.play") }).click();
+  // The bar's, before the one beside the screen selected.
+  const plays = page.getByRole("button", { name: t("en", "boards.play.open"), exact: true });
+  await plays.first().click();
+  await page.getByRole("button", { name: t("en", "boards.play.run"), exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`screen=${seeded.home}`));
   const player = page.locator('iframe[title="Accueil"]');
-  await expect(player).toHaveAttribute("sandbox", "allow-scripts");
+  // PRO-25: a phone's screen in its phone, run for real there.
+  await expect(player).toHaveAttribute("sandbox", "allow-scripts allow-pointer-lock");
   // Moved below the others, Accueil is now the board's third in reading order.
-  await expect(page.getByRole("figure", { name: "Accueil · 3 sur 3" })).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Accueil · 3 of 3" })).toBeVisible();
   // PRO-02: the screen's own link opens the screen it names.
   await page.frameLocator('iframe[title="Accueil"]').locator("#next").click();
   await expect(page).toHaveURL(new RegExp(`screen=${seeded.cart}`));
-  await expect(page.getByRole("figure", { name: "Panier · 1 sur 3" })).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Panier · 1 of 3" })).toBeVisible();
   // PRO-03: the arrows follow the board's order, whatever the links.
-  await page.getByRole("button", { name: t("fr", "boards.play.next") }).click();
-  await expect(page.getByRole("figure", { name: "Compte · 2 sur 3" })).toBeVisible();
+  await page.getByRole("button", { name: t("en", "boards.play.next") }).click();
+  await expect(page.getByRole("figure", { name: "Compte · 2 of 3" })).toBeVisible();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("figure", { name: "Panier · 1 sur 3" })).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Panier · 1 of 3" })).toBeVisible();
   // PRO-05: who may edit comments.
-  await expect(page.getByRole("link", { name: t("fr", "boards.play.comment") })).toBeVisible();
-  // PRO-06: Quitter opens the board again.
-  await page.getByRole("link", { name: t("fr", "boards.play.back") }).click();
-  await expect(page).toHaveURL(new RegExp(`/fr/tableaux/${seeded.boardId}\\?page=`));
+  await expect(page.getByRole("button", { name: t("en", "boards.play.comment") })).toBeVisible();
+  // PRO-06: Leave opens the board again.
+  await page.getByRole("link", { name: t("en", "boards.play.back") }).click();
+  await expect(page).toHaveURL(new RegExp(`/boards/${seeded.boardId}\\?page=`));
   await expect(page.locator('[data-board-layer="live"] iframe').first()).toBeVisible({
     timeout: 20_000,
   });
 
   // Exports: the page as PDF, a job whose readiness is said, then its file fetched.
-  await page.getByRole("button", { name: t("fr", "boards.exports.label") }).click();
+  await page.getByRole("button", { name: t("en", "boards.exports.label") }).click();
   const download = page.waitForEvent("download", { timeout: 60_000 });
-  await page.getByRole("menuitem", { name: t("fr", "boards.exports.page") }).click();
-  await expect(page.getByText(/se prépare|est prêt/)).toBeVisible();
-  await expect(page.getByText("Le PDF est prêt.")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("menuitem", { name: t("en", "boards.exports.page") }).click();
+  await expect(page.getByText(/is being prepared|is ready/)).toBeVisible();
+  await expect(page.getByText("The PDF is ready.")).toBeVisible({ timeout: 60_000 });
   expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
 });
 
@@ -203,7 +207,7 @@ test("a board's pictures are read ahead and kept, each its widest, so no zoom as
   });
   // Read before the board has made its store, as a first look under load does: nothing is kept
   // yet, and the look leaves no store behind for the board to find without its tables.
-  await page.goto("/fr");
+  await page.goto("/");
   expect(await keptNear(page, seeded.pageId)).toEqual([]);
   await canvas.open(seeded.boardId);
   // With nothing done on the board, every screen of the page is kept at its widest, its large
@@ -337,7 +341,7 @@ test("BRD-06: an image placed on the board through its upload, and each refusal 
     buffer: Buffer.alloc(10 * 1024 * 1024 + 1),
   });
   await expect(page.locator("[data-image-failure]")).toHaveText(
-    t("fr", "screens.errors.FILE_TOO_LARGE"),
+    t("en", "screens.errors.FILE_TOO_LARGE"),
   );
 
   // A type the board refuses.
@@ -347,7 +351,7 @@ test("BRD-06: an image placed on the board through its upload, and each refusal 
     buffer: Buffer.from("ftypheic"),
   });
   await expect(page.locator("[data-image-failure]")).toHaveText(
-    t("fr", "screens.errors.FILE_TYPE_REFUSED"),
+    t("en", "screens.errors.FILE_TYPE_REFUSED"),
   );
 
   // A file that is no image, dropped: said as well, never refused in silence.
@@ -361,10 +365,10 @@ test("BRD-06: an image placed on the board through its upload, and each refusal 
   await board.dispatchEvent("dragover", { dataTransfer: pdf });
   await board.dispatchEvent("drop", { dataTransfer: pdf });
   await expect(page.locator("[data-image-failure]")).toHaveText(
-    t("fr", "screens.errors.FILE_TYPE_REFUSED"),
+    t("en", "screens.errors.FILE_TYPE_REFUSED"),
   );
 
-  // An export refused: its sentence goes under the bar's buttons, Partager kept beside the others.
+  // An export refused: its sentence goes under the bar's buttons, Share kept beside the others.
   await page.route(/\/api\/v1\/boards\/[^/]+\/exports$/, (route) =>
     route.fulfill({
       status: 413,
@@ -372,14 +376,16 @@ test("BRD-06: an image placed on the board through its upload, and each refusal 
       body: JSON.stringify({ status: 413, code: "EXPORT_TOO_LARGE", detail: "Too many screens" }),
     }),
   );
-  await page.getByRole("button", { name: t("fr", "boards.exports.label") }).click();
-  await page.getByRole("menuitem", { name: t("fr", "boards.exports.page") }).click();
-  const refusal = page.getByText(t("fr", "screens.errors.EXPORT_TOO_LARGE"));
+  await page.getByRole("button", { name: t("en", "boards.exports.label") }).click();
+  await page.getByRole("menuitem", { name: t("en", "boards.exports.page") }).click();
+  const refusal = page.getByText(t("en", "screens.errors.EXPORT_TOO_LARGE"));
   await expect(refusal).toBeVisible();
   const share = await page
-    .getByRole("button", { name: t("fr", "boards.board.share") })
+    .getByRole("button", { name: t("en", "boards.board.share") })
     .boundingBox();
-  const play = await page.getByRole("link", { name: t("fr", "boards.board.play") }).boundingBox();
+  const play = await page
+    .getByRole("button", { name: t("en", "boards.play.open"), exact: true })
+    .boundingBox();
   const said = await refusal.boundingBox();
   expect(share?.y).toBe(play?.y);
   expect(said?.y ?? 0).toBeGreaterThan((share?.y ?? 0) + (share?.height ?? 0) - 1);
@@ -416,7 +422,7 @@ test("BRD-06: a video placed on the board arrives in another tab, then plays in 
       { timeout: 20_000 },
     )
     .toBe(1);
-  const playLabel = t("fr", "boards.board.video.play");
+  const playLabel = t("en", "boards.board.video.play");
   await expect(other.getByRole("button", { name: playLabel }).first()).toBeVisible({
     timeout: 15_000,
   });
@@ -434,13 +440,13 @@ test("BRD-06: a video placed on the board arrives in another tab, then plays in 
   // Its bar, shown with the pointer over it: paused, then its sound turned on.
   const box = await page.locator("[data-video]").first().boundingBox();
   await page.mouse.move((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + 20);
-  await page.getByRole("button", { name: t("fr", "boards.board.video.pause") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.video.pause") }).click();
   await expect.poll(() => video.evaluate((one: HTMLVideoElement) => one.paused)).toBe(true);
-  await page.getByRole("button", { name: t("fr", "boards.board.video.soundOn") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.video.soundOn") }).click();
   expect(await video.evaluate((one: HTMLVideoElement) => one.muted)).toBe(false);
 });
 
-test("BRD-06: an image deleted is said as it goes, and its « Annuler » puts it back", async ({
+test("BRD-06: an image deleted is said as it goes, and its “Undo” puts it back", async ({
   page,
   account,
   canvas,
@@ -480,15 +486,15 @@ test("BRD-06: an image deleted is said as it goes, and its « Annuler » puts it
   if (!box) throw new Error("the canvas has no box");
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.keyboard.press("Delete");
-  // The toast's own « Annuler », not the bar's, which undoes the last gesture. A toast leaves by
+  // The toast's own “Undo”, not the bar's, which undoes the last gesture. A toast leaves by
   // itself but stays under the pointer: rested on it, it waits for what follows, however slow.
   const back = page
     .locator("[data-slot=toast]")
-    .filter({ hasText: "Image supprimée" })
-    .getByRole("button", { name: t("fr", "boards.board.undoRemoval") });
+    .filter({ hasText: "Image deleted" })
+    .getByRole("button", { name: t("en", "boards.board.undoRemoval") });
   await back.hover();
   await expect.poll(images, { timeout: 15_000 }).toBe(0);
-  // BRD-28: a gesture after the removal, every screen moved by the arrows, and the toast's « Annuler »
+  // BRD-28: a gesture after the removal, every screen moved by the arrows, and the toast's “Undo”
   // still puts the image back, the screens left where they are.
   const places = async () =>
     (
@@ -781,7 +787,7 @@ test("BRD-50: what is aimed at in a screen holds still under a resting hand, a t
   await expect.poll(() => near(selection, inside.locator("#t2"))).toBeLessThan(2);
   await page.keyboard.press("h");
   await expect(
-    page.getByRole("button", { name: t("fr", "boards.board.tools.hand") }),
+    page.getByRole("button", { name: t("en", "boards.board.tools.hand") }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(selection).toBeHidden();
   await page.mouse.move(edge.x, edge.y - 30);
@@ -991,7 +997,7 @@ test("a pinch while a board loads never zooms the page itself", async ({ page, a
     await new Promise<void>((go) => held.push(go));
     await route.continue();
   });
-  await page.goto(`/fr/tableaux/${seeded.boardId}`);
+  await page.goto(`/boards/${seeded.boardId}`);
   await expect.poll(() => asked, { timeout: 20_000 }).toBe(true);
   await pinch(page, { x: 600, y: 400 }, 2);
   const scale = await pageScale(page);
@@ -1005,7 +1011,7 @@ test("the prototype's page is never zoomed by a pinch, and one zoomed anyway is 
 }) => {
   test.setTimeout(60_000);
   const seeded = await seedScreens(page, account.organization?.id ?? "");
-  await page.goto(`/fr/tableaux/${seeded.boardId}/jouer`);
+  await page.goto(`/boards/${seeded.boardId}/play`);
   const frame = page.locator('iframe[title="Accueil"]');
   await expect(frame).toBeVisible({ timeout: 20_000 });
   await expect(
@@ -1045,7 +1051,7 @@ test("BRD-06: a note laid on a live screen shows over its page, and a double pre
   await expect(live).toHaveCSS("opacity", "1", { timeout: 20_000 });
   await page
     .getByRole("toolbar")
-    .getByRole("button", { name: t("fr", "boards.board.tools.sticky") })
+    .getByRole("button", { name: t("en", "boards.board.tools.sticky") })
     .click();
   const { words } = canvas;
   await expect(words).toBeVisible();
@@ -1332,14 +1338,14 @@ test("exports: a section picked by its title pill as PDF, two screens picked by 
     y: box.y + (1240 - placed.y) * zoom + 8 + 6,
   };
   await page.mouse.click(pill.x, pill.y);
-  await page.getByRole("button", { name: t("fr", "boards.exports.label") }).click();
-  const sectionPdf = page.getByRole("menuitem", { name: t("fr", "boards.exports.section") });
+  await page.getByRole("button", { name: t("en", "boards.exports.label") }).click();
+  const sectionPdf = page.getByRole("menuitem", { name: t("en", "boards.exports.section") });
   await expect(sectionPdf).toBeEnabled();
   const pdf = page.waitForEvent("download", { timeout: 60_000 });
   await sectionPdf.click();
-  await expect(page.getByText("Le PDF est prêt.")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("The PDF is ready.")).toBeVisible({ timeout: 60_000 });
   expect((await pdf).suggestedFilename()).toMatch(/\.pdf$/);
-  await page.getByRole("button", { name: t("fr", "boards.exports.dismiss") }).click();
+  await page.getByRole("button", { name: t("en", "boards.exports.dismiss") }).click();
 
   // Shift-click adds a screen to the selection.
   const home = await page
@@ -1353,9 +1359,9 @@ test("exports: a section picked by its title pill as PDF, two screens picked by 
   await page.keyboard.down("Shift");
   await page.mouse.click(cart.x + cart.width / 2, cart.y + cart.height / 2);
   await page.keyboard.up("Shift");
-  await page.getByRole("button", { name: t("fr", "boards.exports.label") }).click();
+  await page.getByRole("button", { name: t("en", "boards.exports.label") }).click();
   await expect(
-    page.getByRole("menuitem", { name: "Exporter les 2 écrans choisis en PNG" }),
+    page.getByRole("menuitem", { name: "Export the 2 chosen screens as PNG" }),
   ).toBeEnabled();
 });
 
@@ -1373,7 +1379,7 @@ test("BRD-52, BRD-53: a screen selected offers what is done with it, beside it a
   if (!area) throw new Error("no canvas box");
   const menu = page.getByRole("menu");
   await page.mouse.click(area.x + 40, area.y + 120, { button: "right" });
-  await expect(menu.getByRole("menuitem", { name: t("fr", "boards.board.zoomFit") })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: t("en", "boards.board.zoomFit") })).toBeVisible();
   // Shown a few milliseconds before it takes the keyboard: Escape pressed meanwhile reaches the board.
   await expect
     .poll(() => menu.evaluate((shown) => shown.contains(document.activeElement)))
@@ -1385,14 +1391,15 @@ test("BRD-52, BRD-53: a screen selected offers what is done with it, beside it a
   const box = await cart.boundingBox();
   if (!box) throw new Error("no screen box");
   await page.mouse.click(box.x + 12, box.y - 8);
-  const actions = page.getByRole("region", { name: t("fr", "boards.board.screenActions.label") });
+  const actions = page.getByRole("region", { name: t("en", "boards.board.screenActions.label") });
   await expect(
-    actions.getByRole("button", { name: t("fr", "boards.board.screenActions.comment") }),
+    actions.getByRole("button", { name: t("en", "boards.board.screenActions.comment") }),
   ).toBeVisible();
   await page.mouse.click(box.x + 12, box.y - 8, { button: "right" });
-  await menu.getByRole("menuitem", { name: t("fr", "boards.board.screenActions.play") }).click();
+  await menu.getByRole("menuitem", { name: t("en", "boards.board.screenActions.play") }).click();
   await expect(page).toHaveURL(new RegExp(`screen=${seeded.cart}`));
-  await expect(page.locator('iframe[title="Panier"]')).toBeVisible();
+  const beside = page.getByRole("region", { name: t("en", "boards.play.beside.title") });
+  await expect(beside.locator('iframe[title="Panier"]')).toBeVisible();
 });
 
 test("BRD-41, BRD-50: a visitor of the public link uses a screen in place by a double press, sees it, and leaves it by its button", async ({
@@ -1417,7 +1424,7 @@ test("BRD-41, BRD-50: a visitor of the public link uses a screen in place by a d
     select public_token as token from board where id = ${seeded.boardId}
   `;
   const visitor = await (await newContext()).newPage();
-  await visitor.goto(`/fr/partage/${row?.token}`);
+  await visitor.goto(`/shared/${row?.token}`);
   const cart = visitor.locator('[data-board-layer="live"] iframe[title="Panier"]');
   await expect(cart).toHaveAttribute("data-shown", "1", { timeout: 20_000 });
   const box = await cart.boundingBox();
@@ -1427,7 +1434,7 @@ test("BRD-41, BRD-50: a visitor of the public link uses a screen in place by a d
   await expect(
     visitor.locator(`[data-board-layer="live"] [data-screen="${seeded.cart}"]`),
   ).toHaveCSS("pointer-events", "auto");
-  const back = visitor.getByRole("button", { name: t("fr", "boards.board.useScreen.back") });
+  const back = visitor.getByRole("button", { name: t("en", "boards.board.useScreen.back") });
   // The page is told so by a message, which nothing shows a visitor: pressed again until it heard it.
   await expect(async () => {
     await visitor.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
@@ -1450,7 +1457,7 @@ test("BRD-66: what does not hold in a screen is marked on its board and its map,
   await canvas.open(boardId);
   const cut = '<p style="width:80px;white-space:nowrap;overflow:hidden">Commander maintenant</p>';
   const said = ["text_unfit", "fix"]
-    .map((kind) => t("fr", `boards.board.drawnWarning.${kind}`))
+    .map((kind) => t("en", `boards.board.drawnWarning.${kind}`))
     .join(" ");
   const mark = (on: Page) => on.getByRole("img", { name: said });
 
@@ -1461,9 +1468,9 @@ test("BRD-66: what does not hold in a screen is marked on its board and its map,
   await expect(page.getByRole("tooltip")).toHaveText(said);
 
   // Its link opens a screen nobody wrote: the map says which.
-  await page.goto(`/fr/tableaux/${boardId}/jouer?map=1`);
+  await page.goto(`/boards/${boardId}/play?map=1`);
   const broken = page.getByRole("button", {
-    name: /^Un lien ne mène nulle part\s: profil\.html\./,
+    name: /^A link leads nowhere: profil\.html\./,
   });
   await expect(broken).toBeVisible();
 
@@ -1471,13 +1478,13 @@ test("BRD-66: what does not hold in a screen is marked on its board and its map,
   const link = `/api/v1/boards/${boardId}/public-link`;
   const { token } = await apiWrite(page, organizationId, link, { enabled: true }, "PUT");
   const visitor = await (await newContext()).newPage();
-  await visitor.goto(`/fr/partage/${token}`);
+  await visitor.goto(`/shared/${token}`);
   const shown = visitor.locator('[data-board-layer="live"] iframe[title="Panier"]');
   await expect(shown).toHaveAttribute("data-shown", "1", { timeout: 20_000 });
   await expect(mark(visitor)).toHaveCount(0);
-  await visitor.goto(`/fr/partage/${token}/jouer?map=1`);
-  await expect(visitor.getByRole("button", { name: "Ouvrir Panier", exact: true })).toBeVisible();
-  await expect(visitor.getByRole("button", { name: /nulle part/ })).toHaveCount(0);
+  await visitor.goto(`/shared/${token}/play?map=1`);
+  await expect(visitor.getByRole("button", { name: "Open Panier", exact: true })).toBeVisible();
+  await expect(visitor.getByRole("button", { name: /leads nowhere/ })).toHaveCount(0);
 
   // The agent writes what was missing: nothing is marked any more, the board open.
   await canvas.open(boardId);
@@ -1485,9 +1492,9 @@ test("BRD-66: what does not hold in a screen is marked on its board and its map,
   await seeded.write("panier.html", "Panier", 500, "profil.html");
   await expect(mark(page)).toHaveCount(0, { timeout: 20_000 });
   await seeded.write("profil.html", "Profil", 1000);
-  await page.goto(`/fr/tableaux/${boardId}/jouer?map=1`);
+  await page.goto(`/boards/${boardId}/play?map=1`);
   await expect(
-    page.getByRole("button", { name: "Ouvrir Panier, qui mène à Profil", exact: true }),
+    page.getByRole("button", { name: "Open Panier, which leads to Profil", exact: true }),
   ).toBeVisible();
   await expect(broken).toHaveCount(0);
 });

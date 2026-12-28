@@ -316,6 +316,23 @@ describe("application shell", () => {
     expectFail(await res.json(), "UNSUPPORTED_MEDIA_TYPE");
   });
 
+  it("takes a write from an origin the app had before, as from its own, and from no other", async () => {
+    const moved = createApp({
+      logger: false,
+      appOrigins: ["https://new.example", "https://old.example"],
+    });
+    const from = async (origin: string) =>
+      (
+        await moved.request("http://localhost/api/v1/me", {
+          method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded", origin },
+        })
+      ).status;
+    expect(await from("https://new.example")).not.toBe(403);
+    expect(await from("https://old.example")).not.toBe(403);
+    expect(await from("https://old.example.evil.example")).toBe(403);
+  });
+
   it("rejects a body-less form post from an untrusted origin (CSRF)", async () => {
     const res = await app.request("http://localhost/api/v1/me", {
       method: "POST",

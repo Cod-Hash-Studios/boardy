@@ -46,10 +46,9 @@ export function setAsideEntries(skipped: Skipped, snapshot: PageSnapshot): Skipp
 
 /**
  * BRD-29 to BRD-33: what was set aside, said in the undo's and the removal's toast. One thing by its
- * name, or its kind when it has none, as the undo names it: « Ta modification de « Panier » est mise
- * de côté : quelqu'un d'autre y a touché entre-temps. », worded so that nothing agrees with the
- * thing's gender. Several by their count and their kind: « 12 modifications mises de côté sur 5
- * écrans », « sur 5 éléments » for mixed kinds. Either carries « Voir », which selects them and fits the view
+ * name, or its kind when it has none, as the undo names it: “Your change to “Cart” was set aside:
+ * someone else touched it meanwhile.” Several by their count and their kind: “12 changes set aside
+ * on 5 screens”, “on 5 elements” for mixed kinds. Either carries “Show”, which selects them and fits the view
  * on them. Summed over every answer since my last gesture, so a kept batch and the one queued
  * behind it make one sentence; it stays until my next gesture, never on a timer. A step of an undo
  * skipped for another reason than `changed` is the undo's own sentence's (one skip, one sentence).

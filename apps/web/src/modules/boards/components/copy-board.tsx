@@ -34,7 +34,7 @@ const placeOf = (organizationId: string, projectId: string) => `${organizationId
 /**
  * The copy's form (BRD-47): the name it takes, and where it goes, the projects the person may
  * create a board in, under the organization each is of. The board's own project comes chosen, when
- * the person may create in it. Once made, « Ouvrir » leads to it, in whichever organization it is.
+ * the person may create in it. Once made, “Open” leads to it, in whichever organization it is.
  */
 export function CopyBoard({
   board,

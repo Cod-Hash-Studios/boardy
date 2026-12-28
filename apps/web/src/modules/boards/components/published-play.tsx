@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublicPresence } from "@app/data/modules/live/hooks";
 import type { PublicPrototypeDTO } from "@app/types/modules/boards/dto";
 import { useAddressRefresh } from "@/hooks/use-address-refresh";
 import { PlayGround, Stage } from "./play-stage";
@@ -17,6 +18,7 @@ export function PublishedPlay({
   token: string;
 }) {
   useAddressRefresh();
+  const presence = usePublicPresence(token);
   return (
     <PlayGround>
       <Stage
@@ -30,6 +32,7 @@ export function PublishedPlay({
           query: playQueryOf(at),
         })}
         openTo="anyone"
+        presence={presence}
         published={{ device }}
       />
     </PlayGround>

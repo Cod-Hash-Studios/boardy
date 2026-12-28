@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import type { BoardAct } from "./board-acts";
 import { PageTab } from "./page-tab";
 
-/** « Nouvelle page » (BRD-02), opened once made; `null` for who may not arrange. */
+/** “New page” (BRD-02), opened once made; `null` for who may not arrange. */
 export function useNewPage(
   board: BoardDTO,
   open: (pageId: string) => void,
@@ -40,7 +40,7 @@ export function useNewPage(
   };
 }
 
-/** The page tabs, with "Nouvelle page" for who arranges (BRD-02); the page open is in `?page=`. */
+/** The page tabs, with "New page" for who arranges (BRD-02); the page open is in `?page=`. */
 export function PageTabs({
   board,
   project,

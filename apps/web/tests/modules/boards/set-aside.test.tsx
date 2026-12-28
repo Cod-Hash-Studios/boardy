@@ -122,8 +122,7 @@ const region = () => screen.findByRole("region", { name: t("common.ui.notificati
 const toastOf = async (text: string) =>
   (await within(await region()).findByText(text)).closest("[data-slot=toast]") as HTMLElement;
 
-const ONE =
-  "Ta modification de « Compte » est mise de côté : quelqu'un d'autre y a touché entre-temps.";
+const ONE = "Your change to “Compte” was set aside: someone else touched it meanwhile.";
 
 it("BRD-30: one thing set aside, by its name, no agreement to get wrong", async () => {
   renderWithProviders(<Probe answers={[[changed(LOOSE)]]} />);
@@ -143,23 +142,17 @@ it("one thing with no name, by its kind; a zone by its name; two changes of one 
   );
   await userEvent.click(screen.getByRole("button", { name: "answer 0" }));
   expect(
-    await toastOf(
-      "Ta modification de la note est mise de côté : quelqu'un d'autre y a touché entre-temps.",
-    ),
+    await toastOf("Your change to the note was set aside: someone else touched it meanwhile."),
   ).not.toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "gesture" }));
   await userEvent.click(screen.getByRole("button", { name: "answer 1" }));
   expect(
-    await toastOf(
-      "Ta modification de « Accueil » est mise de côté : quelqu'un d'autre y a touché entre-temps.",
-    ),
+    await toastOf("Your change to “Accueil” was set aside: someone else touched it meanwhile."),
   ).not.toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "gesture" }));
   await userEvent.click(screen.getByRole("button", { name: "answer 2" }));
   expect(
-    await toastOf(
-      "Tes 2 modifications de « Compte » sont mises de côté : quelqu'un d'autre y a touché entre-temps.",
-    ),
+    await toastOf("Your 2 changes to “Compte” were set aside: someone else touched it meanwhile."),
   ).not.toBeNull();
 });
 
@@ -169,20 +162,18 @@ it("several things: the count and the things, by their kind when they share one"
   );
   await userEvent.click(screen.getByRole("button", { name: "answer 0" }));
   expect(
-    await toastOf(
-      "3 modifications mises de côté sur 2 écrans : quelqu'un d'autre y a touché entre-temps.",
-    ),
+    await toastOf("3 changes set aside on 2 screens: someone else touched them meanwhile."),
   ).not.toBeNull();
 });
 
-it("« Voir » selects the things set aside and fits the view on them", async () => {
+it("“Show” selects the things set aside and fits the view on them", async () => {
   shown.length = 0;
   renderWithProviders(<Probe answers={[[changed(LOOSE), changed(NOTE)]]} />);
   await userEvent.click(screen.getByRole("button", { name: "answer 0" }));
   const sentence = await toastOf(
-    "2 modifications mises de côté sur 2 éléments : quelqu'un d'autre y a touché entre-temps.",
+    "2 changes set aside on 2 items: someone else touched them meanwhile.",
   );
-  await userEvent.click(within(sentence).getByRole("button", { name: "Voir" }));
+  await userEvent.click(within(sentence).getByRole("button", { name: "Show" }));
   expect(shown.map((ids) => [...ids].sort())).toEqual([[LOOSE, NOTE].sort()]);
 });
 
@@ -192,9 +183,7 @@ it("an undo's step skipped for another reason than `changed` is the undo's to sa
   );
   await userEvent.click(screen.getByRole("button", { name: "answer 0" }));
   expect(
-    await toastOf(
-      "Ta modification de la note est mise de côté : quelqu'un d'autre y a touché entre-temps.",
-    ),
+    await toastOf("Your change to the note was set aside: someone else touched it meanwhile."),
   ).not.toBeNull();
 });
 
@@ -203,9 +192,7 @@ it("BRD-29: summed over the answers since my last gesture, a kept batch and the 
   await userEvent.click(screen.getByRole("button", { name: "answer 0" }));
   await userEvent.click(screen.getByRole("button", { name: "answer 1" }));
   expect(
-    await toastOf(
-      "3 modifications mises de côté sur 3 éléments : quelqu'un d'autre y a touché entre-temps.",
-    ),
+    await toastOf("3 changes set aside on 3 items: someone else touched them meanwhile."),
   ).not.toBeNull();
 });
 
@@ -213,7 +200,7 @@ it("BRD-29: the undo's and the removal's toast, the same look", async () => {
   renderWithProviders(<Probe answers={[[changed(LOOSE)]]} />);
   await userEvent.click(screen.getByRole("button", { name: "undo skip" }));
   await userEvent.click(screen.getByRole("button", { name: "answer 0" }));
-  const skip = await toastOf("Annulation ignorée : « A » a changé depuis ton geste.");
+  const skip = await toastOf("Undo skipped: “A” changed since your gesture.");
   const aside = await toastOf(ONE);
   expect(aside.parentElement).toBe(skip.parentElement);
   expect(aside.getAttribute("data-type")).toBe(skip.getAttribute("data-type"));
@@ -274,14 +261,14 @@ it("my delete of a zone or a section set aside blames nobody: it changed since m
   await userEvent.click(screen.getByRole("button", { name: "answer 0" }));
   expect(
     await toastOf(
-      "Ta suppression de « S » est mise de côté : la section a changé depuis ta dernière lecture. Supprime-la de nouveau si tu le veux.",
+      "Your deletion of “S” was set aside: the section changed since your last read. Delete it again if you want.",
     ),
   ).not.toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "gesture" }));
   await userEvent.click(screen.getByRole("button", { name: "answer 1" }));
   expect(
     await toastOf(
-      "Ta suppression de la section est mise de côté : la section a changé depuis ta dernière lecture. Supprime-la de nouveau si tu le veux.",
+      "Your deletion of the section was set aside: the section changed since your last read. Delete it again if you want.",
     ),
   ).not.toBeNull();
 });

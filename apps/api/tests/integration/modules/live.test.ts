@@ -12,6 +12,7 @@ import {
   auditLog,
   invitation,
   liveContext,
+  screens,
   shares,
   user as userTable,
 } from "../../../src/db/schema";
@@ -490,6 +491,129 @@ describe("live: who reads a board by its public link (BRD-41, BRD-08)", () => {
   });
 });
 
+describe("live: who plays the prototype is on the board (BRD-73)", () => {
+  const VISITOR = "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6";
+  const PLAYER = { connection: `v.${VISITOR}`, userId: `v.${VISITOR}` };
+
+  /** Pomelo's board with a section that holds one screen, a screen on the page itself, and one of another board. */
+  async function played() {
+    const world = await pomelo();
+    const { client, organizationId, projectId, board, other } = world;
+    const [around, section] = [zone(), { ...zone(), kind: "section", name: "Achat" }];
+    expect(
+      (await changes(client, board.page.id, [around, { ...section, parentId: around.id }])).status,
+    ).toBe(200);
+    startScreensStore();
+    await migrateJobs(jobsConnection(), SCREENS_JOBS);
+    await startJobSender();
+    const link = await insertTestAgentLink(world.userId, organizationId, { projects: [projectId] });
+    const screenOf = async (at: Board, path: string, parentNodeId: string | null) => {
+      const written = await app.request(`http://localhost/api/v1/boards/${at.id}/screens/${path}`, {
+        method: "PUT",
+        headers: {
+          authorization: `Bearer ${link.secret}`,
+          "content-type": "application/json",
+          "idempotency-key": crypto.randomUUID(),
+        },
+        body: JSON.stringify({ html: `<!doctype html><title>${path}</title>` }),
+      });
+      expect(written.status).toBe(200);
+      const { id } = ((await written.json()) as { data: { id: string } }).data;
+      await db.update(screens).set({ parentNodeId }).where(eq(screens.id, id));
+      return id;
+    };
+    const [home, help, elsewhere] = [
+      await screenOf(board, "home.html", section.id),
+      await screenOf(board, "help.html", null),
+      await screenOf(other, "home.html", null),
+    ];
+    await stopJobSender();
+    const mine = keep(await openRoom(client, board.id));
+    await joinedOf(mine);
+    return {
+      ...world,
+      mine,
+      home,
+      help,
+      elsewhere,
+      section: section.id,
+      heard: async () => (await mine.until((e) => e.type === "present")).at(-1),
+    };
+  }
+
+  it("BRD-73: a member's screen is told with their move, and to who opens the board after", async () => {
+    const { board, organizationId, mine, home, client } = await played();
+    const julian = await memberAs(organizationId, "viewer", "Julian");
+    const his = keep(await openRoom(julian.client, board.id));
+    const { key, connection } = await joinedOf(his);
+    const move = { key, pageId: board.page.id, cursor: null, drag: null, plays: home };
+    expect((await postMoves(app, move)).status).toBe(204);
+    const told = (await mine.until((e) => e.type === "moved")).at(-1);
+    expect(told).toEqual({
+      type: "moved",
+      connection,
+      pageId: board.page.id,
+      cursor: null,
+      drag: null,
+      plays: home,
+    });
+    // Nothing more is said of it: who arrives later still learns the screen.
+    const later = keep(await openRoom(client, board.id));
+    await joinedOf(later);
+    const present = (await later.until(isPresentUser(julian.person.id))).at(-1);
+    expect(present).toMatchObject({ pageId: board.page.id, plays: home });
+  });
+
+  it("BRD-73: a visitor of the public link is told with the screen they play, of that board alone", async () => {
+    const { client, board, home, elsewhere, heard } = await played();
+    const link = await client.call<Answer<{ token: string }>>(
+      `/api/v1/boards/${board.id}/public-link`,
+      { enabled: true },
+      {},
+      "PUT",
+    );
+    const { token } = link.json.data;
+    expect((await postVisit(app, { token, visitor: VISITOR, plays: home })).status).toBe(204);
+    expect(await heard()).toEqual({
+      type: "present",
+      person: { ...PLAYER, name: "", image: null, visitor: true },
+      pageId: board.page.id,
+      plays: home,
+    });
+    // A screen the link does not show is not named, and the answer says nothing of it.
+    const forged = await postVisit(app, { token, visitor: VISITOR, plays: elsewhere });
+    expect(forged.status).toBe(204);
+    const told = await heard();
+    expect(told).toMatchObject({ person: PLAYER, pageId: null });
+    expect(told).not.toHaveProperty("plays");
+  });
+
+  it("BRD-73: a published prototype's player is told with a screen of its section alone, and no one once it is cut", async () => {
+    const { client, board, home, help, section, mine, heard } = await played();
+    const made = await client.call<Answer<{ id: string; token: string }>>(
+      `/api/v1/boards/${board.id}/publications`,
+      { name: "Achat", pageId: board.page.id, sectionId: section },
+      { "idempotency-key": crypto.randomUUID() },
+    );
+    expect(made.status).toBe(201);
+    const { id, token } = made.json.data;
+    expect((await postVisit(app, { token, visitor: VISITOR, plays: home })).status).toBe(204);
+    expect(await heard()).toMatchObject({ person: PLAYER, pageId: board.page.id, plays: home });
+    expect((await postVisit(app, { token, visitor: VISITOR, plays: help })).status).toBe(204);
+    expect(await heard()).not.toHaveProperty("plays");
+    // Its address plays, and never moves a cursor on the board.
+    const cursor = { token, visitor: VISITOR, pageId: board.page.id, cursor: { x: 1, y: 1 } };
+    expect((await postVisitMoves(app, cursor)).status).toBe(404);
+    expect((await postVisit(app, { token, visitor: VISITOR, leaving: true })).status).toBe(204);
+    expect((await mine.until((e) => e.type === "left")).at(-1)).toEqual({
+      type: "left",
+      connection: PLAYER.connection,
+    });
+    await client.send(`/api/v1/publications/${id}`, { method: "DELETE" });
+    expect((await postVisit(app, { token, visitor: VISITOR, plays: home })).status).toBe(404);
+  });
+});
+
 /** The room's key answers 404 once the room is gone, as soon as its leaving is seen. */
 async function untilRefused(key: string, pageId: string) {
   const deadline = Date.now() + 5000;
@@ -806,20 +930,22 @@ describe("live: an agent link's room, a listener (§5)", () => {
     const writer = await insertTestAgentLink(userId, organizationId, { projects: [projectId] });
     const agent = keep(await openAgentRoom(app, link.secret, board.id));
     expect((await agent.next())?.type).toBe("joined");
-    const written = await app.request(
-      `http://localhost/api/v1/boards/${board.id}/screens/probe.html`,
-      {
+    const write = (html: string) =>
+      app.request(`http://localhost/api/v1/boards/${board.id}/screens/probe.html`, {
         method: "PUT",
         headers: {
           authorization: `Bearer ${writer.secret}`,
           "content-type": "application/json",
           "idempotency-key": crypto.randomUUID(),
         },
-        body: JSON.stringify({ html: "<!doctype html><title>Probe</title>" }),
-      },
-    );
+        body: JSON.stringify({ html }),
+      });
+    const page = (words: string) =>
+      `<!doctype html><title>Probe</title><h1>Probe</h1><p>${words}</p>`;
+    const written = await write(page("One"));
     expect(written.status).toBe(200);
-    const { sha256 } = ((await written.json()) as { data: { sha256: string } }).data;
+    const { id, sha256 } = ((await written.json()) as { data: { id: string; sha256: string } })
+      .data;
     const heard = await within(
       4000,
       agent.until((e) => e.type === "changed"),
@@ -829,7 +955,15 @@ describe("live: an agent link's room, a listener (§5)", () => {
       subject: "screen",
       path: "probe.html",
       sha256,
+      written: { screenId: id, sha256, at: null },
     });
+    // BRD-74: written again, the element that holds all that changed, for the boards to go to.
+    expect((await write(page("Two"))).status).toBe(200);
+    const again = await within(
+      4000,
+      agent.until((e) => e.type === "changed"),
+    );
+    expect(again.value.at(-1)).toMatchObject({ written: { screenId: id, at: 2 } });
     await stopJobSender();
   });
 
@@ -1097,6 +1231,7 @@ describe("live: a room across instances and within a notify", () => {
           dx: big,
           dy: big,
         },
+        plays: crypto.randomUUID(),
       },
     ]);
     // An OAuth profile's name and picture, unbounded, each character the most JSON writes for it.
@@ -1105,7 +1240,9 @@ describe("live: a room across instances and within a notify", () => {
       user("\u0001".repeat(10_000), `https://lh3.googleusercontent.com/${"x".repeat(20_000)}`),
       user("\ud800".repeat(10_000), `https://a.dev/${"x".repeat(LIMITS.imageUrl - 14)}`),
       user("😀".repeat(10_000), `https://a.dev/${"\u0001".repeat(100)}`),
-    ].map((person) => sizeOf(["p", { person: roomPerson(connection, person), pageId }]));
+    ].map((person) =>
+      sizeOf(["p", { person: roomPerson(connection, person), pageId, plays: pageId }]),
+    );
     // The longest path a synced folder names: an asset's, a screen's or a part's.
     const changed = [
       `assets/${"a".repeat(101)}.woff2`,

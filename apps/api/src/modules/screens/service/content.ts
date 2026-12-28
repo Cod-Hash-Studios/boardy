@@ -3,6 +3,7 @@ import { farTileName } from "@app/types/modules/screens/far";
 import { enqueue } from "../../../db/jobs";
 import { type Executor, type Grant, withTransaction } from "../../../db/tenant";
 import {
+  type BoardCovers,
   type BoardFigure,
   type BoardPreviews,
   changedSince,
@@ -15,12 +16,14 @@ import {
 } from "../../boards";
 import { boardFileUrl, publicationToken } from "../addresses";
 import { askPreviews, drawScreenImageJob } from "../jobs";
-import { inWebp, sharpOwed, toPlace, toPlay } from "../mappers";
+import { inWebp, sharpOwed, toImage, toPlace, toPlay } from "../mappers";
 import {
   archivedScreensIn,
   boardFilesByKey,
   countScreensOfBoards,
+  coversOf,
   drawingsOwed,
+  findShownScreen,
   loadsOfParts,
   lockScreensOfPage,
   placeScreen,
@@ -234,6 +237,11 @@ export const PAGE_CONTENT: PageContent = {
 
   placeStamps: screenStampsOf,
 
+  async placeOf(grant, boardId, screenId) {
+    const row = await findShownScreen(grant, boardId, screenId);
+    return row && { pageId: row.pageId, parentId: row.parentNodeId };
+  },
+
   async play(grant, pageId, publicationId) {
     const [rows, tokens] = await Promise.all([
       screensOfPages(grant, [pageId]),
@@ -293,4 +301,17 @@ export const boardPreviews: BoardPreviews = async (grant, boards) => {
     );
   }
   return urls;
+};
+
+/** Filled into `boards`' figures: the screens each board was last written in, signed (PRJ-08). */
+export const boardCovers: BoardCovers = async (grant, boards) => {
+  const byId = new Map(boards.map((board) => [board.id, board]));
+  const covers: Awaited<ReturnType<BoardCovers>> = new Map();
+  for (const row of await coversOf(grant, [...byId.keys()])) {
+    const board = byId.get(row.boardId);
+    const url = board && toImage(tokenOf(grant, board), row).small;
+    if (url)
+      covers.set(row.boardId, [...(covers.get(row.boardId) ?? []), { url, w: row.w, h: row.h }]);
+  }
+  return covers;
 };

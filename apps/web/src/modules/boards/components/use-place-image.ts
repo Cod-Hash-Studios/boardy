@@ -41,10 +41,10 @@ const AT_ONCE = 3;
 const FAILURE_MS = 6400;
 
 /** An image's own size, or null for a file no browser decodes as one. */
-async function sizeOf(file: Blob): Promise<{ w: number; h: number } | null> {
+export async function sizeOf(file: Blob): Promise<{ w: number; h: number } | null> {
   try {
     const bitmap = await createImageBitmap(file);
-    const size = placed(bitmap.width, bitmap.height);
+    const size = sizeAt(bitmap.width, bitmap.height);
     bitmap.close();
     return size;
   } catch {
@@ -52,7 +52,8 @@ async function sizeOf(file: Blob): Promise<{ w: number; h: number } | null> {
   }
 }
 
-function placed(width: number, height: number): { w: number; h: number } {
+/** An image as it is first laid: at its own proportions, its longer side brought down. */
+export function sizeAt(width: number, height: number): { w: number; h: number } {
   const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(width, height, 1));
   return { w: Math.round(width * scale), h: Math.round(height * scale) };
 }
@@ -110,7 +111,7 @@ async function pictureOf(svg: Blob): Promise<{ file: Blob; size: Size } | null> 
     if (!width || !height) return null;
     const scale = Math.min(SVG_SCALE, DRAWN_MAX_SIDE / Math.max(width, height));
     const file = await drawn(image, { width, height, scale }, "image/png");
-    return file && { file, size: placed(width, height) };
+    return file && { file, size: sizeAt(width, height) };
   } catch {
     return null;
   } finally {
@@ -154,7 +155,7 @@ async function firstFrameOf(file: Blob): Promise<{ poster: Blob; w: number; h: n
     if (!width || !height) return null;
     const scale = Math.min(1, DRAWN_MAX_SIDE / Math.max(width, height));
     const poster = await drawn(video, { width, height, scale }, "image/webp");
-    return poster ? { poster, ...placed(width, height) } : null;
+    return poster ? { poster, ...sizeAt(width, height) } : null;
   } catch {
     return null;
   } finally {

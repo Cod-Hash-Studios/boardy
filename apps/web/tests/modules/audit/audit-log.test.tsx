@@ -25,7 +25,7 @@ function entry(
   };
 }
 
-/** The literals are the product's copy, asserted as a French reader reads it. */
+/** The literals are the product's copy, asserted as a person reads it. */
 it("writes each entry in the reader's language, codes included", async () => {
   installApi({
     "GET /api/v1/audit": () => {
@@ -42,9 +42,9 @@ it("writes each entry in the reader's language, codes included", async () => {
   });
   renderWithProviders(<AuditLogCard />, { queryClient: signedInCache() });
 
-  expect(await screen.findByText("a invité invitee@example.test comme éditeur")).toBeTruthy();
-  expect(screen.queryByText("a changé un rôle (éditeur → propriétaire)")).not.toBeNull();
-  expect(screen.queryByText("a modifié le nom de l'organisation")).not.toBeNull();
+  expect(await screen.findByText("invited invitee@example.test as editor")).toBeTruthy();
+  expect(screen.queryByText("changed a role from editor to owner")).not.toBeNull();
+  expect(screen.queryByText("changed the name of the organization")).not.toBeNull();
 });
 
 it("names each kind of actor as such", async () => {
@@ -80,12 +80,12 @@ it("names each kind of actor as such", async () => {
   });
   renderWithProviders(<AuditLogCard />, { queryClient: signedInCache() });
 
-  expect(await screen.findByText("Un opérateur de la plateforme, en tant que Olive,")).toBeTruthy();
-  expect(screen.queryByText("Oscar, opérateur de la plateforme,")).not.toBeNull();
-  expect(screen.queryByText("Le nettoyage quotidien")).not.toBeNull();
+  expect(await screen.findByText("A platform operator, as Olive,")).toBeTruthy();
+  expect(screen.queryByText("Oscar, platform operator,")).not.toBeNull();
+  expect(screen.queryByText("The daily cleanup")).not.toBeNull();
   expect(
-    screen.queryByText("a marqué expirée l'invitation de invitee@example.test"),
+    screen.queryByText("marked the invitation for invitee@example.test expired"),
   ).not.toBeNull();
-  expect(screen.queryByText("Quelqu'un sans compte")).not.toBeNull();
-  expect(screen.queryByText("Compte supprimé")).not.toBeNull();
+  expect(screen.queryByText("Someone without an account")).not.toBeNull();
+  expect(screen.queryByText("Deleted account")).not.toBeNull();
 });

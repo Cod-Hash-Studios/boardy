@@ -1,4 +1,4 @@
-import { type BroadcastCopy, LOCALES, type Locale } from "@app/types";
+import type { BroadcastCopy } from "@app/types";
 import type { BroadcastCountDTO } from "@app/types/modules/broadcasts/dto";
 import {
   BROADCAST_CANCEL_REASONS,
@@ -33,6 +33,9 @@ export const broadcastCancelReasonEnum = pgEnum(
   BROADCAST_CANCEL_REASONS,
 );
 
+/** What a row may name: French, which the product spoke until 2026-12-27, stays in the older ones. */
+const STORED_LOCALES = ["fr", "en"] as const;
+
 /**
  * A platform table. The target is columns, not `jsonb`, so a deleted account
  * or organization clears what names it. Never deleted: its counts are frozen
@@ -54,7 +57,7 @@ export const broadcasts = pgTable(
     targetUserId: uuid("target_user_id").references(() => user.id, { onDelete: "set null" }),
     targetSegment: text("target_segment"),
     targetPlatforms: text("target_platforms").array().$type<DevicePlatform[]>().notNull(),
-    targetLocales: text("target_locales").array().$type<Locale[]>().notNull(),
+    targetLocales: text("target_locales").array().notNull(),
     sendAt: timestamp("send_at", { withTimezone: true }),
     fanoutCursor: uuid("fanout_cursor"),
     /** `null` while the counts are read live. */
@@ -92,7 +95,7 @@ export const broadcasts = pgTable(
     // `text` arrays checked here, since the enum types belong to the notifications module.
     check(
       "broadcasts_lists",
-      sql`${table.channels} <@ ${sql.raw(`array[${NOTIFICATION_CHANNELS.map((c) => `'${c}'`).join(", ")}]::text[]`)} and ${table.targetPlatforms} <@ ${sql.raw(`array[${DEVICE_PLATFORMS.map((p) => `'${p}'`).join(", ")}]::text[]`)} and ${table.targetLocales} <@ ${sql.raw(`array[${LOCALES.map((l) => `'${l}'`).join(", ")}]::text[]`)}`,
+      sql`${table.channels} <@ ${sql.raw(`array[${NOTIFICATION_CHANNELS.map((c) => `'${c}'`).join(", ")}]::text[]`)} and ${table.targetPlatforms} <@ ${sql.raw(`array[${DEVICE_PLATFORMS.map((p) => `'${p}'`).join(", ")}]::text[]`)} and ${table.targetLocales} <@ ${sql.raw(`array[${STORED_LOCALES.map((l) => `'${l}'`).join(", ")}]::text[]`)}`,
     ),
     check(
       "broadcasts_cancelled",

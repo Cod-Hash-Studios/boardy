@@ -34,6 +34,7 @@ import {
   touchBoard,
 } from "../../boards";
 import { boardFileUrl, sealsTakeBack, takeBackSeal } from "../addresses";
+import { changedElement } from "../changed";
 import { applyEdits, markElements, takeBack } from "../edits";
 import { absentFonts } from "../font-mirror";
 import { fontsNamed, loadsIn, shownBy, warningsOf } from "../html";
@@ -183,7 +184,10 @@ function holderUnder(
  * is written over as one with no ids: a lost file must not keep its screen from being written.
  */
 async function fileWithIds(grant: Grant, row: ScreenRow | null): Promise<string | null> {
-  if (!row || heldIds(row)?.length === 0) return null;
+  return !row || heldIds(row)?.length === 0 ? null : fileOf(grant, row);
+}
+
+async function fileOf(grant: Grant, row: ScreenRow): Promise<string | null> {
   try {
     return await readHtml(grant, row.fileKey);
   } catch (error) {
@@ -227,7 +231,11 @@ export async function putScreen(
   ]);
   await assertRoomFor(grant, sent.byteLength - (seen?.sizeBytes ?? 0), seen ? 0 : 1);
   await spendSent(caller, sent.byteLength);
-  const { html, ids } = keepIds(await fileWithIds(grant, seen), input.html);
+  const held = await fileWithIds(grant, seen);
+  const { html, ids } = keepIds(held, input.html);
+  // What an agent changed of it, which the boards open on it go to (BRD-74).
+  const before = caller.agent && seen ? (held ?? (await fileOf(grant, seen))) : null;
+  const at = before === null ? null : changedElement(before, html);
   const sentSha256 = new Bun.CryptoHasher("sha256").update(sent).digest("hex");
   const assets = new Set(assetRows.map((row) => row.name));
   const warnings = warningsOf(html, assets, sheet !== null, await absentFonts(fontsNamed(html)));
@@ -373,7 +381,16 @@ export async function putScreen(
     return written;
   });
   // As it was sent: the folder it came from holds that version, where another reads the one stored.
-  await tellFolders(grant, { boardId }, { subject: "screen", path, sha256: sentSha256 });
+  await tellFolders(
+    grant,
+    { boardId },
+    {
+      subject: "screen",
+      path,
+      sha256: sentSha256,
+      ...(caller.agent ? { written: { screenId: row.id, sha256: stored.sha256, at } } : {}),
+    },
+  );
   return screenDTO(grant, row, board);
 }
 

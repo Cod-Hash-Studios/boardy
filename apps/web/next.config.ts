@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { resolve } from "path";
 import { DESKTOP_REDIRECTS } from "./src/config/desktop-release";
+import { FRENCH_REDIRECTS } from "./src/config/french-addresses";
 import { IMAGE_REMOTE_PATTERNS } from "./src/config/image-hosts";
 import { HTTPS_ONLY, securityHeaders } from "./src/config/security-headers";
 
@@ -60,7 +61,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: resolve(__dirname, "../.."),
   },
-  redirects: async () => DESKTOP_REDIRECTS,
+  redirects: async () => [...DESKTOP_REDIRECTS, ...FRENCH_REDIRECTS],
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders(HTTPS_ONLY) },

@@ -6,6 +6,8 @@ export {
   projectBoardsHook,
 } from "./figures";
 export {
+  /** @public a first project, which `start` makes. */
+  createProject,
   /** @public the projects a caller sees, with their access: where `screens` may copy a board to (BRD-47). */
   listProjects,
   /** @public the live projects `boards` searches across (BRD-45). */

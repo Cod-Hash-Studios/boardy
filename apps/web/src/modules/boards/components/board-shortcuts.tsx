@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
 import { BOARD_SHORTCUTS, isMac, type Keys, TOOL_SHORTCUTS, WORDS_SHORTCUTS } from "../engine/keys";
 
-/** The board's shortcuts, as this platform writes them (`BOARD · Menu`, « Raccourcis »). */
+/** The board's shortcuts, as this platform writes them (`BOARD · Menu`, “Shortcuts”). */
 export function BoardShortcuts({
   open,
   onOpenChange,

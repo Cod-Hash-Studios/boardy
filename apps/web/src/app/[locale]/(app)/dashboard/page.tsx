@@ -15,7 +15,7 @@ import {
   getServerOrganization,
   getServerPlace,
 } from "@/lib/auth/organization";
-import { getServerLanding, getServerSession } from "@/lib/auth/session";
+import { getServerLanding, getServerSession, getServerStart } from "@/lib/auth/session";
 import {
   getServerActiveOrganization,
   getServerReceivedInvitations,
@@ -52,11 +52,18 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     redirect({ href: "/nothing-open", locale });
     return null;
   }
-  const [organizationId, named, session] = await Promise.all([
+  const [organizationId, named, session, start] = await Promise.all([
     getServerOrganization(),
     getNamedOrganization(),
     forwardedHeaders(),
+    getServerStart(),
   ]);
+  // STA-14: a start that goes on opens where it was left, until it ends. The home of an
+  // organization asked for by name is its own.
+  if (start && !named) {
+    redirect({ href: "/start", locale });
+    return null;
+  }
   // AUTH-10 and SHR-02: a guest lands on what was shared with them last, whichever organization
   // holds it, while it is open to them. The home of an organization asked for by name is its own.
   const shared =

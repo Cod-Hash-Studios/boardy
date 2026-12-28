@@ -13,10 +13,12 @@ describe("a notification email's links", () => {
     forgetPushKeys();
     answerFetch(async () => Response.json({ data: { push: { web: null } } }));
     const answer = await proxy(
-      new NextRequest(`http://localhost:3000/fr/admin/notifications/${id}`),
+      new NextRequest(`http://localhost:3000/en/admin/notifications/${id}`),
     );
     expect(answer.status).toBe(307);
-    expect(new URL(answer.headers.get("location") ?? "").pathname).toBe(`/fr/admin/annonces/${id}`);
+    expect(new URL(answer.headers.get("location") ?? "").pathname).toBe(
+      `/admin/notifications/${id}`,
+    );
   });
 
   it("open pages that send no referrer, the token being in their address", () => {

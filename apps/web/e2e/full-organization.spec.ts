@@ -24,9 +24,9 @@ test("MEM-15: an agent fills the organization: its person is told whom to call, 
     select organization_id, board_id, page_id, 'filler', 'filler-' || n || '.html', file_key, file_sha256, 0, 0, 0, 390, 844
     from screen, generate_series(1, 4998) as n where id = ${first.id}`;
 
-  await page.goto(`/fr/projets/${project.id}`);
+  await page.goto(`/projects/${project.id}`);
   await expect(page.getByRole("link", { name: "Maquettes app" }).first()).toBeVisible();
-  const told = page.getByRole("dialog", { name: t("fr", "screens.full.title") });
+  const told = page.getByRole("dialog", { name: t("en", "screens.full.title") });
   await expect(told).toBeHidden();
 
   // The last place is taken by the agent, in another window: its person comes back to the tab.
@@ -37,9 +37,9 @@ test("MEM-15: an agent fills the organization: its person is told whom to call, 
     );
     await expect(told).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 60_000 });
-  await expect(told.getByText(/^5\s000 sur 5\s000$/)).toBeVisible();
+  await expect(told.getByText("5,000 of 5,000")).toBeVisible();
   await expect(
-    told.getByRole("link", { name: t("fr", "screens.full.call", { phone: PHONE }) }),
+    told.getByRole("link", { name: t("en", "screens.full.call", { phone: PHONE }) }),
   ).toHaveAttribute("href", "tel:+41000000000");
   await page.keyboard.press("Escape");
   await expect(told).toBeHidden();
@@ -59,13 +59,13 @@ test("MEM-15: an agent fills the organization: its person is told whom to call, 
   await expect(told).toBeHidden();
   const duplicate = async () => {
     await page
-      .getByRole("button", { name: t("fr", "boards.grid.actions", { name: "Maquettes app" }) })
+      .getByRole("button", { name: t("en", "boards.grid.actions", { name: "Maquettes app" }) })
       .first()
       .click();
-    await page.getByRole("menuitem", { name: t("fr", "boards.grid.duplicate") }).click();
+    await page.getByRole("menuitem", { name: t("en", "boards.grid.duplicate") }).click();
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: t("fr", "boards.grid.copy.submit") })
+      .getByRole("button", { name: t("en", "boards.grid.copy.submit") })
       .click();
     await expect(told).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(1);

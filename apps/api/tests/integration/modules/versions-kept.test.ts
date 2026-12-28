@@ -1,16 +1,17 @@
 import { beforeEach, describe, expect, it } from "bun:test";
 import { AGENT_CAPABILITIES, type AgentCapability } from "@app/types/modules/agents/enums";
-import type { PageChangesResultDTO, PageDTO } from "@app/types/modules/boards/dto";
+import type { BoardPlayDTO, PageChangesResultDTO, PageDTO } from "@app/types/modules/boards/dto";
 import type {
   BoardCopyDTO,
   ScreenDTO,
   ScreenFileDTO,
   VariablesDTO,
 } from "@app/types/modules/screens/dto";
-import type { RestoredDTO, VersionDTO } from "@app/types/modules/versions/dto";
+import type { RestoredDTO, ScreenVersionDTO, VersionDTO } from "@app/types/modules/versions/dto";
 import { eq } from "drizzle-orm";
 import { one } from "../../../src/db/returning";
 import { archiveEntries, boardNodes, boards, boardVersions, screens } from "../../../src/db/schema";
+import { serveScreensFile } from "../../../src/modules/screens/origin";
 import { expectFail, expectSuccess } from "../../helpers/assertions";
 import { clearTestUser, signInMember } from "../../helpers/auth-mock";
 import { db, resetDb } from "../../helpers/db";
@@ -492,5 +493,81 @@ describe("a version restored", () => {
     ]);
     expect(answer.skipped).toEqual([expect.objectContaining({ id: screen.id, reason: "changed" })]);
     expect((await row(screen.id)).x).toBe(0);
+  });
+});
+
+describe("a version played", () => {
+  it("HIS-09: its screens are served as they were, their parts too, with the links and the states they had, and nothing else of the board", async () => {
+    const { boardId, pageId, agent, named } = await board();
+    const claude = await agent("Claude");
+    const nav = await claude.part("nav.html", "<nav>Avant</nav>");
+    const include = '<boardy-part src="parts/nav.html"></boardy-part>';
+    const home = await claude.screen("home.html", `<h1>Un</h1>${include}<a href="cart.html">x</a>`);
+    await claude.screen("cart.html", '<p data-cb-when="empty">Vide</p>');
+    const version = await named();
+    await claude.screen("home.html", "<h1>Deux</h1>", { base: home.sha256 });
+    await claude.part("nav.html", "<nav>Après</nav>", nav.json.data.sha256);
+    await claude.screen("later.html", "<h1>Plus tard</h1>");
+
+    const answer = await GET<{ data: BoardPlayDTO }>(
+      app,
+      `/api/v1/versions/${version}/play?page=${pageId}`,
+      withAuth(),
+    );
+    expect(answer.status).toBe(200);
+    const { screens: played, prototype, flows } = answer.json.data;
+    expect(played.map(({ path }) => path).sort()).toEqual(["cart.html", "home.html"]);
+    const [then, cart] = ["home.html", "cart.html"].map((path) =>
+      played.find((one) => one.path === path),
+    );
+    if (!then || !cart) throw new Error("both screens are in it");
+    expect(prototype.links).toEqual([{ from: then.id, to: cart.id }]);
+    expect(prototype.states).toEqual([{ id: cart.id, names: ["empty"] }]);
+    expect(flows.flatMap((flow) => flow.screens).sort()).toEqual([then.id, cart.id].sort());
+
+    const read = async (url: string) => {
+      const served = await serveScreensFile(url);
+      return served && new TextDecoder().decode(served.body);
+    };
+    const page = await read(then.url);
+    expect(page).toContain("Un</h1>");
+    expect(page).toContain("Avant");
+    expect(page).not.toContain("Deux");
+    const beside = (path: string) => then.url.replace(/home\.html.*$/, path);
+    expect(await read(beside("variables.css"))).toBe("");
+    for (const path of ["later.html", `images/${then.id}/small.webp`, "parts/nav.html"])
+      expect(await read(beside(path))).toBeNull();
+    // Its version gone, its addresses open nothing more than a file already read.
+    expect(await read(then.url.replace(/\/b\/[^/]{4}/, "/b/AAAA"))).toBeNull();
+    expect(boardId).toBe(answer.json.data.boardId);
+  });
+
+  it("HIS-09: a screen is followed through the versions, each saying whether its file changed", async () => {
+    const { agent, named } = await board();
+    const claude = await agent("Claude");
+    await claude.screen("cart.html", "<h1>Panier</h1>");
+    const none = await named();
+    const home = await claude.screen("home.html", "<h1>Un</h1>");
+    const first = await named();
+    const same = await named();
+    await claude.screen("home.html", "<h1>Deux</h1>", { base: home.sha256 });
+    const second = await named();
+    const answer = await GET<{ data: ScreenVersionDTO[] }>(
+      app,
+      `/api/v1/screens/${home.id}/versions`,
+      withAuth(),
+    );
+    expect(answer.status).toBe(200);
+    const told = new Map(answer.json.data.map((one) => [one.id, one]));
+    expect([none, first, same, second].map((id) => told.get(id)?.screen?.id ?? null)).toEqual([
+      null,
+      home.id,
+      home.id,
+      home.id,
+    ]);
+    // An agent's pass closed by the name given is a version too, and the one that says the change.
+    const changed = answer.json.data.filter((one) => one.changed);
+    expect(changed).toHaveLength(2);
+    expect(told.get(same)?.changed).toBe(false);
   });
 });

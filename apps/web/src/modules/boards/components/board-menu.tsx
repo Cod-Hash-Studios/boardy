@@ -1,9 +1,14 @@
 "use client";
 
-import { useBoards, useSearchBoards, useUpdateBoard } from "@app/data/modules/boards/hooks";
+import {
+  useBoards,
+  useRecentBoards,
+  useSearchBoards,
+  useUpdateBoard,
+} from "@app/data/modules/boards/hooks";
 import { useProjects } from "@app/data/modules/projects/hooks";
 import { useMe } from "@app/data/modules/users/hooks";
-import type { BoardDTO, BoardFoundDTO } from "@app/types/modules/boards/dto";
+import type { BoardDTO, BoardFoundDTO, RecentBoardDTO } from "@app/types/modules/boards/dto";
 import type { ProjectDTO } from "@app/types/modules/projects/dto";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -14,10 +19,11 @@ import {
   LogOut,
   type LucideIcon,
   RotateCcw,
+  SlidersHorizontal,
   Square,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useEffectEvent, useId, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { QueryState } from "@/components/query-state";
 import { SchemePicker } from "@/components/scheme-picker";
 import { SearchField } from "@/components/search-field";
@@ -64,12 +70,14 @@ export interface BoardMenuProps {
 const ROW =
   "flex min-h-(--size-input) w-full items-center gap-3 rounded-control px-3 text-start outline-none transition-[background-color,scale] duration-(--duration-fast) ease-out hover:bg-muted focus-visible:focus-ring focus-visible:ring-ring active:scale-press active:bg-accent";
 
+/** The boards last changed that the menu names, the one open left out. */
+const RECENT = 4;
+
 /**
- * The board's menu (`BOARD · Menu · Main`): what a board offers beside its canvas and its bar, in a
- * panel from the left. The organisation's boards by project, how the board is looked at, its
- * settings and its shortcuts, and the person at its foot. At its head, the way back to the app.
- * Nothing else the bar already holds: the export and the share are there. Each entry that opens something closes
- * the panel first.
+ * The board's menu (`BOARD · Menu · Main`), in a panel from the left: at its head the way back to the
+ * app and the search, then the boards last changed and the organization's by folder, and nothing
+ * else. How the board is looked at, its shortcuts and the way out stand behind one press, in the same
+ * panel. Each entry that opens something closes the panel first.
  */
 export function BoardMenu({
   open,
@@ -85,6 +93,20 @@ export function BoardMenu({
   const t = useTranslations("boards.menu");
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [pane, setPane] = useState<"boards" | "preferences">("boards");
+  const preferences = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  // The keyboard goes on from what opened the pane, or from its way back.
+  const turned = useRef(false);
+  useEffect(() => {
+    if (!turned.current) return;
+    turned.current = false;
+    (pane === "preferences" ? back : preferences).current?.focus();
+  }, [pane]);
+  const turn = (to: typeof pane) => {
+    turned.current = true;
+    setPane(to);
+  };
   // The board's own project, for its logo in the header: the tree's read, made once for both.
   const projects = useProjects();
   const here = project ? projects.data?.find((each) => each.id === project.id) : undefined;
@@ -94,53 +116,151 @@ export function BoardMenu({
     close();
     setTimeout(act, 0);
   };
+  const go = (id: string) =>
+    leave(() => router.push({ pathname: "/boards/[boardId]", params: { boardId: id } }));
+  const settings = acts.find(({ id }) => id === "settings");
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) setPane("boards");
+      }}
+    >
       <SheetContent side="left" className="gap-0 p-3 sm:m-3 sm:h-auto sm:rounded-window">
-        <header className="flex min-h-(--size-target) items-center gap-2 px-1 pe-12">
-          {/* The way back to the app, at the panel's head: its project, or the home. */}
-          <Hint label={project ? t("back", { project: project.name }) : t("home")}>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() =>
-                leave(() =>
-                  router.push(
-                    project
-                      ? { pathname: "/projects/[projectId]", params: { projectId: project.id } }
-                      : "/dashboard",
-                  ),
-                )
-              }
-            >
-              <ArrowLeft aria-hidden />
-            </Button>
-          </Hint>
-          {here ? logo(here) : null}
-          <SheetTitle className="min-w-0 truncate">{board.name}</SheetTitle>
-        </header>
-        <div className="mt-2 flex min-h-0 flex-1 flex-col gap-(--spacing-stack) overflow-y-auto scroll-shadow">
-          <Tree
-            board={board}
-            projectId={project?.id ?? null}
-            query={query}
-            onQuery={setQuery}
-            organization={organization?.name ?? null}
-            logo={logo}
-            open={(id) =>
-              leave(() => router.push({ pathname: "/boards/[boardId]", params: { boardId: id } }))
-            }
-          />
-          <Appearance board={board} phone={phone} />
-          <nav aria-label={t("actions")} className="flex flex-col">
-            {acts.map((act) => (
-              <Entry key={act.id} act={act} onSelect={then(act.run)} />
-            ))}
-          </nav>
-        </div>
-        <Account leave={leave} />
+        {pane === "preferences" ? (
+          <>
+            <header className="flex min-h-(--size-target) items-center gap-2 px-1 pe-12">
+              <Hint label={t("boards")}>
+                <Button ref={back} variant="ghost" size="icon-sm" onClick={() => turn("boards")}>
+                  <ArrowLeft aria-hidden />
+                </Button>
+              </Hint>
+              <SheetTitle>{t("preferences")}</SheetTitle>
+            </header>
+            <div className="mt-3 flex min-h-0 flex-1 flex-col gap-(--spacing-stack) overflow-y-auto duration-(--duration-base) ease-out animate-in fade-in-0 slide-in-from-right-6">
+              <Appearance board={board} phone={phone} />
+              <nav aria-label={t("actions")} className="flex flex-col">
+                {acts
+                  .filter((act) => act !== settings)
+                  .map((act) => (
+                    <Entry key={act.id} act={act} onSelect={then(act.run)} />
+                  ))}
+                <SignOut leave={leave} />
+              </nav>
+            </div>
+          </>
+        ) : (
+          <>
+            <header className="flex min-h-(--size-target) items-center gap-2 px-1 pe-12">
+              {/* The way back to the app, at the panel's head: its project, or the home. */}
+              <Hint label={project ? t("back", { project: project.name }) : t("home")}>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() =>
+                    leave(() =>
+                      router.push(
+                        project
+                          ? { pathname: "/projects/[projectId]", params: { projectId: project.id } }
+                          : "/dashboard",
+                      ),
+                    )
+                  }
+                >
+                  <ArrowLeft aria-hidden />
+                </Button>
+              </Hint>
+              {here ? logo(here) : null}
+              <SheetTitle className="min-w-0 truncate">{board.name}</SheetTitle>
+            </header>
+            <SearchField
+              label={t("search")}
+              value={query}
+              onSearch={setQuery}
+              className="mx-1 mt-3 shrink-0"
+            />
+            <div className="mt-3 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-3">
+              {query.trim() ? null : <Recent current={board.id} open={go} />}
+              <Tree
+                board={board}
+                projectId={project?.id ?? null}
+                query={query}
+                organization={organization?.name ?? null}
+                logo={logo}
+                open={go}
+              />
+            </div>
+            <footer className="flex items-center gap-1 pt-1">
+              <Person leave={leave} />
+              <Hint label={t("preferences")} side="top">
+                <Button
+                  ref={preferences}
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => turn("preferences")}
+                >
+                  <SlidersHorizontal aria-hidden />
+                </Button>
+              </Hint>
+              {settings ? (
+                <Hint label={settings.label} side="top">
+                  <Button variant="ghost" size="icon" onClick={then(settings.run)}>
+                    <settings.icon aria-hidden />
+                  </Button>
+                </Hint>
+              ) : null}
+            </footer>
+          </>
+        )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** A screen of the board, the last written, else the board as it was last left. */
+const pictureOf = ({ covers, previewUrl }: RecentBoardDTO) => covers?.[0]?.url ?? previewUrl;
+
+/** The boards last changed (BRD-49), whatever their folder, each by its picture. */
+function Recent({ current, open }: { current: string; open: (boardId: string) => void }) {
+  const t = useTranslations("boards.menu");
+  const headingId = useId();
+  const boards = useRecentBoards();
+  const shown = (boards.data ?? []).filter(({ id }) => id !== current).slice(0, RECENT);
+  // Said by the folders under it, which are the same boards: nothing to wait for, nothing to retry.
+  if (shown.length === 0) return null;
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-1">
+      <h2 id={headingId} className="px-3 type-caption text-muted-foreground">
+        {t("recent")}
+      </h2>
+      <ul className="flex flex-col">
+        {shown.map((board) => {
+          const picture = pictureOf(board);
+          return (
+            <li key={board.id}>
+              <button type="button" onClick={() => open(board.id)} className={cn(ROW, "py-1")}>
+                <span
+                  aria-hidden
+                  className="h-9 w-14 shrink-0 overflow-hidden rounded-item bg-muted"
+                >
+                  {picture ? (
+                    // biome-ignore lint/performance/noImgElement: a short-lived signed address, which an optimiser would cache past its life.
+                    <img src={picture} alt="" decoding="async" className="size-full object-cover" />
+                  ) : null}
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate type-body-strong">{board.name}</span>
+                  <span className="truncate type-caption text-muted-foreground">
+                    {board.projectName}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -165,7 +285,6 @@ function Tree({
   board,
   projectId,
   query,
-  onQuery,
   organization,
   logo,
   open,
@@ -173,14 +292,12 @@ function Tree({
   board: BoardDTO;
   projectId: string | null;
   query: string;
-  onQuery: (query: string) => void;
   organization: string | null;
   logo: BoardMenuProps["logo"];
   open: (boardId: string) => void;
 }) {
   const t = useTranslations("boards.menu");
   const projects = useProjects();
-  const searchId = useId();
   const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(
     () => new Set(projectId ? [projectId] : []),
   );
@@ -194,18 +311,10 @@ function Tree({
       return next;
     });
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+    <section aria-labelledby={headingId} className="flex flex-col gap-1">
       <h2 id={headingId} className="px-3 type-caption text-muted-foreground">
-        {organization ? t("boardsOf", { organization }) : t("boards")}
+        {words ? (organization ? t("boardsOf", { organization }) : t("boards")) : t("folders")}
       </h2>
-      {/* A margin of its own: the list scrolls, and would cut the field's focus ring at its sides. */}
-      <SearchField
-        id={searchId}
-        label={t("search")}
-        value={query}
-        onSearch={onQuery}
-        className="mx-1"
-      />
       <QueryState query={projects} skeleton={<RowsSkeleton rows={4} />} error={t("loadError")}>
         {(list) =>
           words ? (
@@ -389,10 +498,11 @@ function Appearance({ board, phone }: { board: BoardDTO; phone: boolean }) {
   const titleId = useId();
   const themeId = useId();
   const groundId = useId();
-  const { ground, cursors, loops, setGround, setCursors, setLoops } = useBoardPreferences();
+  const { ground, cursors, loops, agents, setGround, setCursors, setLoops, setAgents } =
+    useBoardPreferences();
   return (
     <section aria-labelledby={titleId} className="flex flex-col">
-      <h2 id={titleId} className="px-3 pb-1 type-caption text-muted-foreground">
+      <h2 id={titleId} className="sr-only">
         {t("appearance")}
       </h2>
       <Line label={t("theme")} labelId={themeId}>
@@ -425,6 +535,7 @@ function Appearance({ board, phone }: { board: BoardDTO; phone: boolean }) {
           </Line>
           <Setting label={t("cursors")} checked={cursors} onChange={setCursors} />
           <Setting label={t("loops")} checked={loops} onChange={setLoops} />
+          <Setting label={t("agents")} checked={agents} onChange={setAgents} />
         </>
       )}
     </section>
@@ -543,52 +654,45 @@ function Setting({
   );
 }
 
-/** The person, at the panel's foot: their account, and the way out of it. */
-function Account({ leave }: { leave: BoardMenuProps["leave"] }) {
-  const t = useTranslations("boards.menu");
+/** The person, at the panel's foot: their account, a press away. */
+function Person({ leave }: { leave: BoardMenuProps["leave"] }) {
   const { data: me } = useMe();
+  const router = useRouter();
+  if (!me) return <span className="flex-1" />;
+  return (
+    <button
+      type="button"
+      onClick={() => leave(() => router.push("/settings/profile"))}
+      className={cn(ROW, "min-w-0 flex-1 px-2")}
+    >
+      <Avatar size="sm">
+        <AvatarFallback
+          style={{ backgroundColor: hashColor(me.id), color: "var(--color-avatar-foreground)" }}
+        >
+          {getInitials(me.name)}
+        </AvatarFallback>
+      </Avatar>
+      <span className="truncate type-body-strong">{me.name}</span>
+    </button>
+  );
+}
+
+function SignOut({ leave }: { leave: BoardMenuProps["leave"] }) {
+  const t = useTranslations("boards.menu");
   const router = useRouter();
   const queryClient = useQueryClient();
   const say = useOutcome();
-  if (!me) return null;
   return (
-    <footer className="mt-2 flex items-center gap-1">
-      <button
-        type="button"
-        onClick={() => leave(() => router.push("/settings/profile"))}
-        className={cn(ROW, "min-w-0 flex-1 py-2")}
-      >
-        <Avatar className="size-9">
-          <AvatarFallback
-            style={{
-              backgroundColor: hashColor(me.id),
-              color: "var(--color-avatar-foreground)",
-            }}
-          >
-            {getInitials(me.name)}
-          </AvatarFallback>
-        </Avatar>
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate type-body-strong">{me.name}</span>
-          <span className="truncate type-caption text-muted-foreground">{me.email}</span>
-        </span>
-      </button>
-      <Hint label={t("signOut")} side="top">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() =>
-            leave(async () => {
-              // A failed sign-out leaves the session valid, so the board stays.
-              if (!(await say(signOut(queryClient).then(unwrap)))) return;
-              router.push("/");
-              router.refresh();
-            })
-          }
-        >
-          <LogOut aria-hidden />
-        </Button>
-      </Hint>
-    </footer>
+    <Entry
+      act={{ id: "sign-out", label: t("signOut"), icon: LogOut, run: () => {} }}
+      onSelect={() =>
+        leave(async () => {
+          // A failed sign-out leaves the session valid, so the board stays.
+          if (!(await say(signOut(queryClient).then(unwrap)))) return;
+          router.push("/");
+          router.refresh();
+        })
+      }
+    />
   );
 }

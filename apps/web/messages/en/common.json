@@ -83,6 +83,12 @@
     "settings": "Cookie preferences",
     "title": "Can we measure how you use the product?"
   },
+  "copyBox": {
+    "copied": "Copied.",
+    "copy": "Copy",
+    "failed": "Copying didn't work: select the text and copy it.",
+    "what": "Copy {what}"
+  },
   "date": {
     "change": "Change the date, {date}",
     "day": "{date}{today, select, yes {, today} other {}}{selected, select, yes {, selected} other {}}",
@@ -92,8 +98,11 @@
     "previousMonth": "Previous month"
   },
   "desktopApp": {
+    "browser": "Open in the browser",
+    "closeTab": "You can close this tab",
     "never": "Always open in the browser",
     "opened": "Opened in the {app} app",
+    "opening": "Opening in the {app} app",
     "stay": "Continue here"
   },
   "element": {
@@ -161,9 +170,7 @@
   "goHome": "Go home",
   "loading": "Loading…",
   "locale": {
-    "en": "English",
-    "fr": "Français",
-    "label": "Language"
+    "en": "English"
   },
   "lostLinkDescription": "It expired, or it was taken back. Whoever sent it can make a new one.",
   "lostLinkTitle": "This link no longer works",
@@ -183,6 +190,30 @@
   "notFoundDescription": "It was deleted, its address changed, or you have no access to it.",
   "notFoundSignedIn": "It was deleted, its address changed, or {email} has no access to it.",
   "notFoundTitle": "Page not found",
+  "references": {
+    "addImage": "Add an image",
+    "attached": "What goes with it",
+    "creditBy": "{site}, by {by}",
+    "remove": "Take out: {title}",
+    "types": {
+      "3d": "3D",
+      "chat": "Chats",
+      "checkout": "Checkout",
+      "dashboard": "Dashboards",
+      "detail": "Details",
+      "editor": "Editors",
+      "landing": "Landing pages",
+      "list": "Lists",
+      "map": "Maps",
+      "onboarding": "Onboarding",
+      "pricing": "Pricing",
+      "product": "Products",
+      "reading": "Reading",
+      "search": "Search",
+      "settings": "Settings",
+      "sign-in": "Sign in"
+    }
+  },
   "retry": "Retry",
   "settings": {
     "close": "Close the settings",

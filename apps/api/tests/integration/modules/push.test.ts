@@ -303,7 +303,7 @@ describe("the push sender, through the drain", () => {
     expect(fake.sends).toHaveLength(1);
     expect(firstMessage()).toEqual({
       fid: "fid-1",
-      notification: { title: "Probe happened (fr)", body: "Plan happened (fr)." },
+      notification: { title: "Probe happened (en)", body: "Plan happened (en)." },
       data: { notificationId: id, link: "/account", organizationId: org.id },
       android: {
         collapse_key: id,
@@ -342,7 +342,7 @@ describe("the push sender, through the drain", () => {
     await pushed(registry);
     await drainAll({ senders: { push: createPushSender(sender(), registry) }, registry });
     const message = firstMessage() as { notification: unknown; data: object };
-    expect(message.notification).toEqual(GENERIC_PUSH.fr);
+    expect(message.notification).toEqual(GENERIC_PUSH.en);
     expect(JSON.stringify(message)).not.toContain("Plan");
   });
 
@@ -353,7 +353,7 @@ describe("the push sender, through the drain", () => {
         ...PROBE,
         copy: {
           ...PROBE.copy,
-          fr: { ...PROBE.copy.fr, body: () => long.repeat(10) },
+          en: { ...PROBE.copy.en, body: () => long.repeat(10) },
         },
       },
     } as NotificationRegistry;

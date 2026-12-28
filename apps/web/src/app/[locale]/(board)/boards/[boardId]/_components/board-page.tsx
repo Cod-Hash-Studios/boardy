@@ -3,6 +3,7 @@
 import { may } from "@app/utils/permissions";
 import { useRouter } from "@/i18n/navigation";
 import { loadable } from "@/lib/loadable";
+import { AgentMark } from "@/modules/agents/components/agent-mark";
 import { BoardEditor } from "@/modules/boards/components/board-editor";
 import { useActiveOrganization, useMyRole } from "@/modules/organizations/hooks";
 import { ProjectLogo } from "@/modules/projects/components/project-logo";
@@ -25,6 +26,11 @@ const Publications = loadable(() =>
 /** `comments`' layer over the board: its pins, its threads and their list (CMT-01 to CMT-10). */
 const BoardComments = loadable(() =>
   import("@/modules/comments/components/board-comments").then((m) => m.BoardComments),
+);
+
+/** The same over the prototype played beside the board (CMT-16). */
+const PlayComments = loadable(() =>
+  import("@/modules/comments/components/play-comments").then((m) => m.PlayComments),
 );
 
 /** `proposals`' layer: the letters over each screen, and their panel (PRP-16). */
@@ -53,6 +59,8 @@ const ComponentSettings = loadable(() =>
 const PlayFrame = loadable(() =>
   import("@/modules/boards/components/play-frame").then((m) => m.PlayFrame),
 );
+
+const MARKS = { claude: <AgentMark name="claude" />, openai: <AgentMark name="openai" /> };
 
 /** The share sheet and the left panel's tabs, loaded once the board is drawn. */
 const SOON = [ShareDialog, PublicLink, Publications, ComponentsTab, TokensTab];
@@ -83,9 +91,11 @@ export function BoardPage({
       {...props}
       project={project}
       soon={SOON}
+      agentMarks={MARKS}
       organization={named ? { name: named } : null}
       logo={(each) => <ProjectLogo logo={each.logo} name={each.name} className="size-6" />}
       layer={(surface) => <BoardComments surface={surface} />}
+      remarks={(surface) => <PlayComments surface={surface} />}
       proposals={(surface) => (
         <BoardProposals
           surface={surface}

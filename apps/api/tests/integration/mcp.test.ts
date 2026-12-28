@@ -23,6 +23,7 @@ import {
   screenAssets,
   screenParts,
   screens,
+  session,
   shares,
   user as users,
 } from "../../src/db/schema";
@@ -47,6 +48,7 @@ import {
   insertTestZone,
 } from "../helpers/factories";
 import { runJobForTest, sendsJobs } from "../helpers/jobs";
+import { PLANTED, plantedLibrary } from "../helpers/library";
 import { GET, keyed, POST, PUT, withAgent, withAuth, withKey } from "../helpers/request";
 import {
   base64,
@@ -257,6 +259,7 @@ describe("the connector's transport", () => {
     expect((await narrow.listTools()).tools.map((tool) => tool.name)).toEqual([
       "outline",
       "context",
+      "references",
       "read",
       "search",
       "look",
@@ -488,11 +491,16 @@ describe("the connector's tools", () => {
     // Another's write lands right after each of the tool's readings, `times` times.
     const between = (times: number, content: (turn: number) => string) => {
       let left = times;
+      // A write reads the file too, theirs as the tool's, which follows each of its readings.
+      let isTheirs = false;
+      let reads = 0;
       return spyOn(storage, "read").mockImplementation(async (...given) => {
         const bytes = await original(...given);
-        if (given[1] === "screens.file" && left > 0) {
+        if (given[1] === "screens.file" && left > 0 && !isTheirs && ++reads % 2 === 1) {
           left -= 1;
+          isTheirs = true;
           await byHand(content(times - left));
+          isTheirs = false;
         }
         return bytes;
       });
@@ -1774,6 +1782,46 @@ describe("the connector's tools", () => {
     for (const one of [client, reading, narrow]) await one.close();
   });
 
+  it("AGT-19: the link an agent gives its person opens their app when they use it, the browser otherwise, and is one", async () => {
+    const { link, user, projectId, boardId, pageId } = await linked();
+    const client = await connect(link.secret);
+    const linksOf = async (name: string, input: Record<string, unknown>) =>
+      (await call(client, name, input)).text.match(/^Link.*?: .*$/gm);
+    const web = `Link: ${env.authOrigin}/boards/${boardId}`;
+    expect(await linksOf("context", { board: boardId })).toEqual([web]);
+    expect(await linksOf("outline", { board: boardId })).toEqual([web]);
+    // Someone else's app, one left for a month and one signed out of say nothing.
+    const app =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Boardy/0.2.0 Chrome/150.0 Electron/45.8 Safari/537.36";
+    const other = await insertTestUser();
+    const day = 24 * 60 * 60 * 1000;
+    const uses = (userId: string, userAgent: string, seen: number, left = 30) =>
+      db.insert(session).values({
+        userId,
+        userAgent,
+        token: crypto.randomUUID(),
+        updatedAt: new Date(Date.now() - seen * day),
+        expiresAt: new Date(Date.now() + left * day),
+      });
+    await uses(other.id, app, 0);
+    await uses(user.id, app, 31);
+    await uses(user.id, app, 1, -1);
+    await uses(user.id, app.replace("Electron/45.8 ", ""), 0);
+    expect(await linksOf("context", { board: boardId })).toEqual([web]);
+    await uses(user.id, app, 29);
+    const open = `Link: ${env.authOrigin}/open/${boardId}`;
+    expect(await linksOf("context", { board: boardId })).toEqual([open]);
+    expect(await linksOf("outline", { board: boardId, page: pageId })).toEqual([
+      `${open}?page=${pageId}`,
+    ]);
+    expect(await linksOf("outline", {})).toEqual([
+      `Link of a board: ${env.authOrigin}/open/<board id>`,
+    ]);
+    const made = await linksOf("create", { project: projectId, name: "Essais" });
+    expect(made?.[0]).toMatch(new RegExp(`^Link: ${env.authOrigin}/open/[0-9a-f-]{36}$`));
+    await client.close();
+  });
+
   it("AGT-15: the definitions, an ordinary board's outline and brief, and a write's answer keep to their budgets, in characters", async () => {
     const { link, org, boardId, pageId } = await linked();
     const client = await connect(link.secret);
@@ -2589,6 +2637,110 @@ Blocks, each a component
     expect(told.text).toStartWith(
       "In variables.css:\n  Colours: --ink #10241b (dark #fff)\n  Spacings: --space-4 16px\n",
     );
+    await client.close();
+  });
+});
+
+describe("the library of references, through the connector", () => {
+  it("LIB-11, LIB-12: references searches in the person's words, a small picture each, then opens one with its recipe", async () => {
+    await using _ = await plantedLibrary();
+    const { link } = await linked(["comment"]);
+    const client = await connect(link.secret);
+    const found = await call(client, "references", { words: "un site pour mon restaurant" });
+    const [said, ...pictures] = found.content;
+    const lines = said?.text?.split("\n").slice(1) ?? [];
+    expect(lines[0]).toBe(
+      "bistrot: The page of bistrot (Bistrot, by Studio Nord, https://bistrot.example). white, plain.",
+    );
+    expect(pictures.map(({ type, mimeType }) => [type, mimeType])).toEqual(
+      lines.map(() => ["image", "image/webp"]),
+    );
+    const one = await call(client, "references", { id: "bistrot" });
+    expect(one.content.map(({ type }) => type)).toEqual(["text", "image"]);
+    for (const part of [
+      "https://bistrot.example",
+      "- the title: from 5 % across and 10 % down, 50 × 40 %",
+      "- the blue: #1f5fe0",
+      "Recipe: One title of bistrot",
+    ])
+      expect(one.text).toContain(part);
+    expect((await call(client, "references", { id: "absent" })).failed).toBe(true);
+    // A link that may not arrange a board is not offered to put one there.
+    expect((await client.listTools()).tools.map(({ name }) => name)).not.toContain("pin");
+    await client.close();
+  });
+
+  it("LIB-11, LIB-18, LIB-19: references answers eight at most, of the screen its words name and the device asked", async () => {
+    const many = PLANTED.flatMap((one) =>
+      Array.from({ length: 10 }, (_, at) => ({ ...one, id: `${one.id}-${at}` })),
+    );
+    await using _ = await plantedLibrary(many);
+    const { link } = await linked(["comment"]);
+    const client = await connect(link.secret);
+    const pictures = async (asked: Record<string, string>) =>
+      (await call(client, "references", asked)).content.slice(1).length;
+    expect(await pictures({})).toBe(8);
+    const phones = await call(client, "references", { words: "a list", device: "phone" });
+    expect(phones.text.match(/^carnet-\d:/gm)).toHaveLength(8);
+    await client.close();
+  });
+
+  it("LIB-09: references says so when a server ships no library", async () => {
+    await using _ = await plantedLibrary(null);
+    const { link } = await linked();
+    const client = await connect(link.secret);
+    const none = await call(client, "references", { words: "un site" });
+    expect(none.failed).toBe(false);
+    expect(none.text).toContain("No reference here");
+    await client.close();
+  });
+
+  it("LIB-13, LIB-14: pin puts them in the section References with their site and its link, once, right of what stands there", async () => {
+    await using _ = await plantedLibrary();
+    const { link, boardId, pageId } = await linked();
+    const client = await connect(link.secret);
+    const refused = await call(client, "pin", { board: boardId, ids: ["bistrot", "absent"] });
+    expect(refused.failed).toBe(true);
+    const drawnOn = async () =>
+      (await db.select().from(boardNodes).where(eq(boardNodes.pageId, pageId))).filter(
+        ({ archivedAt }) => archivedAt === null,
+      );
+    const before = await drawnOn();
+    expect(before.some(({ name }) => name === "References")).toBe(false);
+
+    const placed = await call(client, "pin", { board: boardId, ids: ["bistrot"] });
+    expect(placed.text).toBe('In "References": Bistrot.');
+    const again = await call(client, "pin", { board: boardId, ids: ["armoire", "bistrot"] });
+    expect(again.text).toBe('In "References": Armoire.');
+    expect((await call(client, "pin", { board: boardId, ids: ["armoire"] })).text).toContain(
+      "There already",
+    );
+
+    const nodes = await drawnOn();
+    const sections = nodes.filter(({ name }) => name === "References");
+    expect(sections).toHaveLength(1);
+    const [section] = sections;
+    if (!section) throw new Error("no section");
+    const inside = nodes
+      .filter(({ parentId }) => parentId === section.id)
+      .sort((one, other) => one.x - other.x || one.y - other.y);
+    expect(inside.map(({ object }) => object?.kind)).toEqual(["image", "note", "image", "note"]);
+    const [picture, credit, next] = inside;
+    if (!picture || !credit || !next) throw new Error("not placed");
+    expect(credit.object).toMatchObject({
+      text: "Bistrot\nhttps://bistrot.example",
+      marks: [{ from: 8, to: 31, link: "https://bistrot.example" }],
+    });
+    expect([picture.w, picture.h]).toEqual([512, 320]);
+    expect(credit.y).toBeGreaterThanOrEqual(picture.y + picture.h);
+    expect(next.x).toBeGreaterThan(picture.x + picture.w);
+    for (const { x, y, w, h } of inside) {
+      expect(x + w).toBeLessThanOrEqual(section.x + section.w);
+      expect(y + h).toBeLessThanOrEqual(section.y + section.h);
+    }
+    // Nothing that stood on the page is under it.
+    for (const node of before.filter(({ parentId }) => parentId === null))
+      expect(section.x).toBeGreaterThanOrEqual(node.x + node.w);
     await client.close();
   });
 });

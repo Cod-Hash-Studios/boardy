@@ -43,7 +43,7 @@ test("BRD-65: a stylus draws as hard as it presses, the hand beside it does noth
     return nodes.flatMap(({ object }) => (object?.kind === "draw" ? [object] : []));
   };
 
-  await page.getByRole("button", { name: t("fr", "boards.board.tools.pencil") }).tap();
+  await page.getByRole("button", { name: t("en", "boards.board.tools.pencil") }).tap();
   // Across the screens and between them, harder and harder, a palm laid on the way.
   const y = 420;
   await pen("mousePressed", [300, y], 0.1);

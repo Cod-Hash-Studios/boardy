@@ -68,7 +68,7 @@ test("the edit of a screen in place: its delays, and what is outlined", async ({
       title: "Accueil",
     });
   await write(0);
-  await board.goto(`/fr/tableaux/${seeded.boardId}`);
+  await board.goto(`/boards/${seeded.boardId}`);
   const iframe = board.locator('[data-board-layer="live"] iframe[title="Accueil"]');
   const inside = board.frameLocator('[data-board-layer="live"] iframe[title="Accueil"]');
   await expect(inside.locator("#version")).toBeVisible({ timeout: 20_000 });

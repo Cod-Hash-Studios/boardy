@@ -47,7 +47,7 @@ export function RouteTransition({ children }: { children: ReactNode }) {
     <>
       <NavigationDirection />
       <ViewTransition key={pathname} enter={ENTER} exit={EXIT} update="none" default="none">
-        <div className="bg-background">{children}</div>
+        <div className="bg-background glass:md:bg-transparent">{children}</div>
       </ViewTransition>
     </>
   );

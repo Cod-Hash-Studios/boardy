@@ -149,10 +149,10 @@ describe("the web's /.well-known files", () => {
 
   it("is never reached by the proxy, so no locale redirect nor CSP touches it", () => {
     // The control: a matcher that matched nothing would also answer false.
-    expect(proxyMatches([...WELL_KNOWN, "/fr/connexion"])).toEqual({
+    expect(proxyMatches([...WELL_KNOWN, "/login"])).toEqual({
       [WELL_KNOWN[0] as string]: false,
       [WELL_KNOWN[1] as string]: false,
-      "/fr/connexion": true,
+      "/login": true,
     });
   });
 

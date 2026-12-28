@@ -61,3 +61,5 @@ H1 reads.
 | [0038](0038-each-drawing-has-a-browser-of-its-own.md) | Each drawing has a browser of its own, and the long ones a lane of their own |
 | [0039](0039-a-tab-shows-the-organization-its-address-names.md) | A tab shows the organization its address names, and the API acts in the one a request names |
 | [0040](0040-the-board-has-one-engine-and-no-board-is-converted.md) | The board has one engine, and no board is converted |
+| [0041](0041-a-page-asks-the-app-for-the-agents-of-the-machine.md) | A page asks the desktop app for the agents of the machine, by one narrow bridge |
+| [0042](0042-a-person-s-own-tools-are-turned-on-one-at-a-time.md) | A person's own tools are turned on one at a time, and a page knows their names alone |

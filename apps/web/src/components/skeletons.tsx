@@ -60,11 +60,11 @@ export function ProjectSkeleton() {
 /** The boards of a project, as their grid lays them: a card's preview, its name, its line. */
 export function BoardCardsSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-x-(--spacing-form) gap-y-(--spacing-section) sm:grid-cols-2 xl:grid-cols-3">
+    <div className="board-grid">
       {Array.from({ length: count }, (_, at) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: identical stand-ins, never reordered.
         <div key={at} className="flex flex-col gap-3">
-          <Skeleton decorative className="h-48 rounded-surface" />
+          <Skeleton decorative className="board-cover" />
           <div className="flex flex-col gap-2 px-1 pb-1">
             <Bar className="w-2/5" />
             <Bar className="h-3 w-3/5" />

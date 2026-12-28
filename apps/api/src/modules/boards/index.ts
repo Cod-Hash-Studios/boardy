@@ -6,9 +6,10 @@ export {
   extentOf,
 } from "./changes";
 export {
+  /** @public what `screens` fills with each board's preview. */
+  type BoardCovers,
   /** @public what `screens` fills with the screens a board counts. */
   type BoardFigure,
-  /** @public what `screens` fills with each board's preview. */
   type BoardPreviews,
   /** @public told before a change by hand is applied, filled by `versions` (HIS-01). */
   type BoardWrite,
@@ -31,6 +32,8 @@ export {
 } from "./content";
 /** @public a board's own rows written whole, for `screens`' copy of a board (BRD-47). */
 export { type BoardCopy, insertBoardCopy } from "./copy";
+/** @public the paths of a page, which `versions` tells as one held them. */
+export { flowsOf } from "./flows";
 /** @public a screen's groups, lock and layer once changed, as a section's (`screens`). */
 export { heldAfter } from "./format";
 export {
@@ -38,6 +41,8 @@ export {
   boardOfPublicLink,
 } from "./public-link";
 export {
+  /** @public the board a token plays and the screen it shows, for `live`'s word of who is there (BRD-73). */
+  boardPlayedBy,
   /** @public what a published prototype shows, which its addresses open alone (`screens`' origin). */
   type PublishedFiles,
   /** @public */
@@ -76,6 +81,8 @@ export {
   boardGone,
   /** @public the board a page or a node sits on, for `live`'s filter of a guest's changes. */
   boardsHolding,
+  /** @public a first board, which `start` makes. */
+  createBoard,
   /** @public a page as its route reads it, which a file of drawings is composed on (`screens`). */
   getPage,
   pageGone,

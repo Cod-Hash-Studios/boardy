@@ -84,7 +84,7 @@ export function createTestUser(overrides: Partial<TestUser> = {}): TestUser {
     banned: false,
     banReason: null,
     banExpires: null,
-    locale: "fr",
+    locale: "en",
     isAnonymous: false,
     createdAt: now(),
     updatedAt: now(),

@@ -230,7 +230,8 @@
   outline-offset: 2px;
 }
 /* The proposal a client prefers (PRP-20, `modules/proposals/components/client-proposals.tsx`): its
-   pages ringed whole, since their colours are the client's and no fill of ours shows on them. */
+   pages ringed whole, since their colours are the client's and no fill of ours shows on them. A
+   reference chosen, and the part of it that is kept, are pictures too (STA-05, `components/references/`). */
 @utility choice-ring {
   outline-style: solid;
   outline-width: 3px;
@@ -254,16 +255,17 @@
   outline-offset: 2px;
   outline-color: var(--followed);
 }
+/* The screen an agent is drawing (`modules/boards/components/agent-light.tsx`), edged in that agent's
+   own colour, `--agent`, under the glow it casts. */
+@utility agent-halo {
+  outline-style: solid;
+  outline-width: 3px;
+  outline-color: var(--agent);
+}
 /* An element of a screen's page (BRD-50, `modules/boards/engine/element-outlines.ts`): the one under
    the pointer, those selected and what holds them, which nothing else on the board tells apart. */
 @utility element-outline {
   outline: 1px solid var(--info);
-}
-/* The part of the page in view, on the minimap (BRD-64, `modules/boards/components/minimap-popover.tsx`):
-   its edge is all that says where it is, in the ink that reads on the board's ground. */
-@utility view-outline {
-  outline: 2px solid currentColor;
-  outline-offset: -1px;
 }
 /* The swatch that stands for any other colour (`ui/color-picker.tsx`): the whole wheel, at the
    swatches' own strength. */
@@ -410,6 +412,27 @@
   @apply board-surface;
   @variant glass {
     --glass-fill: var(--glass-fill-deep);
+  }
+}
+/* What the board goes on behind (PRO-27): a clear pane, its rim and its light alone say it. No words lie
+   on it, only what has a surface of its own. */
+@utility clear-surface {
+  @apply board-surface;
+  @variant glass {
+    --glass-fill: var(--glass-fill-clear);
+    --glass-blur: 6px;
+    --glass-brightness: 1;
+    --glass-saturate: 1.2;
+  }
+}
+/* The app's sidebar: a dark or light panel, and in the glass preset one that lets the page's light
+   through (`components/ambience.tsx`): it floats over the page's own ground, which has no panel. */
+@utility sidebar-surface {
+  @apply bg-sidebar;
+  @variant glass {
+    --glass-fill: var(--glass-fill-shell);
+    --glass-shadow: var(--shadow-raised);
+    @apply glass-material;
   }
 }
 /*
@@ -1650,6 +1673,8 @@ main [data-slot="empty"] {
   /* The material (`glass-material`): how much it hides, how soft what is behind gets, and the light on its rim. */
   --glass-fill: oklch(1.0 0 0 / 0.8); /* gray 1 at 80% */
   --glass-fill-deep: oklch(1.0 0 0 / 0.9); /* gray 1 at 90% */
+  --glass-fill-shell: oklch(1.0 0 0 / 0.55); /* gray 1 at 55% */
+  --glass-fill-clear: oklch(1.0 0 0 / 0.18); /* gray 1 at 18% */
   --glass-blur: 24px;
   --glass-saturate: 1.7;
   --glass-brightness: 1.05;
@@ -1724,6 +1749,8 @@ main [data-slot="empty"] {
 :root[data-preset="glass"].dark {
   --glass-fill: oklch(0.215 0.004 262 / 0.78); /* gray 2 at 78% */
   --glass-fill-deep: oklch(0.215 0.004 262 / 0.9); /* gray 2 at 90% */
+  --glass-fill-shell: oklch(0.275 0.006 262 / 0.5); /* gray 4 at 50% */
+  --glass-fill-clear: oklch(0.96 0.002 262 / 0.06); /* gray 12 at 6% */
   --glass-saturate: 1.5;
   --glass-brightness: 0.7;
   --glass-light: oklch(0.96 0.002 262 / 0.22); /* gray 12 at 22% */
@@ -2472,8 +2499,10 @@ main [data-slot="empty"] {
 /* The app is one screen: its shell fills it, and the legal links, which
    every public page shows, stay out of it; the consent's banner, fixed,
    still shows. The board has no sidebar but is one screen too: under its
-   canvas the links let the window scroll and carry the toolbar away. */
-body:is(:has([data-slot="sidebar-wrapper"]), :has(main[data-board])) > [data-slot="site-footer"] {
+   canvas the links let the window scroll and carry the toolbar away. The
+   arrival's pages, read once signed in, are one screen each as well. */
+body:is(:has([data-slot="sidebar-wrapper"]), :has(main[data-board]), :has(.scene-page))
+  > [data-slot="site-footer"] {
   padding: 0;
   & > :is(nav, button) {
     display: none;

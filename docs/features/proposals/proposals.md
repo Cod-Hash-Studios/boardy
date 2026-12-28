@@ -85,7 +85,7 @@ which they prefer.
   or the one a path names), drawn on that ask and again once the proposal or the
   screen changed.
 - **PRP-16** Given a page with proposals, then their letters stand beside the
-  name of each screen they change, after « Current », or over it where the two
+  name of each screen they change, after "Current", or over it where the two
   do not fit: one pressed shows in the screen's own
   place, on every screen of its section, for that person alone and until they
   press another. Nothing is written, and the board stays usable under it: what

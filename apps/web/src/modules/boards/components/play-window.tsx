@@ -10,10 +10,13 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   ViewTransition,
 } from "react";
 import { cn } from "@/lib/utils";
+import { isMac } from "../engine/keys";
 import { PlayFrame } from "./play-frame";
+import type { PlayPlace } from "./play-place";
 import type { PlayState } from "./play-state";
 import type { Move } from "./play-trail";
 
@@ -30,6 +33,8 @@ export interface Played {
   over: { screen: PlayScreenDTO; side: ScreenSide } | null;
   /** What its screens share, every one of them, for as long as it is played (PRO-16). */
   state: PlayState;
+  /** Where its page stands, for what is laid over it. */
+  place?: PlayPlace | undefined;
   onOpen: (link: ScreenLink) => void;
   /** Its page went to another of its states. */
   onWhen: (when: string | null) => void;
@@ -99,9 +104,29 @@ export function Moving({ children, whole }: { children: ReactNode; whole?: boole
   );
 }
 
+const still = () => () => {};
+const redraws = () => "userAgentData" in navigator && isMac();
+const unknown = () => false;
+
+/**
+ * Draws a page of a size, smaller. Under a transform, Chromium on a Mac redraws a part of the page, as
+ * a hover does, with the blur of its own `backdrop-filter` at its full size, over it: no test sees it,
+ * a browser with no window does not. Its `zoom` reaches the page in a frame, which then draws itself
+ * at the size it is shown, cut to the display's points: up to the next one, or the page's window
+ * would be a pixel short of the size it was drawn for.
+ */
+function useScaled(size: { w: number; h: number } | undefined, scale: number) {
+  const zooms = useSyncExternalStore(still, redraws, unknown);
+  if (!size) return;
+  if (!zooms) return { width: size.w, height: size.h, transform: `scale(${scale})` };
+  const points = scale * devicePixelRatio;
+  const whole = (side: number) => Math.ceil(side * points - 1e-6) / points;
+  return { width: whole(size.w), height: whole(size.h), zoom: scale };
+}
+
 /** A window a screen is played in: the whole one, or of a size of its own drawn at a scale. */
 export function PlayWindow({
-  played: { over, state, when, move, near, onOpen, onWhen, onClose },
+  played: { over, state, place, when, move, near, onOpen, onWhen, onClose },
   on,
   coming,
   onReady,
@@ -127,19 +152,18 @@ export function PlayWindow({
   run: boolean;
 }) {
   const size = sizeOf?.(on);
+  const scaled = useScaled(size, scale);
   const pages = useRef<HTMLDivElement>(null);
   const held = new Map(
     [...near, ...(coming ? [coming] : []), on].map((one) => [one.id, one] as const),
   );
   return (
     <div
+      ref={place?.hold}
       className={cn("relative overflow-clip", size ? !square && "rounded-surface" : "size-full")}
       style={size && { width: size.w * scale, height: size.h * scale }}
     >
-      <div
-        className={cn("relative origin-top-left", !size && "size-full")}
-        style={size && { width: size.w, height: size.h, transform: `scale(${scale})` }}
-      >
+      <div className={cn("relative origin-top-left", !size && "size-full")} style={scaled}>
         <div ref={pages} inert={over !== null} className="size-full">
           {/* In one order whatever shows: a frame moved among the others loads its page again. */}
           {[...held.values()].sort(byId).map((screen) => {
@@ -161,6 +185,7 @@ export function PlayWindow({
                 onWhen={isOn && isAsked ? onWhen : undefined}
                 onShown={() => onReady(screen.id)}
                 onGone={() => onGone(screen.id)}
+                place={isOn ? place : undefined}
                 className={cn("absolute start-0 top-0", !own && "size-full", !isOn && "invisible")}
                 {...(own && { style: { width: own.w, height: own.h } })}
               />

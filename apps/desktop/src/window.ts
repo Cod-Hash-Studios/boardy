@@ -1,4 +1,5 @@
-import { BaseWindow, dialog, WebContentsView } from "electron";
+import { join } from "node:path";
+import { BaseWindow, dialog, type WebContents, WebContentsView } from "electron";
 import { SIGN_IN_PATHS } from "./addresses";
 import { DOCUMENTS, ORIGIN, QUIET } from "./config";
 import { holdDocument, openInSystem, PAGE } from "./hardening";
@@ -39,6 +40,8 @@ export interface Host {
   /** Whether the desktop shows through the windows. */
   glass(): boolean;
   signInStage(): SignInStage;
+  /** A page of the product was made, which may ask for the agents of the machine. */
+  offer(page: WebContents, window: BaseWindow): void;
   actions(): readonly PaletteEntry[];
   act(id: string, window: AppWindow): void;
 }
@@ -201,13 +204,20 @@ export class AppWindow {
   }
 
   #make(id: number): Page {
-    const view = new WebContentsView({ webPreferences: { ...PAGE, partition: DOCUMENTS } });
+    const view = new WebContentsView({
+      webPreferences: {
+        ...PAGE,
+        partition: DOCUMENTS,
+        preload: join(import.meta.dirname, "pages", "preload.cjs"),
+      },
+    });
     const page: Page = { view, signedOut: false, failed: false, withWindow: false };
     this.#pages.set(id, page);
     if (this.#glass) view.setBackgroundColor(CLEAR);
     // Under the shell, which draws the palette over it.
     this.base.contentView.addChildView(view, 0);
     const contents = view.webContents;
+    this.#host.offer(contents, this.base);
     holdDocument(contents, (address) => {
       const path = pathOn(address, ORIGIN);
       if (path !== null) this.open(path);

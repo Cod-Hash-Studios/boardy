@@ -19,7 +19,13 @@ import { signingSecret, signingSecrets } from "../../common/signatures";
 import type { Grant } from "../../db/tenant";
 import { accessBeforeArchive, accessOf, projectAccessesOf } from "../access";
 import { type Caller, reachOf, type Standing } from "../auth";
-import { boardOfPublicLink, boardsHolding, type FolderChange, requireBoard } from "../boards";
+import {
+  boardOfPublicLink,
+  boardPlayedBy,
+  boardsHolding,
+  type FolderChange,
+  requireBoard,
+} from "../boards";
 import { consumeThrottle } from "../rate-limit";
 import { currentHub, type HubStream } from "../realtime";
 import { claimsOf, roomKey } from "./key";
@@ -171,13 +177,15 @@ export async function openRoom(
   return events();
 }
 
-/** What one address may say of its readers of public boards in a minute: ten tabs' heartbeats. */
-const VISITS = { policy: "public-presence", limit: 60, windowSeconds: secondsOf(MINUTE) };
+/** What one address may say of its visitors in a minute: ten tabs' heartbeats, and as many again twice of the screens they go through. */
+const VISITS = { policy: "public-presence", limit: 180, windowSeconds: secondsOf(MINUTE) };
 
 /**
  * BRD-41, BRD-08: who reads a board by its public link is told to those on it, as a visitor: a tab
  * named by their browser, no name, no picture, nothing of an account. They open no room and hear
- * nothing of anyone. A token that opens no board answers as no board.
+ * nothing of anyone. A token that opens no board answers as no board. BRD-73: who plays the
+ * prototype, by that link or a published one's address, is told with the screen before them; one the
+ * token does not show is not, and the answer does not say so.
  */
 export async function tellVisitor(
   input: PublicPresenceInput,
@@ -185,13 +193,17 @@ export async function tellVisitor(
 ): Promise<void> {
   const budget = await consumeThrottle(`public-presence:${addressBudgetKey(address)}`, VISITS);
   if (!budget.allowed) throw rateLimited("Too many requests", budget.throttled);
-  const found = await boardOfPublicLink(input.token);
+  const found = await boardPlayedBy(input.token, input.plays);
   if (!found) throw roomGone();
   // Its own prefix: a tab's name in a room is random letters and digits, never dotted.
   const connection = `v.${input.visitor}`;
   currentRooms().visitor(
     found.boardId,
-    { connection, userId: connection, name: "", image: null, visitor: true },
+    {
+      person: { connection, userId: connection, name: "", image: null, visitor: true },
+      pageId: found.played?.pageId ?? null,
+      plays: found.played?.screenId,
+    },
     input.leaving === true,
   );
 }
@@ -263,6 +275,7 @@ export function tellFolders(_grant: Grant, change: FolderChange): void {
       subject: change.subject,
       path: change.path,
       sha256: change.sha256,
+      written: change.written,
     });
 }
 
@@ -290,6 +303,7 @@ export function postMoves(input: LiveMovesInput, rooms: Rooms = currentRooms()):
         }
       : {}),
     ...(input.follows === undefined ? {} : { follows: input.follows }),
+    ...(input.plays === undefined ? {} : { plays: input.plays }),
   });
   if (input.context) rooms.keepContext(claims, input.pageId, input.context);
 }

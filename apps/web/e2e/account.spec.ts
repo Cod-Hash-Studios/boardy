@@ -1,10 +1,9 @@
-import { localePrefix } from "@app/types";
 import { DEFAULT_PRESET, PRESET_COOKIE } from "../src/lib/theme-preset";
 import { expect, test } from "./fixtures";
 import { expectFitsPhone, paths, t } from "./helpers";
 import { PHONE } from "./viewports";
 
-test("the profile renames the user and the English locale works end to end", async ({
+test("the profile renames the user, in the account menu too", async ({
   page,
   account: _account,
 }) => {
@@ -44,44 +43,14 @@ test("on a phone the sidebar is a sheet the header opens, and it fits the screen
   account: _account,
 }) => {
   await page.setViewportSize(PHONE);
-  await page.goto(paths.fr.dashboard);
-  await page.getByRole("button", { name: t("fr", "common.ui.toggleSidebar") }).click();
-  // Anchored, because a string name matches by substring and « Supprimer mon
-  // compte » contains « Mon compte ».
+  await page.goto(paths.en.dashboard);
+  await page.getByRole("button", { name: t("en", "common.ui.toggleSidebar") }).click();
+  // Anchored, because a string name matches by substring and “Delete my
+  // account” contains “Account”.
   await expect(
-    page.getByRole("button", { name: new RegExp(`, ${t("fr", "common.nav.account")}$`) }),
+    page.getByRole("button", { name: new RegExp(`, ${t("en", "common.nav.account")}$`) }),
   ).toBeVisible();
   await expectFitsPhone(page);
-});
-
-test("the locale menu says which language is on, and switching keeps the page", async ({
-  page,
-  account: _account,
-}) => {
-  // `exact: true` throughout: a substring match on a short label can hit
-  // another element and fail strict mode.
-  await page.goto(paths.fr.dashboard);
-  // The language is a submenu of the person's menu.
-  await page
-    .getByRole("button", { name: new RegExp(`, ${t("fr", "common.nav.account")}$`) })
-    .click();
-  await page.getByRole("menuitem", { name: t("fr", "common.locale.label"), exact: true }).click();
-  const french = page.getByRole("menuitemradio", {
-    name: t("fr", "common.locale.fr"),
-    exact: true,
-  });
-  const english = page.getByRole("menuitemradio", {
-    name: t("fr", "common.locale.en"),
-    exact: true,
-  });
-  // Checked, not `disabled`: a screen reader reads disabled as unavailable.
-  await expect(french).toHaveAttribute("aria-checked", "true");
-  await expect(english).toHaveAttribute("aria-checked", "false");
-
-  await english.click();
-  // The default locale's pages carry no prefix: the switch lands on its bare path.
-  await expect(page).toHaveURL(new RegExp(`${localePrefix("en")}/dashboard$`));
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
 test("dark mode toggles the html class, and the person's menu says which theme is on", async ({
@@ -92,14 +61,14 @@ test("dark mode toggles the html class, and the person's menu says which theme i
   // The scheme is a submenu of the person's menu.
   const openMenu = async () => {
     await page
-      .getByRole("button", { name: new RegExp(`, ${t("fr", "common.nav.account")}$`) })
+      .getByRole("button", { name: new RegExp(`, ${t("en", "common.nav.account")}$`) })
       .click();
-    await page.getByRole("menuitem", { name: t("fr", "common.theme.label"), exact: true }).click();
+    await page.getByRole("menuitem", { name: t("en", "common.theme.label"), exact: true }).click();
   };
   const option = (key: string) =>
-    page.getByRole("menuitemradio", { name: t("fr", `common.theme.${key}`) });
+    page.getByRole("menuitemradio", { name: t("en", `common.theme.${key}`) });
 
-  await page.goto(paths.fr.dashboard);
+  await page.goto(paths.en.dashboard);
   await openMenu();
   await option("dark").click();
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -115,11 +84,11 @@ test("the skip link moves focus to the content", async ({ page, account: _accoun
   // Asserts `document.activeElement`: without `tabIndex` on `#main`, Chromium
   // moves the focus starting point while focus stays on `<body>`.
   // The dashboard always has a focusable element inside `#main`.
-  await page.goto(paths.fr.dashboard);
+  await page.goto(paths.en.dashboard);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
   await page.keyboard.press("Tab");
-  const link = page.getByRole("link", { name: t("fr", "common.skipToContent"), exact: true });
+  const link = page.getByRole("link", { name: t("en", "common.skipToContent"), exact: true });
   await expect(link).toBeFocused();
 
   await page.keyboard.press("Enter");
@@ -138,13 +107,13 @@ test("a chosen preset stays across a reload, painted by the server", async ({
   page,
   account: _account,
 }) => {
-  await page.goto(paths.fr.preferences);
-  const warm = page.getByRole("radio", { name: t("fr", "account.theme.presets.warm") });
+  await page.goto(paths.en.preferences);
+  const warm = page.getByRole("radio", { name: t("en", "account.theme.presets.warm") });
   await warm.click();
   await expect(page.locator("html")).toHaveAttribute("data-preset", "warm");
   await page.reload();
   // The server's HTML carries it, so the first paint is in the preset.
-  const html = await (await page.request.get(paths.fr.preferences)).text();
+  const html = await (await page.request.get(paths.en.preferences)).text();
   expect(html).toMatch(/<html[^>]*data-preset="warm"/);
   await expect(page.locator("html")).toHaveAttribute("data-preset", "warm");
   await expect(warm).toBeChecked();
@@ -155,7 +124,7 @@ test("the Mac app is written the default theme, which its window reads, and a br
 }) => {
   const written = async (app: string) => {
     const headers = { "user-agent": `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${app}` };
-    return (await request.get(paths.fr.login, { headers })).headers()["set-cookie"] ?? "";
+    return (await request.get(paths.en.login, { headers })).headers()["set-cookie"] ?? "";
   };
   expect(await written("Chrome/150.0.0.0 Safari/537.36")).not.toContain(PRESET_COOKIE);
   expect(await written("Boardy/0.1.0 Electron/40.0.0")).toContain(
@@ -172,8 +141,8 @@ test("a menu opens in the motion tokens' time and curve and leaves faster, and f
   // View transition pseudo-elements hang off the root, where the reduced-motion
   // `*` rule of `globals.css` does not reach, so they are checked too: the
   // groups do not fly, the snapshots crossfade.
-  await page.goto(paths.fr.dashboard);
-  const trigger = page.getByRole("button", { name: `, ${t("fr", "common.nav.account")}` });
+  await page.goto(paths.en.dashboard);
+  const trigger = page.getByRole("button", { name: `, ${t("en", "common.nav.account")}` });
   const menu = page.getByRole("menu");
 
   await trigger.click();
@@ -198,8 +167,8 @@ test("a menu opens in the motion tokens' time and curve and leaves faster, and f
   await expect(menu).toHaveCount(0);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(paths.fr.profile);
-  await page.getByRole("button", { name: t("fr", "account.deleteAccount") }).click();
+  await page.goto(paths.en.profile);
+  await page.getByRole("button", { name: t("en", "account.deleteAccount") }).click();
   const dialog = page.getByRole("alertdialog");
   // A fade in the entrance's time, its zoom gone.
   expect(

@@ -8,10 +8,15 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { hashColor } from "@/lib/format";
 
+/** How long who is followed may be gone, their page loaded again or their network cut, and be followed on. */
+export const FOLLOW_GRACE_MS = 8000;
+
 /** Who is followed: one person, however many tabs they hold. */
 export interface Followed {
   userId: string;
   name: string;
+  /** Someone who plays by a public link (BRD-73): they hear nothing, so are told of no follow. */
+  visitor?: boolean | undefined;
 }
 
 /**
@@ -40,19 +45,25 @@ export function BoardFollow({
   // Whether they followed this person already when the follow began: only their starting to, after,
   // hands the lead over, or two people choosing each other would each let go of the other.
   const followedBack = useRef<boolean | null>(null);
+  const gone = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lost = useEffectEvent(() => {
+    toast.info(t("left", { name: person.name }));
+    onEnd();
+  });
   const heard = useEffectEvent(
     (peers: ReadonlyMap<string, Pick<LivePeer, "userId" | "pageId" | "follows">>) => {
       const theirs = [...peers.values()].filter((peer) => peer.userId === person.userId);
+      if (theirs.length === 0) {
+        gone.current ??= setTimeout(lost, FOLLOW_GRACE_MS);
+        return;
+      }
+      clearTimeout(gone.current);
+      gone.current = undefined;
       const back = me !== undefined && theirs.some((peer) => peer.follows === me);
       const was = followedBack.current;
       followedBack.current = back;
       if (back && was === false) {
         toast.info(t("led", { name: person.name }));
-        onEnd();
-        return;
-      }
-      if (theirs.length === 0) {
-        toast.info(t("left", { name: person.name }));
         onEnd();
         return;
       }
@@ -65,13 +76,15 @@ export function BoardFollow({
     followedBack.current = room
       .people()
       .some((peer) => peer.userId === person.userId && peer.follows === me);
-    room.follow(person.userId);
+    room.follow(person.visitor ? null : person.userId);
     const off = room.onMoves(heard);
     return () => {
       off();
+      clearTimeout(gone.current);
+      gone.current = undefined;
       room.follow(null);
     };
-  }, [room, person.userId, me]);
+  }, [room, person.userId, person.visitor, me]);
   const ended = useEffectEvent(onEnd);
   useEffect(() => {
     const pressed = (event: KeyboardEvent) => {

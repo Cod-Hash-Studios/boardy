@@ -9,13 +9,13 @@ type Seeded = Awaited<ReturnType<typeof seedDesign>>;
 const d = (key: string, words: Record<string, string> = {}) =>
   Object.entries(words).reduce(
     (text, [name, word]) => text.replace(`{${name}}`, word),
-    t("fr", `design.${key}`),
+    t("en", `design.${key}`),
   );
-const b = (key: string) => t("fr", `boards.board.${key}`);
+const b = (key: string) => t("en", `boards.board.${key}`);
 
 /** The panel of a board's left side, on one of its tabs. */
 async function panel(page: Page, { boardId }: Seeded, tab: string) {
-  await page.goto(`/fr/tableaux/${boardId}`);
+  await page.goto(`/boards/${boardId}`);
   const left = page.getByRole("region", { name: b("layers.panel") });
   const opener = page.getByRole("button", { name: b("layers.open"), exact: true });
   await expect(opener).toBeVisible();
@@ -28,21 +28,21 @@ async function panel(page: Page, { boardId }: Seeded, tab: string) {
 /** Each screen, opened as far as it goes. */
 const SCREENS: Record<string, (page: Page, seeded: Seeded) => Promise<unknown>> = {
   "what a survey would change": async (page, { boardId }) => {
-    await page.goto(`/fr/tableaux/${boardId}/releve`);
+    await page.goto(`/boards/${boardId}/survey`);
     await page.getByRole("button", { name: d("survey.effect.open") }).click();
     await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();
   },
   "the survey": async (page, { boardId }) => {
-    await page.goto(`/fr/tableaux/${boardId}/releve`);
+    await page.goto(`/boards/${boardId}/survey`);
     await expect(page.getByRole("button", { name: d("survey.effect.open") })).toBeEnabled();
   },
   "the components, one's original open": async (page, { boardId }) => {
-    await page.goto(`/fr/tableaux/${boardId}/composants`);
+    await page.goto(`/boards/${boardId}/components`);
     await page.getByRole("button", { name: d("component.original.edit") }).click();
     await expect(page.getByRole("textbox", { name: "parts/bouton.html" })).toBeVisible();
   },
   "the developer's view": async (page, { boardId, shop }) => {
-    await page.goto(`/fr/tableaux/${boardId}/dev?screen=${shop}`);
+    await page.goto(`/boards/${boardId}/dev?screen=${shop}`);
     await expect(page.getByRole("article", { name: "Boutique" })).toBeVisible();
   },
   "a component's sheet beside the board": async (page, seeded) => {
@@ -149,7 +149,7 @@ test("BRD-61, DSG-13: a component set in one place then everywhere from the boar
   };
   await set("discret");
   await expect.poll(settings).toEqual(["discret", "principal"]);
-  await panel.getByRole("button", { name: /^Partout, / }).click();
+  await panel.getByRole("button", { name: /^Everywhere, / }).click();
   await set("discret");
   await expect.poll(settings).toEqual(["discret", "discret"]);
 
@@ -174,7 +174,7 @@ test("BRD-61, DSG-19: a token saved from the board's panel goes back with ⌘Z",
   await value.fill("#ffeedd");
   await value.press("Enter");
   await page.keyboard.press("Escape");
-  await left.getByRole("button", { name: /^Enregistrer/ }).click();
+  await left.getByRole("button", { name: /^Save/ }).click();
   await expect(left.getByRole("button", { name: "creme, #ffeedd" })).toBeVisible();
   await page.keyboard.press("ControlOrMeta+z");
   await expect(left.getByRole("button", { name: "creme, #fbf1e6" })).toBeVisible();

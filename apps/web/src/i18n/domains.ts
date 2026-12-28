@@ -32,6 +32,7 @@ export const MODULE_DOMAINS = [
   "projects",
   "proposals",
   "screens",
+  "start",
   "stats",
   "storage",
   "users",

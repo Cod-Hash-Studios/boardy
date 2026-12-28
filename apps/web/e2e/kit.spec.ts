@@ -17,10 +17,10 @@ import { PHONE } from "./viewports";
  * styles' report-only nonce included (`fixtures.ts`).
  */
 
-const KIT = localizedPath("fr", "/kit");
+const KIT = localizedPath("en", "/kit");
 const THEMES = ["light", "dark"] as const;
 const VIEWPORTS = { computer: null, phone: PHONE } as const;
-const kit = (path: string) => t("fr", `kit.${path}`);
+const kit = (path: string) => t("en", `kit.${path}`);
 
 async function openKit(
   page: Page,
@@ -73,10 +73,10 @@ const POPUPS: Record<string, (page: Page) => Promise<void>> = {
     await page.setViewportSize({ width: 800, height: 900 });
     await page
       .getByRole("button", {
-        name: t("fr", "common.table.columnOptions").replace("{name}", kit("table.title")),
+        name: t("en", "common.table.columnOptions").replace("{name}", kit("table.title")),
       })
       .click();
-    await page.getByRole("menuitem", { name: t("fr", "common.table.pinStart") }).click();
+    await page.getByRole("menuitem", { name: t("en", "common.table.pinStart") }).click();
     const frame = page
       .locator("[data-slot=table-container]")
       .filter({ has: page.getByRole("table", { name: kit("table.label") }) });
@@ -99,9 +99,9 @@ const POPUPS: Record<string, (page: Page) => Promise<void>> = {
     // The filter is named by its column and the value it holds.
     await page
       .getByRole("button", {
-        name: t("fr", "common.table.chip")
+        name: t("en", "common.table.chip")
           .replace("{name}", kit("table.status"))
-          .replace("{value}", t("fr", "common.table.anyValue")),
+          .replace("{value}", t("en", "common.table.anyValue")),
       })
       .click();
     await expect(page.getByRole("menuitemradio").first()).toBeVisible();

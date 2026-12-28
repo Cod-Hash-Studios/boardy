@@ -36,8 +36,8 @@ bun run test:e2e            # the journeys, in a real browser
 
 ## How the code is written
 
-- English for everything committed. The product's copy is in the locales it
-  offers, French and English, every key in both.
+- English for everything committed. The product's copy too: English is the
+  one language it speaks, its words in the message files.
 - A comment says what the code cannot: why, an invariant, a trap. Never what
   the line does.
 - Strict types, no silenced checker, no `any` to get past it.
