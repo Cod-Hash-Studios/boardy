@@ -12,6 +12,7 @@
   "exports": {
     "./arguments": "./src/arguments.ts",
     "./instructions": "./src/instructions.ts",
+    "./kept": "./src/kept.ts",
     "./program": "./src/program.ts",
     "./runner": "./src/runner.ts",
     "./runs": "./src/runs.ts",

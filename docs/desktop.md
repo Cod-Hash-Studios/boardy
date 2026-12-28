@@ -149,7 +149,11 @@ are dropped. Windows has none yet.
 
 *What a page may start.* An agent the person agreed to, once for each, in a
 window of the app that no page can answer. One draws at a time on a board; a
-second request goes on with the program's own session, until the app quits.
+second request goes on with the program's own session.
+
+*What was said* on each board is a file beside the agents' folder, found again
+after a quit (`packages/agents/src/kept.ts`, the hosted runner's own). It goes
+with the session, as everything a person had, or after 180 days without a word.
 
 *What an agent may do* (`packages/agents/src/arguments.ts`): call the board's tools,
 and read the hosts of the pages pasted. It has no file, no command, no other
@@ -182,7 +186,8 @@ used by hand.
 it: one for each agent and organization, "Claude Code on this Mac", on the
 person's whole account, able to draw but neither to archive nor to invite. It
 shows among their agents, where they may withdraw it; the next run makes
-another.
+another. A remark given to the agent is handed to that link first, so that it
+answers in the thread.
 
 *Where the secrets are.* The words go by the program's standard input and the
 link's secret by its environment: any program reads another's arguments. The

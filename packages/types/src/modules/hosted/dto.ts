@@ -22,7 +22,7 @@ const momentSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("asked"), words: z.string() }),
   z.object({ kind: z.literal("did"), tool: z.string(), screens: z.array(z.string()) }),
   z.object({ kind: z.literal("used"), tool: z.string() }),
-  z.object({ kind: z.literal("said"), text: z.string() }),
+  z.object({ kind: z.literal("said"), text: z.string(), thought: z.literal(true).optional() }),
   z.object({
     kind: z.literal("wondered"),
     understood: z.string(),
@@ -35,7 +35,7 @@ const momentSchema = z.discriminatedUnion("kind", [
 ]);
 
 /** The conversation of the desktop app's contract, as it crosses the network. */
-const hostedRunSchema = z
+export const hostedRunSchema = z
   .object({
     boardId: z.uuid(),
     agent: z.enum(LOCAL_AGENT_IDS),

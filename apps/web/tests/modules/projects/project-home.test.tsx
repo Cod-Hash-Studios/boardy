@@ -100,6 +100,7 @@ it("PRJ-01, PRJ-02: the empty home makes the first project from its name and Ent
   asRole("owner");
   const calls = api();
   const { router } = renderWithProviders(<FirstProject canCreate />, { queryClient: cache() });
+  await userEvent.click(await screen.findByRole("button", { name: t("projects.first.open") }));
   await userEvent.type(
     await screen.findByLabelText(t("projects.first.nameLabel")),
     "Pomelo{Enter}",
@@ -133,6 +134,7 @@ it("PRJ-02: a name under two characters is said under the field, and nothing is 
   asRole("owner");
   const calls = api();
   renderWithProviders(<FirstProject canCreate />, { queryClient: cache() });
+  await userEvent.click(await screen.findByRole("button", { name: t("projects.first.open") }));
   await userEvent.type(await screen.findByLabelText(t("projects.first.nameLabel")), "P{Enter}");
   await waitFor(() =>
     expect(screen.getByLabelText(t("projects.first.nameLabel")).getAttribute("aria-invalid")).toBe(

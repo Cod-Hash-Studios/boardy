@@ -1,6 +1,7 @@
 /*
- * The field an agent of this machine is asked in, on its board (`ask-bar.tsx`): the pocket of
- * `components/references/`, of the board's own glass. And the light where it writes.
+ * The field the person's agent is asked in, on its board (`ask-bar.tsx`), and the conversation over it
+ * (`ask-talk.tsx`): the pocket of `components/references/`, on the plate they share. And the light
+ * where the agent writes.
  */
 :is(.agent-disc, .agent-light, .agent-spin) {
   --agent: var(--foreground);
@@ -10,7 +11,7 @@
   --agent: oklch(0.672 0.131 38.8);
   --agent-ink: oklch(1 0 0);
 }
-.ask .pocket {
+.board-ask .pocket {
   --pocket-face: transparent;
   --pocket-ink: var(--foreground);
   --pocket-quiet: var(--muted-foreground);
@@ -18,33 +19,114 @@
   --pocket-back: var(--secondary-hover);
   view-transition-name: none;
 }
-.ask .pocket-back {
+.board-ask .pocket-back {
   display: none;
 }
-.ask .pocket-face {
-  padding: 1.25rem 0.875rem 0.875rem 1rem;
+.board-ask .pocket-face {
+  padding: 1rem 0.75rem 0.75rem;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
 }
-.ask .pocket-area {
-  min-height: 1.875rem;
+.board-ask .pocket-area {
+  min-height: 1.5rem;
   max-height: 7.5rem;
-  padding-inline: 0.625rem;
-  font-size: 1.375rem;
-  font-weight: 500;
-  line-height: 1.875rem;
-  letter-spacing: -0.02em;
+  padding-inline: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 450;
+  line-height: 1.5rem;
+  letter-spacing: -0.012em;
 }
-.ask .attached {
-  margin-inline-start: 0.625rem;
+/* Its words stop before what closes it, while they stand beside it. */
+.board-ask:not(:has(.ask-talk)) .pocket-area {
+  padding-inline-end: 4.75rem;
 }
-.ask .pocket-tools {
+.board-ask .attached {
+  margin-inline-start: 0.5rem;
+}
+.board-ask .pocket-tools {
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+}
+.board-ask .pocket .pocket-send {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.ask-acts {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: flex;
+}
+/* The conversation: the person's words in a bubble, the agent's on the plate itself. */
+.ask-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-height: 0;
+  max-height: min(46dvh, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3.25rem 1.25rem 0.5rem;
+  border-radius: inherit;
+  outline: none;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  /* What scrolls goes out under the buttons, and before the field. */
+  mask-image: linear-gradient(transparent 1.25rem, black 3.25rem, black calc(100% - 0.75rem), transparent);
+}
+.ask-mine {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.5rem 0.875rem;
+  border-radius: 1.125rem;
+  background: var(--pocket-rest, color-mix(in oklab, var(--foreground) 8%, transparent));
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ask-said {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ask-how > summary {
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
-  margin-top: 0.625rem;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--radius-xs);
+  color: var(--muted-foreground);
+  cursor: default;
+  list-style: none;
+  outline: none;
 }
-.ask .pocket .pocket-send {
-  width: 2.75rem;
-  height: 2.75rem;
+.ask-how > summary::-webkit-details-marker {
+  display: none;
 }
-.ask .pocket .pocket-send[data-ready] {
+.ask-how > summary > svg:last-child {
+  transition: rotate var(--duration-fast) var(--ease-out);
+}
+.ask-how[open] > summary > svg:last-child {
+  rotate: 90deg;
+}
+.ask-how > ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.25rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.ask-how li {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.ask-how li[data-kind="did"] {
+  color: var(--foreground);
+}
+.board-ask .pocket .pocket-send[data-ready] {
   background: var(--primary);
   color: var(--primary-foreground);
 }
@@ -63,7 +145,7 @@
   width: 58%;
   height: 58%;
 }
-:is(.dock-bar, [role="menu"]) .agent-disc {
+:is(.dock-bar, .remark-agent, [role="menu"], .board-ask .pocket-tools) .agent-disc {
   width: 1.5rem;
   height: 1.5rem;
 }
@@ -91,14 +173,14 @@
   }
 }
 /* The plus, which turns into what closes its panel. */
-.ask .pocket .ask-add {
-  width: 2.5rem;
-  height: 2.5rem;
+.board-ask .pocket .ask-add {
+  width: 2.25rem;
+  height: 2.25rem;
 }
 .ask-add svg {
   transition: rotate var(--duration-base) var(--ease-out);
 }
-.ask .pocket .ask-add[aria-expanded="true"] {
+.board-ask .pocket .ask-add[aria-expanded="true"] {
   background: var(--primary);
   color: var(--primary-foreground);
 }

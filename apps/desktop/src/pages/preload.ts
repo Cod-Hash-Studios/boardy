@@ -14,6 +14,7 @@ const bridge: LocalAgentsBridge = {
   agents: () => ipcRenderer.invoke(ASK.agents),
   keepKey: (input) => ipcRenderer.invoke(ASK.keepKey, input),
   tools: (agent) => ipcRenderer.invoke(ASK.tools, agent),
+  remarks: true,
   brief: (input) => ipcRenderer.invoke(ASK.run, { ...input, brief: true }),
   run: (input) => ipcRenderer.invoke(ASK.run, input),
   stop: (boardId) => ipcRenderer.invoke(ASK.stop, boardId),

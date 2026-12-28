@@ -105,15 +105,12 @@ export function BoardTools({
   picker,
   comment,
   ask,
-  hidden,
   onPointerUp,
 }: ReturnType<typeof useBoardTools> & {
   /** What picks a point of a screen to write on (CMT-01); none for who may not. */
   comment: BarAct | null;
-  /** What asks the agent of this machine, by its mark (BRD-75); none without one. */
-  ask: { label: string; mark: ReactNode; run: () => void } | null;
-  /** The field stands in its place. */
-  hidden: boolean;
+  /** What asks the person's agent, by its mark, and shuts its field (BRD-75); none without one. */
+  ask: { label: string; mark: ReactNode; isOpen: boolean; run: () => void } | null;
   /** The one in hand. */
   tool: CanvasTool;
   picker: RefObject<HTMLInputElement | null>;
@@ -125,7 +122,6 @@ export function BoardTools({
       role="toolbar"
       aria-label={t("tools.label")}
       onPointerUp={onPointerUp}
-      hidden={hidden}
       className="dock-bar mx-auto flex gap-1 rounded-surface board-surface p-2 duration-(--duration-base) ease-out animate-in fade-in-0"
     >
       {tools.map(({ id, label, icon: Icon, keys, run }) => (
@@ -151,7 +147,7 @@ export function BoardTools({
       {comment ? <BarButton act={comment} side="top" /> : null}
       {ask ? (
         <Hint label={ask.label}>
-          <Button variant="ghost" size="icon-sm" aria-expanded={hidden} onClick={ask.run}>
+          <Button variant="ghost" size="icon-sm" aria-expanded={ask.isOpen} onClick={ask.run}>
             {ask.mark}
           </Button>
         </Hint>

@@ -36,7 +36,7 @@ export function offerAgents(page: WebContents, window: BaseWindow, agents: Agent
   on(ASK.tools, z.enum(LOCAL_AGENT_IDS), (agent) => agents.tools(agent));
   on<LocalRunInput, unknown>(ASK.run, localRunSchema, (input) => agents.run(input, window));
   on(ASK.stop, z.uuid(), (boardId) => agents.runs.stop(boardId));
-  on(ASK.runOf, z.uuid(), (boardId) => agents.runs.of(boardId));
+  on(ASK.runOf, z.uuid(), (boardId) => agents.runOf(boardId));
   pages.add(page);
   page.once("destroyed", () => pages.delete(page));
 }

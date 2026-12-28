@@ -27,8 +27,9 @@ function heardOf(run: LocalRun | null): {
   if (!ended) return { brief: null, fault: null };
   if (ended.fault) return { brief: null, fault: ended.fault === "stopped" ? null : ended.fault };
   // It answered in words of its own: they are read as they are, with a place to answer.
-  const said = now.findLast((one) => one.kind === "said");
-  return { brief: said ? { understood: said.text, questions: [] } : null, fault: null };
+  const said = now.findLast((one) => one.kind === "said" && !one.thought);
+  const understood = said?.kind === "said" ? said.text : null;
+  return { brief: understood === null ? null : { understood, questions: [] }, fault: null };
 }
 
 /**

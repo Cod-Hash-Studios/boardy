@@ -36,9 +36,10 @@ or see any of it.
   plan it says it has. Given half of one, then it says so and still waits.
   Given one refused or older than ten minutes, then it says so and "Open
   Anthropic" begins again.
-- **HST-04** Given the start in a browser, then this way comes before the
-  connector: the step "Who draws it?", then the agent's questions, as in the
-  app. "Another agent" still leads to the connector.
+- **HST-04** Given the start in a browser, then their references lead to "Who
+  draws it?", where the agent is plugged in, then to its questions, as in the
+  app. Plugged in already, they lead to its questions at once. "Another agent"
+  still leads to the connector, which names the app.
 
 ### Asking
 
@@ -49,14 +50,16 @@ or see any of it.
 - **HST-06** Given a turn, then the right to edit the board is read as it is
   asked, and at each call the agent makes.
 - **HST-07** Given a turn under way, then it goes on when the page is closed or
-  reloaded, and is found again where it stands. A turn past the number a
+  reloaded, and is found again where it stands. What was said on each board is
+  kept beside their folder, on the same disk, for six months after its last
+  turn: a release or a night loses none of it. A turn past the number a
   machine draws at once waits, and says so. One lasts thirty minutes at most.
 
 ### Unplugging
 
 - **HST-08** Given "Unplug" in Settings, Agents, once confirmed, then their
-  turns stop, the program signs out, their folder is deleted and the links it
-  held are withdrawn.
+  turns stop, the program signs out, their folder and their conversations are
+  deleted and the links it held are withdrawn.
 - **HST-09** Given an account deleted, then its folder goes the same way.
 
 ## Refusals

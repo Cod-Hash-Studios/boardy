@@ -57,6 +57,18 @@ describe("Claude Code's lines", () => {
     ]);
   });
 
+  it("say what it thought, cut where it runs on, and nothing of a thought it keeps", () => {
+    const steps = readAll(claudeReader(), [
+      claudeSays({ type: "thinking", thinking: "", signature: "x" }),
+      claudeSays({ type: "thinking", thinking: " The page needs one big title. ", signature: "x" }),
+      claudeSays({ type: "thinking", thinking: "a".repeat(5000), signature: "x" }),
+    ]);
+    expect(steps).toEqual([
+      { kind: "said", text: "The page needs one big title.", thought: true },
+      { kind: "said", text: "a".repeat(2000), thought: true },
+    ]);
+  });
+
   it("say nothing of a call refused", () => {
     expect(
       readAll(claudeReader(), [

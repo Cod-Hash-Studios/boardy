@@ -53,7 +53,6 @@
       "cursor": "Cursor"
     },
     "note": "Paste this address into your AI and sign in. That is all.",
-    "recommended": "Recommended",
     "title": "Link your AI to your account"
   },
   "consent": {
@@ -116,7 +115,6 @@
   },
   "rights": {
     "change": "Change",
-    "hint": "Each linked agent has its own rights: choose it in the list above.",
     "notOwn": "Its rights are changed only by {name}, who linked it.",
     "saved": "{name}'s rights are changed.",
     "scope": "Open on <places></places>.",
@@ -130,7 +128,7 @@
       "submit": "Save",
       "title": "What {name} may open"
     },
-    "everything": "Your whole account, folders to come included.",
+    "everything": "your whole account, folders to come included",
     "loadError": "Your folders couldn't load.",
     "noProjects": "You have no folder or board to open to it yet.",
     "nothing": "a board you no longer see",
@@ -153,6 +151,11 @@
     "title": "{name} is linked"
   },
   "ways": {
+    "account": {
+      "action": "Link it",
+      "note": "Claude, ChatGPT, Cursor and others: paste one address and sign in.",
+      "title": "The AI you already use"
+    },
     "connector": {
       "action": "Link a connector",
       "note": "For an agent that does not sign in by itself, or limited to some folders.",
@@ -163,6 +166,6 @@
       "note": "The screens become files your agent changes.",
       "title": "A folder on your machine"
     },
-    "title": "Other ways to link"
+    "title": "Link another agent"
   }
 }

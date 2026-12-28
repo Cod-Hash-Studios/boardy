@@ -15,7 +15,6 @@ import { QueryState } from "@/components/query-state";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
 import { SettingRow, SettingsGroup } from "@/components/setting-row";
 import { RowsSkeleton } from "@/components/skeletons";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -34,10 +33,9 @@ const AGENT_MARK = {
 };
 
 /**
- * SET · Agents · Main: the way most people take first, their account linked to the agent they
- * already use by the product's one address; then the agents linked, and what the one chosen may
- * do; then the two other ways, a key limited to some projects and a folder on the machine, each
- * made in a window of its own. A person sees their own links; an `owner` or an `admin`, the
+ * SET · Agents · Main: the agents linked, and what the one chosen may do; then the ways to link one,
+ * a line each, made in a window of its own: the product's address, which most agents take, a key
+ * limited to some projects, a folder on the machine. A person sees their own links; an `owner` or an `admin`, the
  * organization's, the API answering each its own.
  */
 export function AgentLinks() {
@@ -48,6 +46,7 @@ export function AgentLinks() {
   // The kind being made, kept while its window closes so its title does not change as it leaves.
   const [kind, setKind] = useState<AgentLinkKind>("connector");
   const [making, setMaking] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const [made, setMade] = useState<CreatedAgentLinkDTO | null>(null);
   const closeMaking = (open: boolean) => {
     setMaking(open);
@@ -59,25 +58,15 @@ export function AgentLinks() {
   };
   return (
     <div {...removal} className={cn(removal.className, "flex flex-col gap-(--spacing-section)")}>
-      <section
-        aria-labelledby={connectId}
-        className="flex flex-col gap-(--spacing-form) rounded-surface bg-card p-4"
-      >
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 id={connectId} className="type-heading">
-              {t("connect.title")}
-            </h2>
-            <Badge variant="secondary">{t("connect.recommended")}</Badge>
-          </div>
-          <p className="type-body text-muted-foreground">{t("connect.note")}</p>
-        </div>
-        <ConnectAccount />
-      </section>
       <QueryState query={links} skeleton={<RowsSkeleton rows={2} />} error={t("loadError")}>
         {(data) => (data.length > 0 ? <Linked links={data} /> : null)}
       </QueryState>
       <SettingsGroup title={t("ways.title")}>
+        <SettingRow id={connectId} label={t("ways.account.title")} help={t("ways.account.note")}>
+          <Button variant="secondary" onClick={() => setConnecting(true)}>
+            {t("ways.account.action")}
+          </Button>
+        </SettingRow>
         {(["connector", "folder"] as const).map((way) => (
           <SettingRow
             key={way}
@@ -91,6 +80,15 @@ export function AgentLinks() {
           </SettingRow>
         ))}
       </SettingsGroup>
+      <ResponsiveDialog
+        open={connecting}
+        onOpenChange={setConnecting}
+        wide
+        title={t("connect.title")}
+        description={t("connect.note")}
+      >
+        <ConnectAccount />
+      </ResponsiveDialog>
       <ResponsiveDialog
         open={making}
         onOpenChange={closeMaking}
@@ -111,28 +109,24 @@ export function AgentLinks() {
   );
 }
 
-/** "Linked agents", one chosen at a time, then what the chosen one may do (AGT-04, AGT-05). */
+/** "Linked agents", a line each; the one pressed opens on what it may do (AGT-04, AGT-05). */
 function Linked({ links }: { links: AgentLinkDTO[] }) {
   const t = useTranslations("agents.linked");
   const [chosenId, setChosenId] = useState<string | null>(null);
-  const chosen = links.find((link) => link.id === chosenId) ?? links[0];
   return (
-    <div className="flex flex-col gap-(--spacing-section)">
-      <section className="flex flex-col gap-3">
-        <h2 className="type-heading">{t("title")}</h2>
-        <ul className="flex flex-col gap-1">
-          {links.map((link) => (
-            <LinkRow
-              key={link.id}
-              link={link}
-              chosen={link.id === chosen?.id}
-              onChoose={() => setChosenId(link.id)}
-            />
-          ))}
-        </ul>
-      </section>
-      {chosen ? <Rights key={chosen.id} link={chosen} /> : null}
-    </div>
+    <section className="flex flex-col gap-3">
+      <h2 className="type-heading">{t("title")}</h2>
+      <ul className="flex flex-col gap-1">
+        {links.map((link) => (
+          <LinkRow
+            key={link.id}
+            link={link}
+            chosen={link.id === chosenId}
+            onChoose={() => setChosenId(link.id === chosenId ? null : link.id)}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -167,7 +161,7 @@ function LinkRow({
     >
       <Button
         variant="ghost"
-        aria-pressed={chosen}
+        aria-expanded={chosen}
         onClick={onChoose}
         className="h-auto min-h-12 min-w-0 flex-1 justify-start gap-3 px-0 text-left font-normal whitespace-normal hover:bg-transparent"
       >
@@ -201,12 +195,13 @@ function LinkRow({
           },
         ]}
       />
+      {chosen ? <Rights link={link} /> : null}
     </li>
   );
 }
 
 /**
- * What the chosen link may do, each capability a switch saved as it changes, holding at the
+ * What a link may do, each capability a switch saved as it changes, holding at the
  * agent's next call (AGT-05); `invite` is off in a new link, its person's to turn on.
  * Another's link, seen by an owner or an admin, is read, not changed: its person changes it.
  */
@@ -229,8 +224,10 @@ function Rights({ link }: { link: AgentLinkDTO }) {
       { done: t("rights.saved", { name: link.name }) },
     );
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="type-body-strong">{t("rights.title", { name: link.name })}</h2>
+    <section
+      aria-label={t("rights.title", { name: link.name })}
+      className="flex basis-full flex-col gap-2 ps-12 pb-2"
+    >
       <p className="type-body text-muted-foreground">
         {t.rich("rights.scope", {
           places: () => (link.whole ? t("scope.everything") : <ScopeNames scope={link.scope} />),
@@ -243,11 +240,9 @@ function Rights({ link }: { link: AgentLinkDTO }) {
           >
             {t("rights.change")}
           </Button>
-        ) : null}{" "}
-        ·{" "}
-        <span>
-          {link.isOwn ? t("rights.hint") : t("rights.notOwn", { name: link.person.name })}
-        </span>
+        ) : (
+          t("rights.notOwn", { name: link.person.name })
+        )}
       </p>
       <ResponsiveDialog
         open={changing}

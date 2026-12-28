@@ -2,6 +2,7 @@ import { LIMITS } from "@app/types";
 import { LOCAL_RUN_LIMITS } from "@app/types/modules/agents/local";
 import type { StartReference } from "@app/types/modules/start/dto";
 import type { LibraryPicture } from "@/components/references/picture";
+import { wordsWithNotes } from "@/lib/agent-words";
 
 /**
  * What the agent is sent: the person's words as they wrote them, then what goes with them on the
@@ -23,8 +24,7 @@ export function wordsForAgent(
     const named = credit ? `${credit.site} (${credit.url}, reference "${id}")` : title;
     return [`- ${named}: what it does best is ${keep.map(({ label }) => label).join(", ")}.`];
   });
-  return [
-    words,
+  const notes = [
     ...(lines.length > 0
       ? [
           `The pictures in the board's "References" section are what they like. They did not say what in them: see for yourself what serves this work, and take that alone.\n${lines.join("\n")}`,
@@ -40,9 +40,8 @@ export function wordsForAgent(
           "Read the pages they gave or named too: their own site for what it says, the others for what they like in them.",
         ]
       : []),
-  ]
-    .join("\n\n")
-    .slice(0, LOCAL_RUN_LIMITS.words);
+  ].join("\n\n");
+  return wordsWithNotes(words, notes, LOCAL_RUN_LIMITS.words);
 }
 
 /** Endings of files, that a sentence may hold and no site has. */

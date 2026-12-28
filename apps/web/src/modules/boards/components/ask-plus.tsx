@@ -88,7 +88,7 @@ export function AskPlus({
     setTyped("");
     setLinking(false);
     // Over the whole field, however many lines its words take.
-    const field = chooser.current?.closest(".ask");
+    const field = chooser.current?.closest(".board-ask");
     const plus = field?.querySelector(".ask-add");
     if (field && plus)
       setOffset(plus.getBoundingClientRect().top - field.getBoundingClientRect().top + ABOVE);

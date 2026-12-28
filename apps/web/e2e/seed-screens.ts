@@ -125,6 +125,7 @@ parent.postMessage({ type: "probe", title: ${JSON.stringify(title)}, cookie }, "
 /** A board in a new project, its first page's id, and three screens written on it through the API. */
 export async function seedScreens(page: Page, organizationId: string) {
   await page.goto(paths.en.dashboard);
+  await page.getByRole("button", { name: t("en", "projects.first.open") }).click();
   const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");

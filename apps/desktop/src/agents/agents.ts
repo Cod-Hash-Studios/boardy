@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { wordsFor } from "@app/agents/instructions";
+import { Kept } from "@app/agents/kept";
 import { type Held, Runs } from "@app/agents/runs";
 import {
   LOCAL_KEY_IDS,
@@ -16,9 +17,9 @@ import {
 import { type BaseWindow, dialog, net } from "electron";
 import { ORIGIN } from "../config";
 import { words } from "../language";
-import { type LinkMade, linkHolds, makeLink, withdrawLink } from "../product";
+import { handRemark, type LinkMade, linkHolds, makeLink, withdrawLink } from "../product";
 import type { Program } from "./find";
-import { drawWithKey, type KeySession } from "./keys";
+import { drawWithKey, type KeySession, keySessionSchema } from "./keys";
 import { draw, killAgents, look, sweepTools, toolsOf } from "./programs";
 import { type Tool, toldOf } from "./tools";
 import { Vault } from "./vault";
@@ -36,19 +37,25 @@ function named(sentence: string, agent: LocalAgentId): string {
     .replace("{machine}", process.platform === "darwin" ? machine.mac : machine.other);
 }
 
+/** The one person signed in: another finds nothing of theirs. */
+const PERSON = "me";
+
 const CONNECTOR = `${ORIGIN}/api/mcp`;
 
 /** The agents of the person's machine (docs/desktop.md): which are there, and each one's drawings. */
 export class Agents {
   readonly runs: Runs<KeySession>;
+  readonly #kept: Kept<KeySession>;
   readonly #vault: Vault;
   readonly #folder: string;
 
   constructor(data: string, changed: (run: LocalRun) => void) {
     this.#vault = new Vault(join(data, "agents.safe"));
     this.#folder = join(data, "agents");
-    this.runs = new Runs(changed);
+    this.#kept = new Kept(join(data, "agents-said"), keySessionSchema);
+    this.runs = new Runs(changed, (conversation) => this.#kept.write(PERSON, conversation));
     void sweepTools(this.#folder);
+    void this.#kept.sweep();
   }
 
   async list(): Promise<LocalAgent[]> {
@@ -86,7 +93,17 @@ export class Agents {
     return isKey(agent) ? [] : toldOf(await toolsOf(PROGRAMS[agent], this.#folder, true));
   }
 
-  run(input: LocalRunInput, window: BaseWindow): Promise<LocalRunAnswer> {
+  /** What was said on a board, before the app's last quit too. */
+  async runOf(boardId: string): Promise<LocalRun | null> {
+    if (!this.runs.of(boardId)) {
+      const kept = await this.#kept.read(PERSON, boardId);
+      if (kept) this.runs.restore(kept);
+    }
+    return this.runs.of(boardId);
+  }
+
+  async run(input: LocalRunInput, window: BaseWindow): Promise<LocalRunAnswer> {
+    await this.runOf(input.boardId);
     return this.runs.run(input, (held) => this.#start(input, held, window));
   }
 
@@ -110,6 +127,8 @@ export class Agents {
     for (const tool of tools) if (!(await this.#allowed(agent, tool, window))) return "refused";
     const link = await this.#link(agent, organizationId);
     if (typeof link === "string") return link;
+    const refused = input.thread && (await handRemark(organizationId, input.thread, link.id));
+    if (refused) return refused;
     const asked = { connector: CONNECTOR, links, secret: link.secret };
     const text = wordsFor(
       { ...input, tools: tools.map(({ name }) => name) },
@@ -201,7 +220,7 @@ export class Agents {
   /** Nothing of a person outlives their session: neither a run, a link, a key, nor their agreement. */
   async forget(): Promise<void> {
     this.runs.forget();
-    await this.#vault.forget();
+    await Promise.all([this.#vault.forget(), this.#kept.forget(PERSON)]);
   }
 
   quit(): void {

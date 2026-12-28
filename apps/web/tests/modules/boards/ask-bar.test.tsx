@@ -14,8 +14,14 @@ import { useState } from "react";
 import { useLocalRun, useReadyAgents } from "@/lib/local-agents";
 import { AskBar } from "@/modules/boards/components/ask-bar";
 import { lightOf } from "@/modules/boards/components/ask-doing";
-import { addressOf, type Given, wordsWith } from "@/modules/boards/components/ask-given";
+import {
+  addressOf,
+  type Given,
+  wordsOfRemark,
+  wordsWith,
+} from "@/modules/boards/components/ask-given";
 import { PIN_EVENT, type ToPin } from "@/modules/boards/components/board-events";
+import { useAsk } from "@/modules/boards/components/use-ask";
 import { installApi, success } from "../../helpers/api";
 import { ORGANIZATION_A, signedInCache } from "../../helpers/fixtures";
 import { messageOf, renderWithProviders } from "../../helpers/render";
@@ -84,6 +90,7 @@ function Board({ opened = false }: { opened?: boolean }) {
   const run = useLocalRun(BOARD);
   const [open, setOpen] = useState(opened);
   const [given, setGiven] = useState<readonly Given[]>([]);
+  const ask = useAsk({ boardId: BOARD, organizationId: ORGANIZATION_A, agents, run });
   return agents.length > 0 ? (
     <AskBar
       boardId={BOARD}
@@ -91,8 +98,8 @@ function Board({ opened = false }: { opened?: boolean }) {
       given={given}
       onGiven={setGiven}
       onReference={() => {}}
-      organizationId={ORGANIZATION_A}
       agents={agents}
+      ask={ask}
       marks={{ claude: null, openai: null }}
       run={run}
       titleOf={(path) => (path === "home.html" ? "Home" : undefined)}
@@ -105,6 +112,7 @@ function Board({ opened = false }: { opened?: boolean }) {
   );
 }
 const field = () => screen.findByRole("textbox", { name: t("boards.board.ask.words") });
+const LINK_REFERENCE: Given = { kind: "image", id: "i", name: "room.png", src: "blob:room" };
 
 it("BRD-75: with no agent ready on this machine, nothing offers to ask one", async () => {
   renderWithProviders(<Board opened />);
@@ -277,5 +285,78 @@ it("the words sent stay under what the app takes, what they point at kept whole"
   expect(sent).toContain("chair-1.png");
   expect(wordsWith("Bigger", [{ kind: "link", id: "2", url: "https://example.com" }])).toBe(
     "Bigger",
+  );
+});
+
+it("BRD-77: the conversation opens over the field, its thinking folded, and the field closes by its cross", async () => {
+  bridge({
+    now: runWith(
+      [
+        { kind: "said", text: "One big title, two colours.", thought: true },
+        { kind: "did", tool: "write", screens: ["home.html"] },
+        { kind: "did", tool: "replace", screens: ["home.html", "cart.html"] },
+        { kind: "said", text: "Two rooms are on the board." },
+        { kind: "ended", fault: null },
+        { kind: "asked", words: wordsWith("Warmer", [LINK_REFERENCE]) },
+        { kind: "ended", fault: "stopped" },
+      ],
+      false,
+    ),
+  });
+  renderWithProviders(<Board opened />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: t("boards.board.ask.talk.show") }),
+  );
+  const talk = screen.getByRole("log", { name: t("boards.board.ask.talk.title") });
+  expect(talk.textContent).toContain("A room");
+  expect(talk.textContent).toContain("Two rooms are on the board.");
+  // The person's words alone: what the page told the agent beside them is not theirs.
+  expect(talk.textContent).toContain("Warmer");
+  expect(talk.textContent).not.toContain("With this go");
+  expect(talk.textContent).toContain(t("boards.board.ask.stopped"));
+  const how = talk.querySelector("details");
+  expect(how?.open).toBe(false);
+  expect(how?.querySelector("summary")?.textContent).toBe(
+    t("boards.board.ask.talk.drew", { count: 2 }),
+  );
+  expect([...(how?.querySelectorAll("li") ?? [])].map(({ textContent }) => textContent)).toEqual([
+    "One big title, two colours.",
+    t("boards.board.ask.talk.didOn.drawing", { screens: "Home and cart.html" }),
+  ]);
+  await userEvent.click(screen.getByRole("button", { name: t("boards.board.ask.close") }));
+  expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+it("CMT-17: a remark is given with where it stands and what was said before it", () => {
+  const said = (body: string, name: string) => ({
+    id: crypto.randomUUID(),
+    author: { id: null, name, agent: null },
+    body,
+    createdAt: "2026-12-28T00:00:00.000Z",
+  });
+  const words = wordsOfRemark(
+    {
+      id: crypto.randomUUID(),
+      boardId: BOARD,
+      screen: { id: crypto.randomUUID(), title: "Home", pageId: crypto.randomUUID() },
+      x: 0.421,
+      y: 0.08,
+      element: { id: "e1", kind: "button", words: "Order", lost: false },
+      comments: [said("Too low", "Lea"), said("Yes, higher please", "Ana")],
+      handedTo: null,
+      handedByMe: false,
+      handledAt: null,
+      resolvedAt: null,
+      createdAt: "2026-12-28T00:00:00.000Z",
+    },
+    "home.html",
+  );
+  expect(words).toBe(
+    `Yes, higher please
+
+(For the agent.)
+This is a remark pinned on the screen "Home" (home.html), on its button "Order", 42 % across and 8 % down.
+Said before it in the thread:
+- Lea: Too low`,
   );
 });

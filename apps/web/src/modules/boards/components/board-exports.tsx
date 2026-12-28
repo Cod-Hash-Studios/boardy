@@ -3,7 +3,7 @@
 import { useCreateExport, useExport } from "@app/data/modules/screens/hooks";
 import type { ExportDTO } from "@app/types/modules/screens/dto";
 import type { CreateExportInput } from "@app/types/modules/screens/inputs";
-import { Download } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { QueryState } from "@/components/query-state";
@@ -13,10 +13,12 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Hint } from "@/components/ui/tooltip";
 import { useErrorMessage } from "@/hooks/use-error-message";
+import type { BarAct } from "./board-bar";
 
 /** What is selected on the page, as the exports read it. */
 export interface ExportSelection {
@@ -27,17 +29,20 @@ export interface ExportSelection {
 }
 
 /**
- * The board's exports (Exports): the screens selected as PNG, the section selected
- * or the page as PDF, the board as an archive. Each is a job: its readiness is said beside the menu,
- * and its file is fetched once ready.
+ * What a board is asked now and then, each by its name behind the bar's one button: the acts given,
+ * then its exports (Exports): the screens selected as PNG, the section selected or
+ * the page as PDF, the board as an archive. Each export is a job: its readiness is said beside the
+ * menu, and its file is fetched once ready.
  */
-export function BoardExports({
+export function BoardMore({
+  acts,
   boardId,
   pageId,
   selection,
   open,
   onOpenChange,
 }: {
+  acts: readonly BarAct[];
   boardId: string;
   pageId: string;
   selection: ExportSelection;
@@ -46,6 +51,7 @@ export function BoardExports({
   onOpenChange?: (open: boolean) => void;
 }) {
   const t = useTranslations("boards.exports");
+  const tBoard = useTranslations("boards.board");
   const create = useCreateExport();
   const errorMessage = useErrorMessage("screens.errors");
   const [made, setMade] = useState<{ id: string; kind: ExportDTO["kind"] } | null>(null);
@@ -62,15 +68,24 @@ export function BoardExports({
   return (
     <>
       <DropdownMenu open={open} onOpenChange={onOpenChange}>
-        <Hint label={t("label")} side="bottom">
+        <Hint label={tBoard("more")} side="bottom">
           <DropdownMenuTrigger
             render={<Button variant="ghost" size="icon-sm" pending={create.isPending} />}
           >
-            <Download aria-hidden />
+            <Ellipsis aria-hidden />
           </DropdownMenuTrigger>
         </Hint>
         <DropdownMenuContent align="end" className="min-w-64">
           <DropdownMenuGroup>
+            {acts.map(({ id, label, icon: Icon, run }) => (
+              <DropdownMenuItem key={id} onSelect={run}>
+                <Icon aria-hidden />
+                {label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{t("label")}</DropdownMenuLabel>
             <DropdownMenuItem
               disabled={selection.screens.length === 0}
               onSelect={() => void start({ kind: "png", screens: [...selection.screens] })}

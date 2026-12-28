@@ -75,7 +75,7 @@ async function answerStart(app: ElectronApplication, answer: 0 | 1) {
 }
 
 type Asked = {
-  [Name in keyof Omit<LocalAgentsBridge, "hosted">]: Parameters<
+  [Name in keyof Omit<LocalAgentsBridge, "hosted" | "remarks">]: Parameters<
     NonNullable<LocalAgentsBridge[Name]>
   >;
 };
@@ -174,6 +174,13 @@ test("a page has the agents of the machine draw, once the person agreed", async 
   expect(await asked()).toHaveLength(1);
   expect(desktop.site.links.size).toBe(1);
 
+  // A remark is handed to its link, so that it answers in the thread.
+  const thread = "3f1d1f0e-9f55-4c0f-8a51-6b1f0a9d2c77";
+  expect(await call(page, "run", { ...ask, thread })).toEqual({ ok: true });
+  await expect.poll(async () => (await call(page, "runOf", BOARD))?.running).toBe(false);
+  expect(desktop.site.handed).toEqual([{ thread, agentLinkId: [...desktop.site.links.keys()][0] }]);
+  expect(read("claude.words")).toContain(`as the thread ${thread}`);
+
   // The person withdrew the link: another is made.
   desktop.site.links.clear();
   await call(page, "run", ask);
@@ -247,6 +254,7 @@ test("a run stops with all it started, by the person, a sign-out or a quit", asy
   expect(desktop.site.links.size).toBe(0);
   await expect.poll(() => call(page, "runOf", BOARD)).toBeNull();
   await expect.poll(() => existsSync(info.outputPath("data", "agents.safe"))).toBe(false);
+  await expect.poll(() => existsSync(info.outputPath("data", "agents-said", "me"))).toBe(false);
 
   await app.close();
   app = await desktop.start();
@@ -255,6 +263,14 @@ test("a run stops with all it started, by the person, a sign-out or a quit", asy
   const third = await begin();
   await app.close();
   await expect.poll(() => running(third)).toBe(false);
+
+  // What was said on the board is found again, as something that did not finish.
+  app = await desktop.start();
+  page = await home(app);
+  const found = await call(page, "runOf", BOARD);
+  expect(found?.running).toBe(false);
+  expect(found?.moments[0]).toEqual({ kind: "asked", words: "keep going" });
+  expect(found?.moments.at(-1)).toEqual({ kind: "ended", fault: "unknown" });
 });
 
 test("the machine's agents are out of a frame's reach, and of a message of another form", async ({

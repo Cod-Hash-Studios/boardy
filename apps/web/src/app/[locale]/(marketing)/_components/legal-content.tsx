@@ -134,7 +134,14 @@ export function LegalNotice({ facts }: { facts: LegalFacts }) {
 /** A line of the processors' list; the host's has no retention of its own. */
 type Listed = Omit<Processor, "retentionDays"> & Partial<Pick<Processor, "retentionDays">>;
 
-export function Privacy({ facts }: { facts: LegalFacts }) {
+export function Privacy({
+  facts,
+  hostsAgents,
+}: {
+  facts: LegalFacts;
+  /** Whether this server runs the agent a person plugs in from the browser (HST-01). */
+  hostsAgents: boolean;
+}) {
   const t = useTranslations("legal");
   const country = useCountryName();
   const { publisher, host } = facts;
@@ -156,6 +163,7 @@ export function Privacy({ facts }: { facts: LegalFacts }) {
           <li>{t("privacy.data.signIn")}</li>
           {facts.processors.fcm === NOT_USED ? null : <li>{t("privacy.data.push")}</li>}
           <li>{t("privacy.data.content")}</li>
+          {hostsAgents ? <li>{t("privacy.data.hosted")}</li> : null}
           <li>{t("privacy.data.errors")}</li>
           <li>{t("privacy.data.analytics")}</li>
           <li>{t("privacy.data.audience")}</li>
@@ -190,6 +198,7 @@ export function Privacy({ facts }: { facts: LegalFacts }) {
       </Section>
       <Section title={t("privacy.retention.title")}>
         <p className="type-body">{t("privacy.retention.account")}</p>
+        {hostsAgents ? <p className="type-body">{t("privacy.retention.hosted")}</p> : null}
         <p className="type-body">
           {t("privacy.retention.invitation", { days: LIMITS.invitationRetentionDays })}
         </p>

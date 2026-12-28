@@ -1,5 +1,6 @@
 import { CLAUDE_ENVIRONMENT, claudeArguments, LINK_VARIABLE } from "@app/agents/arguments";
 import { wordsFor } from "@app/agents/instructions";
+import type { Kept } from "@app/agents/kept";
 import { runProgram } from "@app/agents/program";
 import type { RunnerTurn } from "@app/agents/runner";
 import { type Held, Runs } from "@app/agents/runs";
@@ -12,8 +13,8 @@ import { Places } from "./places";
 import { publicPages, type Resolve } from "./public-pages";
 
 const HEARTBEAT = 20 * SECOND;
-/** A conversation nobody goes on with is forgotten: the program keeps its own session. */
-const FORGOTTEN_AFTER = DAY;
+/** A conversation nobody goes on with leaves the memory: it is read from the disk again. */
+const LET_GO_AFTER = DAY;
 
 interface Person {
   readonly runs: Runs;
@@ -31,9 +32,10 @@ export interface TurnLimits {
   readonly lasts: number;
 }
 
-/** Each person's conversations, held here until this process ends; their turns, some at a time. */
+/** Each person's conversations, put away at each turn (`Kept`); their turns, some at a time. */
 export class Turns {
   readonly #people: People;
+  readonly #kept: Kept;
   readonly #limits: TurnLimits;
   readonly #resolve: Resolve;
   readonly #places: Places;
@@ -41,8 +43,9 @@ export class Turns {
   readonly #listeners = new Set<(person: string, boardId: string) => void>();
   #processes = 0;
 
-  constructor(people: People, limits: TurnLimits, resolve: Resolve) {
+  constructor(people: People, kept: Kept, limits: TurnLimits, resolve: Resolve) {
     this.#people = people;
+    this.#kept = kept;
     this.#limits = limits;
     this.#resolve = resolve;
     this.#places = new Places(limits.atOnce);
@@ -54,12 +57,15 @@ export class Turns {
 
   #of(person: string): Person {
     for (const [key, { runs, usedAt }] of this.#held)
-      if (Date.now() - usedAt > FORGOTTEN_AFTER && runs.underWay === 0) this.#held.delete(key);
+      if (Date.now() - usedAt > LET_GO_AFTER && runs.underWay === 0) this.#held.delete(key);
     let held = this.#held.get(person);
     if (!held) {
-      const runs = new Runs(({ boardId }) => {
-        for (const listener of this.#listeners) listener(person, boardId);
-      });
+      const runs = new Runs(
+        ({ boardId }) => {
+          for (const listener of this.#listeners) listener(person, boardId);
+        },
+        (conversation) => this.#kept.write(person, conversation),
+      );
       held = { runs, gone: new Set(), usedAt: Date.now() };
       this.#held.set(person, held);
     }
@@ -67,9 +73,18 @@ export class Turns {
     return held;
   }
 
+  /** The same, with what was said on this board before this process began. */
+  async #on(person: string, boardId: string): Promise<Person> {
+    if (!this.#of(person).runs.of(boardId)) {
+      const kept = await this.#kept.read(person, boardId);
+      if (kept) this.#of(person).runs.restore(kept);
+    }
+    return this.#of(person);
+  }
+
   /** `null`: too many, of this person's or of everyone's. */
   async begin(person: string, turn: RunnerTurn): Promise<LocalRunAnswer | null> {
-    const { runs, gone } = this.#of(person);
+    const { runs, gone } = await this.#on(person, turn.boardId);
     if (runs.of(turn.boardId)?.running) return { ok: false, fault: "busy" };
     if (runs.underWay >= this.#limits.each || this.#places.waiting >= this.#limits.waiting)
       return null;
@@ -141,10 +156,12 @@ export class Turns {
   /** Every turn of theirs stopped, its program gone, and every conversation forgotten. */
   async forget(person: string): Promise<void> {
     const held = this.#held.get(person);
-    if (!held) return;
-    held.runs.forget();
-    await Promise.all(held.gone);
-    this.#held.delete(person);
+    if (held) {
+      held.runs.forget();
+      await Promise.all(held.gone);
+      this.#held.delete(person);
+    }
+    await this.#kept.forget(person);
   }
 
   /** The run as it stands, then whole at each change, the last one alone when several come at once. */
@@ -153,6 +170,7 @@ export class Turns {
     boardId: string,
     signal: AbortSignal,
   ): AsyncGenerator<HostedRunEvent> {
+    await this.#on(person, boardId);
     let wake = () => {};
     let last: LocalRun | null | undefined;
     const heard = (who: string, board: string) => {

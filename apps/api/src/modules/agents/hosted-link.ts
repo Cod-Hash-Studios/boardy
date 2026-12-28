@@ -26,13 +26,13 @@ async function ownHosted(caller: Caller, tx: Parameters<typeof lockOwnPrints>[2]
   });
 }
 
-/** Its token, for one turn; made again once its person withdrew it. */
-export async function hostedLink(caller: Caller): Promise<string> {
+/** The link, and its token for one turn; made again once its person withdrew it. */
+export async function hostedLink(caller: Caller): Promise<{ id: string; secret: string }> {
   return withTransaction(async (tx) => {
     // Two first turns at once make one.
     await holdPersonsLinks(caller.grant, caller.user.id, tx);
     const [held] = await ownHosted(caller, tx);
-    if (held) return held.secret;
+    if (held) return held;
     const id = randomUUID();
     const secret = tokenOf(id, signingSecret());
     await createAgentLink(
@@ -46,7 +46,7 @@ export async function hostedLink(caller: Caller): Promise<string> {
       },
       { id, secret },
     );
-    return secret;
+    return { id, secret };
   });
 }
 

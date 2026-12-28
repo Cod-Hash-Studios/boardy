@@ -77,12 +77,12 @@ const OUT: HostedAgentDTO = { state: "signed-out", plan: null };
 const IN: HostedAgentDTO = { state: "ready", plan: "max" };
 
 const button = (name: string) => screen.findByRole("button", { name });
-const start = () =>
+const start = (from: StartDTO = START) =>
   renderWithProviders(
     <>
       <HostedAgents />
       <Start
-        start={START}
+        start={from}
         inApp={false}
         hostedMark={<i />}
         system="mac"
@@ -113,7 +113,6 @@ it("HST-01, HST-04: from the start, the browser's way plugs the agent in, then i
     [STREAM]: () => ({ stream: eventStream(STREAM, [brief]) }),
   });
   start();
-  await userEvent.click(await button(t("start.app.stay")));
   await userEvent.click(await button(t("hosted.open")));
   const code = await screen.findByRole("textbox", { name: t("hosted.code") });
   expect(opened).toEqual([ADDRESS]);
@@ -134,10 +133,33 @@ it("HST-01, HST-04: from the start, the browser's way plugs the agent in, then i
   expect(runs[1]?.body).not.toHaveProperty("agent");
 });
 
+it("HST-04: plugged in already, the references lead straight to its questions", async () => {
+  const { calls } = api(IN, {
+    [STREAM]: () => ({
+      stream: eventStream(STREAM, [
+        runWith(
+          [
+            { kind: "wondered", understood: "A chair, alone.", questions: [] },
+            { kind: "ended", fault: null },
+          ],
+          false,
+        ),
+      ]),
+    }),
+  });
+  start({ ...START, step: "references" });
+  await userEvent.click(await button(t("start.references.skip")));
+  await waitFor(() => expect(calls.map(({ route }) => route)).toContain("DELETE /api/v1/start"));
+  // Neither the app to download nor who draws was asked.
+  expect(calls.find(({ route }) => route === "PATCH /api/v1/start")?.body).toMatchObject({
+    step: "agent",
+  });
+  expect(screen.queryByText(t("start.app.macTitle"))).toBeNull();
+});
+
 it("HST-04: another agent is still linked by its address", async () => {
   api(OUT);
   start();
-  await userEvent.click(await button(t("start.app.stay")));
   await userEvent.click(await button(t("start.agent.another")));
   expect(await screen.findByText("the address to paste")).not.toBeNull();
 });

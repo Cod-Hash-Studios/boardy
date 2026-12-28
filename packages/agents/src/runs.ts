@@ -21,12 +21,14 @@ export interface Held<S = string> {
 /** Starts an agent, and answers why it could not; `null` once it draws. */
 export type Start<S = string> = (held: Held<S>) => Promise<LocalRunFault | null>;
 
-interface Conversation<S> {
-  run: LocalRun;
+/** A conversation as it is put away, to be read again and gone on with later. */
+export interface Kept<S = string> {
+  readonly run: LocalRun;
   readonly organizationId: string;
-  session: S | null;
-  told: boolean;
+  readonly session: S | null;
+  readonly told: boolean;
 }
+type Conversation<S> = { -readonly [Part in keyof Kept<S>]: Kept<S>[Part] };
 
 /** A page is sent the whole run at each change: a long conversation loses its oldest. */
 const MOMENTS_MAX = 400;
@@ -34,11 +36,24 @@ const MOMENTS_MAX = 400;
 /** The conversations held on each board, one drawing at a time on each, until what holds them quits. */
 export class Runs<S = string> {
   readonly #changed: (run: LocalRun) => void;
+  readonly #keep: (kept: Kept<S>) => void;
   readonly #conversations = new Map<string, Conversation<S>>();
   readonly #underWay = new Map<string, AbortController>();
 
-  constructor(changed: (run: LocalRun) => void) {
+  /** `keep` is given each conversation as a turn begins and as it ends. */
+  constructor(changed: (run: LocalRun) => void, keep: (kept: Kept<S>) => void = () => {}) {
     this.#changed = changed;
+    this.#keep = keep;
+  }
+
+  /** Takes up what was put away, unless the board has a conversation already. */
+  restore(kept: Kept<S>): void {
+    const { boardId, running, moments } = kept.run;
+    if (this.#conversations.has(boardId) || this.#underWay.has(boardId)) return;
+    const { waiting: _, ...run } = kept.run;
+    // Its program ended with the process that held it.
+    const ended = running ? [...moments, { kind: "ended", fault: "unknown" } as const] : moments;
+    this.#conversations.set(boardId, { ...kept, run: { ...run, running: false, moments: ended } });
   }
 
   of(boardId: string): LocalRun | null {
@@ -82,6 +97,7 @@ export class Runs<S = string> {
       }
       if (this.#underWay.get(boardId) === stop) this.#underWay.delete(boardId);
       add({ kind: "ended", fault }, false);
+      if (this.#conversations.get(boardId) === conversation) this.#keep({ ...conversation });
     };
     stop.signal.addEventListener("abort", () => end("stopped"));
     const step: Held<S>["step"] = (said) => {
@@ -96,7 +112,8 @@ export class Runs<S = string> {
         end("unknown");
         stop.abort();
       } else {
-        const wondered = brief && said.kind === "said" ? readBrief(said.text) : null;
+        const wondered =
+          brief && said.kind === "said" && !said.thought ? readBrief(said.text) : null;
         add(wondered ? { kind: "wondered", ...wondered } : said);
       }
     };
@@ -112,6 +129,7 @@ export class Runs<S = string> {
     }
     if (!brief) conversation.told = true;
     this.#conversations.set(boardId, conversation);
+    this.#keep({ ...conversation });
     this.#changed(conversation.run);
     return { ok: true };
   }

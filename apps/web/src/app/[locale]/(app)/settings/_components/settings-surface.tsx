@@ -2,7 +2,7 @@
 
 import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, type RefObject, useEffect, useId, useRef } from "react";
+import { type ReactNode, type RefObject, useId, useLayoutEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/tooltip";
 import { useAppLocale } from "@/hooks/use-app-locale";
@@ -37,6 +37,9 @@ function useClose() {
   };
 }
 
+/** What opens over a page and shuts on Escape, a name under the pointer left out. */
+const OVER = "[data-open]:is([role=dialog], [role=alertdialog], [role=menu], [role=listbox])";
+
 /**
  * Leaves what lies under the settings, up to the app's shell, out of reach
  * of the keyboard and of a screen reader while they are open; what floats
@@ -46,7 +49,8 @@ function useClose() {
 function useModal(surface: RefObject<HTMLDivElement | null>, onEscape: () => void) {
   const leave = useRef(onEscape);
   leave.current = onEscape;
-  useEffect(() => {
+  // As they are drawn, not after: a key pressed at once would go to the menu that opened them.
+  useLayoutEffect(() => {
     const element = surface.current;
     if (!element) return;
     const muted: Element[] = [];
@@ -64,13 +68,21 @@ function useModal(surface: RefObject<HTMLDivElement | null>, onEscape: () => voi
     const root = document.documentElement;
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
-    // A key from a dialog or a menu they open, portaled out, never reaches the surface.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) leave.current();
+    // Heard from the page too, which has the focus after a press on what takes none. A dialog or a
+    // menu open over them has Escape first, before it took the focus too: read before it shuts.
+    let isCovered = false;
+    const onAnyKey = ({ target }: KeyboardEvent) => {
+      const holder = target instanceof Element && !element.contains(target) ? target : null;
+      isCovered = Boolean(document.querySelector(OVER) ?? holder?.closest("[data-open]"));
     };
-    element.addEventListener("keydown", onKeyDown);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !isCovered) leave.current();
+    };
+    document.addEventListener("keydown", onAnyKey, true);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
-      element.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onAnyKey, true);
+      document.removeEventListener("keydown", onKeyDown);
       root.style.overflow = overflow;
       for (const sibling of muted) sibling.removeAttribute("inert");
     };
@@ -93,7 +105,7 @@ export function SettingsSurface({ children }: { children: ReactNode }) {
   const surface = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLDivElement>(null);
   useModal(surface, close);
-  useEffect(() => section.current?.focus({ preventScroll: true }), []);
+  useLayoutEffect(() => section.current?.focus({ preventScroll: true }), []);
 
   return (
     <>

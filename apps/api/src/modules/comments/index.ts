@@ -5,6 +5,7 @@ export {
   agentLinksHook,
 } from "./links";
 export {
+  handThread,
   /** @public a link withdrawn takes back the threads it held (CMT-10), called by `agents`. */
   unhandThreadsOf,
 } from "./service";

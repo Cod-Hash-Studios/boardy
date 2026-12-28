@@ -37,6 +37,7 @@
       "text": "{count, plural, one {A new screen arrived out of view.} other {# new screens arrived out of view.}}"
     },
     "ask": {
+      "close": "Close",
       "doing": {
         "arranging": "Laying out the board",
         "checking": "Looking it over",
@@ -70,6 +71,11 @@
       "next": "Write what comes next",
       "open": "Ask {agent}",
       "placeholder": "What should change?",
+      "plug": {
+        "note": "It uses the Claude plan you already pay for, and works right on this board.",
+        "open": "Plug in your Claude",
+        "title": "Your own Claude, on this board"
+      },
       "plus": {
         "addLink": "Add {site}",
         "address": "Paste an address",
@@ -85,6 +91,27 @@
       "send": "Send",
       "stop": "Stop",
       "stopped": "Stopped.",
+      "talk": {
+        "did": {
+          "arranging": "Laid out the board",
+          "checking": "Looked it over",
+          "drawing": "Drew on the board",
+          "reading": "Read the board",
+          "references": "Looked at references"
+        },
+        "didOn": {
+          "arranging": "Placed {screens}",
+          "checking": "Checked {screens}",
+          "drawing": "Drew {screens}",
+          "references": "Looked at references"
+        },
+        "drew": "{count, plural, one {Drew # screen} other {Drew # screens}}",
+        "hide": "Hide the conversation",
+        "show": "Show the conversation",
+        "title": "Conversation",
+        "used": "Used {tool}",
+        "worked": "How it went"
+      },
       "title": "Ask your agent",
       "unplugged": "It is signed out. Plug it in again in Settings, Agents.",
       "wait": "Send once it is done",
@@ -340,6 +367,7 @@
     },
     "loadError": "The board could not load.",
     "menu": "The board's menu",
+    "more": "More",
     "newPage": "New page",
     "newPageName": "Page {count}",
     "newSection": "New section",
@@ -665,16 +693,16 @@
     "THINGS_CHANGED": "Someone just changed it: try again."
   },
   "exports": {
-    "archive": "Export the board as an archive",
+    "archive": "The whole board, archive",
     "dismiss": "Close",
     "download": "Download",
     "failed": "The export could not be prepared. Start it again from the menu.",
     "label": "Export",
-    "page": "Export the page as PDF",
-    "png": "{count, plural, =0 {Export the chosen screens as PNG} one {Export the chosen screen as PNG} other {Export the # chosen screens as PNG}}",
+    "page": "The page, PDF",
+    "png": "{count, plural, =0 {The chosen screens, PNG} one {The chosen screen, PNG} other {The # chosen screens, PNG}}",
     "preparing": "{kind, select, archive {The archive is being prepared…} pdf {The PDF is being prepared…} other {The PNG is being prepared…}}",
     "ready": "{kind, select, archive {The archive is ready.} pdf {The PDF is ready.} other {The PNG is ready.}}",
-    "section": "Export the section as PDF",
+    "section": "The section, PDF",
     "tooLarge": "Too heavy for one export. Choose fewer screens, or export one section at a time."
   },
   "grid": {

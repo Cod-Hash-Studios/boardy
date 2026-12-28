@@ -2,7 +2,7 @@ import { expect, it } from "bun:test";
 import type { ExportDTO } from "@app/types/modules/screens/dto";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BoardExports } from "@/modules/boards/components/board-exports";
+import { BoardMore } from "@/modules/boards/components/board-exports";
 import { installApi, success } from "../../helpers/api";
 import { ORGANIZATION_A, profile, signedInCache } from "../../helpers/fixtures";
 import { messageOf, renderWithProviders } from "../../helpers/render";
@@ -32,10 +32,15 @@ async function exportThePage(job: ExportDTO) {
     "GET /api/v1/exports/{id}": () => ({ data: success(job) }),
   });
   renderWithProviders(
-    <BoardExports boardId={BOARD} pageId={PAGE} selection={{ screens: [], section: null }} />,
+    <BoardMore
+      acts={[]}
+      boardId={BOARD}
+      pageId={PAGE}
+      selection={{ screens: [], section: null }}
+    />,
     { queryClient: signedInCache(profile({ activeOrganizationId: ORGANIZATION_A })) },
   );
-  await userEvent.click(screen.getByRole("button", { name: t("boards.exports.label") }));
+  await userEvent.click(screen.getByRole("button", { name: t("boards.board.more") }));
   await userEvent.click(await screen.findByRole("menuitem", { name: t("boards.exports.page") }));
 }
 

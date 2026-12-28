@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding-block: 2rem 0.5rem;
+  padding-block: 2rem 0;
 }
 .seek-title {
   font-size: 2.5rem;
@@ -33,9 +33,81 @@
 .seek .home-search-key {
   inset-inline-end: 1.25rem;
 }
+/*
+ * What it is asked by, held at the top as the wall goes under it: glass comes behind it then, and a small
+ * field, the first one being out of sight. Its height never changes, so nothing under it moves.
+ */
+.page-flow > .seek-bar {
+  position: sticky;
+  top: calc(var(--size-header) + 0.5rem);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.page-flow > .seek-bar + * {
+  margin-top: 1.75rem;
+}
+.seek-glass {
+  position: absolute;
+  inset-block: -0.375rem;
+  inset-inline: calc(var(--spacing-page) - 0.5rem);
+  z-index: -1;
+  border-radius: 1.75rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.seek-bar[data-held] .seek-glass {
+  opacity: 1;
+  visibility: visible;
+}
+.seek-again {
+  flex: none;
+  width: 2.5rem;
+  transition: width var(--duration-fast) var(--ease-out);
+}
+.seek-again input {
+  height: 2.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  text-overflow: ellipsis;
+}
+.seek-again input:not(:focus, :placeholder-shown) {
+  padding-inline-end: 0.5rem;
+}
+.seek-again:has(input:not(:placeholder-shown)) {
+  width: 8rem;
+}
+.seek-again:focus-within {
+  width: 100%;
+}
+/* A phone has room for one or the other: typed in, the field takes the line. */
+.seek-again:focus-within + .seek-row {
+  display: none;
+}
+@media (width >= 48rem) {
+  .page-flow > .seek-bar {
+    top: 1.125rem;
+  }
+  .seek-glass {
+    inset-inline: calc(var(--spacing-page-wide) - 0.5rem);
+  }
+  .seek-again,
+  .seek-again:has(input:not(:placeholder-shown)),
+  .seek-again:focus-within {
+    width: 14rem;
+  }
+  .seek-again:focus-within + .seek-row {
+    display: flex;
+  }
+}
 /* What it is, in one line that runs past its edge; the screen and the colour stay at its end. */
 .seek-row {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 1rem;
   min-width: 0;
@@ -482,6 +554,13 @@ button.opened-line[aria-pressed="true"] {
     overflow-x: auto;
     scrollbar-width: none;
   }
+  /* Held, it goes no further than the glass. */
+  .seek-bar[data-held] .seek-row {
+    margin-inline: 0;
+    padding-inline: 0;
+    border-radius: 1.25rem;
+    mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
+  }
   .seek-row > .seek-types {
     flex: none;
     overflow: visible;
@@ -497,7 +576,7 @@ button.opened-line[aria-pressed="true"] {
 @media (width >= 48rem) {
   .seek {
     gap: 1.5rem;
-    padding-block: 3rem 0.5rem;
+    padding-block: 3rem 0;
   }
   .seek-title {
     font-size: 3.5rem;

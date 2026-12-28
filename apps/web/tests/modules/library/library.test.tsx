@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "bun:test";
 import { aReference } from "@app/types/modules/library/testing";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Library } from "@/modules/library/components/library";
 import { useHomeDraft } from "@/stores/home-draft";
@@ -16,7 +16,11 @@ const ALL = [LINEAR, BANK, CAFE];
 
 const asked = (call: ApiCall) => new URL(call.path, "http://api").searchParams;
 
-afterEach(() => useHomeDraft.getState().reset());
+const Sight = globalThis.IntersectionObserver;
+afterEach(() => {
+  useHomeDraft.getState().reset();
+  globalThis.IntersectionObserver = Sight;
+});
 
 function open(search = "", { canStart = true, ...more }: ApiAnswers & { canStart?: boolean } = {}) {
   window.history.replaceState(null, "", `/library${search}`);
@@ -69,6 +73,36 @@ it("LIB-20: the words typed are asked once they settle, and kept in the address"
   open();
   await userEvent.type(screen.getByRole("searchbox"), "a calm bank");
   await waitFor(() => expect(address()).toBe("/library?q=a+calm+bank"));
+});
+
+it("LIB-20: scrolled under its bar, the page is asked by a second field, kept while it is typed in", async () => {
+  let pass: (isUnder: boolean) => void = () => {};
+  globalThis.IntersectionObserver = class extends Sight {
+    constructor(tell: IntersectionObserverCallback) {
+      super(tell);
+      pass = (isUnder) => {
+        const top = isUnder ? -400 : 0;
+        const one = { isIntersecting: !isUnder, boundingClientRect: { top } };
+        tell([one as IntersectionObserverEntry], this);
+      };
+    }
+  };
+  open();
+  await waitFor(() => expect(shown()).toHaveLength(3));
+  expect(screen.getAllByRole("searchbox")).toHaveLength(1);
+  act(() => pass(true));
+  const again = screen.getByPlaceholderText(t("library.searchAgain"));
+  await userEvent.type(again, "a calm");
+  // Fewer pictures make a shorter page: the first field is back, and the one typed in stays.
+  act(() => pass(false));
+  await userEvent.type(again, " bank");
+  await waitFor(() => expect(address()).toBe("/library?q=a+calm+bank"));
+  expect(screen.getAllByRole("searchbox").map((one) => (one as HTMLInputElement).value)).toEqual([
+    "a calm bank",
+    "a calm bank",
+  ]);
+  act(() => again.blur());
+  expect(screen.getAllByRole("searchbox")).toHaveLength(1);
 });
 
 it("LIB-22: one opened is named by the address, the arrows go on, and Escape comes back", async () => {

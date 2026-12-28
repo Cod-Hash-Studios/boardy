@@ -3,6 +3,7 @@ import { filesIn, read } from "@app/testing/files";
 // The same conversion writes the native app's theme, so both apps paint what is measured.
 import {
   alphaOf,
+  blocks,
   composite,
   luminance,
   luminanceOver,
@@ -120,6 +121,15 @@ function focusRings(theme: "light" | "dark") {
   return rings;
 }
 
+/** A gray, 0 to 1, as the glass's `backdrop-filter` leaves it: its contrast, then its brightness. */
+function throughGlass(gray: number, selector: string): string {
+  const share = (token: string) => Number(blocks(CSS, selector)[0]?.get(token));
+  const seen = ((gray - 0.5) * share("glass-contrast") + 0.5) * share("glass-brightness");
+  const kept = Math.min(1, Math.max(0, seen));
+  const linear = kept <= 0.04045 ? kept / 12.92 : ((kept + 0.055) / 1.055) ** 2.4;
+  return `oklch(${Math.cbrt(linear)} 0 0)`;
+}
+
 /** Compares unrounded: rounding first would let 4.496 pass as 4.50. */
 function verdict(label: string, measured: number, floor: number): string {
   return `${label}: ${measured >= floor ? "clears" : measured.toFixed(3)}`;
@@ -148,14 +158,14 @@ describe("design token contrast", () => {
     for (const { name, selector } of glass) {
       const values = tokens(selector);
       for (const text of ["foreground", "muted-foreground"])
-        for (const behind of ["oklch(0 0 0)", "oklch(1 0 0)"]) {
+        for (const page of [0, 1]) {
           const measured = ratioOver(
             values.get(text) ?? "",
             values.get("glass-fill") ?? "",
-            behind,
+            throughGlass(page, selector),
           );
           if (measured < 4.5)
-            failures.push(`${name}: --${text} on glass over ${behind}: ${measured.toFixed(2)}`);
+            failures.push(`${name}: --${text} on glass over ${page}: ${measured.toFixed(2)}`);
         }
     }
     expect(failures.join("\n")).toBe("");

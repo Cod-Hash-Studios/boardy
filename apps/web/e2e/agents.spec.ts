@@ -8,6 +8,7 @@ const AGENT = "Claude Code · e2e";
 /** A project made from the dashboard's first-project field, and a board in it through the API. */
 async function seedBoard(page: Page, organizationId: string) {
   await page.goto(paths.en.dashboard);
+  await page.getByRole("button", { name: t("en", "projects.first.open") }).click();
   const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");
@@ -65,8 +66,11 @@ test("AGT-02, AGT-06, BRD-07: a link made in the settings, a screen its agent wr
     .getByRole("link", { name: t("en", "common.settings.sections.agents") })
     .click();
   await expect(page).toHaveURL(new RegExp(`${AGENTS}$`));
-  // The account's own address first, recommended.
-  await expect(page.getByRole("heading", { name: t("en", "agents.connect.title") })).toBeVisible();
+  // The account's own address first, in a window of its own.
+  await page.getByRole("button", { name: t("en", "agents.ways.account.action") }).click();
+  const address = page.getByRole("dialog", { name: t("en", "agents.connect.title") });
+  await expect(address.getByText(/\/api\/mcp$/)).toBeVisible();
+  await page.keyboard.press("Escape");
 
   // AGT-02, AGT-10: a folder's link, named, opened on one board of the project.
   await page.getByRole("button", { name: t("en", "agents.ways.folder.action") }).click();

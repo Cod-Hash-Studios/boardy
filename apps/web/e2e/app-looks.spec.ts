@@ -217,13 +217,13 @@ for (const theme of THEMES) {
           params: { boardId, author, screen: n === 1 ? LONG : "Accueil" },
         });
       for (const section of [
-        "profil",
+        "profile",
         "preferences",
         "notifications",
-        "organisation",
-        "membres",
+        "organization",
+        "members",
         "agents",
-        "activite",
+        "activity",
         "archives",
       ]) {
         await page.goto(`/settings/${section}`);
@@ -347,7 +347,8 @@ for (const theme of THEMES) {
       await page.goto(`/boards/${empty.boardId}/play`);
       await shoot(page, "lecteur-vide");
       const shop = await seedShop(page, organizationId);
-      const play = `/boards/${shop.boardId}/play`;
+      // Drawn for a computer, it would play over the whole window, with none of its controls.
+      const play = `/boards/${shop.boardId}/play?as=screen`;
       const map = () => button(page, "boards.play.map.title").first().click();
       await page.goto(play);
       await map();
@@ -379,7 +380,8 @@ for (const theme of THEMES) {
       const empty = await seedEmpty(page, organizationId);
       const open = async (boardId: string) => {
         await page.goto(`/boards/${boardId}`);
-        await button(page, "boards.board.versions.open").click();
+        await button(page, "boards.board.more").click();
+        await page.getByRole("menuitem", { name: t("en", "boards.board.versions.open") }).click();
         await expect(region(page, "boards.board.versions.title")).toBeVisible();
       };
       await open(empty.boardId);
@@ -388,7 +390,8 @@ for (const theme of THEMES) {
       for (const name of ["Avant la refonte", "Présentée à Hélène", LONG.slice(0, 80)])
         await apiWrite(page, organizationId, `/api/v1/boards/${shop.boardId}/versions`, { name });
       await openBoard(page, shop, HOME_IN_VIEW);
-      await button(page, "boards.board.versions.open").click();
+      await button(page, "boards.board.more").click();
+      await page.getByRole("menuitem", { name: t("en", "boards.board.versions.open") }).click();
       const history = region(page, "boards.board.versions.title");
       await expect(history.getByRole("button", { name: /Avant la refonte/ })).toBeVisible();
       await shoot(page, "historique");

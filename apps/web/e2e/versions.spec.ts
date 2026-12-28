@@ -29,9 +29,8 @@ test("HIS-01 to HIS-05: a state named is listed, looked at read-only, left for t
   await expect.poll(shapes, { timeout: 15_000 }).toEqual(["rectangle"]);
 
   // HIS-03, HIS-01: the state of now, named, is the history's first line.
-  await page
-    .getByRole("button", { name: t("en", "boards.board.versions.open"), exact: true })
-    .click();
+  await page.getByRole("button", { name: t("en", "boards.board.more"), exact: true }).click();
+  await page.getByRole("menuitem", { name: t("en", "boards.board.versions.open") }).click();
   const history = page.getByRole("region", { name: t("en", "boards.board.versions.title") });
   await expect(history.getByText(t("en", "boards.board.versions.empty.title"))).toBeVisible();
   await history
@@ -90,9 +89,8 @@ test("HIS-01, AGT-09: an agent's pass under way is said above the versions, and 
     { x: 600, y: 80, w: 390, h: 844 },
   );
   await canvas.open(board.id);
-  await page
-    .getByRole("button", { name: t("en", "boards.board.versions.open"), exact: true })
-    .click();
+  await page.getByRole("button", { name: t("en", "boards.board.more"), exact: true }).click();
+  await page.getByRole("menuitem", { name: t("en", "boards.board.versions.open") }).click();
   const history = page.getByRole("region", { name: t("en", "boards.board.versions.title") });
   // The e2e reader of messages fills no placeholder: the agent's name is put in here.
   const of = (key: string) => t("en", key).replace("{agent}", "Claude Code · e2e");

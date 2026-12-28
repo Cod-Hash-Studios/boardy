@@ -23,6 +23,7 @@ import type { AuthUser } from "../../types";
 import { hostedLink, withdrawHostedLinks } from "../agents";
 import { type Caller, callerOfPerson } from "../auth";
 import { requireBoard } from "../boards";
+import { handThread } from "../comments";
 import { organizationsOfPerson } from "../organizations";
 import { consumeThrottle, type ThrottleRule } from "../rate-limit";
 
@@ -95,7 +96,9 @@ export async function runHosted(user: AuthUser, input: HostedRunInput): Promise<
   // Signed out, no link is made for nothing.
   if ((await hostedStatus(user.id)).state === "signed-out")
     return { ok: false, fault: "signed-out" };
-  const secret = await hostedLink(caller);
+  const { id, secret } = await hostedLink(caller);
+  // Handed to it as to any agent of theirs, so that it answers in the thread and says it is done.
+  if (input.thread) await handThread(caller, input.thread, id);
   const answer = await beginTurn(user.id, {
     ...input,
     connector: `${env.authOrigin}/api/mcp`,

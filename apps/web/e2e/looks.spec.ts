@@ -139,12 +139,21 @@ for (const theme of THEMES) {
       await agent.tell(
         shop.boardId,
         [
+          {
+            kind: "said",
+            text: "The light comes from the left, as in their references.",
+            thought: true,
+          },
+          { kind: "did", tool: "write", screens: ["accueil.html"] },
           { kind: "said", text: "The hero now sits in a morning kitchen." },
           { kind: "ended", fault: null },
         ],
         false,
       );
       await shoot(page, "ask-done");
+      const talk = t("en", "boards.board.ask.talk.show");
+      await page.getByRole("button", { name: talk }).click();
+      await shoot(page, "ask-talk");
     });
 
     test("the design of a board", async ({ page, signUp }) => {
@@ -502,7 +511,7 @@ for (const theme of THEMES) {
         await expect(page.locator("iframe").first()).toBeVisible({ timeout: 30_000 });
         await shoot(page, `lecteur-${name}`);
       }
-      await page.goto(play);
+      await page.goto(`${play}&as=screen`);
       await page
         .getByRole("group", { name: t("en", "boards.play.drawnFor.label") })
         .getByRole("button", { name: t("en", "boards.play.drawnFor.phone") })

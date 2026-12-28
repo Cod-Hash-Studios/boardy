@@ -14,6 +14,8 @@ export async function startSite() {
   const refreshes: (string | undefined)[] = [];
   /** The agents' links, by their id: the organization and the secret of each. */
   const links = new Map<string, { organization: string; secret: string; body: unknown }>();
+  /** The remarks handed to one of them. */
+  const handed: { thread: string; agentLinkId: string }[] = [];
   let linksMade = 0;
   let exchanges = 0;
   let down = false;
@@ -69,6 +71,14 @@ export async function startSite() {
       links.set(id, { organization, secret, body: JSON.parse(Buffer.concat(chunks).toString()) });
       return json(201, { data: { id, secret } });
     }
+    if (/^\/api\/v1\/threads\/[^/]+\/hand$/.test(pathname)) {
+      if (!signedIn || !request.headers["x-organization-id"]) return json(401, {});
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const { agentLinkId } = JSON.parse(Buffer.concat(chunks).toString());
+      handed.push({ thread: pathname.split("/").at(-2) ?? "", agentLinkId });
+      return json(200, { data: {} });
+    }
     if (pathname === "/api/v1/notifications") {
       refreshes.push(request.headers["x-session-refresh"]?.toString());
       await held;
@@ -113,6 +123,7 @@ export async function startSite() {
     revoke: () => session++,
     refreshes,
     links,
+    handed,
     /** Whether it answers nothing, as with no network. */
     fall: (now: boolean) => {
       down = now;

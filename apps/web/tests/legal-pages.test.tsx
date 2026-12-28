@@ -86,7 +86,7 @@ describe("the legal pages", () => {
     });
 
     it(`the privacy page names the controller, the host and each processor in use, in ${locale}`, () => {
-      renderWithProviders(<Privacy facts={FACTS} />, { locale });
+      renderWithProviders(<Privacy facts={FACTS} hostsAgents={false} />, { locale });
       const shown = [
         FACTS.publisher.name,
         FACTS.publisher.email,
@@ -124,7 +124,7 @@ describe("the legal pages", () => {
     });
 
     it(`the privacy page names who reads the audience statistics, in ${locale}`, () => {
-      renderWithProviders(<Privacy facts={FACTS} />, { locale });
+      renderWithProviders(<Privacy facts={FACTS} hostsAgents={false} />, { locale });
       expect(shows(t("legal.privacy.recipients.admins"))).toBe(true);
     });
 
@@ -164,7 +164,7 @@ describe("the legal pages", () => {
     };
     for (const [what, paragraph] of Object.entries(paragraphs)) {
       it(`the privacy page says ${what}, in ${locale}`, () => {
-        renderWithProviders(<Privacy facts={FACTS} />, { locale });
+        renderWithProviders(<Privacy facts={FACTS} hostsAgents={false} />, { locale });
         expect(shows(paragraph(t))).toBe(true);
       });
     }
@@ -264,7 +264,10 @@ describe("the legal pages", () => {
 
   it("the privacy page says nothing of push where the product sends none", () => {
     renderWithProviders(
-      <Privacy facts={{ ...FACTS, processors: { ...FACTS.processors, fcm: NOT_USED } }} />,
+      <Privacy
+        hostsAgents={false}
+        facts={{ ...FACTS, processors: { ...FACTS.processors, fcm: NOT_USED } }}
+      />,
     );
     const t = messageOf();
     expect(shows(t("legal.privacy.data.push"))).toBe(false);
@@ -292,4 +295,14 @@ describe("the legal pages", () => {
       ),
     );
   });
+});
+
+it("HST-08: the privacy page says what a plugged-in agent leaves, only where one may be plugged in", () => {
+  const said = messageOf()("legal.privacy.data.hosted");
+  const { unmount } = renderWithProviders(<Privacy facts={FACTS} hostsAgents={false} />);
+  expect(screen.queryByText(said)).toBeNull();
+  unmount();
+  renderWithProviders(<Privacy facts={FACTS} hostsAgents />);
+  expect(screen.getByText(said)).not.toBeNull();
+  expect(screen.getByText(messageOf()("legal.privacy.retention.hosted"))).not.toBeNull();
 });

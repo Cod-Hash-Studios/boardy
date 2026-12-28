@@ -7230,7 +7230,8 @@
                   "type": "object",
                   "properties": {
                     "kind": { "type": "string", "const": "said" },
-                    "text": { "type": "string" }
+                    "text": { "type": "string" },
+                    "thought": { "type": "boolean", "const": true }
                   },
                   "required": ["kind", "text"],
                   "additionalProperties": false
@@ -27910,7 +27911,12 @@
                     "type": "array",
                     "items": { "type": "string", "format": "uri" }
                   },
-                  "brief": { "type": "boolean" }
+                  "brief": { "type": "boolean" },
+                  "thread": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
                 },
                 "required": ["organizationId", "boardId", "words", "links"],
                 "additionalProperties": false

@@ -1,6 +1,8 @@
 import { LOCAL_RUN_LIMITS } from "@app/types/modules/agents/local";
+import type { ThreadDTO } from "@app/types/modules/comments/dto";
 import type { LibraryCardDTO } from "@app/types/modules/library/dto";
 import { REFERENCES_SECTION } from "@app/types/modules/library/pinned";
+import { wordsWithNotes } from "@/lib/agent-words";
 
 /** What goes with a sentence to the agent of this machine (ASK-01). */
 export type Given =
@@ -40,8 +42,22 @@ export function wordsWith(words: string, given: readonly Given[]): string {
       `- ${site} (${url}): a reference they like. Open it with the references tool by its id, "${id}", and follow its recipe; never take its words, its brand or its images.`,
     ];
   });
-  if (lines.length === 0) return words;
-  const told = `With this go:\n${lines.join("\n")}`;
-  // The person's words give way last: what they point at is what "this" means in them.
-  return `${words.slice(0, LOCAL_RUN_LIMITS.words - told.length - 2)}\n\n${told}`;
+  const notes = lines.length > 0 ? `With this go:\n${lines.join("\n")}` : "";
+  return wordsWithNotes(words, notes, LOCAL_RUN_LIMITS.words);
+}
+
+const percent = (share: number) => `${Math.round(share * 100)} %`;
+
+/** A remark given to the agent (CMT-04): its last words, then where it stands and what came before. */
+export function wordsOfRemark({ comments, screen, element, x, y }: ThreadDTO, path?: string) {
+  const said = comments.at(-1)?.body ?? "";
+  const about = element && !element.lost ? `, on its ${element.kind} "${element.words}"` : "";
+  const before = comments
+    .slice(0, -1)
+    .map((one) => `- ${one.author.agent ?? one.author.name ?? "Someone"}: ${one.body}`);
+  const notes = [
+    `This is a remark pinned on the screen "${screen.title}"${path ? ` (${path})` : ""}${about}, ${percent(x)} across and ${percent(y)} down.`,
+    ...(before.length > 0 ? ["Said before it in the thread:", ...before] : []),
+  ].join("\n");
+  return wordsWithNotes(said, notes, LOCAL_RUN_LIMITS.words);
 }

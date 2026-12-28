@@ -13,6 +13,7 @@ describe("how Claude Code is started", () => {
     expect(after(list, "--tools")).toBe("");
     expect(list.slice(list.indexOf("--allowedTools") + 1)).toEqual(["mcp__boardy"]);
     expect(after(list, "--setting-sources")).toBe("");
+    expect(JSON.parse(after(list, "--settings") ?? "")).toEqual({ showThinkingSummaries: true });
     expect(after(list, "--permission-mode")).toBe("dontAsk");
     expect(list).toContain("--strict-mcp-config");
     expect(list).not.toContain("--resume");

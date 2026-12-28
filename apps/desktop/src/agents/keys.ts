@@ -22,6 +22,12 @@ export interface Turn {
 /** What goes on with a conversation: Anthropic keeps none, OpenAI knows its last answer. */
 export type KeySession = readonly Turn[] | string;
 
+const turnSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.union([z.string(), z.array(z.unknown())]),
+});
+export const keySessionSchema: z.ZodType<KeySession> = z.union([z.string(), z.array(turnSchema)]);
+
 export interface KeyRun {
   readonly key: string;
   readonly secret: string;

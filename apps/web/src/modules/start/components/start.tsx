@@ -59,6 +59,14 @@ const SHOWN: readonly LocalAgent[] = [
 const refusalOf = (answer: LocalRunAnswer | null | undefined): LocalRunFault | null =>
   answer?.ok ? null : (answer?.fault ?? "unknown");
 
+/** Whether the person's agent is ready on the machine of ours; no answer is a no: its step says why. */
+async function isPluggedIn(): Promise<boolean> {
+  const found = await bridgeOf()
+    ?.agents()
+    .catch(() => []);
+  return found?.some(({ state }) => state === "ready") ?? false;
+}
+
 /** A picture of ours, the width of a screen: past this the network is what fails. */
 const PICTURE_MS = 20_000;
 
@@ -111,7 +119,7 @@ export function Start({
   const remove = useRemovePicture(of);
   const hosted = hostedMark !== null;
   const [view, setView] = useState<View>(() =>
-    start.step === "references" ? "references" : inApp ? "agent" : "app",
+    start.step === "references" ? "references" : inApp || hosted ? "agent" : "app",
   );
   const [words, setWords] = useState(start.words);
   const [saved, setSaved] = useState(start.words);
@@ -231,10 +239,12 @@ export function Start({
         : [];
     });
     const done = pictures.length === 0 || (await say(place.mutateAsync(pictures)));
-    const step = inApp ? "agent" : "app";
+    const step = inApp || hosted ? "agent" : "app";
     const kept = done && (await save({ step, words: words.trim(), references: [...references] }));
+    // HST-04: plugged in already, there is nothing to choose: its questions come at once.
+    const isMet = kept && hosted && (await isPluggedIn()) && !(await meet("claude-code"));
     setMoving(false);
-    if (kept) morph(() => setView(step));
+    if (kept && !isMet) morph(() => setView(step));
   }
 
   /** The start is over (STA-16): left, or drawn. The board opens either way. */
@@ -292,7 +302,8 @@ export function Start({
 
   function back() {
     if (view === "connect") return morph(() => setView(inApp || hosted ? "agent" : "app"));
-    if (view === "agent" && hosted) return morph(() => setView("app"));
+    // Opened from the connector's step, the one place that still offers it there.
+    if (view === "app" && hosted) return morph(() => setView("connect"));
     if (view === "brief") {
       if (run?.running) void bridgeOf()?.stop(board.id);
       return morph(() => setView("agent"));

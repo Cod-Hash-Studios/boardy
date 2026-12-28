@@ -36,6 +36,7 @@ test("PRJ-04, BRD-01, BRD-03, BRD-04, BRD-10: a board made from its project's ho
   });
 
   await page.goto(paths.en.dashboard);
+  await page.getByRole("button", { name: t("en", "projects.first.open") }).click();
   const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");
@@ -134,6 +135,7 @@ test("SHR-02: the board's Share shares the board alone, or its whole project", a
 }) => {
   void account;
   await page.goto(paths.en.dashboard);
+  await page.getByRole("button", { name: t("en", "projects.first.open") }).click();
   const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");
@@ -171,6 +173,7 @@ async function write(
 /** A project, its board, and on its page a zone holding a section that holds another, far from the origin. */
 async function seedBoard(page: Page, organizationId: string, at = 0): Promise<string> {
   await page.goto(paths.en.dashboard);
+  await page.getByRole("button", { name: t("en", "projects.first.open") }).click();
   const first = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await first.fill("Pomelo");
   await first.press("Enter");

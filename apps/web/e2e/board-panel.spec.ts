@@ -171,7 +171,8 @@ test("BRD-39, HIS-01: the look of a shape, its menu and the versions are readabl
     await expect(page.getByRole("menu")).toBeVisible();
     await expectAccessible(page);
     await page.keyboard.press("Escape");
-    await button(page, "boards.board.versions.open").click();
+    await button(page, "boards.board.more").click();
+    await page.getByRole("menuitem", { name: t("en", "boards.board.versions.open") }).click();
     await expect(
       page.getByRole("region", { name: t("en", "boards.board.versions.title") }),
     ).toBeVisible();
@@ -195,7 +196,7 @@ test("BRD-39: a button of the bars pressed with the pointer leaves the keys to t
   };
   for (const pressed of [
     button(page, "boards.board.layers.open"),
-    button(page, "boards.board.versions.open"),
+    page.getByRole("button", { name: /^Comments/ }),
     page.locator("[data-board-zoom]"),
   ]) {
     await pressed.click();

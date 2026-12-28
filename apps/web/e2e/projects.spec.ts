@@ -8,6 +8,7 @@ test("PRJ-01, STA-28: an empty home makes a first project, which the sidebar hol
   void account;
   await page.goto(paths.en.dashboard);
   // One action, no dialog: the name, then Enter.
+  await page.getByRole("button", { name: t("en", "projects.first.open") }).click();
   const name = page.getByRole("main").getByLabel(t("en", "projects.first.nameLabel"));
   await name.fill("Pomelo");
   await name.press("Enter");

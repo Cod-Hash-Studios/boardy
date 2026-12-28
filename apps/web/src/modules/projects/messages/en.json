@@ -33,6 +33,7 @@
   "first": {
     "create": "Create",
     "nameLabel": "Folder name",
+    "open": "Or start with an empty folder",
     "title": "Create your first folder",
     "waiting": "When a member creates one, it shows here."
   },

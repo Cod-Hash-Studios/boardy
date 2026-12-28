@@ -54,9 +54,16 @@ export function lookAgain(look: () => void): () => void {
   };
 }
 
+const NONE: readonly LocalAgent[] = [];
+
 /** The agents that may draw now, looked for again as the window is back in front. */
 export function useReadyAgents(): readonly LocalAgent[] {
-  const [agents, setAgents] = useState<readonly LocalAgent[]>([]);
+  return useAgentsFound()?.filter(({ state }) => state === "ready") ?? NONE;
+}
+
+/** Every agent, whether it may draw or not; `null` until they were looked at. */
+export function useAgentsFound(): readonly LocalAgent[] | null {
+  const [agents, setAgents] = useState<readonly LocalAgent[] | null>(null);
   const bridge = useBridge();
   useEffect(() => {
     if (!bridge) return;
@@ -65,7 +72,7 @@ export function useReadyAgents(): readonly LocalAgent[] {
       () =>
         void bridge.agents().then(
           (found) => {
-            if (!left) setAgents(found.filter(({ state }) => state === "ready"));
+            if (!left) setAgents(found);
           },
           // Not looked at this time: those found before stay.
           () => {},

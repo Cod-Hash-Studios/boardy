@@ -7,7 +7,7 @@ import {
   type LocalRun,
   type LocalRunFault,
 } from "@app/types/modules/agents/local";
-import { X } from "lucide-react";
+import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Picked } from "@/components/references/picture";
@@ -26,7 +26,9 @@ import { cn } from "@/lib/utils";
 import { doingOf, endOf, usedOf } from "./ask-doing";
 import { GIVEN_MOST, type Given, linksOf, siteOf, wordsWith } from "./ask-given";
 import { AskPlus } from "./ask-plus";
+import { AskTalk } from "./ask-talk";
 import { pinOnBoard } from "./board-events";
+import type { Ask } from "./use-ask";
 import "./ask-bar.css";
 
 /** The makers' marks, which the page draws: they belong to the agents' module. */
@@ -41,14 +43,14 @@ export function AgentDisc({ id, marks }: { id: LocalAgentId; marks: AgentMarks }
 }
 
 /**
- * The field that asks the agent of this machine, on the board, in the place of its tools (BRD-75).
- * It keeps what was typed while it is closed.
+ * The field that asks the person's agent, over the board's tools (BRD-75), and the conversation it
+ * opens on (BRD-77). It keeps what was typed while it is closed.
  */
 export function AskBar({
   boardId,
-  organizationId,
   about,
   agents,
+  ask,
   marks,
   run,
   titleOf,
@@ -60,11 +62,11 @@ export function AskBar({
   onClose,
 }: {
   boardId: string;
-  organizationId: string;
   /** What the board says of itself (`aboutBoard()`). */
   about: string;
   /** Those ready, one at least. */
   agents: readonly LocalAgent[];
+  ask: Ask;
   marks: AgentMarks;
   run: LocalRun | null;
   /** A screen's title, by its file. */
@@ -80,18 +82,15 @@ export function AskBar({
 }) {
   const t = useTranslations("boards.board.ask");
   const [words, setWords] = useState("");
-  const [picked, setPicked] = useState<LocalAgentId | null>(null);
-  const [fault, setFault] = useState<LocalRunFault | null>(null);
-  const [sending, setSending] = useState(false);
+  const [isTalking, setTalking] = useState(false);
   /** The run whose end was read, by when it began. */
   const [read, setRead] = useState<string | null>(null);
   /** The tools turned on, of the agent they are the tools of (ASK-03). */
   const [tools, setTools] = useState<{ of: LocalAgentId; names: readonly string[] } | null>(null);
   const [isPlacing, setPlacing] = useState(false);
   const field = useRef<HTMLElement>(null);
-  const isRunning = run?.running === true;
-  const chosen = agents.find(({ id }) => id === (picked ?? run?.agent))?.id ?? agents[0]?.id;
-
+  const { chosen, isRunning } = ask;
+  const doing = useDoing(run, titleOf);
   const turnedOn = tools && tools.of === chosen ? tools.names : [];
 
   // The start left it drawing on this board: what it does is said at once.
@@ -116,51 +115,67 @@ export function AskBar({
 
   async function send() {
     const asked = words.trim();
-    const bridge = bridgeOf();
-    if (!asked || !bridge || !chosen) return;
-    setFault(null);
-    setSending(true);
-    const answer = await bridge
-      .run({
-        agent: chosen,
-        organizationId,
-        boardId,
-        words: wordsWith(asked, given),
-        links: linksOf(given),
-        // Left out when none is on: an app older than them refuses the field.
-        ...(turnedOn.length > 0 ? { tools: [...turnedOn] } : {}),
-      })
-      .catch(() => null);
-    setSending(false);
+    if (!asked) return;
+    const isBegun = await ask.send({
+      words: wordsWith(asked, given),
+      links: linksOf(given),
+      // Left out when none is on: an app older than them refuses the field.
+      ...(turnedOn.length > 0 ? { tools: [...turnedOn] } : {}),
+    });
     // Refused, the words stay to be sent again.
-    if (answer?.ok) {
-      setWords("");
-      onGiven(() => []);
-    } else setFault(answer?.fault ?? "unknown");
+    if (!isBegun) return;
+    setWords("");
+    onGiven(() => []);
   }
 
+  const stop = () => void bridgeOf()?.stop(boardId);
   if (!open || !chosen) return null;
   return (
     <section
       ref={field}
       aria-label={t("title")}
-      className="ask relative mx-auto w-full max-w-195 origin-bottom rounded-window panel-surface duration-(--duration-base) ease-out animate-in fade-in-0 zoom-in-90"
+      className="board-ask relative flex min-h-0 w-full max-w-160 origin-bottom flex-col rounded-window panel-surface duration-(--duration-base) ease-out animate-in fade-in-0 zoom-in-90"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented) return;
         event.stopPropagation();
         onClose();
       }}
     >
-      <Said
-        run={run && run.startedAt !== read ? run : null}
-        fault={fault}
-        titleOf={titleOf}
-        onStop={() => void bridgeOf()?.stop(boardId)}
-        onRead={() => {
-          setFault(null);
-          setRead(run?.startedAt ?? null);
-        }}
-      />
+      {isTalking && run ? (
+        <AskTalk run={run} doing={doing} titleOf={titleOf} onStop={stop} />
+      ) : (
+        <Said
+          run={run && run.startedAt !== read ? run : null}
+          doing={doing}
+          fault={ask.fault}
+          onOpen={() => setTalking(true)}
+          onStop={stop}
+          onRead={() => {
+            ask.clear();
+            setRead(run?.startedAt ?? null);
+          }}
+        />
+      )}
+      <div className="ask-acts">
+        {run ? (
+          <Hint label={t(isTalking ? "talk.hide" : "talk.show")}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-full"
+              aria-expanded={isTalking}
+              onClick={() => setTalking(!isTalking)}
+            >
+              {isTalking ? <ChevronDown aria-hidden /> : <ChevronUp aria-hidden />}
+            </Button>
+          </Hint>
+        ) : null}
+        <Hint label={t("close")}>
+          <Button variant="ghost" size="icon-sm" className="rounded-full" onClick={onClose}>
+            <X aria-hidden />
+          </Button>
+        </Hint>
+      </div>
       <ReferenceField
         words={words}
         onWords={(next) => setWords(next.slice(0, LOCAL_RUN_LIMITS.words))}
@@ -194,12 +209,41 @@ export function AskBar({
         }
         picked={given.map(pickedOf)}
         onRemove={(id) => onGiven((now) => now.filter((one) => one.id !== id))}
-        marks={<Who agents={agents} chosen={chosen} marks={marks} onChoose={setPicked} />}
+        marks={<Who agents={agents} chosen={chosen} marks={marks} onChoose={ask.choose} />}
         send={t(isRunning ? "wait" : "send")}
         onSend={() => void send()}
         ready={words.trim().length > 0 && !isRunning}
-        pending={sending || isPlacing}
+        pending={ask.isSending || isPlacing}
       />
+    </section>
+  );
+}
+
+/** The same plate where the person's agent is not plugged in yet: it is done here, and nothing else is asked. */
+export function PlugPlate({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const t = useTranslations("boards.board.ask");
+  return (
+    <section
+      aria-label={t("plug.title")}
+      className="board-ask relative flex w-full max-w-120 origin-bottom flex-col gap-5 rounded-window panel-surface p-5 duration-(--duration-base) ease-out animate-in fade-in-0 zoom-in-90"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.stopPropagation();
+        onClose();
+      }}
+    >
+      <div className="flex flex-col gap-1 pe-10">
+        <h2 className="type-heading">{t("plug.title")}</h2>
+        <p className="type-body text-muted-foreground">{t("plug.note")}</p>
+      </div>
+      <div className="ask-acts">
+        <Hint label={t("close")}>
+          <Button variant="ghost" size="icon-sm" className="rounded-full" onClick={onClose}>
+            <X aria-hidden />
+          </Button>
+        </Hint>
+      </div>
+      {children}
     </section>
   );
 }
@@ -254,26 +298,44 @@ function Who({
   );
 }
 
+/** What it is at, in words; `null` while it draws nothing. */
+function useDoing(
+  run: LocalRun | null,
+  titleOf: (path: string) => string | undefined,
+): string | null {
+  const t = useTranslations("boards.board.ask");
+  if (!run?.running) return null;
+  if (run.waiting) return t("waiting");
+  const used = usedOf(run);
+  if (used) return t("doing.using", { tool: used });
+  const { doing, screen } = doingOf(run);
+  const title = screen ? titleOf(screen) : undefined;
+  return title && doing !== "reading"
+    ? t(`doingOn.${doing}`, { screen: title })
+    : t(`doing.${doing}`);
+}
+
 /** One line over the field: what the agent does, then its last words, or why it did not. */
 function Said({
   run,
+  doing,
   fault,
-  titleOf,
+  onOpen,
   onStop,
   onRead,
 }: {
   run: LocalRun | null;
+  doing: string | null;
   fault: LocalRunFault | null;
-  titleOf: (path: string) => string | undefined;
+  /** The whole conversation, which its last words lead to. */
+  onOpen: () => void;
   onStop: () => void;
   onRead: () => void;
 }) {
   const t = useTranslations("boards.board.ask");
   const end = run && endOf(run);
   const wrong = fault ?? (end?.fault && end.fault !== "stopped" ? end.fault : null);
-  const now = run?.running && !fault ? doingOf(run) : null;
-  const used = run && now ? usedOf(run) : null;
-  const title = now?.screen ? titleOf(now.screen) : undefined;
+  const now = fault ? null : doing;
   let said: string | null = null;
   if (wrong)
     said = t(wrong === "signed-out" && bridgeOf()?.hosted ? "unplugged" : `faults.${wrong}`);
@@ -292,22 +354,26 @@ function Said({
             <span className="agent-spin" data-agent={makerOf(run.agent)}>
               <Spinner aria-hidden className="size-4" />
             </span>
-            <span className="min-w-0 truncate type-body-strong">
-              {run.waiting
-                ? t("waiting")
-                : used
-                  ? t("doing.using", { tool: used })
-                  : title && now.doing !== "reading"
-                    ? t(`doingOn.${now.doing}`, { screen: title })
-                    : t(`doing.${now.doing}`)}
-            </span>
+            <span className="min-w-0 truncate type-body-strong">{now}</span>
             <Button variant="ghost" size="sm" className="rounded-full" onClick={onStop}>
               {t("stop")}
             </Button>
           </>
         ) : (
           <>
-            <span className={cn("min-w-0 truncate", wrong && "text-destructive-text")}>{said}</span>
+            {run && !wrong ? (
+              <button
+                type="button"
+                className="min-w-0 truncate rounded-full outline-none focus-visible:focus-ring focus-visible:ring-ring"
+                onClick={onOpen}
+              >
+                {said}
+              </button>
+            ) : (
+              <span className={cn("min-w-0 truncate", wrong && "text-destructive-text")}>
+                {said}
+              </span>
+            )}
             <Hint label={t("read")}>
               <Button variant="ghost" size="icon-sm" className="rounded-full" onClick={onRead}>
                 <X aria-hidden />

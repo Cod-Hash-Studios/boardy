@@ -383,10 +383,14 @@ it("HIS-02: what is typed in a panel and not saved is asked about before a versi
   await user.click(await screen.findByRole("button", { name: t("boards.board.layers.open") }));
   // Loaded as it is first opened: until then nothing is typed.
   await screen.findByText("Une valeur tapée");
-  await user.click(screen.getByRole("button", { name: t("boards.board.code") }));
+  const more = async (name: string) => {
+    await user.click(screen.getByRole("button", { name: t("boards.board.more") }));
+    await user.click(await screen.findByRole("menuitem", { name }));
+  };
+  await more(t("boards.board.code"));
   await keep();
   expect(left).toEqual([]);
-  await user.click(screen.getByRole("button", { name: t("boards.board.versions.open") }));
+  await more(t("boards.board.versions.open"));
   await user.click(await screen.findByRole("button", { name: /Ce matin/ }));
   await keep();
   expect(screen.queryAllByRole("toolbar", { name: t("boards.board.tools.label") })).toHaveLength(1);

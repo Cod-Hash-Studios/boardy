@@ -66,8 +66,8 @@ was shared with them.
 
 ### The app
 
-- **STA-10** Given a Mac's browser, then the page offers the app for its
-  processor, and says that Windows and Linux are coming soon.
+- **STA-10** Given a Mac's browser where no agent is hosted (HST-04), then the page
+  offers the app for its processor, and says that Windows and Linux are coming soon.
 - **STA-11** Given Windows, Linux or a phone, then the browser's way comes
   first and the app is said to come.
 - **STA-12** Given the app downloaded, then the page offers to open it, and

@@ -14,7 +14,14 @@ import type { ThreadDTO } from "@app/types/modules/comments/dto";
 import type { ThreadState } from "@app/types/modules/comments/inputs";
 import { Bot, Check, MessagesSquare, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { BoardPanel } from "@/components/board-panel";
 import { NothingToShow, QueryState } from "@/components/query-state";
 import { EntriesSkeleton } from "@/components/skeletons";
@@ -56,6 +63,13 @@ export interface CommentsSurface {
   clearPicked: () => void;
   openPage: (pageId: string) => void;
   show: (screenId: string) => void;
+  agent: {
+    name: string;
+    mark: ReactNode;
+    isBusy: boolean;
+    ask: (thread: ThreadDTO) => Promise<boolean>;
+  } | null;
+  onPlug?: (() => void) | undefined;
 }
 
 /** A page point, placed by the layer's view (`--vx`, `--vy`, `--vz`), which the engine tells each frame. */
@@ -304,24 +318,28 @@ function Thread({
       sideOffset={8}
       className="quiet-fields w-80 gap-4"
     >
-      <div className="flex items-center gap-2">
-        <PopoverTitle className="min-w-0 flex-1 type-body-strong">
-          {thread.screen.title}
-          <span className="sr-only">{t("threadOn", { screen: thread.screen.title })}</span>
-        </PopoverTitle>
+      <div className="flex items-start gap-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <PopoverTitle className="type-body-strong">
+            {thread.screen.title}
+            <span className="sr-only">{t("threadOn", { screen: thread.screen.title })}</span>
+          </PopoverTitle>
+          <About element={thread.element} />
+        </div>
         {mayWrite ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            pending={resolve.isPending}
-            onClick={async () => {
-              if (await say(resolve.mutateAsync({ threadId: thread.id, resolved: true })))
-                onClose();
-            }}
-          >
-            <Check aria-hidden />
-            {t("resolve")}
-          </Button>
+          <Hint label={t("resolve")}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              pending={resolve.isPending}
+              onClick={async () => {
+                if (await say(resolve.mutateAsync({ threadId: thread.id, resolved: true })))
+                  onClose();
+              }}
+            >
+              <Check aria-hidden />
+            </Button>
+          </Hint>
         ) : null}
         <Hint label={t("close")}>
           <Button variant="ghost" size="icon-sm" onClick={onClose}>
@@ -329,7 +347,6 @@ function Thread({
           </Button>
         </Hint>
       </div>
-      <About element={thread.element} />
       <ul className="flex flex-col gap-4">
         {thread.comments.map((comment) => (
           <Remark key={comment.id} comment={comment} />
@@ -352,22 +369,46 @@ function Thread({
 }
 
 /**
- * CMT-04, CMT-05, CMT-09: the thread handed to one of the person's own agents opened on this board,
- * chosen in a menu when they have several; with none, where to link one. Handed, who holds it, and
- * who may take it back.
+ * CMT-17: the person's own agent, ready here, does it at once. Else CMT-04, CMT-05, CMT-09: the
+ * thread handed to one of their agents that reaches this board, chosen in a menu when they have
+ * several; with none, where to link one. Handed, who holds it, and who may take it back.
  */
 function Handing({ thread, surface }: { thread: ThreadDTO; surface: CommentsSurface }) {
   const t = useTranslations("comments.board.agent");
   const links = useAgentLinks();
+  const threads = useThreads(surface.boardId, "open");
   const hand = useHandThread();
   const takeBack = useTakeBackThread();
   const say = useOutcome("comments.errors");
+  const { agent } = surface;
+  const isHeld = thread.handedTo !== null && thread.handledAt === null;
+  // Its own words come last: nothing new is asked of it.
+  const isAnswered = thread.comments.at(-1)?.author.agent != null;
+  if (agent && !isAnswered && !(isHeld && agent.isBusy))
+    return (
+      <Button
+        variant="secondary"
+        size="sm"
+        className="remark-agent h-9 self-start rounded-full ps-2 pe-4"
+        disabled={agent.isBusy}
+        onClick={async () => {
+          if (await agent.ask(thread)) void threads.refetch();
+        }}
+      >
+        {agent.mark}
+        {t("fix", { agent: agent.name })}
+      </Button>
+    );
   if (thread.handedTo)
     return (
       <div className="flex flex-col gap-2 rounded-control bg-muted p-3">
         <p className="flex items-center gap-2 type-caption">
           <Bot aria-hidden className="size-4 shrink-0" />
-          <span className="min-w-0 flex-1">{t("handed", { agent: thread.handedTo.name })}</span>
+          <span className="min-w-0 flex-1">
+            {isHeld && agent?.isBusy
+              ? t("working", { agent: agent.name })
+              : t("handed", { agent: thread.handedTo.name })}
+          </span>
           {thread.handedByMe || surface.access === "edit" ? (
             <Button
               variant="ghost"
@@ -388,24 +429,38 @@ function Handing({ thread, surface }: { thread: ThreadDTO; surface: CommentsSurf
     (link) =>
       link.isOwn &&
       link.capabilities.includes("comment") &&
-      link.scope.some((entry) =>
-        entry.kind === "board" ? entry.id === surface.boardId : entry.id === surface.projectId,
-      ),
+      (link.whole ||
+        link.scope.some((entry) =>
+          entry.kind === "board" ? entry.id === surface.boardId : entry.id === surface.projectId,
+        )),
   );
   const handTo = (agentLinkId: string) =>
     void say(hand.mutateAsync({ threadId: thread.id, agentLinkId }));
   if (links.data === undefined) return null;
+  if (own.length === 0 && surface.onPlug)
+    return (
+      <Button
+        variant="secondary"
+        size="sm"
+        className="self-start rounded-full"
+        onClick={surface.onPlug}
+      >
+        <Bot aria-hidden />
+        {t("link")}
+      </Button>
+    );
   if (own.length === 0)
     return (
-      <p className="flex flex-wrap items-center gap-2 type-caption text-muted-foreground">
-        <span>{t("none")}</span>
-        <Link
-          href="/settings/agents"
-          className={cn(buttonVariants({ variant: "link", size: "sm" }), "h-auto p-0")}
-        >
-          {t("link")}
-        </Link>
-      </p>
+      <Link
+        href="/settings/agents"
+        className={cn(
+          buttonVariants({ variant: "secondary", size: "sm" }),
+          "self-start rounded-full",
+        )}
+      >
+        <Bot aria-hidden />
+        {t("link")}
+      </Link>
     );
   const [only] = own;
   if (own.length === 1 && only)

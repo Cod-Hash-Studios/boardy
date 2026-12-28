@@ -42,7 +42,7 @@ import { useOncePer } from "@/hooks/use-once-per";
 import { getPathname, useRouter } from "@/i18n/navigation";
 import { hashColor } from "@/lib/format";
 import { loadable, loadWhenIdle } from "@/lib/loadable";
-import { makerOf, useLocalRun, useReadyAgents } from "@/lib/local-agents";
+import { bridgeOf, makerOf, useAgentsFound, useLocalRun } from "@/lib/local-agents";
 import { cn } from "@/lib/utils";
 import { useBoardPreferences } from "@/stores/board-preferences";
 import { useBoardView } from "@/stores/board-view";
@@ -52,9 +52,9 @@ import type { ElementStyle } from "../canvas/element-grips";
 import { historyOf, type Said } from "../engine/history";
 import { ACT_SHORTCUTS, isMac, PLAY_KEYS, written } from "../engine/keys";
 import { AgentLight } from "./agent-light";
-import { AgentDisc, AskBar } from "./ask-bar";
+import { AgentDisc, AskBar, PlugPlate } from "./ask-bar";
 import { lightOf } from "./ask-doing";
-import { GIVEN_MOST, type Given } from "./ask-given";
+import { GIVEN_MOST, type Given, wordsOfRemark } from "./ask-given";
 import type { BoardAct } from "./board-acts";
 import { type BarAct, BarButton, SideButton } from "./board-bar";
 import { fitLanded } from "./board-events";
@@ -79,6 +79,7 @@ import { BesideBoard } from "./play-beside";
 import type { PlayWay } from "./play-choices";
 import { PlayPanel } from "./play-panel";
 import { ScreenActions, type ScreenActs } from "./screen-actions";
+import { useAsk } from "./use-ask";
 import { useBoardKeys } from "./use-board-keys";
 import { useBoardLook } from "./use-board-look";
 import { useDesignSteps } from "./use-design-steps";
@@ -88,7 +89,7 @@ import { useSentThings } from "./use-sent-things";
 import { useUndoToast } from "./use-undo-toast";
 
 /** The exports' menu and their jobs, loaded after the board: its button shows once they are. */
-const BoardExports = loadable(() => import("./board-exports").then((m) => m.BoardExports));
+const BoardMore = loadable(() => import("./board-exports").then((m) => m.BoardMore));
 
 /** The board's menu, its settings and its shortcuts, each loaded as it is first opened (BRD-35). */
 const BoardMenu = loadable(() => import("./board-menu").then((m) => m.BoardMenu));
@@ -181,6 +182,7 @@ function Editor({
   proposals,
   design,
   agentMarks,
+  plug,
   remarks,
   soon,
   asked,
@@ -226,16 +228,20 @@ function Editor({
     if (next === "shortcuts") setShortcutsOpened(true);
     setDialogState(next);
   };
-  // BRD-75: the agent of this machine, asked on the board; none in a browser, nor for who only looks.
-  const ready = useReadyAgents();
+  // BRD-75: the person's agent, asked on the board; none for who only looks.
+  const found = useAgentsFound();
   const organizationId = useOrganizationId();
   const run = useLocalRun(board.id);
   const [asking, setAsking] = useState(false);
   const mayAsk = !readOnly && organizationId !== null && agentMarks !== undefined;
-  const agents = mayAsk ? ready : [];
+  const agents = mayAsk ? (found ?? []).filter(({ state }) => state === "ready") : [];
+  // BRD-78: theirs is hosted and not plugged in yet, which is done where it would draw.
+  const isOut = mayAsk && plug !== undefined && found !== null && agents.length === 0;
+  const mayPlug = isOut && bridgeOf()?.hosted !== undefined;
   const drawer = agents.find(({ id }) => id === run?.agent) ?? agents[0];
   const [given, setGiven] = useState<readonly Given[]>([]);
-  const isAsking = asking && drawer !== undefined;
+  const isAsking = asking && (drawer !== undefined || mayPlug);
+  const ask = useAsk({ boardId: board.id, organizationId, agents, run });
   const [exporting, setExporting] = useState(false);
   const [palette, setPalette] = useState<{ open: boolean; opener: Element | null }>({
     open: false,
@@ -607,14 +613,18 @@ function Editor({
           isOpen: library.open,
           run: () => openLibrary(!library.open),
         },
-    ask: drawer
-      ? {
-          id: "ask",
-          label: t("ask.open", { agent: t(`ask.names.${drawer.id}`) }),
-          icon: TextCursorInput,
-          run: () => setAsking(true),
-        }
-      : null,
+    ask:
+      drawer || mayPlug
+        ? {
+            id: "ask",
+            label: drawer
+              ? t("ask.open", { agent: t(`ask.names.${drawer.id}`) })
+              : t("ask.plug.open"),
+            icon: TextCursorInput,
+            isOpen: isAsking,
+            run: () => setAsking(!isAsking),
+          }
+        : null,
     versions: {
       id: "versions",
       label: t("versions.open"),
@@ -747,7 +757,8 @@ function Editor({
             />
           )}
           {/* Beside its prototype, the board's bar keeps what it is worked on with. */}
-          {[isBeside ? null : bar.code, bar.comments, bar.proposals].map((act) =>
+          {/* Proposals wait for somebody: they are said here only while there are some. */}
+          {[bar.comments, open > 0 || right === "proposals" ? bar.proposals : null].map((act) =>
             act ? <BarButton key={act.id} act={act} /> : null,
           )}
           {renaming ? <RenameScreen screen={renaming} onClose={() => setRenamingId(null)} /> : null}
@@ -758,9 +769,9 @@ function Editor({
               onRedo={() => goBack("redo")}
             />
           )}
-          {isBeside ? null : <BarButton act={bar.versions} />}
           {isBeside && !exporting ? null : (
-            <BoardExports
+            <BoardMore
+              acts={[bar.versions, bar.proposals, bar.code].flatMap((act) => (act ? [act] : []))}
               boardId={board.id}
               pageId={board.page.id}
               selection={chosen}
@@ -916,13 +927,34 @@ function Editor({
           picking={picking}
           setPicking={setPicking}
           openPage={openPage}
+          agent={
+            drawer && agentMarks
+              ? {
+                  name: t(`ask.names.${drawer.id}`),
+                  mark: <AgentDisc id={drawer.id} marks={agentMarks} />,
+                  isBusy: ask.isRunning || ask.isSending,
+                  ask: (thread) => {
+                    // What it does, or why it did not, is said over the field.
+                    setAsking(true);
+                    const { path } =
+                      board.page.screens.find(({ id }) => id === thread.screen.id) ?? {};
+                    return ask.send({
+                      words: wordsOfRemark(thread, path),
+                      links: [],
+                      ...(bridgeOf()?.remarks ? { thread: thread.id } : {}),
+                    });
+                  },
+                }
+              : null
+          }
+          onPlug={mayPlug ? () => setAsking(true) : undefined}
         >
           {layer}
         </Surface>
       ) : null}
       <div
         className={cn(
-          "pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-end gap-2 *:pointer-events-auto",
+          "pointer-events-none absolute inset-x-3 top-20 bottom-3 z-20 flex flex-col-reverse items-center gap-2 *:pointer-events-auto",
           // The library keeps its place: the field stands in what is left beside it.
           isAsking && library.open && "lg:ps-103",
         )}
@@ -940,23 +972,28 @@ function Editor({
             picker={picker}
             comment={bar.comment}
             ask={
-              bar.ask && drawer && agentMarks
-                ? { ...bar.ask, mark: <AgentDisc id={drawer.id} marks={agentMarks} /> }
+              bar.ask && agentMarks
+                ? {
+                    ...bar.ask,
+                    mark: <AgentDisc id={drawer?.id ?? "claude-code"} marks={agentMarks} />,
+                  }
                 : null
             }
-            hidden={isAsking}
             onPointerUp={leaveKeys}
           />
         )}
-        {drawer && agentMarks && organizationId ? (
+        {isAsking && !drawer ? (
+          <PlugPlate onClose={() => setAsking(false)}>{plug}</PlugPlate>
+        ) : null}
+        {drawer && agentMarks ? (
           <AskBar
             boardId={board.id}
             about={aboutBoard(board.name, board.page)}
             given={given}
             onGiven={setGiven}
             onReference={() => openLibrary(true)}
-            organizationId={organizationId}
             agents={agents}
+            ask={ask}
             marks={agentMarks}
             run={run}
             titleOf={(path) => board.page.screens.find((one) => one.path === path)?.title}

@@ -53,12 +53,14 @@ mount("DELETE /api/v1/hosted-agent", {
 mount("POST /api/v1/hosted-agent/runs", {
   summary: "Ask the agent",
   description:
-    "One turn on a board the caller may change, in the organization named: it goes on with the board's conversation, or, with `brief`, asks what it misses and draws nothing. Answers once the turn has a place or waits for one; the board's stream says the rest. Why it did not begin is in the answer.",
+    "One turn on a board the caller may change, in the organization named: it goes on with the board's conversation, or, with `brief`, asks what it misses and draws nothing. With `thread`, that remark is handed to it first. Answers once the turn has a place or waits for one; the board's stream says the rest. Why it did not begin is in the answer.",
   errors: [
     "VALIDATION_ERROR",
     "HOSTED_AGENT_OFF",
     "BOARD_NOT_FOUND",
     "FORBIDDEN",
+    "THREAD_NOT_FOUND",
+    "AGENT_LINK_NOT_YOURS",
     "AGENT_LINK_LIMIT_REACHED",
     "NO_ACTIVE_ORGANIZATION",
     "RATE_LIMITED",

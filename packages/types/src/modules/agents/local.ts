@@ -31,7 +31,13 @@ export interface LocalAgent {
   readonly plan: string | null;
 }
 
-export const LOCAL_RUN_LIMITS = { words: 8000, key: 400, links: 8, tools: 8 } as const;
+export const LOCAL_RUN_LIMITS = {
+  words: 8000,
+  key: 400,
+  links: 8,
+  tools: 8,
+  thought: 2000,
+} as const;
 
 /** What an agent asks before it draws: past them, it is an interview. */
 export const LOCAL_BRIEF_LIMITS = { questions: 3, answers: 4, understood: 600, said: 200 } as const;
@@ -58,6 +64,8 @@ export const localRunSchema = z.strictObject({
   tools: z.array(z.string().regex(LOCAL_TOOL_NAME)).max(LOCAL_RUN_LIMITS.tools).optional(),
   /** It draws nothing yet: it reads, then asks what it misses. (`LocalAgentsBridge.brief`). */
   brief: z.boolean().optional(),
+  /** The remark it is asked to deal with (CMT-04): handed to it, so that it answers there (`LocalAgentsBridge.remarks`). */
+  thread: z.uuid().optional(),
 });
 export type LocalRunInput = z.infer<typeof localRunSchema>;
 
@@ -129,12 +137,14 @@ export type LocalRunMoment =
   | { readonly kind: "did"; readonly tool: string; readonly screens: readonly string[] }
   /** A tool of the person's own, by its name. */
   | { readonly kind: "used"; readonly tool: string }
-  | { readonly kind: "said"; readonly text: string }
+  /** `thought`: said to itself before it did something, as its program sums it up. A mark, not a kind
+   *  of its own: a page of an older version reads the moments it knows, and would stop at another. */
+  | { readonly kind: "said"; readonly text: string; readonly thought?: true }
   /** It draws nothing yet: what it understood, and what it asks. */
   | ({ readonly kind: "wondered" } & LocalBrief)
   | { readonly kind: "ended"; readonly fault: LocalRunFault | "stopped" | null };
 
-/** The conversation held with one agent on one board, kept by the app until it quits. */
+/** The conversation held with one agent on one board, found again after a quit. */
 export interface LocalRun {
   readonly boardId: string;
   readonly agent: LocalAgentId;
@@ -164,6 +174,8 @@ export interface LocalAgentsBridge {
   keepKey(input: LocalKeyInput): Promise<boolean>;
   /** The tools the person gave this program; absent in an app made before them. */
   tools?(agent: LocalAgentId): Promise<readonly LocalTool[]>;
+  /** A run takes a remark, its `thread`; absent in an app made before, which refuses the field. */
+  readonly remarks?: true;
   /** The same run, a brief: it asks, and draws nothing; absent in an app made before them. */
   brief?(input: Omit<LocalRunInput, "brief">): Promise<LocalRunAnswer>;
   /** Starts, or goes on with the board's conversation when it is with the same agent. */

@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { Kept } from "@app/agents/kept";
 import { killPrograms } from "@app/agents/program";
 import { PERSON_KEY, runnerSignInSchema, runnerTurnSchema } from "@app/agents/runner";
 import { hostedCodeSchema } from "@app/types/modules/hosted/inputs";
@@ -7,7 +9,7 @@ import { MINUTE, SECOND } from "@app/utils/time";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { stream } from "hono/streaming";
-import type { z } from "zod";
+import { z } from "zod";
 import { People } from "./people";
 import { type Resolve, resolveName } from "./public-pages";
 import { SignIns } from "./sign-in";
@@ -37,8 +39,10 @@ export function createRunner(options: RunnerOptions) {
     lasts: options.signInMs ?? HOSTED_LIMITS.signInMinutes * MINUTE,
     address: options.addressMs ?? 20 * SECOND,
   });
+  const kept = new Kept(join(options.data, "held"), z.string());
   const turns = new Turns(
     people,
+    kept,
     {
       atOnce: options.turnsAtOnce,
       each: options.turnsEach ?? 3,
@@ -119,11 +123,14 @@ export function createRunner(options: RunnerOptions) {
     app,
     /** Whether one person's program is kept from another's folder, tried for real. */
     isWalled: () => people.isWalled(),
-    sweep: () => people.sweep(),
+    sweep: async () => {
+      await Promise.all([people.sweep(), kept.sweep()]);
+    },
     processes: () => turns.processes,
     stop: async () => {
       killPrograms();
       await signIns.endAll();
+      await kept.settled();
     },
   };
 }

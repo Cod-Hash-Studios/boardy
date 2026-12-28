@@ -102,6 +102,7 @@ export function hostedBridge(organizationShown: () => string | null): LocalAgent
   }
 
   return {
+    remarks: true,
     hosted: {
       begin: beginHostedSignIn,
       code: async (code) => {

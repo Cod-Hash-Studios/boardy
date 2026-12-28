@@ -2,11 +2,12 @@
 
 import type { CommentDTO, ThreadDTO } from "@app/types/modules/comments/dto";
 import { COMMENT_LIMITS } from "@app/types/modules/comments/limits";
-import { Bot } from "lucide-react";
+import { ArrowUp, Bot } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Hint } from "@/components/ui/tooltip";
 import { useRelativeTime } from "@/hooks/use-relative-time";
 import { getInitials, hashColor } from "@/lib/format";
 
@@ -61,7 +62,7 @@ export function Remark({ comment }: { comment: CommentDTO }) {
   );
 }
 
-/** A field and its button: a remark written, sent by the button or by ⌘↵. */
+/** One field, its button inside: a remark written, sent by the button or by ⌘↵. */
 export function Write({
   label,
   placeholder,
@@ -85,7 +86,7 @@ export function Write({
   };
   return (
     <form
-      className="flex flex-col gap-2"
+      className="relative w-full"
       onSubmit={(event) => {
         event.preventDefault();
         void send();
@@ -96,7 +97,8 @@ export function Write({
         placeholder={placeholder}
         value={body}
         maxLength={COMMENT_LIMITS.body}
-        rows={2}
+        rows={1}
+        className="min-h-11 rounded-window py-3 ps-4 pe-12"
         // The field a pin opens is where the person writes next.
         autoFocus={autoFocus}
         onChange={(event) => setBody(event.target.value)}
@@ -107,9 +109,17 @@ export function Write({
           }
         }}
       />
-      <Button type="submit" size="sm" className="self-end" pending={pending}>
-        {submit}
-      </Button>
+      <Hint label={submit}>
+        <Button
+          type="submit"
+          size="icon"
+          className="absolute end-1 bottom-1 rounded-full"
+          disabled={body.trim().length < COMMENT_LIMITS.bodyMin}
+          pending={pending}
+        >
+          <ArrowUp aria-hidden />
+        </Button>
+      </Hint>
     </form>
   );
 }

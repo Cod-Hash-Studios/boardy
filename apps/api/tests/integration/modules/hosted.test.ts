@@ -15,12 +15,13 @@ import { describeIsolation } from "../../helpers/isolation";
 import { runJobForTest, sendsJobs } from "../../helpers/jobs";
 import { heard } from "../../helpers/live";
 import { DELETE, GET, POST, withAgent, withAuth } from "../../helpers/request";
+import { maquettesOf, screenOn } from "../../helpers/screens";
 import { createTestApp } from "../../helpers/test-app";
 import { hostedIsolation, stopHostedRunner } from "./hosted.isolation";
 
 /** `hosted`: a person's own Claude Code, run on a machine of ours for them alone (HST). */
 const app = createTestApp();
-sendsJobs(["hosted.erase"]);
+sendsJobs();
 
 let runner: ReturnType<typeof standInRunner>;
 beforeEach(async () => {
@@ -161,6 +162,37 @@ describe("a turn", () => {
     expect(
       (await POST(app, `${HOME}/runs`, aTurn(org.id, boardId), withAgent(secret))).status,
     ).toBe(401);
+  });
+
+  it("CMT-17: a remark given to it is handed to its link, which the turn names", async () => {
+    const { org } = await signInMember();
+    const { boardId, pageId } = await maquettesOf(org.id);
+    const pinned = await POST<ApiResponse<{ id: string }>>(
+      app,
+      `/api/v1/screens/${await screenOn(org.id, boardId, pageId)}/threads`,
+      { x: 0.5, y: 0.5, body: "Too low" },
+      withAuth(),
+    );
+    expectSuccess(pinned.json);
+    const thread = pinned.json.data.id;
+    await plug();
+    expect((await run({ ...aTurn(org.id, boardId, "Too low"), thread })).json).toEqual({
+      data: { ok: true },
+    });
+    expect(runner.turns[0]?.turn).toMatchObject({ words: "Too low", thread });
+    const secret = runner.turns[0]?.turn.secret ?? "";
+    const queue = await GET<ApiResponse<{ id: string }[]>>(
+      app,
+      "/api/v1/agent/threads",
+      withAgent(secret),
+    );
+    expectSuccess(queue.json);
+    expect(queue.json.data.map(({ id }) => id)).toEqual([thread]);
+    // One that is not there starts nothing.
+    expect((await run({ ...aTurn(org.id, boardId), thread: crypto.randomUUID() })).status).toBe(
+      404,
+    );
+    expect(runner.turns).toHaveLength(1);
   });
 
   it("HST-06: the right to change the board is read at each turn", async () => {

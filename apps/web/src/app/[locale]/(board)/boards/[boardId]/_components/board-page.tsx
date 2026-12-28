@@ -58,6 +58,10 @@ const ComponentSettings = loadable(() =>
 );
 
 /** The frame a proposal's page shows in, the player's own. */
+/** Asked for by the few who plug their agent in here. */
+const PlugAgent = loadable(() =>
+  import("@/modules/hosted/components/plug-agent").then((m) => m.PlugAgent),
+);
 const PlayFrame = loadable(() =>
   import("@/modules/boards/components/play-frame").then((m) => m.PlayFrame),
 );
@@ -98,6 +102,7 @@ export function BoardPage({
       project={project}
       soon={SOON}
       agentMarks={isHosted ? HOSTED_MARKS : MARKS}
+      plug={<PlugAgent />}
       organization={named ? { name: named } : null}
       logo={(each) => <ProjectLogo logo={each.logo} name={each.name} className="size-6" />}
       layer={(surface) => <BoardComments surface={surface} />}

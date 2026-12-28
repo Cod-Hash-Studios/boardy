@@ -115,6 +115,7 @@
       "audience": "The pages that are visited and where visitors come from, only if you accept: the page's name (never its address with your identifiers), the steps of sign-up and onboarding you reach (by name), the site or campaign that sent you, your platform. The audience statistics store nothing on your device. A visitor is only two codes derived from your address, one with your browser, which change every day and are deleted when the day ends: only counts remain. Basis: your consent, which you withdraw at any time from the bottom of every page.",
       "content": "What you and your organizations record in the service: your screens and their files, your comments, your agents' links, each organization's history of changes, and what a client says through the link made for them, under the name a team gave them. Basis: performing the service.",
       "errors": "The technical details of an error, without your name or address, to fix it. Basis: our interest in a working service.",
+      "hosted": "If you plug your own Claude Code in from the browser, the program Anthropic publishes runs on a server of ours. It keeps, in a folder that is yours alone, on an encrypted disk and in no backup, your sign-in to Anthropic and your conversations with it. What you write to it, and what it reads of your boards, goes to Anthropic, under your own contract with them. Basis: performing the service you asked for.",
       "push": "If you turn on push notifications, the words of each one reach your device through Google (Firebase Cloud Messaging) and your device's push service (Apple, or your browser's vendor), unless a notification is marked private, when only a generic line passes. Google knows your device by an installation identifier, created only once you turn push on, and deleted with the device when you sign out. Basis: performing the service you asked for.",
       "signIn": "If you sign in with Google or GitHub, the email address and the name the provider gives us when you allow it. Basis: performing the service you asked for.",
       "title": "The data processed"
@@ -137,6 +138,7 @@
       "audit": "An organization's history of changes is kept for a fixed period the publisher sets, then deleted. When you delete your account, your name and address are removed from it.",
       "backups": "Backups of the database, which still hold a deleted account, are kept {period}, then overwritten.",
       "days": "{count, plural, one {# day} other {# days}}",
+      "hosted": "The folder of an agent you plugged in from the browser is kept until you unplug it in Settings, Agents, or delete your account: the program signs out, then the folder is deleted.",
       "invitation": "An invitation's address is deleted {days, plural, one {# day} other {# days}} after it expires.",
       "logs": "The service's technical logs, which name your account, are kept {period}.",
       "notifications": "A notification and the record of its sending are deleted {days, plural, one {# day} other {# days}} after it was sent.",

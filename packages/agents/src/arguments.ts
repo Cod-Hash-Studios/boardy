@@ -54,6 +54,9 @@ export function claudeArguments(
     // No settings, so no hook, no permission and no plugin of the person's.
     "--setting-sources",
     "",
+    // Its thinking summed up, which a page shows folded: left out, each block of it comes empty.
+    "--settings",
+    JSON.stringify({ showThinkingSummaries: true }),
     "--disable-slash-commands",
     "--no-chrome",
     // Whatever is not allowed below is refused, with no one to ask.

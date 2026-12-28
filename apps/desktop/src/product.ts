@@ -115,6 +115,23 @@ export async function linkHolds(secret: string): Promise<boolean | null> {
   }
 }
 
+/** Handed to the agent's link as to any of theirs, so that it answers in the thread. */
+export async function handRemark(
+  organizationId: string,
+  thread: string,
+  agentLinkId: string,
+): Promise<LocalRunFault | null> {
+  try {
+    const answer = await ask(`/api/v1/threads/${thread}/hand`, {
+      headers: { [ORGANIZATION_HEADER]: organizationId },
+      body: { agentLinkId },
+    });
+    return answer.ok ? null : "unknown";
+  } catch {
+    return "offline";
+  }
+}
+
 /** Not answered, the link stays among the person's agents, where they may remove it. */
 export async function withdrawLink(organizationId: string, id: string): Promise<void> {
   await ask(`/api/v1/agent-links/${id}`, {

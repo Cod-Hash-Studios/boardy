@@ -3,7 +3,7 @@ status: building
 prefix: BRD
 cells:
   "BOARD · Editor · Main":
-    scenarios: [BRD-01, BRD-02, BRD-03, BRD-04, BRD-05, BRD-06, BRD-07, BRD-08, BRD-09, BRD-10, BRD-21, BRD-22, BRD-23, BRD-24, BRD-25, BRD-26, BRD-27, BRD-28, BRD-29, BRD-30, BRD-31, BRD-32, BRD-33, BRD-34, BRD-35, BRD-36, BRD-37, BRD-38, BRD-39, BRD-40, BRD-41, BRD-42, BRD-43, BRD-44, BRD-45, BRD-49, BRD-46, BRD-47, BRD-48, BRD-50, BRD-51, BRD-52, BRD-53, BRD-54, BRD-55, BRD-56, BRD-57, BRD-58, BRD-59, BRD-60, BRD-61, BRD-62, BRD-63, BRD-65, BRD-66, BRD-67, BRD-68, BRD-69, BRD-70, BRD-71, BRD-72, BRD-73, BRD-74, BRD-75, BRD-76]
+    scenarios: [BRD-01, BRD-02, BRD-03, BRD-04, BRD-05, BRD-06, BRD-07, BRD-08, BRD-09, BRD-10, BRD-21, BRD-22, BRD-23, BRD-24, BRD-25, BRD-26, BRD-27, BRD-28, BRD-29, BRD-30, BRD-31, BRD-32, BRD-33, BRD-34, BRD-35, BRD-36, BRD-37, BRD-38, BRD-39, BRD-40, BRD-41, BRD-42, BRD-43, BRD-44, BRD-45, BRD-49, BRD-46, BRD-47, BRD-48, BRD-50, BRD-51, BRD-52, BRD-53, BRD-54, BRD-55, BRD-56, BRD-57, BRD-58, BRD-59, BRD-60, BRD-61, BRD-62, BRD-63, BRD-65, BRD-66, BRD-67, BRD-68, BRD-69, BRD-70, BRD-71, BRD-72, BRD-73, BRD-74, BRD-75, BRD-76, BRD-77, BRD-78]
 ---
 
 # The board
@@ -678,16 +678,24 @@ sentence says how many.
   arrive (BRD-36), and leaves by itself after twelve seconds; followed, the view goes there, then on
   with the agent. With less movement asked of the system, nothing moves. "Move to what agents
   write", in the board's menu, turns it off, in this browser.
-- **BRD-75** Given the desktop app, an agent of this machine that is ready (STA-17) and a person who
-  arranges the board, then the bar shows its mark, which opens a field in the bar's place: the
-  sentence, whose agent draws, where another one ready may be chosen, and the arrow. Sent, it is the
-  run the start asks for (`../../decisions/0041-a-page-asks-the-app-for-the-agents-of-the-machine.md`),
-  on this board. Escape gives the bar back, and what was typed is found again. In a browser, or with
-  no agent ready, nothing offers it.
+- **BRD-75** Given an agent of the person's that is ready, on their machine (STA-17) or plugged in from
+  the browser (HST-05), and a person who arranges the board, then the tools show its mark, which opens
+  a field over them: the sentence, whose agent draws, where another one ready may be chosen, and the
+  arrow. Sent, it is the run the start asks for
+  (`../../decisions/0041-a-page-asks-the-app-for-the-agents-of-the-machine.md`), on this board. The
+  tools stay in hand under it; its cross, the mark or Escape shuts it, and what was typed is found
+  again. With no agent ready, nothing offers it.
 - **BRD-76** Given that agent drawing, asked here or by the start, then one line over the field says
   what it does and to which screen, with "Stop"; a soft light of its maker's colour stands around the
   screen it wrote last, never blinking, and goes out at the end. Nothing is sent meanwhile: what is
   typed waits. At the end the line holds its last words, or why it stopped, until it is closed.
+- **BRD-77** Given something asked on this board, then the field opens on the one conversation held
+  there: the person's words, the agent's, and between the two a line, folded, for what it thought and
+  did. Its last words lead there too. It is found again after a reload, as long as what holds it keeps
+  it: the machine of ours until the agent is unplugged (HST-07), the desktop app until it quits.
+- **BRD-78** Given an agent hosted for the person and not plugged in yet (HST-01), then the tools show
+  its mark all the same, which opens, where the field would stand, what plugs it in; done, the field
+  takes its place.
 
 ## Refusals
 
@@ -842,7 +850,7 @@ Every rule above is built. What proves each:
   (`board-context-menu.test.tsx`, `canvas/clipboard.test.ts`), their undo, refused or not
   (`use-sent-things.test.tsx`, `element-steps.test.ts`), and end to end, there and back twice
   (`apps/web/e2e/board-gestures.spec.ts`).
-- BRD-75 and BRD-76, the agent of this machine asked on the board
+- BRD-75 to BRD-78, the person's agent asked on the board, and the conversation held there
   (`apps/web/tests/modules/boards/ask-bar.test.tsx`; `apps/web/e2e/ask.spec.ts`).
 - BRD-70 and BRD-71, the published prototypes
   (`apps/api/tests/integration/modules/publications.test.ts`; `boards.isolation.ts`,

@@ -3,7 +3,7 @@ status: building
 prefix: CMT
 cells:
   "BOARD · Comments · Main":
-    scenarios: [CMT-01, CMT-02, CMT-03, CMT-04, CMT-05, CMT-06, CMT-07, CMT-08, CMT-09, CMT-10, CMT-11, CMT-12, CMT-13, CMT-14, CMT-15, CMT-16]
+    scenarios: [CMT-01, CMT-02, CMT-03, CMT-04, CMT-05, CMT-06, CMT-07, CMT-08, CMT-09, CMT-10, CMT-11, CMT-12, CMT-13, CMT-14, CMT-15, CMT-16, CMT-17]
 ---
 
 # Comments
@@ -26,12 +26,13 @@ reads (Access).
   a thread is pinned there, its pin shown on the board for everyone.
 - **CMT-03** Given a thread, when they answer, then the answer follows in
   it, and its participants who may still open the board are notified.
-- **CMT-04** Given a thread, when they choose "Hand to my agent", then
-  it is handed to one of their own linked agents — chosen in a menu when
-  they have several — which reads it at its next pass. An agent acts for its person alone: nobody hands
+- **CMT-04** Given a thread and no agent ready on the board (CMT-17), when
+  they choose "Hand to my agent", then it is handed to one of their own
+  linked agents that reach this board, by their whole account or by its
+  scope — chosen in a menu when they have several — which reads it at its next pass. An agent acts for its person alone: nobody hands
   a thread to someone else's agent, a guest included.
-- **CMT-05** Given a person with no agent linked on the board, then
-  "Hand to my agent" says so and leads to the agents' settings.
+- **CMT-05** Given a person with no agent that reaches the board, then
+  "Link an agent to do it" leads to the agents' settings.
 - **CMT-06** Given the agent's pass, when it changes the screen and marks
   the thread handled, then the thread says so and the screen shows as
   changed; a person resolves it.
@@ -63,6 +64,12 @@ reads (Access).
 - **CMT-16** Given the prototype played (PRO-28), when who may comment presses
   its page, then the remark is pinned there as on the board: a share of the
   whole page, scrolled or not, about the element under it (CMT-13).
+- **CMT-17** Given an agent of the person's ready on the board (BRD-75), then
+  the thread has one act for it, "Let Claude Code do it": the remark is asked
+  of it at once, with the screen, the element and what was said before, and
+  the board says what it does (BRD-76). Hosted (HST-05), it is handed the
+  thread too, answers there and says it is done. Its answer last, nothing
+  more is offered until a person writes again.
 
 ## Refusals
 

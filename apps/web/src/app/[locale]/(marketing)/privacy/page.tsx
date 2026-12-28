@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PublicHeader } from "@/components/public-header";
 import { LEGAL_PAGES } from "@/i18n/public-pages";
 import { LEGAL_FACTS } from "@/legal/facts";
+import { hostsAgents } from "@/lib/push/config";
 import { pageMetadata } from "@/lib/seo";
 import { LegalFrame, Privacy } from "../_components/legal-content";
 
@@ -20,7 +21,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   const t = await getTranslations("legal.privacy");
   return (
     <LegalFrame title={t("title")} header={<PublicHeader />}>
-      <Privacy facts={LEGAL_FACTS} />
+      <Privacy facts={LEGAL_FACTS} hostsAgents={await hostsAgents()} />
     </LegalFrame>
   );
 }

@@ -41,6 +41,7 @@ it("PRJ-01: a first folder named on the home opens, though the list that holds i
     },
   });
   const { router } = renderWithProviders(<Home shelf={[]} />, { queryClient });
+  await userEvent.click(await screen.findByRole("button", { name: t("projects.first.open") }));
   await userEvent.type(
     await screen.findByLabelText(t("projects.first.nameLabel")),
     "Pomelo{Enter}",

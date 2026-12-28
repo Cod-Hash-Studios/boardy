@@ -70,7 +70,7 @@
     },
     "apps/desktop": {
       "name": "@app/desktop",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "dependencies": {
         "@app/agents": "workspace:*",
         "@app/types": "workspace:*",

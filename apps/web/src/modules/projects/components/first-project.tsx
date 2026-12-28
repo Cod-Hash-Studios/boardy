@@ -5,9 +5,11 @@ import { PROJECT_LIMITS } from "@app/types/modules/projects/limits";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FolderPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { z } from "zod";
 import { Form, FormSubmit, useAppForm } from "@/components/form";
 import { FormField } from "@/components/form-field";
+import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -22,12 +24,23 @@ import { useValidationMessages } from "@/lib/validation";
 import { FIRST_COLOR } from "../first-color";
 
 /**
- * PRJ-01: an organization with no project. Under the home's field, a name and Enter, the project
- * opening at once, and no sentence around it. A person who may make no project reads that one will
- * show here (PRJ-06).
+ * PRJ-01: an organization with no project. The home asks one thing, what to make: an empty folder
+ * waits behind a word, then a name and Enter, the project opening at once. A person who may make no
+ * project reads that one will show here (PRJ-06).
  */
 export function FirstProject({ canCreate }: { canCreate: boolean }) {
   const t = useTranslations("projects");
+  const [isNaming, setNaming] = useState(false);
+  if (canCreate && !isNaming)
+    return (
+      <Button
+        variant="ghost"
+        className="self-center rounded-full text-muted-foreground"
+        onClick={() => setNaming(true)}
+      >
+        {t("first.open")}
+      </Button>
+    );
   if (canCreate)
     return (
       <section
@@ -91,7 +104,14 @@ function FirstProjectForm() {
     >
       <FormField control={form.control} name="name" label={t("first.nameLabel")} className="flex-1">
         {(field, props) => (
-          <Input {...field} {...props} autoComplete="off" placeholder={t("namePlaceholder")} />
+          <Input
+            {...field}
+            {...props}
+            // Asked for by the press that showed it.
+            autoFocus
+            autoComplete="off"
+            placeholder={t("namePlaceholder")}
+          />
         )}
       </FormField>
       <FormSubmit className="self-end">{t("first.create")}</FormSubmit>

@@ -1,9 +1,21 @@
 import { describe, expect, it } from "bun:test";
 import { writeFileSync } from "node:fs";
+import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { until } from "@app/testing/wait";
+import { createRunner } from "../src/app";
 import { isPinned } from "../src/pinned";
-import { ANA, BEN, BOARD, HAS_NO_WALLS, isAlive, runner, SECRET, turn } from "./helpers/program";
+import {
+  ANA,
+  BEN,
+  BOARD,
+  HAS_NO_WALLS,
+  isAlive,
+  runner,
+  SECRET,
+  TOKEN,
+  turn,
+} from "./helpers/program";
 
 const OTHER = "0b0e8c1e-6d0a-4a57-9f0f-3a3b6f1f0c12";
 const boards = (person: string, board = BOARD) => `/people/${person}/boards/${board}/run`;
@@ -167,6 +179,34 @@ describe("a turn", () => {
     expect(other.status).toBe(429);
   });
 
+  it("is found again by the process that comes after, and goes on in the same session", async () => {
+    await using at = await runner();
+    await at.plug(ANA);
+    await at.ask("POST", boards(ANA), turn("A page for my bakery"));
+    await at.follow(ANA);
+    await at.stop();
+    const after = createRunner({
+      token: TOKEN,
+      data: at.data,
+      program: join(at.dir, "claude"),
+      turnsAtOnce: 1,
+    });
+    const headers = { authorization: `Bearer ${TOKEN}`, "content-type": "application/json" };
+    const said = async (person: string) => {
+      const answer = await after.app.request(boards(person), { headers });
+      return JSON.parse((await answer.text()).trim().split("\n").at(-1) ?? "null").run;
+    };
+    expect((await said(ANA)).moments[0]).toEqual({ kind: "asked", words: "A page for my bakery" });
+    expect(await said(BEN)).toBeNull();
+    const body = JSON.stringify(turn("Warmer"));
+    await after.app.request(boards(ANA), { method: "POST", headers, body });
+    const asked = (await said(ANA)).moments.filter((one: { kind: string }) => one.kind === "asked");
+    expect(asked).toHaveLength(2);
+    const list = (await at.of(ANA, "arguments"))?.split("\n") ?? [];
+    expect(list[list.indexOf("--resume") + 1]).toBe("s-1");
+    await after.stop();
+  });
+
   it("unplugged while it draws, the turn ends and nothing is left", async () => {
     await using at = await runner();
     await at.plug(ANA);
@@ -175,6 +215,7 @@ describe("a turn", () => {
     expect((await at.ask("DELETE", `/people/${ANA}`)).status).toBe(204);
     expect(at.processes()).toBe(0);
     expect(await at.people()).toEqual([]);
+    expect(await readdir(join(at.data, "held"))).toEqual([]);
     expect(await at.now(ANA)).toBeNull();
   });
 });

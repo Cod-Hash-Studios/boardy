@@ -15,14 +15,15 @@
   "board": {
     "adding": "Click a screen to pin a comment on it.",
     "agent": {
-      "done": "The agent handled this thread. Check it, then resolve it.",
+      "done": "Done. Check it, then resolve it.",
+      "fix": "Let {agent} do it",
       "hand": "Hand to my agent",
       "handed": "Handed to {agent}",
-      "link": "Link an agent",
-      "none": "You have no agent linked on this board yet.",
+      "link": "Link an agent to do it",
       "pick": "Choose the agent",
       "takeBack": "Take back",
-      "via": "via {agent}"
+      "via": "via {agent}",
+      "working": "{agent} is on it"
     },
     "close": "Close",
     "empty": {

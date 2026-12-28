@@ -148,7 +148,7 @@ test("BRD-04, BRD-07, PRO-01 to PRO-06, exports: a screen written through the AP
   });
 
   // Exports: the page as PDF, a job whose readiness is said, then its file fetched.
-  await page.getByRole("button", { name: t("en", "boards.exports.label") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.more"), exact: true }).click();
   const download = page.waitForEvent("download", { timeout: 60_000 });
   await page.getByRole("menuitem", { name: t("en", "boards.exports.page") }).click();
   await expect(page.getByText(/is being prepared|is ready/)).toBeVisible();
@@ -376,7 +376,7 @@ test("BRD-06: an image placed on the board through its upload, and each refusal 
       body: JSON.stringify({ status: 413, code: "EXPORT_TOO_LARGE", detail: "Too many screens" }),
     }),
   );
-  await page.getByRole("button", { name: t("en", "boards.exports.label") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.more"), exact: true }).click();
   await page.getByRole("menuitem", { name: t("en", "boards.exports.page") }).click();
   const refusal = page.getByText(t("en", "screens.errors.EXPORT_TOO_LARGE"));
   await expect(refusal).toBeVisible();
@@ -1338,7 +1338,7 @@ test("exports: a section picked by its title pill as PDF, two screens picked by 
     y: box.y + (1240 - placed.y) * zoom + 8 + 6,
   };
   await page.mouse.click(pill.x, pill.y);
-  await page.getByRole("button", { name: t("en", "boards.exports.label") }).click();
+  await page.getByRole("button", { name: t("en", "boards.board.more"), exact: true }).click();
   const sectionPdf = page.getByRole("menuitem", { name: t("en", "boards.exports.section") });
   await expect(sectionPdf).toBeEnabled();
   const pdf = page.waitForEvent("download", { timeout: 60_000 });
@@ -1359,10 +1359,8 @@ test("exports: a section picked by its title pill as PDF, two screens picked by 
   await page.keyboard.down("Shift");
   await page.mouse.click(cart.x + cart.width / 2, cart.y + cart.height / 2);
   await page.keyboard.up("Shift");
-  await page.getByRole("button", { name: t("en", "boards.exports.label") }).click();
-  await expect(
-    page.getByRole("menuitem", { name: "Export the 2 chosen screens as PNG" }),
-  ).toBeEnabled();
+  await page.getByRole("button", { name: t("en", "boards.board.more"), exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: "The 2 chosen screens, PNG" })).toBeEnabled();
 });
 
 test("BRD-52, BRD-53: a screen selected offers what is done with it, beside it and by the secondary button, which the bare page answers too", async ({

@@ -78,6 +78,8 @@ export interface BoardParts {
   design?: BoardDesign;
   /** The marks of the agents of this machine, which `agents` draws (BRD-75). */
   agentMarks?: AgentMarks;
+  /** What plugs the person's hosted agent in, where the server hosts them (HST-01). */
+  plug?: ReactNode;
   /** Those of these parts loaded once the board is drawn, before they are first opened. */
   soon?: readonly Loads[];
 }

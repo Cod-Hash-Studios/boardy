@@ -414,15 +414,12 @@
     --glass-fill: var(--glass-fill-deep);
   }
 }
-/* What the board goes on behind (PRO-27): a clear pane, its rim and its light alone say it. No words lie
-   on it, only what has a surface of its own. */
+/* What the board goes on behind (PRO-27): the same glass, thinner. No words lie on it, only what has a
+   surface of its own. */
 @utility clear-surface {
   @apply board-surface;
   @variant glass {
     --glass-fill: var(--glass-fill-clear);
-    --glass-blur: 6px;
-    --glass-brightness: 1;
-    --glass-saturate: 1.2;
   }
 }
 /* The app's sidebar: a dark or light panel, and in the glass preset one that lets the page's light
@@ -438,15 +435,18 @@
 /*
  * The glass preset's one material (`data-preset="glass"`), for what floats: what is behind shows
  * through its blur, as colour and light, never as shapes that would cross the words, and its rim
- * takes the light from above. The fill is what keeps it readable: `contrast.test.ts` measures the
- * texts on it over a black page and over a white one. Whoever asked for less transparency or more
+ * takes the light from above. One recipe for the bars, the panels and the panes, which differ by
+ * their fill alone. What is behind is brought towards the theme's own light (`--glass-contrast`,
+ * `--glass-brightness`), so that a thin fill keeps the words readable: `contrast.test.ts` measures
+ * them over a black page and over a white one. Whoever asked for less transparency or more
  * contrast gets the solid surface of any other preset, asked by the preference itself: a browser
  * that does not know it, Safari or Firefox, would match neither side of it.
  */
 @utility glass-material {
   background-color: var(--glass-fill);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
-  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-light), inset 0 0 0 1px var(--glass-rim);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) contrast(var(--glass-contrast)) brightness(var(--glass-brightness));
+  /* The light on its upper edge, the thread of its rim, then the thickness: light held inside, at the top and the foot. */
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-light), inset 0 0 0 1px var(--glass-rim), inset 0 0.75rem 1rem -0.875rem var(--glass-light), inset 0 -0.75rem 1rem -0.875rem var(--glass-rim);
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     background-color: var(--popover);
     backdrop-filter: none;
@@ -1671,13 +1671,14 @@ main [data-slot="empty"] {
   --shadow-overlay: 0 2px 4px oklch(from var(--shadow-color) l c h / 0.05), 0 12px 32px oklch(from var(--shadow-color) l c h / 0.14);
   --shadow-modal: 0 4px 8px oklch(from var(--shadow-color) l c h / 0.06), 0 24px 56px oklch(from var(--shadow-color) l c h / 0.18);
   /* The material (`glass-material`): how much it hides, how soft what is behind gets, and the light on its rim. */
-  --glass-fill: oklch(1.0 0 0 / 0.8); /* gray 1 at 80% */
-  --glass-fill-deep: oklch(1.0 0 0 / 0.9); /* gray 1 at 90% */
+  --glass-fill: oklch(1.0 0 0 / 0.58); /* gray 1 at 58% */
+  --glass-fill-deep: oklch(1.0 0 0 / 0.72); /* gray 1 at 72% */
   --glass-fill-shell: oklch(1.0 0 0 / 0.55); /* gray 1 at 55% */
-  --glass-fill-clear: oklch(1.0 0 0 / 0.18); /* gray 1 at 18% */
-  --glass-blur: 24px;
-  --glass-saturate: 1.7;
-  --glass-brightness: 1.05;
+  --glass-fill-clear: oklch(1.0 0 0 / 0.36); /* gray 1 at 36% */
+  --glass-blur: 20px;
+  --glass-saturate: 2.4;
+  --glass-contrast: 0.5;
+  --glass-brightness: 1.35;
   --glass-light: oklch(1.0 0 0 / 0.9); /* gray 1 at 90% */
   --glass-rim: oklch(1.0 0 0 / 0.4); /* gray 1 at 40% */
   --background: oklch(1.0 0 0); /* gray 1 */
@@ -1747,12 +1748,13 @@ main [data-slot="empty"] {
   --board-level-4: oklch(0.942 0.004 262); /* gray 4 */
 }
 :root[data-preset="glass"].dark {
-  --glass-fill: oklch(0.215 0.004 262 / 0.78); /* gray 2 at 78% */
-  --glass-fill-deep: oklch(0.215 0.004 262 / 0.9); /* gray 2 at 90% */
+  --glass-fill: oklch(0.215 0.004 262 / 0.48); /* gray 2 at 48% */
+  --glass-fill-deep: oklch(0.215 0.004 262 / 0.64); /* gray 2 at 64% */
   --glass-fill-shell: oklch(0.275 0.006 262 / 0.5); /* gray 4 at 50% */
-  --glass-fill-clear: oklch(0.96 0.002 262 / 0.06); /* gray 12 at 6% */
-  --glass-saturate: 1.5;
-  --glass-brightness: 0.7;
+  --glass-fill-clear: oklch(0.215 0.004 262 / 0.28); /* gray 2 at 28% */
+  --glass-saturate: 2.2;
+  --glass-contrast: 0.6;
+  --glass-brightness: 0.52;
   --glass-light: oklch(0.96 0.002 262 / 0.22); /* gray 12 at 22% */
   --glass-rim: oklch(0.96 0.002 262 / 0.07); /* gray 12 at 7% */
   --background: oklch(0.215 0.004 262); /* gray 2 */

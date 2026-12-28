@@ -1,4 +1,4 @@
-import type { LocalRunFault } from "@app/types/modules/agents/local";
+import { LOCAL_RUN_LIMITS, type LocalRunFault } from "@app/types/modules/agents/local";
 import { z } from "zod";
 import { SERVER } from "./arguments";
 
@@ -8,7 +8,7 @@ export type Step =
   | { readonly kind: "session"; readonly id: string }
   | { readonly kind: "did"; readonly tool: string; readonly screens: readonly string[] }
   | { readonly kind: "used"; readonly tool: string }
-  | { readonly kind: "said"; readonly text: string }
+  | { readonly kind: "said"; readonly text: string; readonly thought?: true }
   | { readonly kind: "ended"; readonly fault: LocalRunFault | null }
   /** It waits for a place among the runs of a machine it shares, then has one. */
   | { readonly kind: "queued"; readonly waits: boolean }
@@ -93,6 +93,15 @@ const claudeLine = z.discriminatedUnion("type", [
 const toolUse = z.object({ id: z.string(), name: z.string(), input: z.unknown().optional() });
 const toolResult = z.object({ tool_use_id: z.string(), is_error: z.boolean().nullish() });
 const textBlock = z.object({ text: z.string() });
+const thinkingBlock = z.object({ thinking: z.string() });
+
+/** Empty where the program keeps its thinking to itself. */
+function thought(block: unknown): Step[] {
+  const text = thinkingBlock.safeParse(block).data?.thinking.trim();
+  return text
+    ? [{ kind: "said", text: text.slice(0, LOCAL_RUN_LIMITS.thought), thought: true }]
+    : [];
+}
 
 /** `claude -p --output-format stream-json`, line by line. `given`: the person's tools turned on. */
 export function claudeReader(given: readonly string[] = []): Reader {
@@ -132,6 +141,7 @@ export function claudeReader(given: readonly string[] = []): Reader {
         }
         return event.message.content.flatMap((block): Step[] => {
           if (block.type === "text") return said(textBlock.safeParse(block).data?.text ?? "");
+          if (block.type === "thinking") return thought(block);
           const call = block.type === "tool_use" ? toolUse.safeParse(block).data : undefined;
           if (call?.name.startsWith(PREFIX))
             calls.set(call.id, {

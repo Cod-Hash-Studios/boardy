@@ -105,7 +105,8 @@ asked. A reference far under the best is not answered, down to three.
   their own, whole, with nothing written over them at rest: under the pointer,
   the site's name, "Open" and "Start from this". Words, a type, a device and a
   colour ask it at once, a type no reference shows is not offered, and the address holds them all: a link to it shows
-  the same.
+  the same. As the wall goes up, what it is asked by stays at the top, with a
+  small field in it.
 - **LIB-21** Given a change of what is asked, then the pictures that stay go to
   their new place and the others fade; at once for who asked for less motion.
 - **LIB-22** Given one pressed, then it grows from its place over the whole window,

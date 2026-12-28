@@ -1,6 +1,7 @@
 "use client";
 
 import type { Access } from "@app/types/modules/access/enums";
+import type { ThreadDTO } from "@app/types/modules/comments/dto";
 import { type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { BoardControls, BoardView } from "../canvas/board-controls";
 
@@ -54,6 +55,19 @@ export interface BoardSurface {
   openPage: (pageId: string) => void;
   /** A screen of this page brought into view. */
   show: (screenId: string) => void;
+  /** The person's own agent, ready to draw on this board; `null` for none. */
+  agent: SurfaceAgent | null;
+  /** Plugs in the agent hosted for them, where there is one to plug in. */
+  onPlug?: (() => void) | undefined;
+}
+
+/** What a remark is given to, so that its screen changes at once (CMT-17). */
+export interface SurfaceAgent {
+  name: string;
+  mark: ReactNode;
+  isBusy: boolean;
+  /** Whether it began. */
+  ask: (thread: ThreadDTO) => Promise<boolean>;
 }
 
 /** The surface of the page open, read from its engine, for the layer the page composes. */
@@ -68,6 +82,8 @@ export function Surface({
   picking,
   setPicking,
   openPage,
+  agent = null,
+  onPlug,
   children,
 }: {
   engine: BoardControls;
@@ -80,6 +96,8 @@ export function Surface({
   picking: boolean;
   setPicking: (on: boolean) => void;
   openPage: (pageId: string) => void;
+  agent?: SurfaceAgent | null;
+  onPlug?: (() => void) | undefined;
   children: (surface: BoardSurface) => ReactNode;
 }) {
   const snapshot = useSyncExternalStore(engine.page.subscribe, engine.page.read, engine.page.read);
@@ -115,5 +133,7 @@ export function Surface({
     clearPicked,
     openPage,
     show,
+    agent,
+    onPlug,
   });
 }

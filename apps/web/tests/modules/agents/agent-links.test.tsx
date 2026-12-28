@@ -127,18 +127,31 @@ function render(links: AgentLinkDTO[], answers: ApiAnswers = {}) {
   return calls;
 }
 
+/** The first agent of the list, pressed: what it may do opens under it. */
+const openFirst = async () => {
+  const [row] = await screen.findAllByRole("button", { name: /Linked folder|MCP connector/ });
+  if (!row) throw new Error("no agent is linked");
+  await userEvent.click(row);
+  expect(row.getAttribute("aria-expanded")).toBe("true");
+};
+
 const sent = (calls: ApiCall[], route: ApiCall["route"]) =>
   calls.filter((call) => call.route === route);
 
-it("AGT-01: none linked, the account's own address comes first, recommended, then the two other ways, each its one button", async () => {
+it("AGT-01: none linked, three ways, a line and a button each, the account's own address first", async () => {
   render([]);
-  expect(await screen.findByRole("heading", { name: t("agents.connect.title") })).not.toBeNull();
-  expect(screen.getByText(t("agents.connect.recommended"))).not.toBeNull();
+  await userEvent.click(
+    await screen.findByRole("button", { name: t("agents.ways.account.action") }),
+  );
+  const window = await screen.findByRole("dialog", { name: t("agents.connect.title") });
+  expect(within(window).getByText(t("agents.connect.note"))).not.toBeNull();
   // The address is all a client that signs in by itself needs; no command with a hole in it, the
   // real one given once a link is made.
   expect(screen.getByText(`${publicEnv.appUrl}/api/mcp`)).not.toBeNull();
   expect(screen.queryByText(/DOMAINE|boardy relier/)).toBeNull();
   expect(screen.getAllByRole("button", { name: /^Copy/ })).toHaveLength(1);
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(screen.getByText(t("agents.ways.folder.title"))).not.toBeNull();
   expect(screen.getByText(t("agents.ways.connector.title"))).not.toBeNull();
   expect(screen.getByRole("button", { name: t("agents.ways.folder.action") })).not.toBeNull();
@@ -354,6 +367,9 @@ it("AGT-04: a linked agent shows how it is linked, when it last acted and what i
     screen.getByText(new RegExp(`Linked folder · ${t("agents.linked.never")}`)),
   ).not.toBeNull();
   expect(screen.getByText(t("agents.linked.canView"))).not.toBeNull();
+  // What each may do waits to be asked.
+  expect(screen.queryByRole("switch")).toBeNull();
+  await openFirst();
   expect(
     await screen.findByText(t("agents.scope.wholeProject", { name: "Pomelo" }), { exact: false }),
   ).not.toBeNull();
@@ -368,6 +384,7 @@ it("AGT-04: a link's scope is named as the API answers it, no project's boards r
       ],
     }),
   ]);
+  await openFirst();
   expect(await screen.findByText(/Parcours d'achat/)).not.toBeNull();
   expect(
     screen.getByText(t("agents.scope.wholeProject", { name: "Atelier" }), { exact: false }),
@@ -385,6 +402,7 @@ it("AGT-04: a row is named by what it shows, the agent's name then its line (WCA
 
 it("AGT-05: a capability turned off is sent at once against the link's revision; invite, off in a new link, is its person's to turn on", async () => {
   const calls = render([link()]);
+  await openFirst();
   const write = await screen.findByRole("switch", {
     name: t("agents.capabilities.write_screens.label"),
   });
@@ -407,13 +425,17 @@ it("AGT-05: another's link, seen by an owner, shows its rights without changing 
   render([
     link({ isOwn: false, person: { id: "00000000-0000-4000-8000-0000000000f2", name: "Julian" } }),
   ]);
-  expect(await screen.findByText(t("agents.rights.notOwn", { name: "Julian" }))).not.toBeNull();
+  await openFirst();
+  expect(
+    await screen.findByText(t("agents.rights.notOwn", { name: "Julian" }), { exact: false }),
+  ).not.toBeNull();
   const write = screen.getByRole("switch", { name: t("agents.capabilities.write_screens.label") });
   expect(write.getAttribute("aria-disabled")).toBe("true");
 });
 
 it("AGT-10: Changer ticks what the link opens, sent against its revision", async () => {
   const calls = render([link()]);
+  await openFirst();
   await userEvent.click(await screen.findByRole("button", { name: t("agents.rights.change") }));
   const dialog = await step();
   await pickSome(dialog);

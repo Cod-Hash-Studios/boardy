@@ -23,14 +23,13 @@ own links; `owner` and `admin` see the organization's.
 
 ## Rules and scenarios
 
-- **AGT-01** Given the page, then the way most people take comes first,
-  marked as recommended: the product's one address to paste into the agent
-  they already use (Claude, ChatGPT, Cursor, Claude Code, Codex, each with
-  its line of where it goes), which signs them in and is linked to their
-  whole account. Then the agents linked, when there are some. Then the two
-  other ways, each a row with its one button: an access key, limited to
-  some projects if wanted, and a folder on the machine. Each is made in a
-  window of its own.
+- **AGT-01** Given the page, then the agent hosted for the person comes first,
+  where there is one (HST-08), then the agents linked, when there are some.
+  Then the three ways to link another, each a row with its one button, made in
+  a window of its own: the product's one address, to paste into the agent they
+  already use (Claude, ChatGPT, Cursor, Claude Code, Codex, each with its line
+  of where it goes), which signs them in and is linked to their whole account;
+  an access key, limited to some projects if wanted; a folder on the machine.
 - **AGT-02** Given "A folder on your machine", when they run the command
   shown, then the boards opened to it become files in a folder, and the
   agent appears under "Linked agents".

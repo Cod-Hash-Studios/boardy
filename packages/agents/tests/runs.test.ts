@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { type LocalRun, localRunSchema } from "@app/types/modules/agents/local";
-import { type Held, Runs, type Start } from "../src/runs";
+import { type Held, type Kept, Runs, type Start } from "../src/runs";
 
 const input = {
   agent: "claude-code" as const,
@@ -186,5 +186,58 @@ describe("a run that waits for its place", () => {
     expect(all.of(input.boardId)?.waiting).toBeUndefined();
     expect(all.of(input.boardId)?.moments.at(-1)).toEqual({ kind: "ended", fault: "stopped" });
     expect(all.underWay).toBe(0);
+  });
+
+  it("is put away as a turn begins and ends, and gone on with from there", async () => {
+    const kept: Kept[] = [];
+    const { start, held } = runs();
+    const before = new Runs(
+      () => {},
+      (one) => kept.push(one),
+    );
+    await before.run(input, start);
+    held[0]?.step({ kind: "session", id: "s-1" });
+    held[0]?.step({ kind: "ended", fault: null });
+    expect(kept.map(({ run, session }) => [run.running, session])).toEqual([
+      [true, null],
+      [false, "s-1"],
+    ]);
+
+    const after = new Runs(() => {});
+    after.restore(kept[1] as Kept);
+    expect(after.of(input.boardId)?.moments).toHaveLength(2);
+    await after.run({ ...input, words: "Warmer" }, start);
+    expect(held.at(-1)).toMatchObject({ session: "s-1", told: true });
+    expect(after.of(input.boardId)?.moments.map(({ kind }) => kind)).toEqual([
+      "asked",
+      "ended",
+      "asked",
+    ]);
+  });
+
+  it("cut in the middle of a turn, says that it did not finish", async () => {
+    const kept: Kept[] = [];
+    const { start } = runs();
+    await new Runs(
+      () => {},
+      (one) => kept.push(one),
+    ).run(input, start);
+    const after = new Runs(() => {});
+    after.restore(kept[0] as Kept);
+    expect(after.of(input.boardId)).toMatchObject({
+      running: false,
+      moments: [{ kind: "asked" }, { kind: "ended", fault: "unknown" }],
+    });
+  });
+
+  it("forgotten, is put away no more", async () => {
+    const kept: Kept[] = [];
+    const all = new Runs(
+      () => {},
+      (one) => kept.push(one),
+    );
+    await all.run(input, runs().start);
+    all.forget();
+    expect(kept).toHaveLength(1);
   });
 });
